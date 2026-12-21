@@ -2732,14 +2732,14 @@
   // ============================================================ graf: BFS, DFS ve topolojik sıralama
   let graphCount = 0;
   V.reg.graf = (box, init) => {
-    // Örnekler "topo;kenarlar" veya "bfs:kaynak:hedef;kenarlar" ile açılabilir.
-    const preset = /^(?:(topo)|bfs:([^:;]+):([^:;]+));(.+)$/.exec(init || '');
-    const edgeText = preset ? preset[4] : init || 'A-C,A-D,A-E,C-E,D-E,B';
+    // Örnekler "topo;kenarlar" veya "bfs:kaynak:hedef;kenarlar" ("dfs:" de olur) ile açılabilir.
+    const preset = /^(?:(topo)|(bfs|dfs):([^:;]+):([^:;]+));(.+)$/.exec(init || '');
+    const edgeText = preset ? preset[5] : init || 'A-C,A-D,A-E,C-E,D-E,B';
     let G = parseG(edgeText);
-    let mode = preset?.[1] ? 'topo' : 'bfs';
+    let mode = preset?.[1] || preset?.[2] || 'bfs';
     let order = preset ? 'girdi' : 'onde';
-    let start = G.nodes.includes(preset?.[2]) ? preset[2] : G.nodes[0];
-    let target = G.nodes.includes(preset?.[3]) ? preset[3] : G.nodes.at(-1);
+    let start = G.nodes.includes(preset?.[3]) ? preset[3] : G.nodes[0];
+    let target = G.nodes.includes(preset?.[4]) ? preset[4] : G.nodes.at(-1);
     const markerId = 'graf-ok-' + ++graphCount;
     const P = new V.Player(box, {
       stats: [['v', 'Ziyaret edilen'], ['o', 'Çıktıya yazılan'], ['e', 'Bakılan kenar']],
