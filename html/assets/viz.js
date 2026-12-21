@@ -1933,12 +1933,10 @@
       code = 'ekle';
       const path = descend(x, 2);
       const leaf = path[path.length - 1];
-      if (has(leaf, x) >= 0) {
-        snap(`${tag(x)} zaten ağaçta (her veriden bir tane varsayımı).`, 3, pathMk(path, { [leaf.id]: 'done' }));
-        return;
-      }
+      const dup = has(leaf, x) >= 0;
+      if (dup) snap(`${tag(x)} ağaçta zaten var. B+ genelde tekrarsız veride kullanılır; hocanın örneğindeki gibi eşit olan <b>sağa</b> eklenir.`, 3, pathMk(path, { [leaf.id]: 'done' }));
       let i = 0;
-      while (i < leaf.keys.length && C(leaf.keys[i], x) < 0) i++;
+      while (i < leaf.keys.length && C(leaf.keys[i], x) <= 0) i++;
       leaf.keys.splice(i, 0, x);
       if (leaf.keys.length <= L - 1) {
         snap(`${tag(x)} yaprağa sıralı eklendi (yaprakta boş yer vardı).`, 3, { [leaf.id]: 'new' }, { [x.id]: 'new' });
@@ -2011,7 +2009,8 @@
         snap(`${what} → ${sIdx > idx ? 'sağ' : 'sol'} kardeşle düzeltilir.`, isLeaf ? 4 : 7, { [n.id]: 'del', [sib.id]: 'cmp' });
         const pool = isLeaf ? a.keys.concat(b.keys) : a.kids.concat(b.kids);
         if (pool.length >= 2 * min) {
-          const h = Math.floor(pool.length / 2);
+          // hoca: eksik kalana en az sayı (minimum) verilir, kalanlar kardeşte kalır
+          const h = sIdx > idx ? min : pool.length - min;
           if (isLeaf) {
             a.keys = pool.slice(0, h);
             b.keys = pool.slice(h);
@@ -2058,19 +2057,28 @@
       ],
     ]);
     mIn.value = '4, 4';
+    // slayt 10-btree2, sayfa 5: M = L = 5 başlangıç ağacı
+    const build = (t) => (Array.isArray(t[0]) ? { id: 'b' + ++nid, leaf: false, keys: [], kids: t.map(build) } : { id: 'b' + ++nid, leaf: true, keys: t.map(V.item) });
+    const silmeOrnegi = (autoplay) => {
+      M = 5;
+      L = 5;
+      mIn.value = '5, 5';
+      root = build([[[1, 2], [3, 4], [5, 6]], [[7, 8], [9, 10, 11], [12, 13, 14]], [[15, 16, 17], [18, 19], [20, 21], [22, 23]]]);
+      frames = [];
+      snap('Slayttaki başlangıç ağacı (M = L = 5): yaprakta ve iç düğümde en az ⌈5/2⌉−1 = 2 eleman.', []);
+      [15, 9, 10, 12, 5].forEach((x) => remove(V.item(x)));
+      P.load(frames, autoplay);
+    };
+    const eklemeOrnegi = (autoplay) => {
+      M = 4;
+      L = 4;
+      mIn.value = '4, 4';
+      root = { id: 'b' + ++nid, leaf: true, keys: [] };
+      run(vals('F,G,A,Q,K,L,M,G,K,X').map((x) => ['ekle', x]), autoplay);
+    };
     V.btnRow(P, 'Hazır', [
-      [
-        'Ders örneği',
-        () => {
-          M = 4;
-          L = 4;
-          mIn.value = '4, 4';
-          root = { id: 'b' + ++nid, leaf: true, keys: [] };
-          run(vals(init).map((x) => ['ekle', x]).concat([['sil', V.item('N')], ['sil', V.item('O')]]), true);
-        },
-        'primary-soft',
-        'K…T ekle, N ve O sil (M = L = 4)',
-      ],
+      ['Ekleme örneği', () => eklemeOrnegi(true), 'primary-soft', 'F, G, A, Q, K, L, M, G, K, X (M = L = 4, slayt 23)'],
+      ['Silme örneği', () => silmeOrnegi(true), 'primary-soft', '15, 9, 10, 12, 5 sil (M = L = 5, slayt)'],
       [
         'Boşalt',
         () => {
@@ -2079,7 +2087,8 @@
         },
       ],
     ]);
-    run(vals(init).map((x) => ['ekle', x]), false);
+    if (String(init).trim() === 'silme') silmeOrnegi(false);
+    else run(vals(init).map((x) => ['ekle', x]), false);
   };
 })();
 
@@ -2289,10 +2298,10 @@
       stageClass: 'st-stage',
       code: {
         main: [
-          'double Push(const double x)',
-          '  if (IsFull()) { cout << "Yigin dolu"; return -1; }   // top == maxTop',
-          '  values[++top] = x;        // once top artar, sonra yazilir',
-          '  return x',
+          'void Push(const double x)',
+          '  if (IsFull()) cout << "Error: the stack is full."   // top == maxTop',
+          '  else values[++top] = x;   // once top artar, sonra yazilir',
+          '  // top her zaman en ustteki elemani gosterir',
           'double Pop()',
           '  if (IsEmpty()) { cout << "Yigin bos"; return -1; }   // top == -1',
           '  return values[top--];     // once okunur, sonra top azalir',
@@ -2321,7 +2330,7 @@
     };
     const push = (it) => {
       snap(`Push(${esc(it.t)}): IsFull? top = ${top}, maxTop = ${size - 1} → ${top === size - 1 ? 'evet' : 'hayır'}`, 2);
-      if (top === size - 1) return snap('<b>Yığın dolu</b> → −1 döner (eleman eklenmez).', 2);
+      if (top === size - 1) return snap('<b>Yığın dolu</b> → hata mesajı, eleman eklenmez.', 2);
       top++;
       vals[top] = it;
       snap(`++top → top = ${top}; values[${top}] = ${tag(it)}.`, 3, { [it.id]: 'new' });
@@ -2348,6 +2357,24 @@
       ],
     ]);
     V.btnRow(P, 'Hazır', [
+      [
+        'Slayt örneği (main)',
+        () =>
+          run(() => {
+            vals = new Array(size).fill(null);
+            top = -1;
+            out = [];
+            snap('Stack stack(5): top = −1. Sırayla Push(5.0), Push(6.5), Push(−3.0), Push(−8.0).', []);
+            ['5', '6.5', '-3', '-8'].forEach((t) => push(V.item(t)));
+            snap(`Top: ${tag(vals[top])} (silinmez).`, 10, { [vals[top].id]: 'cmp' });
+            pop();
+            snap(`Top: ${tag(vals[top])}.`, 10, { [vals[top].id]: 'cmp' });
+            while (top > -1) pop();
+            snap('while (!IsEmpty()) Pop() bitti: DisplayStack yalnız boş yığını çizer.', []);
+          }),
+        'primary-soft',
+        '10 Liste 2, 59:00',
+      ],
       ['Doldur', () => run(() => { for (let k = top; k < size; k++) push(V.item(String(V.rnd(1, 1, 99)[0]))); }), '', 'Dolu yığına push denemesi dahil'],
       ['Boşalt', () => run(() => { for (let k = top; k >= -1; k--) pop(); }), '', 'Boş yığından pop denemesi dahil'],
     ]);
@@ -2446,6 +2473,24 @@
         'primary-soft',
         'Doldur, ikisini çıkar, iki ekle: rear başa döner',
       ],
+      [
+        'Slayt örneği (main)',
+        () =>
+          run(() => {
+            vals = new Array(size).fill(null);
+            front = 0;
+            rear = -1;
+            counter = 0;
+            out = [];
+            snap(`Queue queue(${size}): front = 0, rear = −1, counter = 0. for ile 0, 1, 2, … eklenir.`, []);
+            for (let k = 0; k < size; k++) enq(V.item(String(k)));
+            enq(V.item(String(size)));
+            deq();
+            enq(V.item('7'));
+          }),
+        '',
+        'Slayt 39: dolu kuyruğa ekleme, 1 dequeue, Enqueue(7) başa sarar',
+      ],
     ]);
     frames = [];
     snap(`Dizi ile dairesel kuyruk: maxSize = ${size}, front = 0, rear = −1, counter = 0.`, []);
@@ -2526,6 +2571,87 @@
     run(init || '5 6 8 * + 7 6 2 / - 3 * -', false);
   };
 
+  // ============================================================ parantez (sembol) kontrolü
+  V.reg.parantez = (box, init) => {
+    const ACMA = '([{',
+      KAPAMA = ')]}',
+      ES = { ')': '(', ']': '[', '}': '{' };
+    let frames = [];
+    const P = new V.Player(box, {
+      stats: [['k', 'Okunan'], ['s', 'Yığındaki açma']],
+      legend: [['cmp', 'Okunan karakter'], ['new', 'Push'], ['done', 'Pop: eşleşti'], ['del', 'Pop: uyuşmadı']],
+      stageClass: 'pf-stage',
+      code: {
+        main: [
+          'ParantezKontrol(ifade)',
+          '  S = bos yigin',
+          '  for (her karakter c, soldan saga)',
+          '     if (c acma sembolu) S.push(c)',
+          '     else if (c kapama sembolu)',
+          '        if (S.isEmpty()) hata      // fazla kapama',
+          '        a = S.pop()',
+          "        if (a, c'nin esi degil) hata",
+          '  if (!S.isEmpty()) hata          // kapanmamis acma',
+          '  else "parantezler dogru"',
+        ],
+      },
+      render(f, dur) {
+        const toks = f.toks.map((t, i) => `<span class="pf-t${i === f.k ? ' on' : i < f.k ? ' past' : ''}${/^[()[\]{}]$/.test(t) ? '' : ' pz-w'}">${esc(t)}</span>`).join('');
+        const st = f.S.map((it) => `<div class="cell array ${f.mk[it.id] || ''}" data-k="${it.id}"><span>${esc(it.t)}</span></div>`).join('');
+        const pops = f.pop.map((it) => `<div class="cell array ${f.mk[it.id] || 'done'}" data-k="${it.id}"><span>${esc(it.t)}</span></div>`).join('');
+        V.flip(
+          P.stage,
+          `<div class="pf-toks">${toks}</div><div class="pf-main"><div class="pf-stack"><span class="pf-l">Yığın (alt → tepe)</span><div class="pf-s">${st || '<em>boş</em>'}</div></div><div class="pf-pop"><span class="pf-l">Son çıkan</span><div class="pf-s">${pops}</div></div></div>`,
+          dur
+        );
+      },
+    });
+    function run(expr, auto) {
+      frames = [];
+      const toks = String(expr).replace(/\\([{}])/g, '$1').match(/[()[\]{}]|[^()[\]{}\s]+/g) || [];
+      let S = [],
+        pop = [];
+      const snap = (msg, line, k, mk) => frames.push({ toks, k, S: S.slice(), pop: pop.slice(), mk: mk || {}, msg, line, st: { k: Math.max(0, k + 1) + '/' + toks.length, s: S.length } });
+      snap('Soldan sağa okunur: açma → push; kapama → pop edip eşleniği mi diye bakılır.', [1, 2], -1);
+      for (let k = 0; k < toks.length; k++) {
+        const c = toks[k];
+        if (ACMA.includes(c)) {
+          const it = V.item(c);
+          S.push(it);
+          pop = [];
+          snap(`<b>${esc(c)}</b> açma sembolü → push.`, 4, k, { [it.id]: 'new' });
+        } else if (KAPAMA.includes(c)) {
+          if (!S.length) {
+            pop = [];
+            snap(`<b>${esc(c)}</b> kapama geldi ama yığın boş → <b>HATA</b> (fazla kapama).`, 6, k);
+            return P.load(frames, auto);
+          }
+          const a = S.pop();
+          if (a.t !== ES[c]) {
+            pop = [a];
+            snap(`<b>${esc(c)}</b> kapama → pop: <b>${esc(a.t)}</b>. ${esc(a.t)} ile ${esc(c)} eşleniği değil → <b>HATA</b>. Derleyici burada hata verir.`, 8, k, { [a.id]: 'del' });
+            return P.load(frames, auto);
+          }
+          pop = [a];
+          snap(`<b>${esc(c)}</b> kapama → pop: <b>${esc(a.t)}</b>, eşleniği ✓ (ikisi de silinmiş olur).`, [5, 7], k, { [a.id]: 'done' });
+        }
+      }
+      pop = [];
+      if (S.length) snap(`İfade bitti ama yığında ${S.length} açma sembolü kaldı → <b>HATA</b> (kapanmamış açma).`, 9, toks.length);
+      else snap('İfade bitti ve yığın boş → <b>parantezler doğru</b>, kontrol geçildi.', 10, toks.length);
+      P.load(frames, auto);
+    }
+    V.opsRow(P, 'İfade', 'ör. [( )]', 'Yalnız ( ) [ ] { } kontrol edilir; diğer karakterler atlanır', [['Kontrol et', (v) => v.trim() && run(v, true)]], String(init || '').replace(/\\([{}])/g, '$1'));
+    V.btnRow(P, 'Hazır', [
+      ['Hocanın örneği', () => run('main() { for(i) { x ) }', true), 'primary-soft', '11 Yığın-Kuyruk, 16:40: } yerine ) yazılmış'],
+      ['Düzeltilmiş', () => run('main() { for(i) { x } }', true), '', 'Yığın sonda boş: doğru'],
+      ['[( )]', () => run('[( )]', true)],
+      ['[( ] )', () => run('[( ] )', true)],
+      ['( ( )', () => run('( ( )', true), '', 'Kapanmamış açma'],
+    ]);
+    run(init || 'main() { for(i) { x ) }', false);
+  };
+
   // ============================================================ doğrusal ve ikili arama
   V.reg.arama = (box, init) => {
     let arr = V.parse(init || '3,8,12,17,21,25,30,34,41,47,52,58,63,70,77', 16).sort(C);
@@ -2603,27 +2729,32 @@
     run(V.item('41'), false);
   };
 
-  // ============================================================ graf: BFS ve DFS (sonrakök)
+  // ============================================================ graf: BFS, DFS ve topolojik sıralama
+  let graphCount = 0;
   V.reg.graf = (box, init) => {
-    let G = parseG(init || 'A-C,A-D,A-E,C-E,D-E,B');
-    let mode = 'bfs';
-    let order = 'onde';
-    let start = G.nodes[0];
-    let frames = [];
+    // Örnekler "topo;kenarlar" veya "bfs:kaynak:hedef;kenarlar" ile açılabilir.
+    const preset = /^(?:(topo)|bfs:([^:;]+):([^:;]+));(.+)$/.exec(init || '');
+    const edgeText = preset ? preset[4] : init || 'A-C,A-D,A-E,C-E,D-E,B';
+    let G = parseG(edgeText);
+    let mode = preset?.[1] ? 'topo' : 'bfs';
+    let order = preset ? 'girdi' : 'onde';
+    let start = G.nodes.includes(preset?.[2]) ? preset[2] : G.nodes[0];
+    let target = G.nodes.includes(preset?.[3]) ? preset[3] : G.nodes.at(-1);
+    const markerId = 'graf-ok-' + ++graphCount;
     const P = new V.Player(box, {
-      stats: [['v', 'Ziyaret edilen'], ['e', 'Bakılan kenar']],
+      stats: [['v', 'Ziyaret edilen'], ['o', 'Çıktıya yazılan'], ['e', 'Bakılan kenar']],
       legend: [['cmp', 'İşlenen düğüm'], ['new', 'Kuyrukta / yığında'], ['vis', 'Ziyaret edildi'], ['fin', 'Bitti (sonrakök)']],
       stageClass: 'g-stage',
       code: {
         bfs: [
           'BFS(G, s)',
-          '  her u icin u.ziyaret = false',
-          '  s.ziyaret = true;  Q.enqueue(s)',
+          '  her u icin d[u] = sonsuz; pred[u] = -1',
+          '  d[s] = 0;  Q.enqueue(s)',
           '  while (!Q.isEmpty())',
           '     u = Q.dequeue();  Yaz(u)',
           '     for (her komsu v, oncelik sirasiyla)',
-          '        if (v.ziyaret == false)',
-          '           v.ziyaret = true',
+          '        if (d[v] == sonsuz)',
+          '           d[v] = d[u] + 1;  pred[v] = u',
           '           Q.enqueue(v)',
         ],
         dfs: [
@@ -2635,42 +2766,95 @@
           '        DFS(v)',
           '  Yaz(u)              // sonrakok sirasi',
         ],
+        topo: [
+          'TOPOLOJIK_SIRALA(G)',
+          '  her dugumun gelen derecesini hesapla',
+          '  giren[u] == 0 olanlari Q kuyruguna ekle',
+          '  while (!Q.isEmpty())',
+          '     u = Q.dequeue();  Yaz(u)',
+          '     for (her u -> v oku, oncelik sirasiyla)',
+          '        giren[v] = giren[v] - 1',
+          '        if (giren[v] == 0) Q.enqueue(v)',
+          '  if (cikti sayisi < dugum sayisi) DonguVar()',
+        ],
       },
-      codeTitles: { bfs: 'Genişlik öncelikli (kuyruk) · O(V+E)', dfs: 'Derinlik öncelikli (yığın / özyineleme) · O(V+E)' },
+      codeTitles: {
+        bfs: 'Genişlik öncelikli (kuyruk) · O(V+E)',
+        dfs: 'Derinlik öncelikli (yığın / özyineleme) · O(V+E)',
+        topo: 'Topolojik sıralama (Kahn) · O(V+E)',
+      },
       render(f) {
         const R = 120,
           cx = 170,
           cy = 145;
-        const pos = {};
-        G.nodes.forEach((n, i) => {
+        const pos = new Map(G.nodes.map((n, i) => {
           const a = -Math.PI / 2 + (2 * Math.PI * i) / G.nodes.length;
-          pos[n] = [cx + R * Math.cos(a), cy + R * Math.sin(a)];
-        });
-        let s = `<defs><marker id="ga${box.id || ''}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ga"/></marker></defs>`;
+          return [n, [cx + R * Math.cos(a), cy + R * Math.sin(a)]];
+        }));
+        const path = [];
+        if (f.dist?.has(target)) {
+          for (let node = target; node !== undefined; node = f.prev.get(node)) path.unshift(node);
+        }
+        const pathEdges = new Set(path.slice(1).map((n, i) => edgeKey(path[i], n)));
+        let s = `<defs><marker id="${markerId}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ga"/></marker></defs>`;
         G.edges.forEach(([a, b, dir]) => {
-          const [x1, y1] = pos[a],
-            [x2, y2] = pos[b];
-          const L = Math.hypot(x2 - x1, y2 - y1) || 1;
-          const ux = (x2 - x1) / L,
-            uy = (y2 - y1) / L;
-          const key = a + '|' + b;
-          const cls = f.tree.includes(key) || f.tree.includes(b + '|' + a) ? 'tree' : f.look === key || f.look === b + '|' + a ? 'look' : '';
-          s += `<line class="ge ${cls}" x1="${x1 + ux * 21}" y1="${y1 + uy * 21}" x2="${x2 - ux * 23}" y2="${y2 - uy * 23}"${dir ? ` marker-end="url(#ga${box.id || ''})"` : ''}/>`;
+          const [x1, y1] = pos.get(a);
+          const [x2, y2] = pos.get(b);
+          const key = edgeKey(a, b);
+          const reverse = dir ? null : edgeKey(b, a);
+          const cls = pathEdges.has(key) || pathEdges.has(reverse) || (f.look && (f.look === key || f.look === reverse))
+            ? 'look'
+            : f.tree.includes(key) || f.tree.includes(reverse) ? 'tree' : '';
+          const arrow = dir ? ` marker-end="url(#${markerId})"` : '';
+          if (a === b) {
+            const dx = (cx - x1) / R;
+            const dy = (cy - y1) / R;
+            const startX = x1 + 17 * dx - 13 * dy;
+            const startY = y1 + 17 * dy + 13 * dx;
+            const endX = x1 + 17 * dx + 13 * dy;
+            const endY = y1 + 17 * dy - 13 * dx;
+            s += `<path class="ge ${cls}" fill="none" d="M${startX},${startY} C${x1 + 56 * dx - 29 * dy},${y1 + 56 * dy + 29 * dx} ${x1 + 56 * dx + 29 * dy},${y1 + 56 * dy - 29 * dx} ${endX},${endY}"${arrow}/>`;
+          } else {
+            const L = Math.hypot(x2 - x1, y2 - y1);
+            const ux = (x2 - x1) / L;
+            const uy = (y2 - y1) / L;
+            const offset = dir && G.edges.some(([x, y, directed]) => directed && x === b && y === a) ? 5 : 0;
+            s += `<line class="ge ${cls}" x1="${x1 + ux * 21 - uy * offset}" y1="${y1 + uy * 21 + ux * offset}" x2="${x2 - ux * 23 - uy * offset}" y2="${y2 - uy * 23 + ux * offset}"${arrow}/>`;
+          }
         });
         G.nodes.forEach((n) => {
-          const [x, y] = pos[n];
-          const cls = f.cur === n ? 'cmp' : f.fin.includes(n) ? 'fin' : f.vis.includes(n) && f.inQ.includes(n) ? 'new' : f.vis.includes(n) ? 'done' : '';
+          const [x, y] = pos.get(n);
+          const cls = f.cur === n ? 'cmp' : f.fin.includes(n) ? 'fin' : f.inQ.includes(n) ? 'new' : f.vis.includes(n) ? 'done' : '';
           s += `<g class="gn ${cls}"><circle cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y + 5}">${esc(n)}</text></g>`;
         });
         const lst = (lbl, arr, cls) => `<div class="g-l"><span>${lbl}</span>${arr.length ? arr.map((x) => `<b class="${cls || ''}">${esc(x)}</b>`).join('') : '<em>—</em>'}</div>`;
+        const table = (caption, headers, row) =>
+          `<table class="final-table"><caption>${caption}</caption><thead><tr><th scope="col">Düğüm</th>${headers.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>` +
+          G.nodes.map((n) => `<tr><th scope="row">${esc(n)}</th>${row(n).map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') +
+          '</tbody></table>';
+        let details = '';
+        if (f.dist) {
+          details = table('BFS yol tablosu', ['Uzaklık', 'Önceki'], (n) => [f.dist.get(n) ?? '∞', f.prev.get(n) ?? '—']);
+          details += path.length
+            ? lst(`${esc(start)} → ${esc(target)} en kısa yol (${f.dist.get(target)} kenar)`, path)
+            : `<div class="g-l"><span>${esc(start)} → ${esc(target)}</span><em>${f.complete ? 'Yol yok.' : 'Hedef henüz keşfedilmedi.'}</em></div>`;
+        }
+        if (f.degree) {
+          details = table('Topolojik sıra tablosu', ['Kalan gelen derece'], (n) => [f.degree.get(n) ?? 'Çıktıda']);
+        }
+        const outputTitle = { bfs: 'BFS ziyaret sırası', dfs: 'Öncekök (ilk ziyaret)', topo: 'Topolojik çıktı' };
         P.stage.innerHTML =
           `<div class="g-wrap"><svg class="g-svg" viewBox="20 0 300 290">${s}</svg><div class="g-side">` +
-          lst(mode === 'bfs' ? 'Kuyruk (ön → arka)' : 'Yığın (alt → tepe)', f.inQ, 'q') +
-          lst(mode === 'bfs' ? 'BFS ziyaret sırası' : 'Öncekök (ilk ziyaret)', f.out) +
-          (mode === 'dfs' ? lst('Sonrakök sırası', f.fin, 'fin') : '') +
-          `<div class="g-l adj"><span>Komşuluk listesi</span>${G.nodes.map((n) => `<code>${esc(n)}: ${nb(n).map(esc).join(', ') || '—'}</code>`).join('')}</div></div></div>`;
+          lst(f.code === 'dfs' ? 'Yığın (alt → tepe)' : 'Kuyruk (ön → arka)', f.inQ, 'q') +
+          lst(outputTitle[f.code], f.out) +
+          (f.code === 'dfs' ? lst('Sonrakök sırası', f.fin, 'fin') : '') +
+          `<div class="g-l adj"><span>Komşuluk listesi</span>${G.nodes.map((n) => `<code>${esc(n)}: ${nb(n).map(esc).join(', ') || '—'}</code>`).join('')}</div></div></div>` +
+          details;
       },
     });
+    function edgeKey(a, b) {
+      return JSON.stringify([a, b]);
+    }
     function parseG(s) {
       const nodes = new Set();
       const edges = [];
@@ -2688,29 +2872,49 @@
           } else nodes.add(V.up(tok));
         });
       const arr = [...nodes].map(V.item).sort(C).map((x) => x.t);
-      return { nodes: arr, edges };
+      const adj = new Map([...nodes].map((n) => [n, new Set()]));
+      for (const [a, b, dir] of edges) {
+        adj.get(a).add(b);
+        if (!dir) adj.get(b).add(a);
+      }
+      return { nodes: arr, edges, adj };
     }
-    function nb(u) {
-      const out = [];
-      G.edges.forEach(([a, b, dir]) => {
-        if (a === u) out.push(b);
-        else if (!dir && b === u) out.push(a);
-      });
-      const s = [...new Set(out)].map(V.item).sort(C).map((x) => x.t);
+    function sorted(nodes) {
+      if (order === 'girdi') return [...nodes];
+      const s = [...nodes].map(V.item).sort(C).map((x) => x.t);
       return order === 'onde' ? s : s.reverse();
     }
+    function nb(u) {
+      return sorted(G.adj.get(u));
+    }
     function run(auto) {
-      frames = [];
+      const frames = [];
       const vis = [],
         out = [],
         fin = [],
+        inQ = [],
         tree = [];
-      let inQ = [],
-        e = 0;
-      const snap = (msg, line, cur, look) =>
-        frames.push({ msg, line, code: mode, cur, look, vis: vis.slice(), out: out.slice(), fin: fin.slice(), tree: tree.slice(), inQ: inQ.slice(), st: { v: vis.length, e } });
-      const pr = order === 'onde' ? 'alfabetik olarak önde olan önce' : 'alfabetik olarak sonda olan önce';
+      const dist = new Map();
+      const prev = new Map();
+      const degree = new Map();
+      let e = 0;
+      const snap = (msg, line, cur, look, complete = false) => {
+        const frame = {
+          msg, line, code: mode, cur, look, complete,
+          vis: vis.slice(), out: out.slice(), fin: fin.slice(), tree: tree.slice(), inQ: inQ.slice(),
+          st: mode === 'topo' ? { o: out.length, e } : { v: vis.length, e },
+        };
+        if (mode === 'bfs') {
+          frame.dist = new Map(dist);
+          frame.prev = new Map(prev);
+        }
+        if (mode === 'topo') frame.degree = new Map(degree);
+        frames.push(frame);
+      };
+      const priorities = { onde: 'alfabetik olarak önde olan önce', sonda: 'alfabetik olarak sonda olan önce', girdi: 'verilen sırayla' };
+      const pr = priorities[order];
       if (mode === 'bfs') {
+        dist.set(start, 0);
         vis.push(start);
         inQ.push(start);
         snap(`BFS, ${tag({ t: start })}'${V.eks(start, 'den')} başlar (${pr}). ${esc(start)} ziyaret edildi, kuyruğa eklendi.`, [2, 3], null);
@@ -2720,29 +2924,31 @@
           snap(`u = dequeue() = ${tag({ t: u })} → yaz. Komşuları: ${nb(u).map(esc).join(', ') || 'yok'}.`, 5, u);
           for (const v of nb(u)) {
             e++;
-            if (!vis.includes(v)) {
+            if (!dist.has(v)) {
               vis.push(v);
               inQ.push(v);
-              tree.push(u + '|' + v);
-              snap(`${esc(v)} ziyaret edilmemiş → işaretle, kuyruğa ekle.`, [7, 8, 9], u, u + '|' + v);
-            } else snap(`${esc(v)} zaten ziyaret edilmiş → atla.`, 7, u, u + '|' + v);
+              dist.set(v, dist.get(u) + 1);
+              prev.set(v, u);
+              tree.push(edgeKey(u, v));
+              snap(`${esc(v)} keşfedildi → uzaklık ${dist.get(v)}, önceki ${esc(u)}. Kuyruğa ekle.`, [7, 8, 9], u, edgeKey(u, v));
+            } else snap(`${esc(v)} zaten ziyaret edilmiş → atla.`, 7, u, edgeKey(u, v));
           }
         }
         const kalan = G.nodes.filter((x) => !vis.includes(x));
-        snap(`Kuyruk boş → bitti. <b>BFS sırası: ${out.map(esc).join(', ')}</b>${kalan.length ? `. ${kalan.map(esc).join(', ')}: ${esc(start)}'${V.eks(start, 'den')} yol yok.` : ''}`, 4, null);
-      } else {
+        snap(`Kuyruk boş → bitti. <b>BFS sırası: ${out.map(esc).join(', ')}</b>${kalan.length ? `. ${kalan.map(esc).join(', ')}: ${esc(start)}'${V.eks(start, 'den')} yol yok.` : ''}`, 4, null, null, true);
+      } else if (mode === 'dfs') {
         const dfs = (u, par) => {
           vis.push(u);
           out.push(u);
           inQ.push(u);
-          if (par) tree.push(par + '|' + u);
-          snap(`DFS(${esc(u)}): ziyaret edildi, öncekök listesine yazıldı. Yığın: [${inQ.map(esc).join(', ')}]`, [2, 3], u, par ? par + '|' + u : null);
+          if (par) tree.push(edgeKey(par, u));
+          snap(`DFS(${esc(u)}): ziyaret edildi, öncekök listesine yazıldı. Yığın: [${inQ.map(esc).join(', ')}]`, [2, 3], u, par ? edgeKey(par, u) : null);
           for (const v of nb(u)) {
             e++;
             if (!vis.includes(v)) {
-              snap(`${esc(u)}'${V.eks(u, 'in')} komşusu ${esc(v)} ziyaret edilmemiş → DFS(${esc(v)}).`, [5, 6], u, u + '|' + v);
+              snap(`${esc(u)}'${V.eks(u, 'in')} komşusu ${esc(v)} ziyaret edilmemiş → DFS(${esc(v)}).`, [5, 6], u, edgeKey(u, v));
               dfs(v, u);
-            } else snap(`${esc(u)}'${V.eks(u, 'in')} komşusu ${esc(v)} zaten ziyaret edilmiş → atla.`, 5, u, u + '|' + v);
+            } else snap(`${esc(u)}'${V.eks(u, 'in')} komşusu ${esc(v)} zaten ziyaret edilmiş → atla.`, 5, u, edgeKey(u, v));
           }
           inQ.pop();
           fin.push(u);
@@ -2752,22 +2958,54 @@
         dfs(start, null);
         const kalan = G.nodes.filter((x) => !vis.includes(x));
         snap(`Bitti. Öncekök: ${out.map(esc).join(', ')} · <b>Sonrakök: ${fin.map(esc).join(', ')}</b>${kalan.length ? `. ${kalan.map(esc).join(', ')}: yol yok.` : ''}`, [], null);
+      } else {
+        for (const u of G.nodes) degree.set(u, 0);
+        for (const neighbors of G.adj.values()) {
+          for (const v of neighbors) degree.set(v, degree.get(v) + 1);
+        }
+        inQ.push(...sorted(G.adj.keys()).filter((u) => degree.get(u) === 0));
+        snap(`Gelen dereceler hesaplandı. Sıfır gelen dereceli düğümler (${pr}) başlangıç kuyruğunda.`, [2, 3]);
+        while (inQ.length) {
+          const u = inQ.shift();
+          out.push(u);
+          vis.push(u);
+          degree.delete(u);
+          snap(`${esc(u)} kuyruktan çıktı ve sıraya yazıldı.`, 5, u);
+          for (const v of nb(u)) {
+            e++;
+            const next = degree.get(v) - 1;
+            degree.set(v, next);
+            if (next === 0) inQ.push(v);
+            const change = `${esc(u)} → ${esc(v)} kaldırıldı. ${esc(v)} için kalan derece ${next + 1} → ${next}.`;
+            snap(change + (next === 0 ? ` ${esc(v)} kuyruğa eklendi.` : ''), next === 0 ? [7, 8] : 7, u, edgeKey(u, v));
+          }
+        }
+        if (out.length === G.nodes.length) {
+          snap(`Kuyruk boş. <b>Tam topolojik sıra: ${out.map(esc).join(', ')}</b>.`, 9);
+        } else {
+          const partial = out.map(esc).join(', ') || 'boş';
+          snap(`Kuyruk boş. Graf döngü içeriyor. <b>Kısmi çıktı: ${partial}</b>. Yazılamayanlar: ${[...degree.keys()].map(esc).join(', ')}.`, 9);
+        }
       }
       P.load(frames, auto);
     }
-    V.opsRow(P, 'Kenarlar', 'A-C, A-D, C>E (> yönlü)', 'A-B yönsüz, A>B yönlü; tek harf yalnız düğüm', [
+    const onlyDirected = (g) => g.edges.every(([, , dir]) => dir);
+    V.opsRow(P, 'Kenarlar', 'A-C, A-D, C>E (> yönlü)', 'A-B yönsüz, A>B yönlü; tek etiket yalıtık düğüm', [
       [
         'Uygula',
         (v) => {
           const g = parseG(v);
           if (g.nodes.length < 2 || g.nodes.length > 10) return P.say('2 ile 10 arası düğüm girin.');
           G = g;
+          if (mode === 'topo' && !onlyDirected(G)) mode = 'bfs';
           start = G.nodes[0];
+          target = G.nodes.at(-1);
           stIn.value = start;
+          targetIn.value = target;
           run(true);
         },
       ],
-    ], init);
+    ], edgeText);
     const stIn = V.opsRow(P, 'Başlangıç', 'A', '', [
       [
         'BFS',
@@ -2788,13 +3026,386 @@
           run(true);
         },
       ],
-    ]);
-    stIn.value = start;
-    V.btnRow(P, 'Öncelik', [
-      ['Alfabetik önde önce', (b) => ((order = 'onde'), tog(b), run(true)), 'on'],
-      ['Alfabetik sonda önce', (b) => ((order = 'sonda'), tog(b), run(true))],
+    ], start);
+    const targetIn = V.opsRow(P, 'BFS hedefi', 'Hedef düğüm', '', [
+      ['Yolu göster', (v, inp) => {
+        const node = V.up(v);
+        if (!G.nodes.includes(node)) return P.say('Grafın içinde bir hedef düğüm seçin.');
+        target = node;
+        inp.value = target;
+        if (mode !== 'bfs') {
+          mode = 'bfs';
+          start = G.nodes.includes(V.up(stIn.value)) ? V.up(stIn.value) : G.nodes[0];
+          stIn.value = start;
+          run(true);
+        } else {
+          P.go(P.i, 0);
+        }
+      }],
+    ], target);
+    V.btnRow(P, 'Yönlü graf', [
+      ['Topolojik sırala', () => {
+        if (!onlyDirected(G)) return P.say('Topolojik sıralama için bütün kenarları A>B biçiminde yönlü girin.');
+        mode = 'topo';
+        run(true);
+      }],
     ]);
     const tog = (b) => b.parentNode.querySelectorAll('.viz-btn').forEach((x) => x.classList.toggle('on', x === b));
+    V.btnRow(P, 'Öncelik', [
+      ['Alfabetik önde önce', (b) => ((order = 'onde'), tog(b), run(true)), order === 'onde' ? 'on' : ''],
+      ['Alfabetik sonda önce', (b) => ((order = 'sonda'), tog(b), run(true))],
+      ['Verilen sıra', (b) => ((order = 'girdi'), tog(b), run(true)), order === 'girdi' ? 'on' : ''],
+    ]);
     run(false);
+  };
+})();
+
+/* BZ205: Dijkstra, açık adresleme ve Huffman. */
+(function () {
+  'use strict';
+  const V = window.BZV;
+  const { esc, el } = V;
+  const distance = (value) => (Number.isFinite(value) ? value : '∞');
+  let graphId = 0;
+
+  function dijkstraFrames(nodes, edges, source, rule) {
+    const d = Object.fromEntries(nodes.map((node) => [node, Infinity]));
+    const pred = Object.fromEntries(nodes.map((node) => [node, null]));
+    const known = new Set([source]);
+    const outgoing = new Map(nodes.map((node) => [node, []]));
+    edges.forEach((edge) => outgoing.get(edge.from).push(edge));
+    const frames = [];
+    function record(line, msg, current = null, active = null, unreachable = []) {
+      frames.push({
+        line, msg, code: rule, current, active, unreachable, d: { ...d }, pred: { ...pred },
+        known: [...known], st: { known: known.size + unreachable.length },
+      });
+    }
+
+    d[source] = 0;
+    record(1, `Kaynak <b>${esc(source)}</b> için (0,p). Diğer düğümler (∞,t).`, source);
+    let current = source;
+    while (current !== null) {
+      record(3, `<b>${esc(current)}</b> kalıcı etiketli. Mesafesi ${d[current]}.`, current);
+      const neighbors = new Set();
+      for (const edge of outgoing.get(current)) {
+        const { from, to, weight } = edge;
+        const step = `<b>${esc(from)} → ${esc(to)}</b>`;
+        if (known.has(to)) {
+          record(5, `${step}: hedef zaten kesinleşti.`, current, edge);
+          continue;
+        }
+        neighbors.add(to);
+        const candidate = d[current] + weight;
+        const comparison = `${d[current]} + ${weight} = ${candidate}`;
+        if (candidate < d[to]) {
+          const before = distance(d[to]);
+          d[to] = candidate;
+          pred[to] = current;
+          record(6, `${step}: ${comparison}, ${before} değerinden küçük. Mesafe ve önceki düğüm güncellendi.`, current, edge);
+        } else {
+          record(5, `${step}: ${comparison}, ${d[to]} değerini iyileştirmedi.`, current, edge);
+        }
+      }
+      const candidates = nodes.filter((node) =>
+        !known.has(node) && d[node] < Infinity && (rule === 'standard' || neighbors.has(node)));
+      // nodes is ascending. On equal distances the later label wins.
+      const next = candidates.reduce((best, node) => best === null || d[node] <= d[best] ? node : best, null);
+      const neighborList = nodes.filter((node) => neighbors.has(node)).map(esc).join(', ');
+      const selection = rule === 'standard' ? 'Seçim bütün sonlu geçicilerden.' : 'Seçim yalnız J içinden.';
+      const choice = next === null ? 'Bu kuralla seçilebilecek düğüm yok.' : `Sıradaki düğüm <b>${esc(next)}</b> (${d[next]}).`;
+      record(7, `J = {${neighborList}}. ${selection} ${choice}`, current);
+      if (next !== null) known.add(next);
+      current = next;
+    }
+    const remaining = nodes.filter((node) => !known.has(node));
+    const pending = remaining.filter((node) => Number.isFinite(d[node]));
+    if (pending.length) {
+      record(8, `J boşaldı. Sonlu mesafesi olan geçiciler kaldı: ${pending.map(esc).join(', ')}. Yürütme tamamlanamadı.`);
+    } else {
+      const result = remaining.length
+        ? `Ulaşılamayan düğümler (∞,p) olarak işaretlendi: ${remaining.map(esc).join(', ')}.`
+        : 'Bütün düğümler kalıcı etiketli.';
+      record(8, `${result} Önceki düğümleri geriye izleyerek yolu bul.`, null, null, remaining);
+    }
+    return frames;
+  }
+
+  V.reg.dijkstra = (host, input) => {
+    const [source, edgeList = ''] = input.split(';').map((part) => part.trim());
+    const edges = edgeList.split(',').filter(Boolean).map((entry) => {
+      const [from, to, weight] = entry.split(/[>:]/).map((part) => part.trim());
+      if (!from || !to || !weight || !Number.isFinite(Number(weight)) || Number(weight) < 0) {
+        throw new Error('Dijkstra kenarı, a>b:ağırlık biçiminde ve ağırlığı negatif olmayan bir değer olmalıdır.');
+      }
+      return { from, to, weight: Number(weight) };
+    });
+    const labels = [...new Set([source, ...edges.flatMap(({ from, to }) => [from, to])])];
+    const ranks = new Map(labels.map((label) => [label, V.item(label)]));
+    const nodes = labels.sort((a, b) => V.cmp(ranks.get(a), ranks.get(b)));
+    const positions = new Map(nodes.map((node, i) => {
+      const angle = (2 * Math.PI * i) / nodes.length;
+      return [node, [165 - 124 * Math.cos(angle), 115 - 85 * Math.sin(angle)]];
+    }));
+    const marker = `bz-dijkstra-arrow-${++graphId}`;
+    const rules = { standard: 'Standart · tüm geçiciler', neighbors: 'Slayt · yalnız J' };
+    const code = Object.fromEntries(Object.keys(rules).map((rule) => [rule, [
+      's = şu anki, (0,p); diğerleri (∞,t)',
+      'while (şu anki düğüm var)',
+      '  şu anki düğümü kalıcı yap',
+      '  for (şu anki düğümün çıkışları)',
+      '    if (hedef geçici ve aday mesafe daha küçük)',
+      '      mesafeyi ve önceki düğümü güncelle',
+      rule === 'standard'
+        ? '  tüm sonlu geçicilerden en küçüğünü seç'
+        : '  yalnız J içinden en küçüğünü seç',
+      'ulaşılamayanları (∞,p) yap veya seçimin takıldığını bildir',
+    ]]));
+
+    const player = new V.Player(host, {
+      stageClass: 'final-dijkstra',
+      stats: [['known', 'Kalıcı düğüm']],
+      legend: [['cmp', 'İşlenen'], ['fin', 'Kalıcı'], ['new', 'Bakılan kenar']],
+      code,
+      codeTitles: rules,
+      render(frame, _duration, p) {
+        const permanent = (node) => frame.known.includes(node) || frame.unreachable.includes(node);
+        const arrows = edges.map((edge) => {
+          const [x, y] = positions.get(edge.from);
+          const [tx, ty] = positions.get(edge.to);
+          const length = Math.hypot(tx - x, ty - y);
+          const style = frame.active === edge ? 'look' : frame.pred[edge.to] === edge.from ? 'tree' : '';
+          if (!length) {
+            return `<path class="ge ${style}" d="M${x - 10},${y - 13} C${x - 25},${y - 47} ${x + 25},${y - 47} ${x + 10},${y - 13}" marker-end="url(#${marker})"/>` +
+              `<text class="final-weight" x="${x}" y="${y - 41}">${edge.weight}</text>`;
+          }
+          const ux = (tx - x) / length, uy = (ty - y) / length;
+          return `<line class="ge ${style}" x1="${x + 17 * ux}" y1="${y + 17 * uy}" ` +
+            `x2="${tx - 18 * ux}" y2="${ty - 18 * uy}" marker-end="url(#${marker})"/>` +
+            `<text class="final-weight" x="${(x + tx) / 2 - 9 * uy}" y="${(y + ty) / 2 + 9 * ux}">${edge.weight}</text>`;
+        }).join('');
+        const circles = nodes.map((node) => {
+          const [x, y] = positions.get(node);
+          const style = node === frame.current ? 'cmp' : permanent(node) ? 'fin' : '';
+          return `<g class="gn ${style}"><circle cx="${x}" cy="${y}" r="16"/><text x="${x}" y="${y + 5}">${esc(node)}</text></g>`;
+        }).join('');
+        const rows = nodes.map((node) =>
+          `<tr><th scope="row">${esc(node)}</th><td>${permanent(node) ? 'p' : 't'}</td>` +
+          `<td>${distance(frame.d[node])}</td><td>${esc(frame.pred[node] ?? '—')}</td></tr>`).join('');
+        p.stage.innerHTML = `<svg class="g-svg" viewBox="0 0 330 230" role="img" aria-label="Yönlü ağırlıklı graf">` +
+          `<defs><marker id="${marker}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">` +
+          '<path class="ga" d="M0,0 L10,5 L0,10 z"/></marker></defs>' + arrows + circles + '</svg>' +
+          '<table class="final-table" aria-label="Dijkstra durum tablosu"><thead><tr>' +
+          '<th scope="col">Düğüm</th><th scope="col">Bilinen</th><th scope="col">Mesafe</th><th scope="col">Önceki</th>' +
+          `</tr></thead><tbody>${rows}</tbody></table>`;
+      },
+    });
+    const field = el('label', 'viz-row final-method');
+    const select = el('select', 'viz-in');
+    for (const [rule, title] of Object.entries(rules)) {
+      const option = el('option', '', title);
+      option.value = rule;
+      select.append(option);
+    }
+    const show = () => player.load(dijkstraFrames(nodes, edges, source, select.value), false);
+    select.value = 'standard';
+    select.onchange = show;
+    field.append(el('span', 'viz-lbl', 'Seçim kuralı'), select);
+    player.ops.append(field);
+    show();
+  };
+
+  const mod = (n, m) => ((n % m) + m) % m;
+  const hashMethods = {
+    linear: { label: 'Doğrusal', offset: (i) => i, formula: 'i' },
+    quadratic: { label: 'Karesel', offset: (i) => i * i, formula: 'i²' },
+    double: { label: 'Çift', offset: (i, step) => i * step, formula: 'i × h₂(k)' },
+  };
+
+  function hashFrames(size, r, keys, method) {
+    const table = Array(size).fill(null);
+    const frames = [];
+    let probes = 0, placed = 0;
+    function record(line, msg, active = -1, inserted = false) {
+      frames.push({ line, msg, active, inserted, table: [...table], st: { probes, placed } });
+    }
+
+    record(1, `${method.label} araştırma. Tablo boyutu ${size}.`);
+    for (const key of keys) {
+      const home = mod(key, size);
+      const stride = r - mod(key, r);
+      let found = false;
+      for (let i = 0; i < size; i++) {
+        const offset = method.offset(i, stride);
+        const index = mod(home + offset, size);
+        probes++;
+        record(4, `<b>${key}</b>: i = ${i}, (${home} + ${offset}) mod ${size} = ${index}.`, index);
+        if (table[index] === key) {
+          record(5, `<b>${key}</b> zaten ${index}. hücrede.`, index);
+          found = true;
+          break;
+        }
+        if (table[index] === null) {
+          table[index] = key;
+          placed++;
+          record(6, `<b>${key}</b>, ${index}. hücreye yerleşti.`, index, true);
+          found = true;
+          break;
+        }
+        record(5, `${index}. hücrede ${table[index]} var. Sonraki denemeye geç.`, index);
+      }
+      if (!found) record(7, `<b>${key}</b> için araştırma sırasında boş hücre bulunamadı.`);
+    }
+    record(8, `Yerleşim tamamlandı. Yük faktörü <b>${placed}/${size}</b>.`);
+    return frames;
+  }
+
+  V.reg.hash = (host, input) => {
+    const [sizeText, rText, values = ''] = input.split(';');
+    const size = Number(sizeText), r = Number(rText);
+    const keys = values.trim() ? values.split(',').map((key) => key.trim() ? Number(key) : NaN) : [];
+    if (!Number.isInteger(size) || size < 2 || !Number.isInteger(r) || r < 2 || r >= size || !keys.every(Number.isSafeInteger)) {
+      throw new Error('Hash örneğinde tablo boyutu, R ve anahtarlar tamsayı olmalıdır; 2 ≤ R < m.');
+    }
+    const code = Object.fromEntries(Object.entries(hashMethods).map(([name, method]) => [name, [
+      'T = boş tablo',
+      'for (her anahtar k)',
+      '  for (i = 0; i < m; i++)',
+      `    j = (k mod m + ${method.formula}) mod m`,
+      '    if (T[j] == k) break; if (T[j] dolu) continue',
+      '    if (T[j] boş) T[j] = k; break',
+      '  yer bulunamazsa başarısız eklemeyi bildir',
+      'return T',
+    ]]));
+    const player = new V.Player(host, {
+      stageClass: 'final-hash',
+      stats: [['placed', 'Yerleşen'], ['probes', 'Deneme']],
+      legend: [['cmp', 'Denenen hücre'], ['fin', 'Yeni yerleşen anahtar']],
+      code,
+      codeTitles: { double: `h₂(k) = ${r} − (k mod ${r})` },
+      render(frame, _duration, p) {
+        p.stage.innerHTML = '<ol class="final-slots" aria-label="Hash tablosu">' + frame.table.map((key, index) => {
+          const style = frame.active === index ? (frame.inserted ? 'placed' : 'probe') : '';
+          return `<li class="${style}" aria-label="${index}. hücre: ${key ?? 'boş'}"><span>${index}</span><b>${key ?? '—'}</b></li>`;
+        }).join('') + '</ol>';
+      },
+    });
+    const field = el('label', 'viz-row final-method');
+    const select = el('select', 'viz-in');
+    for (const [name, method] of Object.entries(hashMethods)) {
+      const option = el('option', '', method.label);
+      option.value = name;
+      select.append(option);
+    }
+    function show(method) {
+      player.load(hashFrames(size, r, keys, hashMethods[method]).map((frame) => ({ ...frame, code: method })), false);
+    }
+    select.onchange = () => show(select.value);
+    field.append(el('span', 'viz-lbl', 'Araştırma yöntemi'), select);
+    player.ops.append(field);
+    show('linear');
+  };
+
+  const symbol = (ch) => ch === ' ' ? 'boşluk' : ch === '\n' ? 'yeni satır' : ch;
+  const symbolOrder = (a, b) => a.codePointAt(0) - b.codePointAt(0);
+
+  function huffmanFrames(text) {
+    const chars = [...text];
+    const freq = new Map();
+    chars.forEach((ch) => freq.set(ch, (freq.get(ch) || 0) + 1));
+    let order = 0;
+    const queue = [...freq.keys()].sort(symbolOrder).map((ch) => ({ ch, label: symbol(ch), weight: freq.get(ch), order: order++ }));
+    const sort = () => queue.sort((a, b) => a.weight - b.weight || a.order - b.order);
+    const frames = [];
+    const width = Math.max(1, Math.ceil(Math.log2(freq.size)));
+    const fixed = chars.length * width;
+    const describe = (node) => `${esc(node.label)} (${node.weight})`;
+    function record(line, msg, tree = null, codes = null, merged = []) {
+      const bits = codes && codes.reduce((sum, { weight, code }) => sum + weight * code.length, 0);
+      frames.push({ line, msg, tree, codes, merged, queue: [...queue], st: { trees: queue.length, bits, fixed } });
+    }
+    sort();
+    record(1, text ? `Metin: <b>${esc(text)}</b>. Kuyruk frekanslara göre sıralandı.` : 'Boş metin.', null);
+    for (let step = 1; queue.length > 1; step++) {
+      const [left, right] = queue;
+      record(3, `En küçük iki ağaç: <b>${describe(left)}</b> ve <b>${describe(right)}</b>.`, null, null, [left, right]);
+      queue.splice(0, 2);
+      const node = { label: `T${step}`, weight: left.weight + right.weight, order: order++, left, right };
+      queue.push(node);
+      sort();
+      record(4, `${describe(left)} + ${describe(right)} → <b>${describe(node)}</b>.`, node, null, [node]);
+    }
+    const root = queue[0];
+    if (!root) return frames;
+    const codes = [];
+    function read(node, path) {
+      if (!node.left) {
+        codes.push({ ch: node.ch, weight: node.weight, code: path || '0' });
+        return;
+      }
+      read(node.left, path + '0');
+      read(node.right, path + '1');
+    }
+    read(root, '');
+    codes.sort((a, b) => symbolOrder(a.ch, b.ch));
+    record(5, 'Kökten yapraklara oku. Sol dal 0, sağ dal 1.', root, codes);
+    return frames;
+  }
+
+  function huffmanTree(root) {
+    const edges = [], circles = [];
+    let nextLeaf = 0, depth = 0;
+    function draw(node, level) {
+      const y = 22 + 53 * level;
+      depth = Math.max(depth, level);
+      let x;
+      if (node.left) {
+        const left = draw(node.left, level + 1);
+        const right = draw(node.right, level + 1);
+        x = (left.x + right.x) / 2;
+        [left, right].forEach((child, bit) => {
+          edges.push(`<line x1="${x}" y1="${y}" x2="${child.x}" y2="${child.y}"/>` +
+            `<text class="final-weight" x="${(x + child.x) / 2}" y="${(y + child.y) / 2 + 4}">${bit}</text>`);
+        });
+      } else {
+        x = 34 + nextLeaf++ * 58;
+      }
+      circles.push(`<g><circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y + 4}">${node.weight}</text>` +
+        (node.left ? '' : `<text class="final-symbol" x="${x}" y="${y + 31}">${esc(node.label)}</text>`) + '</g>');
+      return { x, y };
+    }
+    draw(root, 0);
+    const width = 68 + (nextLeaf - 1) * 58;
+    return `<svg class="final-huff-tree" width="${width}" height="${61 + depth * 53}" role="img" ` +
+      `aria-label="${esc(root.label)} ağacı, toplam ağırlık ${root.weight}">${edges.join('')}${circles.join('')}</svg>`;
+  }
+
+  V.reg.huffman = (host, input) => {
+    const player = new V.Player(host, {
+      stageClass: 'final-huff',
+      stats: [['trees', 'Kuyruktaki ağaç'], ['bits', 'Huffman bit'], ['fixed', 'Sabit bit']],
+      legend: [['cmp', 'İşleme alınan kuyruk girdisi']],
+      code: { main: [
+        'Yaprakları frekansla önceliklendir',
+        'while (kuyrukta birden fazla ağaç var)',
+        '  en hafif iki ağacı çıkar',
+        '  ağırlıkları topla, yeni ağacı kuyruğa koy',
+        'Kökten yapraklara kodları oku',
+      ] },
+      render(frame, _duration, p) {
+        const queue = frame.queue.map((node) => {
+          const cls = frame.merged.includes(node) ? ' active' : '';
+          return `<li class="${cls}">${esc(node.label)} <b>${node.weight}</b></li>`;
+        }).join('');
+        const tree = frame.tree ? `<div class="final-tree-scroll" tabindex="0" role="region" aria-label="Huffman ağacı">${huffmanTree(frame.tree)}</div>` : '';
+        const rows = frame.codes && frame.codes.map(({ ch, weight, code }) =>
+          `<tr><th scope="row">${esc(symbol(ch))}</th><td>${weight}</td><td><code>${code}</code></td><td>${weight * code.length}</td></tr>`).join('');
+        const table = rows ? '<table class="final-table" aria-label="Huffman kodları"><thead><tr>' +
+          '<th scope="col">Simge</th><th scope="col">Frekans</th><th scope="col">Kod</th><th scope="col">Bit</th>' +
+          `</tr></thead><tbody>${rows}</tbody></table>` : '';
+        p.stage.innerHTML = `<div class="final-queue-label">Öncelik kuyruğu</div><ol class="final-queue">${queue}</ol>${tree}${table}`;
+      },
+    });
+    player.load(huffmanFrames(input), false);
   };
 })();

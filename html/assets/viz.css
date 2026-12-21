@@ -213,6 +213,7 @@ svg.tv .bc.new { fill: var(--v-new); } svg.tv .bc.del { fill: var(--v-del); } sv
 .pf-s { display: flex; gap: 5px; min-height: 46px; align-items: center; }
 .pf-s .cell.array { min-width: 48px; padding: 0 6px; }
 .pf-s em { color: var(--text-3); font-size: 13px; }
+.pf-t.pz-w { font-weight: 400; color: var(--text-3); border-style: dashed; }
 
 /* ---- graf */
 .g-wrap { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 18px; align-items: center; }
@@ -246,4 +247,63 @@ svg.tv .bc.new { fill: var(--v-new); } svg.tv .bc.del { fill: var(--v-del); } sv
   .g-wrap { grid-template-columns: 1fr; }
   .st-stage { grid-template-columns: 1fr; }
   .viz-lbl { min-width: 0; }
+}
+
+/* final.js */
+.final-dijkstra.viz-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+}
+.final-dijkstra .g-svg { width: 100%; height: auto; }
+.final-table { width: 100%; font-size: .83rem; font-variant-numeric: tabular-nums; }
+.final-table :is(th, td) { padding: .3rem .4rem; text-align: center; }
+.final-weight {
+  fill: var(--text);
+  stroke: var(--bg-2);
+  stroke-width: 3px;
+  paint-order: stroke;
+  text-anchor: middle;
+  font: 600 13px var(--f-mono);
+}
+.final-hash.viz-stage, .final-huff.viz-stage { min-height: 0; padding: 14px; }
+.final-slots, .final-queue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.final-slots li, .final-queue li {
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 5px 8px;
+}
+.final-slots li { min-width: 2.5rem; text-align: center; font-family: var(--f-mono); }
+.final-slots span { display: block; font-size: .72rem; color: var(--text-3); }
+.final-slots .probe, .final-queue .active {
+  border-color: var(--v-cmp);
+  background: color-mix(in srgb, var(--v-cmp) 22%, var(--surface-2));
+}
+.final-slots .placed {
+  border-color: var(--v-done);
+  background: color-mix(in srgb, var(--v-done) 22%, var(--surface-2));
+}
+.final-method select { flex: 0 1 auto; cursor: pointer; }
+.final-queue-label { color: var(--text-2); font-size: .8rem; margin-bottom: 6px; }
+.final-queue li { font-size: .82rem; }
+.final-tree-scroll { overflow-x: auto; margin-top: 12px; }
+.final-huff-tree { display: block; max-width: none; margin-inline: auto; }
+.final-huff-tree line { stroke: var(--text-3); stroke-width: 1.5px; }
+.final-huff-tree circle { fill: var(--surface-2); stroke: var(--v-done); stroke-width: 1.5px; }
+.final-huff-tree g text { fill: var(--text); text-anchor: middle; font: 600 13px var(--f-mono); }
+.final-huff-tree g .final-symbol { font: 12px var(--f-sans, sans-serif); }
+@media (max-width: 600px) {
+  .final-dijkstra.viz-stage { grid-template-columns: 1fr; }
+  .final-dijkstra .g-svg { max-width: 330px; margin-inline: auto; }
 }
