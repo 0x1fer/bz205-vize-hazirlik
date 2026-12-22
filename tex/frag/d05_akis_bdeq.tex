@@ -1,0 +1,11 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Dequeue(x)};
+\node[karar,below=of b] (k) {IsEmpty() ?};
+\node[ekran,right=10mm of k] (h) {``kuyruk boş''};
+\node[dur,below=8mm of h] (d) {return false};
+\node[islem,below=9mm of k,text width=38mm] (a) {x = front$\to$data\\ nextNode = front$\to$next};
+\node[islem,below=of a,text width=38mm] (y) {delete front\\ front = nextNode\\ counter-{}-};
+\node[dur,below=of y] (e) {return true};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[above]{Evet}(h); \draw[ok] (h)--(d); \draw[ok] (k)--node[right]{Hayır}(a);
+\draw[ok] (a)--(y); \draw[ok] (y)--(e);
+\end{tikzpicture}

@@ -1,0 +1,276 @@
+\section{Huffman Kodlama}
+
+\subsection{Dersin haritası}
+Bu konu ders videosunda yer almıyor. Sıra, \textit{16-Huffman-Kodlama} slaytlarına dayanır.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule
+Slayt & Konu\\\midrule
+1--5 & Veri sıkıştırma, ASCII, sabit ve değişken uzunluklu kod\\
+6--8 & İkili trie, önek koşulu, kod çözme ve ağırlıklı maliyet\\
+9--11 & Frekans tablosu, öncelik kuyruğu ve tek düğümlü ağaçlar\\
+12--17 & En hafif iki ağacı tekrar tekrar birleştirme\\
+18--19 & Kod tablosu, çıktı ve Türkçe cümleyle ikinci örnek\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Sabit uzunluktan değişken uzunluğa}
+Huffman kodlama \vurg{kayıpsız sıkıştırma} ve veri kodlama için kullanılır. Sabit uzunlukla $k$ farklı simgeyi ayırmak için simge başına $\lceil\log_2 k\rceil$ bit gerekir ($k\ge 2$). Slayt, yaklaşık 100 yazılabilir işaret için 7 bit gerektiğini hatırlatır. 7 bit 128 değer taşır; 8. bit bazı iletim düzenlerinde eşlik (parity) biti olarak kullanılabilir. Değişken uzunlukta sık görülen simgelere kısa kod vererek toplam bit sayısını azaltabiliriz.
+
+Kodlar bir ikili \textbf{trie} ile gösterilir. Sol kenar 0, sağ kenar 1'dir. Simgeler yapraktadır, kod kökten yaprağa okunan bitlerdir. Yaprak derinliği $d_c$ ve simgenin frekansı $f_c$ ise veri maliyeti $\sum_c f_c d_c$ bittir. Hiçbir kod başka bir kodun öneki olamaz. Slayt 7'deki gerekçe şudur. İç düğüme simge koyarsak onun kodu alttaki bir simgenin kodunun öneki olur. Çözücü o düğümde simgeyi yazıp köke mi döneceğine, yoksa aynı kodu okumayı mı sürdüreceğine karar veremez. Simgeye yalnız yaprakta ulaşmak bu kararı kesinleştirir.
+\begin{bilgi}
+Slayttaki 7 simgenin 58 tekrarını üç bitle kodlamak $58\cdot3=174$ bit tutar. Sabit ağacın tek çocuklu dalında yeni satırın kodu \texttt{110}'dur. Onu bir seviye yukarı alıp \texttt{11} yapınca bir bit kazanılır, maliyet 173 olur. En küçük maliyetli ağaç, $k\ge2$ için her iç düğümün iki çocuğu olduğu bir tam ikili ağaç olarak seçilebilir. Tek çocuklu bir iç düğümü kaldırmak o dalın kodlarını kısaltır.
+\end{bilgi}
+\begin{center}
+\sigdir{\begin{forest}
+ag
+[$\ast$
+  [$\ast$ [$\ast$ [a] [e]] [$\ast$ [i] [s]]]
+  [$\ast$ [$\ast$ [t] [sp]] [$\ast$ [nl] [,phantom]]]
+]
+\end{forest}}\\
+\small Sabit uzunluklu trie. \texttt{sp} boşluk, \texttt{nl} yeni satır. Tüm ağaçlarda sol 0, sağ 1.
+\end{center}
+
+\subsection{Huffman algoritması}
+David A. Huffman bu kodlama yöntemini 1952'de yayımladı (slayt 8).
+\begin{enumerate}
+\item Metni tara. Her farklı simgenin frekansını bul ve bu ağırlıkla tek düğümlü ağaç oluştur.
+\item Ağaçları bir min-öncelik kuyruğuna koy. En küçük ağırlıklı iki ağacı çıkar. İkisini yeni düğümün çocukları yap; yeni ağırlık çocukların toplamı olsun.
+\item Yeni ağacı kuyruğa koy ve tek kök oluşana kadar tekrarla. Kökün ağırlığı toplam simge sayısıdır.
+\item Kökten yapraklara gezip kod tablosunu çıkar. Metni yeniden sırayla oku, her simgenin kodunu bit çıktısına ekle.
+\end{enumerate}
+Bu açgözlü seçimde en düşük iki frekans, bir optimal ağacın en derin kardeş yapraklarına yerleştirilebilir. Onları tek simgeye indirgediğimizde yeni ağırlık iki frekansın toplamıdır. Ağacı geri açmak, bu toplam kadar bit ekler. Dolayısıyla birleşme ağırlıklarının toplamı da maliyeti verir ($k\ge2$).
+
+\begin{dikkat}
+Slayt ilk örnekte \texttt{s}'yi keyfî olarak sola koyar ve tüm eşitlikler için bir sıralama kuralı vermez. İlk örneğin dal düzenini şekilden alıyoruz. Sonraki örneklerde eşit frekanslı yaprakları önce Unicode sırasıyla kuyruğa koyuyoruz (boşluk önce). Eşit ağırlıkta kuyruğa daha önce eklenmiş ağacı önce çıkarıyoruz. İlk çıkan sol, ikinci çıkan sağ çocuk. Aynı ağırlıklı iki adayın veya iki dalın yerini değiştirmek kod tablosunu değiştirebilir. Çözümde seçilen sıra tutarlı uygulanmalıdır.
+\end{dikkat}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Huffman(metin)
+  f = frekanslariSay(metin)
+  if (f bos) return bos agac, bos cikti
+  for (her simge c, bag bozma sirasiyla)
+    Q.ekle(yaprak(c, f[c]))
+  while (Q.boyut > 1)
+    sol = Q.minCikar(); sag = Q.minCikar()
+    Q.ekle(dugum(sol.agirlik + sag.agirlik, sol, sag))
+  kok = Q.minCikar()
+  KodlariYaz(kok, bos yol)
+  for (metindeki her simge c)
+    cikti.ekle(kod[c])
+  return kok, cikti
+
+KodlariYaz(u, yol)
+  if (u yaprak)
+    kod[u.simge] = yol bos ise "0", degilse yolun kopyasi
+    return
+  yolun sonuna 0 ekle; KodlariYaz(u.sol, yol); son biti cikar
+  yolun sonuna 1 ekle; KodlariYaz(u.sag, yol); son biti cikar
+\end{lstlisting}
+\akisbaslik{frekanslardan ağaca ve bit dizisine}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (bas) at (0,0) {Başla};
+\node[giris] (g) at (0,-0.85) {Metin};
+\node[fonk] (say) at (0,-1.7) {Frekansları say};
+\node[karar] (bos) at (0,-2.75) {Metin boş mu?};
+\node[dongu] (for) at (0,-3.95) {Her simgenin yaprağını kuyruğa koy};
+\node[karar] (bir) at (0,-5.15) {$Q$'da birden fazla\\ ağaç var mı?};
+\node[fonk] (birles) at (4.7,-5.15) {İki minimumu çıkar,\\ topla ve geri koy};
+\node[fonk] (yaz) at (0,-7.0) {Yaprak kodlarını çıkar};
+\node[dongu] (kodla) at (0,-8.1) {Her simgenin kodunu çıktıya ekle};
+\node[dur] (dur) at (0,-9.1) {Bitir};
+\node[dur] (bosdur) at (4.7,-2.75) {Boş çıktı};
+\draw[ok] (bas) -- (g);
+\draw[ok] (g) -- (say);
+\draw[ok] (say) -- (bos);
+\draw[ok] (bos) -- node[above]{Evet} (bosdur);
+\draw[ok] (bos) -- node[right]{Hayır} (for);
+\draw[ok] (for) -- (bir);
+\draw[ok] (bir) -- node[above]{Evet} (birles);
+\draw[ok] (birles.south) -- ++(0,-0.45) -| (bir.330);
+\draw[ok] (bir) -- node[left]{Hayır} (yaz);
+\draw[ok] (yaz) -- (kodla);
+\draw[ok] (kodla) -- (dur);
+\end{tikzpicture}}
+\end{center}
+
+\subsection{Kod çözme}
+Çözücüye ağaç veya ağacı yeniden kurmaya yetecek kod tablosu verilir. Kökte başla, her bit için 0'da sola ve 1'de sağa git. Yaprakta simgeyi yazıp köke dön. Son bit bitince kökte olmalısın; geçersiz dal veya yarım kod hatadır. Tek simgeli metin için bu bölümde her tekrar \texttt{0} ile temsil edilir. Boş metin boş çıktı verir. Ağaç, bit sayısı ve dosya başlığı gibi bilgiler gerektiğinde saklanır; bu bölümde karşılaştırılan toplamlar yalnız kodlanmış metnin bitleridir.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Coz(kok, bitler)
+  if (kok yok) bos akisi kabul et, digerlerini reddet
+  if (kok yaprak) her 0 icin kok.simge yaz; 1'i reddet
+  else
+    u = kok
+    for (her bit b)
+      u = b == 0 ise u.sol, degilse u.sag
+      if (u yok) hata
+      if (u yaprak)
+        yaz(u.simge); u = kok
+    if (u != kok) yarim kod hatasi
+\end{lstlisting}
+\akisbaslik{Huffman ağacını okuyarak kod çözme}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (bas) at (0,0) {Başla};
+\node[islem] (kok) at (0,-0.95) {$u\gets$ kök};
+\node[dongu] (bit) at (0,-2) {Sıradaki bit};
+\node[karar] (yon) at (0,-3.15) {Bit 0 mı?};
+\node[islem] (sol) at (-2.75,-4.3) {Sola git};
+\node[islem] (sag) at (2.75,-4.3) {Sağa git};
+\node[karar] (yap) at (0,-5.55) {Yaprak mı?};
+\node[islem] (yaz) at (0,-6.8) {Simgeyi yaz\\ $u\gets$ kök};
+\node[karar] (bitis) at (4.3,-2) {$u$ kök mü?};
+\node[dur] (son) at (7,-2) {Bitir};
+\node[dur] (hata) at (4.3,-3.25) {Yarım kod};
+\draw[ok] (bas) -- (kok);
+\draw[ok] (kok) -- (bit);
+\draw[ok] (bit) -- node[right]{Var} (yon);
+\draw[ok] (bit.east) -- node[above]{Bitti} (bitis);
+\draw[ok] (bitis) -- node[above]{Evet} (son);
+\draw[ok] (bitis) -- node[right]{Hayır} (hata);
+\draw[ok] (yon.west) -| node[above,pos=.24]{Evet} (sol);
+\draw[ok] (yon.east) -| node[above,pos=.24]{Hayır} (sag);
+\draw[ok] (sol.south) |- (yap.west);
+\draw[ok] (sag.south) |- (yap.east);
+\draw[ok] (yap) -- node[right]{Evet} (yaz);
+\draw[ok] (yap.west) -- node[above,pos=.75]{Hayır} (-4.8,-5.55) |- (bit.west);
+\draw[ok] (yaz.west) -| (-4.8,-5.55);
+\end{tikzpicture}}
+\end{center}
+Diyagram en az iki yapraklı tam ağaca ait; boş ve tek simgeli durumlar kaba kodda ayrı ele alınmıştır.
+
+\subsection{Slayt örneği: 58 simgeli dosya}
+İlk kuyruk artan ağırlıkla $\mathrm{nl}:1,\ s:3,\ t:4,\ a:10,\ i:12,\ \mathrm{sp}:13,\ e:15$. Slaytta her birleşmedeki sol ve sağ dal aşağıdaki sırayla çizilir.
+\begin{center}\small
+\begin{tabular}{c l c l}\toprule
+Adım & Sol ve sağ alt ağaç & Yeni ağırlık & Kuyrukta kalan ağırlıklar\\\midrule
+1 & $s(3),\,\mathrm{nl}(1)$ & $T_1=4$ & 4, 4, 10, 12, 13, 15\\
+2 & $T_1(4),\,t(4)$ & $T_2=8$ & 8, 10, 12, 13, 15\\
+3 & $T_2(8),\,a(10)$ & $T_3=18$ & 12, 13, 15, 18\\
+4 & $i(12),\,\mathrm{sp}(13)$ & $T_4=25$ & 15, 18, 25\\
+5 & $T_3(18),\,e(15)$ & $T_5=33$ & 25, 33\\
+6 & $T_5(33),\,T_4(25)$ & $T_6=58$ & 58\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\sigdir{\begin{forest}
+ag
+[58 [33 [18 [8 [4 [s: 3] [nl: 1]] [t: 4]] [a: 10]] [e: 15]] [25 [i: 12] [sp: 13]]]
+\end{forest}}
+\end{center}
+\begin{center}\small
+\begin{tabular}{l r c c r}\toprule
+Simge & Frekans & Sabit kod & Huffman kodu & Huffman bit\\\midrule
+a & 10 & 000 & 001 & 30\\
+e & 15 & 001 & 01 & 30\\
+i & 12 & 010 & 10 & 24\\
+s & 3 & 011 & 00000 & 15\\
+t & 4 & 100 & 0001 & 16\\
+sp & 13 & 101 & 11 & 26\\
+nl & 1 & 110 & 00001 & 5\\\midrule
+Toplam & 58 & & & 146\\\bottomrule
+\end{tabular}
+\end{center}
+$4+8+18+25+33+58=146$ bit. Sabit kodun 174 bitine göre 28 bit daha azdır. Sabit ağacın kısaltılmış yeni satır dalıyla \texttt{010 011 11 000 101 100 010 001 11} akışı $i,s,\mathrm{nl},a,\mathrm{sp},t,i,e,\mathrm{nl}$ olarak çözülür. İlk \texttt{01} yaprak olmadığı için üçüncü bit beklenir. Aynı simgeleri Huffman ağacında kodlayınca \texttt{10 00000 00001 001 11 0001 10 01 00001} çıkar. Bit grupları okumayı kolaylaştırmak için ayrılmıştır.
+
+\subsection{Slayt örneği: veri yapıları ve algoritmalar}
+Boşluklar ve \texttt{i}/\texttt{ı} ayrı simgelerdir. Slayt frekansları verir; aşağıdaki birleşmeler ve kodlar belirtilen eşitlik kuralıyla tamamlanmıştır.
+\begin{center}\small
+\begin{tabular}{c l c @{\qquad} c l c}\toprule
+Adım & Sol, sağ & Toplam & Adım & Sol, sağ & Toplam\\\midrule
+1 & g, m & $T_1=2$ & 8 & l, r & $T_8=7$\\
+2 & o, p & $T_2=2$ & 9 & $T_4,T_5$ & $T_9=8$\\
+3 & t, y & $T_3=2$ & 10 & $T_6$, a & $T_{10}=9$\\
+4 & e, i & $T_4=4$ & 11 & $T_7,T_8$ & $T_{11}=12$\\
+5 & v, ı & $T_5=4$ & 12 & $T_9,T_{10}$ & $T_{12}=17$\\
+6 & $T_1,T_2$ & $T_6=4$ & 13 & $T_{11},T_{12}$ & $T_{13}=29$\\
+7 & $T_3$, sp & $T_7=5$ & & &\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\sigdir{\begin{forest}
+ag
+[29 [12 [5 [2 [t: 1] [y: 1]] [sp: 3]] [7 [l: 3] [r: 4]]]
+    [17 [8 [4 [e: 2] [i: 2]] [4 [v: 2] [ı: 2]]]
+        [9 [4 [2 [g: 1] [m: 1]] [2 [o: 1] [p: 1]]] [a: 5]]]]
+\end{forest}}
+\end{center}
+\begin{center}\small
+\begin{tabular}{l r c r @{\qquad} l r c r}\toprule
+Simge & Frekans & Kod & Bit & Simge & Frekans & Kod & Bit\\\midrule
+sp & 3 & 001 & 9 & o & 1 & 11010 & 5\\
+a & 5 & 111 & 15 & p & 1 & 11011 & 5\\
+e & 2 & 1000 & 8 & r & 4 & 011 & 12\\
+g & 1 & 11000 & 5 & t & 1 & 0000 & 4\\
+i & 2 & 1001 & 8 & v & 2 & 1010 & 8\\
+l & 3 & 010 & 9 & y & 1 & 0001 & 4\\
+m & 1 & 11001 & 5 & ı & 2 & 1011 & 8\\\bottomrule
+\end{tabular}
+\end{center}
+29 simge, 14 farklı kod. Sabit kod $29\cdot4=116$ bit, ağırlıklı derinliklerin toplamı 105 bit. İlk üç simge \texttt{ver}, \texttt{1010 1000 011} ile başlar.
+\viz{huffman}{veri yapıları ve algoritmalar}
+
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule
+İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Frekansları sayma & $\Theta(n)$ & $O(n)$ & $O(k)$ & Sabit simge kümesi için doğrudan sayaç\\
+İkili min-yığınla ağaç & $\Omega(k)$ & $O(k\log k)$ & $O(k)$ & $k-1$ birleştirme, ilk yığın $O(k)$ kurulabilir\\
+Kod tablosunu çıkarma & $\Theta(k+L)$ & $\Theta(k+L)$ & $O(h+L)$ & Yapraklardaki bitler kopyalanır\\
+Metni kodlama & $\Theta(n+B)$ & $\Theta(n+B)$ & $O(B)$ & Kod tablosu hazır\\
+Kod çözme & $\Theta(B+n)$ & $\Theta(B+n)$ & $O(1)$ & Çıktı akışa yazılır, ağaç hazır\\\bottomrule
+\end{tabularx}
+\end{center}
+$n$ metin uzunluğu, $k$ farklı simge sayısı, $L$ kod tablosundaki kod uzunlukları toplamı, $h$ ağaç yüksekliği, $B$ çıktıdaki bit sayısıdır. Slayttaki yedi adım önce sayımı ve birleştirmeleri, ardından ağacı ve metni ayrı ayrı gezmeyi gerektirir.
+
+\subsection{Sınav için: hocanın beklentileri}
+\begin{soru}
+2025--26 finali için derlenen kayıtlarda ifade \alinti{Hızlı Arabalarımız} ve \alinti{hızlı arabalar} biçimlerinde geçiyor. Uzun biçimi Türkçe büyük harflerle \texttt{HIZLI ARABALARIMIZ} olarak al. Tırnakları sayma; aradaki tek boşluğu simge say. Frekansları, kuyruk birleşmelerini, ağacı, kodları ve bit maliyetini yaz.
+\end{soru}
+\begin{cevap}
+İlk kuyruk $\mathrm{sp}:1,\ B:1,\ H:1,\ M:1,\ L:2,\ R:2,\ Z:2,\ A:4,\ I:4$ olur. Aynı ağırlıkta daha eski kuyruk girdisi önceliklidir.
+\begin{center}\small
+\begin{tabular}{c l c l}\toprule
+Adım & Sol, sağ & Yeni ağaç & Eklemeden sonraki kuyruk\\\midrule
+1 & sp, B & $T_1=2$ & $H,M,L,R,Z,T_1,A,I$\\
+2 & H, M & $T_2=2$ & $L,R,Z,T_1,T_2,A,I$\\
+3 & L, R & $T_3=4$ & $Z,T_1,T_2,A,I,T_3$\\
+4 & Z, $T_1$ & $T_4=4$ & $T_2,A,I,T_3,T_4$\\
+5 & $T_2$, A & $T_5=6$ & $I,T_3,T_4,T_5$\\
+6 & I, $T_3$ & $T_6=8$ & $T_4,T_5,T_6$\\
+7 & $T_4,T_5$ & $T_7=10$ & $T_6,T_7$\\
+8 & $T_6,T_7$ & $T_8=18$ & $T_8$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\sigdir{\begin{forest}
+ag
+[18 [8 [I: 4] [4 [L: 2] [R: 2]]]
+    [10 [4 [Z: 2] [2 [sp: 1] [B: 1]]] [6 [2 [H: 1] [M: 1]] [A: 4]]]]
+\end{forest}}\\
+\small Örneğin soldan iki dal izlemek \texttt{00} koduyla I yaprağına götürür.
+\end{center}
+\begin{center}\small
+\begin{tabular}{l r c r r}\toprule
+Simge & Frekans & Huffman kodu & Uzunluk & Katkı\\\midrule
+sp & 1 & 1010 & 4 & 4\\
+A & 4 & 111 & 3 & 12\\
+B & 1 & 1011 & 4 & 4\\
+H & 1 & 1100 & 4 & 4\\
+I & 4 & 00 & 2 & 8\\
+L & 2 & 010 & 3 & 6\\
+M & 1 & 1101 & 4 & 4\\
+R & 2 & 011 & 3 & 6\\
+Z & 2 & 100 & 3 & 6\\\midrule
+Toplam & 18 & & & 54\\\bottomrule
+\end{tabular}
+\end{center}
+\texttt{1100 00 100 010 00 1010 111 011 111}\\
+\texttt{1011 111 010 111 011 00 1101 00 100}
+
+9 farklı simge için sabit kodda 4 bit gerekir. Sabit uzunluk maliyeti $18\cdot4=72$ bit, Huffman maliyeti 54 bit. Kazanç 18 bit, sabit kodun yüzde 25'i. Kontrol olarak birleşmeler $2+2+4+4+6+8+10+18=54$ verir. Çözmede ilk dört bit \texttt{1100} ile H, sonraki iki bit \texttt{00} ile I bulunur. İlk beş koddan sonra gelen \texttt{1010} boşluğu verir.
+\end{cevap}
+\viz{huffman}{HIZLI ARABALARIMIZ}
+Sınavda hangi karakterlerin sayıldığını ve eşit frekansta hangi sırayı izlediğini yaz. İç düğümlerde toplamı, yapraklarda simgeyi göster. Kod çözme akışında bir yaprak çıktısından sonra köke dönüşü, bit hesabında ise her frekans ile kod uzunluğunun çarpımını göster.

@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\draw[very thick,ana] (-7.5,20.5)|-(0,0)-|(7.5,20.5);
+\node[align=center,anchor=north] at (0,-2.2) {boş yığın\\top $=-1$};
+\draw[very thick,ana] (22.5,20.5)|-(30,0)-|(37.5,20.5);
+\node[draw,fill=yesil!18,minimum width=13.4mm,minimum height=6.0mm] at (30,3.55) {A};
+\node[align=center,anchor=north] at (30,-2.2) {\texttt{push A}\\top $=0$};
+\draw[very thick,ana] (52.5,20.5)|-(60,0)-|(67.5,20.5);
+\node[draw,fill=acik,minimum width=13.4mm,minimum height=6.0mm] at (60,3.55) {A};
+\node[draw,fill=yesil!18,minimum width=13.4mm,minimum height=6.0mm] at (60,10.05) {B};
+\node[align=center,anchor=north] at (60,-2.2) {\texttt{push B}\\top $=1$};
+\draw[very thick,ana] (82.5,20.5)|-(90,0)-|(97.5,20.5);
+\node[draw,fill=acik,minimum width=13.4mm,minimum height=6.0mm] at (90,3.55) {A};
+\node[align=center,anchor=north] at (90,-2.2) {\texttt{pop}\\top $=0$};
+\end{tikzpicture}

@@ -1,0 +1,11 @@
+\begin{tabularx}{\linewidth}{c X c c l}
+\toprule Adım & Bekleyen ağaçlar & Sol & Sağ & Yeni\\\midrule
+1 & \textbf{nl:1}, \textbf{s:3}, t:4, a:10, i:12, sp:13, e:15 & nl & s & ${T_{1}=4}$\\
+2 & \textbf{t:4}, \textbf{T1:4}, a:10, i:12, sp:13, e:15 & t & T1 & ${T_{2}=8}$\\
+3 & \textbf{T2:8}, \textbf{a:10}, i:12, sp:13, e:15 & T2 & a & ${T_{3}=18}$\\
+4 & \textbf{i:12}, \textbf{sp:13}, e:15, T3:18 & i & sp & ${T_{4}=25}$\\
+5 & \textbf{e:15}, \textbf{T3:18}, T4:25 & e & T3 & ${T_{5}=33}$\\
+6 & \textbf{T4:25}, \textbf{T5:33} & T4 & T5 & ${T_{6}=58}$\\
+son & T6:58 & & & bitti\\
+\bottomrule
+\end{tabularx}

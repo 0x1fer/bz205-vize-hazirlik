@@ -1,0 +1,29 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},kv/.style={draw,minimum width=8mm,minimum height=5.4mm,inner sep=0pt,fill=acik},dg/.style={draw,rounded corners=2pt,minimum width=9.5mm,minimum height=4.9mm,inner sep=1pt,fill=ana!12},yni/.style={dg,fill=yesil!35,very thick},ctk/.style={dg,fill=turuncu!45,very thick},nl/.style={font=\scriptsize,text=gri},>=Stealth,semithick]
+\node[draw,rounded corners=3pt,align=center,fill=turuncu!18,inner sep=5pt] (l) at (-6.6,-1.2) {Ahmet\\ Ayşe\\ Burak\\ Can\\ Ali\\ Mehmet\\ Zeynep};
+\node[draw,very thick,align=center,fill=violet!10,minimum width=24mm,minimum height=13mm] (e) at (-3.1,-1.2) {hash fonksiyonu\\ (elek):\\ ilk harfe bak};
+\node[kv] (hk0) at (0,-0.00) {A};
+\node[dg,minimum width=13mm] (hn0_0) at (1.35,-0.00) {Ahmet};
+\draw[->] (hk0) -- (hn0_0);
+\node[dg,minimum width=13mm] (hn0_1) at (2.90,-0.00) {Ayşe};
+\draw[->] (hn0_0) -- (hn0_1);
+\node[dg,minimum width=13mm] (hn0_2) at (4.45,-0.00) {Ali};
+\draw[->] (hn0_1) -- (hn0_2);
+\node[kv] (hk1) at (0,-0.60) {B};
+\node[dg,minimum width=13mm] (hn1_0) at (1.35,-0.60) {Burak};
+\draw[->] (hk1) -- (hn1_0);
+\node[kv] (hk2) at (0,-1.20) {C};
+\node[dg,minimum width=13mm] (hn2_0) at (1.35,-1.20) {Can};
+\draw[->] (hk2) -- (hn2_0);
+\node[kv] (hk3) at (0,-1.80) {M};
+\node[dg,minimum width=13mm] (hn3_0) at (1.35,-1.80) {Mehmet};
+\draw[->] (hk3) -- (hn3_0);
+\node[kv] (hk4) at (0,-2.40) {Z};
+\node[dg,minimum width=13mm] (hn4_0) at (1.35,-2.40) {Zeynep};
+\draw[->] (hk4) -- (hn4_0);
+\draw[->,thick] (l) -- (e);
+\draw[->,vurgu] (e.east) to[out=0,in=180] (hk0.west);
+\draw[->,vurgu] (e.east) to[out=0,in=180] (hk1.west);
+\draw[->,vurgu] (e.east) to[out=0,in=180] (hk2.west);
+\draw[->,vurgu] (e.east) to[out=0,in=180] (hk3.west);
+\draw[->,vurgu] (e.east) to[out=0,in=180] (hk4.west);
+\end{tikzpicture}}

@@ -1,0 +1,294 @@
+\par\needspace{9\baselineskip}\noindent\textbf{$i=1$.} \texttt{ekle = 3}. Sondan başa bakıyoruz: $3\le 7.$ Bu eleman bir sağa kayar. Dizinin başına gelindi, $k=-1$ oldu. 3, açılan 0 numaralı hücreye yazılır.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a0) at (0.00,0.00) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=turuncu!45,very thick] (a1) at (0.90,0.00) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a2) at (1.80,0.00) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a3) at (2.70,0.00) {8};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a4) at (3.60,0.00) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a5) at (4.50,0.00) {9};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a6) at (5.40,0.00) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a7) at (6.30,0.00) {15};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a8) at (7.20,0.00) {6};
+\node[et] at (-0.57,0.00) {önce};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!48,very thick] (b0) at (0.00,-1.50) {3};
+\node[no] at (0.00,-2.05) {0};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b1) at (0.90,-1.50) {7};
+\node[no] at (0.90,-2.05) {1};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b2) at (1.80,-1.50) {5};
+\node[no] at (1.80,-2.05) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b3) at (2.70,-1.50) {8};
+\node[no] at (2.70,-2.05) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b4) at (3.60,-1.50) {2};
+\node[no] at (3.60,-2.05) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b5) at (4.50,-1.50) {9};
+\node[no] at (4.50,-2.05) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b6) at (5.40,-1.50) {4};
+\node[no] at (5.40,-2.05) {6};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b7) at (6.30,-1.50) {15};
+\node[no] at (6.30,-2.05) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b8) at (7.20,-1.50) {6};
+\node[no] at (7.20,-2.05) {8};
+\node[et] at (-0.57,-1.50) {sonra};
+\draw[->,ana] (a0.south)--(b1.north);
+\draw[->,vurgu,very thick] (a1.south)--(b0.north);
+\end{tikzpicture}}
+\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{$i=2$.} \texttt{ekle = 5}. Sondan başa bakıyoruz: $5\le 7.$ Bu eleman bir sağa kayar. $5\le 3$ yanlış, burada durulur. 5, açılan 1 numaralı hücreye yazılır.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a0) at (0.00,0.00) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a1) at (0.90,0.00) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=turuncu!45,very thick] (a2) at (1.80,0.00) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a3) at (2.70,0.00) {8};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a4) at (3.60,0.00) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a5) at (4.50,0.00) {9};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a6) at (5.40,0.00) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a7) at (6.30,0.00) {15};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a8) at (7.20,0.00) {6};
+\node[et] at (-0.57,0.00) {önce};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b0) at (0.00,-1.50) {3};
+\node[no] at (0.00,-2.05) {0};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!48,very thick] (b1) at (0.90,-1.50) {5};
+\node[no] at (0.90,-2.05) {1};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b2) at (1.80,-1.50) {7};
+\node[no] at (1.80,-2.05) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b3) at (2.70,-1.50) {8};
+\node[no] at (2.70,-2.05) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b4) at (3.60,-1.50) {2};
+\node[no] at (3.60,-2.05) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b5) at (4.50,-1.50) {9};
+\node[no] at (4.50,-2.05) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b6) at (5.40,-1.50) {4};
+\node[no] at (5.40,-2.05) {6};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b7) at (6.30,-1.50) {15};
+\node[no] at (6.30,-2.05) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b8) at (7.20,-1.50) {6};
+\node[no] at (7.20,-2.05) {8};
+\node[et] at (-0.57,-1.50) {sonra};
+\draw[->,ana] (a1.south)--(b2.north);
+\draw[->,vurgu,very thick] (a2.south)--(b1.north);
+\end{tikzpicture}}
+\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{$i=3$.} \texttt{ekle = 8}. $8\le 7$ yanlış. Hiçbir eleman kaymaz, 8 yerinde kalır.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a0) at (0.00,0.00) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a1) at (0.90,0.00) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a2) at (1.80,0.00) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=turuncu!45,very thick] (a3) at (2.70,0.00) {8};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a4) at (3.60,0.00) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a5) at (4.50,0.00) {9};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a6) at (5.40,0.00) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a7) at (6.30,0.00) {15};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a8) at (7.20,0.00) {6};
+\node[et] at (-0.57,0.00) {önce};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b0) at (0.00,-1.50) {3};
+\node[no] at (0.00,-2.05) {0};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b1) at (0.90,-1.50) {5};
+\node[no] at (0.90,-2.05) {1};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b2) at (1.80,-1.50) {7};
+\node[no] at (1.80,-2.05) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!48,very thick] (b3) at (2.70,-1.50) {8};
+\node[no] at (2.70,-2.05) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b4) at (3.60,-1.50) {2};
+\node[no] at (3.60,-2.05) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b5) at (4.50,-1.50) {9};
+\node[no] at (4.50,-2.05) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b6) at (5.40,-1.50) {4};
+\node[no] at (5.40,-2.05) {6};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b7) at (6.30,-1.50) {15};
+\node[no] at (6.30,-2.05) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b8) at (7.20,-1.50) {6};
+\node[no] at (7.20,-2.05) {8};
+\node[et] at (-0.57,-1.50) {sonra};
+\draw[->,vurgu,very thick] (a3.south)--(b3.north);
+\end{tikzpicture}}
+\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{$i=4$.} \texttt{ekle = 2}. Sondan başa bakıyoruz: $2\le 8,$ $2\le 7,$ $2\le 5,$ $2\le 3.$ Hepsi bir sağa kayar. Dizinin başına gelindi, $k=-1$ oldu. 2, açılan 0 numaralı hücreye yazılır.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a0) at (0.00,0.00) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a1) at (0.90,0.00) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a2) at (1.80,0.00) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a3) at (2.70,0.00) {8};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=turuncu!45,very thick] (a4) at (3.60,0.00) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a5) at (4.50,0.00) {9};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a6) at (5.40,0.00) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a7) at (6.30,0.00) {15};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a8) at (7.20,0.00) {6};
+\node[et] at (-0.57,0.00) {önce};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!48,very thick] (b0) at (0.00,-1.50) {2};
+\node[no] at (0.00,-2.05) {0};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b1) at (0.90,-1.50) {3};
+\node[no] at (0.90,-2.05) {1};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b2) at (1.80,-1.50) {5};
+\node[no] at (1.80,-2.05) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b3) at (2.70,-1.50) {7};
+\node[no] at (2.70,-2.05) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b4) at (3.60,-1.50) {8};
+\node[no] at (3.60,-2.05) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b5) at (4.50,-1.50) {9};
+\node[no] at (4.50,-2.05) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b6) at (5.40,-1.50) {4};
+\node[no] at (5.40,-2.05) {6};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b7) at (6.30,-1.50) {15};
+\node[no] at (6.30,-2.05) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b8) at (7.20,-1.50) {6};
+\node[no] at (7.20,-2.05) {8};
+\node[et] at (-0.57,-1.50) {sonra};
+\draw[->,ana] (a0.south)--(b1.north);
+\draw[->,ana] (a1.south)--(b2.north);
+\draw[->,ana] (a2.south)--(b3.north);
+\draw[->,ana] (a3.south)--(b4.north);
+\draw[->,vurgu,very thick] (a4.south)--(b0.north);
+\end{tikzpicture}}
+\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{$i=5$.} \texttt{ekle = 9}. $9\le 8$ yanlış. Hiçbir eleman kaymaz, 9 yerinde kalır.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a0) at (0.00,0.00) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a1) at (0.90,0.00) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a2) at (1.80,0.00) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a3) at (2.70,0.00) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a4) at (3.60,0.00) {8};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=turuncu!45,very thick] (a5) at (4.50,0.00) {9};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a6) at (5.40,0.00) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a7) at (6.30,0.00) {15};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a8) at (7.20,0.00) {6};
+\node[et] at (-0.57,0.00) {önce};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b0) at (0.00,-1.50) {2};
+\node[no] at (0.00,-2.05) {0};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b1) at (0.90,-1.50) {3};
+\node[no] at (0.90,-2.05) {1};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b2) at (1.80,-1.50) {5};
+\node[no] at (1.80,-2.05) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b3) at (2.70,-1.50) {7};
+\node[no] at (2.70,-2.05) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b4) at (3.60,-1.50) {8};
+\node[no] at (3.60,-2.05) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!48,very thick] (b5) at (4.50,-1.50) {9};
+\node[no] at (4.50,-2.05) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b6) at (5.40,-1.50) {4};
+\node[no] at (5.40,-2.05) {6};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b7) at (6.30,-1.50) {15};
+\node[no] at (6.30,-2.05) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b8) at (7.20,-1.50) {6};
+\node[no] at (7.20,-2.05) {8};
+\node[et] at (-0.57,-1.50) {sonra};
+\draw[->,vurgu,very thick] (a5.south)--(b5.north);
+\end{tikzpicture}}
+\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{$i=6$.} \texttt{ekle = 4}. Sondan başa bakıyoruz: $4\le 9,$ $4\le 8,$ $4\le 7,$ $4\le 5.$ Hepsi bir sağa kayar. $4\le 3$ yanlış, burada durulur. 4, açılan 2 numaralı hücreye yazılır.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a0) at (0.00,0.00) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a1) at (0.90,0.00) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a2) at (1.80,0.00) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a3) at (2.70,0.00) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a4) at (3.60,0.00) {8};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a5) at (4.50,0.00) {9};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=turuncu!45,very thick] (a6) at (5.40,0.00) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a7) at (6.30,0.00) {15};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a8) at (7.20,0.00) {6};
+\node[et] at (-0.57,0.00) {önce};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b0) at (0.00,-1.50) {2};
+\node[no] at (0.00,-2.05) {0};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b1) at (0.90,-1.50) {3};
+\node[no] at (0.90,-2.05) {1};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!48,very thick] (b2) at (1.80,-1.50) {4};
+\node[no] at (1.80,-2.05) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b3) at (2.70,-1.50) {5};
+\node[no] at (2.70,-2.05) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b4) at (3.60,-1.50) {7};
+\node[no] at (3.60,-2.05) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b5) at (4.50,-1.50) {8};
+\node[no] at (4.50,-2.05) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b6) at (5.40,-1.50) {9};
+\node[no] at (5.40,-2.05) {6};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b7) at (6.30,-1.50) {15};
+\node[no] at (6.30,-2.05) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b8) at (7.20,-1.50) {6};
+\node[no] at (7.20,-2.05) {8};
+\node[et] at (-0.57,-1.50) {sonra};
+\draw[->,ana] (a2.south)--(b3.north);
+\draw[->,ana] (a3.south)--(b4.north);
+\draw[->,ana] (a4.south)--(b5.north);
+\draw[->,ana] (a5.south)--(b6.north);
+\draw[->,vurgu,very thick] (a6.south)--(b2.north);
+\end{tikzpicture}}
+\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{$i=7$.} \texttt{ekle = 15}. $15\le 9$ yanlış. Hiçbir eleman kaymaz, 15 yerinde kalır.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a0) at (0.00,0.00) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a1) at (0.90,0.00) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a2) at (1.80,0.00) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a3) at (2.70,0.00) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a4) at (3.60,0.00) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a5) at (4.50,0.00) {8};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a6) at (5.40,0.00) {9};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=turuncu!45,very thick] (a7) at (6.30,0.00) {15};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (a8) at (7.20,0.00) {6};
+\node[et] at (-0.57,0.00) {önce};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b0) at (0.00,-1.50) {2};
+\node[no] at (0.00,-2.05) {0};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b1) at (0.90,-1.50) {3};
+\node[no] at (0.90,-2.05) {1};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b2) at (1.80,-1.50) {4};
+\node[no] at (1.80,-2.05) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b3) at (2.70,-1.50) {5};
+\node[no] at (2.70,-2.05) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b4) at (3.60,-1.50) {7};
+\node[no] at (3.60,-2.05) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b5) at (4.50,-1.50) {8};
+\node[no] at (4.50,-2.05) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b6) at (5.40,-1.50) {9};
+\node[no] at (5.40,-2.05) {6};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!48,very thick] (b7) at (6.30,-1.50) {15};
+\node[no] at (6.30,-2.05) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=white] (b8) at (7.20,-1.50) {6};
+\node[no] at (7.20,-2.05) {8};
+\node[et] at (-0.57,-1.50) {sonra};
+\draw[->,vurgu,very thick] (a7.south)--(b7.north);
+\end{tikzpicture}}
+\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{$i=8$.} \texttt{ekle = 6}. Sondan başa bakıyoruz: $6\le 15,$ $6\le 9,$ $6\le 8,$ $6\le 7.$ Hepsi bir sağa kayar. $6\le 5$ yanlış, burada durulur. 6, açılan 4 numaralı hücreye yazılır.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a0) at (0.00,0.00) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a1) at (0.90,0.00) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a2) at (1.80,0.00) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (a3) at (2.70,0.00) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a4) at (3.60,0.00) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a5) at (4.50,0.00) {8};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a6) at (5.40,0.00) {9};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=ana!18] (a7) at (6.30,0.00) {15};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=turuncu!45,very thick] (a8) at (7.20,0.00) {6};
+\node[et] at (-0.57,0.00) {önce};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b0) at (0.00,-1.50) {2};
+\node[no] at (0.00,-2.05) {0};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b1) at (0.90,-1.50) {3};
+\node[no] at (0.90,-2.05) {1};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b2) at (1.80,-1.50) {4};
+\node[no] at (1.80,-2.05) {2};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b3) at (2.70,-1.50) {5};
+\node[no] at (2.70,-2.05) {3};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!48,very thick] (b4) at (3.60,-1.50) {6};
+\node[no] at (3.60,-2.05) {4};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b5) at (4.50,-1.50) {7};
+\node[no] at (4.50,-2.05) {5};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b6) at (5.40,-1.50) {8};
+\node[no] at (5.40,-2.05) {6};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b7) at (6.30,-1.50) {9};
+\node[no] at (6.30,-2.05) {7};
+\node[hu,minimum width=9.0mm,minimum height=7mm,fill=yesil!24] (b8) at (7.20,-1.50) {15};
+\node[no] at (7.20,-2.05) {8};
+\node[et] at (-0.57,-1.50) {sonra};
+\draw[->,ana] (a4.south)--(b5.north);
+\draw[->,ana] (a5.south)--(b6.north);
+\draw[->,ana] (a6.south)--(b7.north);
+\draw[->,ana] (a7.south)--(b8.north);
+\draw[->,vurgu,very thick] (a8.south)--(b4.north);
+\end{tikzpicture}}
+\end{center}

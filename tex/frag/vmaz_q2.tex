@@ -1,0 +1,55 @@
+\textbf{Komşuluk listesi} (komşular alfabetik olarak SONDA olan önce sıralanmış):\par
+\quad DÜN: --\par
+\quad QIRK: ÜST, QİLER\par
+\quad QİL: --\par
+\quad QİLER: QİL\par
+\quad ŞEK: ÜST, QIRK\par
+\quad ŞEN: WERA, TAŞ, ŞEK, QIRK\par
+\quad TAŞ: WERA, ŞEK\par
+\quad TORQ: ŞEN, ŞEK, QIRK\par
+\quad ÜN: YÖN, ÜST, QİLER, QİL, DÜN\par
+\quad ÜST: YÖN, QİLER\par
+\quad WERA: YÖN, ÜST, ŞEK\par
+\quad YÖN: DÜN\par
+\textbf{Genişlik öncelikli arama (BFS)} — kuyruk kullanılır:\par{\footnotesize\begin{longtable}{l p{4cm} p{3cm} p{5cm}}\toprule Çıkan & Komşular & Kuyruğa eklenen & Kuyruk\\\midrule
+TORQ & ŞEN, ŞEK, QIRK & ŞEN, ŞEK, QIRK & ŞEN, ŞEK, QIRK\\
+ŞEN & WERA, TAŞ, ŞEK, QIRK & WERA, TAŞ & ŞEK, QIRK, WERA, TAŞ\\
+ŞEK & ÜST, QIRK & ÜST & QIRK, WERA, TAŞ, ÜST\\
+QIRK & ÜST, QİLER & QİLER & WERA, TAŞ, ÜST, QİLER\\
+WERA & YÖN, ÜST, ŞEK & YÖN & TAŞ, ÜST, QİLER, YÖN\\
+TAŞ & WERA, ŞEK & -- & ÜST, QİLER, YÖN\\
+ÜST & YÖN, QİLER & -- & QİLER, YÖN\\
+QİLER & QİL & QİL & YÖN, QİL\\
+YÖN & DÜN & DÜN & QİL, DÜN\\
+QİL & -- & -- & DÜN\\
+DÜN & -- & -- & boş\\
+\bottomrule\end{longtable}}
+\textbf{BFS ziyaret sırası:} \vurg{TORQ, ŞEN, ŞEK, QIRK, WERA, TAŞ, ÜST, QİLER, YÖN, QİL, DÜN}\par
+Uzaklıklar (kenar sayısı): TORQ=0; ŞEN=1; ŞEK=1; QIRK=1; WERA=2; TAŞ=2; ÜST=2; QİLER=2; YÖN=3; QİL=3; DÜN=4\par
+\textbf{Derinlik öncelikli gezme ve sonrakök (postorder)} — bir düğümün bütün (ziyaret edilmemiş) komşuları bitince düğüm listeye yazılır (yığın mantığı):\par{\footnotesize
+\quad TORQ ziyaret edildi, yığın: [TORQ]\par
+\quad ŞEN ziyaret edildi, yığın: [TORQ, ŞEN]\par
+\quad WERA ziyaret edildi, yığın: [TORQ, ŞEN, WERA]\par
+\quad YÖN ziyaret edildi, yığın: [TORQ, ŞEN, WERA, YÖN]\par
+\quad DÜN ziyaret edildi, yığın: [TORQ, ŞEN, WERA, YÖN, DÜN]\par
+\quad DÜN \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN, WERA, YÖN]\par
+\quad YÖN \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN, WERA]\par
+\quad ÜST ziyaret edildi, yığın: [TORQ, ŞEN, WERA, ÜST]\par
+\quad QİLER ziyaret edildi, yığın: [TORQ, ŞEN, WERA, ÜST, QİLER]\par
+\quad QİL ziyaret edildi, yığın: [TORQ, ŞEN, WERA, ÜST, QİLER, QİL]\par
+\quad QİL \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN, WERA, ÜST, QİLER]\par
+\quad QİLER \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN, WERA, ÜST]\par
+\quad ÜST \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN, WERA]\par
+\quad ŞEK ziyaret edildi, yığın: [TORQ, ŞEN, WERA, ŞEK]\par
+\quad QIRK ziyaret edildi, yığın: [TORQ, ŞEN, WERA, ŞEK, QIRK]\par
+\quad QIRK \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN, WERA, ŞEK]\par
+\quad ŞEK \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN, WERA]\par
+\quad WERA \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN]\par
+\quad TAŞ ziyaret edildi, yığın: [TORQ, ŞEN, TAŞ]\par
+\quad TAŞ \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ, ŞEN]\par
+\quad ŞEN \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [TORQ]\par
+\quad TORQ \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: []\par
+}
+\textbf{DFS (öncekök) ziyaret sırası:} TORQ, ŞEN, WERA, YÖN, DÜN, ÜST, QİLER, QİL, ŞEK, QIRK, TAŞ\par
+\textbf{Sonrakök (postorder) sırası:} \vurg{DÜN, YÖN, QİL, QİLER, ÜST, QIRK, ŞEK, WERA, TAŞ, ŞEN, TORQ}
+\par Not: ÜN düğüm(ler)ine TORQ'den yol yoktur, bu yüzden listeye girmez.

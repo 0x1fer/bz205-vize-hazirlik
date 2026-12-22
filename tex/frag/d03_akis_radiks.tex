@@ -1,0 +1,25 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {RadiksSirala(D, n, d)};
+\node[dongu,below=of b] (f0) {i = 0;\; i $<$ n;\; i++};
+\node[islem,right=12mm of f0,text width=42mm] (e) {D[i] = HaneEsitle(D[i], d)};
+\node[dongu,below=10mm of f0] (f1) {h = d;\; h $\ge$ 1;\; h$--$};
+\node[dongu,below=11mm of f1] (f2) {i = 0;\; i $<$ n;\; i++};
+\node[islem,below=8mm of f2,text width=44mm] (q) {kova[D[i]'nin h. hanesi]\\ .enqueue(D[i])};
+\node[islem,below=12mm of q,text width=20mm] (j) {j = 0};
+\node[dongu,below=of j] (f3) {c = 0;\; c $<$ k;\; c++};
+\node[karar,below=9mm of f3] (w) {kova[c] dolu mu?};
+\node[islem,below=8mm of w,text width=44mm] (t) {D[j] = kova[c].dequeue()\\ j = j + 1};
+\node[dur,left=14mm of f1] (d) {Dur};
+\draw[ok] (b)--(f0); \draw[ok] (f0)--node[above]{Evet}(e);
+\draw[ok] (e.north)--++(0,3mm)-|([xshift=5mm]f0.north);
+\draw[ok] (f0)--node[right]{Hayır}(f1);
+\draw[ok] (f1)--node[right]{Evet}(f2); \draw[ok] (f1)--node[above]{Hayır}(d);
+\draw[ok] (f2)--node[right]{Evet}(q);
+\draw[ok] (q.south)--++(0,-3mm)-|([xshift=-8mm]q.west |- f2.west)--(f2.west);
+\draw[ok] (f2.east)--node[above]{Hayır}++(14mm,0)|-(j.east);
+\draw[ok] (j)--(f3); \draw[ok] (f3)--node[right]{Evet}(w);
+\draw[ok] (w)--node[right]{Evet}(t);
+\draw[ok] (t.east)-|([xshift=8mm]w.east)--(w.east);
+\draw[ok] (w.west)--node[above]{Hayır}++(-10mm,0)|-(f3.west);
+\draw[ok] (f3.east)--node[above]{Hayır}++(20mm,0)|-(f1.east);
+\end{tikzpicture}

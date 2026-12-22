@@ -1,0 +1,1376 @@
+% Tablolar ve şekiller: python3 frag/uret_liste.py  (frag/d04_*.tex)
+\section{Listeler ve Bağlantılı Listeler}
+
+Bir treni düşünün. Önde lokomotif var, arkasına vagonlar takılı. Her vagon yalnız kendinden sonrakine bağlı. Araya vagon eklemek için bir bağlantıyı açar, yeni vagonu iki yana bağlarsınız. Öteki vagonların yeri değişmez.
+
+\textbf{Bağlantılı liste} budur. Lokomotifin adı \texttt{head}, vagonun adı \textbf{düğüm}, vagonları tutan kancanın adı \textbf{işaretçi}. Bu bölümde düğüm eklemeyi, bulmayı ve silmeyi öğreneceğiz. Üçünde de aynı soruyu soracağız: \emph{hangi kancayı, hangi sırayla değiştiriyorum?}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Video & Dakika & Ne anlatılıyor?\\\midrule
+8 & 25:32--41:40 & Veri yapısı nedir, dizinin eksikleri, soyut veri tipi\\
+8 & 41:50--49:00 & Liste ve altı işlemi\\
+8 & 49:00--56:50 & Dizi ile liste, karmaşıklıkları\\
+9 & 04:21--13:30 & Bağlantılı listenin yapısı: düğüm, adres, \texttt{head}, NULL\\
+9 & 14:10--34:30 & \texttt{Node} ve \texttt{List} sınıfları\\
+9 & 35:18--60:15 & \texttt{InsertNode}: dört adım, kod, örnek\\
+9 & 61:30--67:00 & \texttt{FindNode}\\
+10 & 00:01--20:20 & \texttt{DeleteNode}: örnek, bypass, tek elemanlı liste\\
+10 & 21:25--28:20 & \texttt{DisplayList} ve yıkıcı\\
+10 & 28:30--35:10 & \texttt{main} içinde kullanım\\
+10 & 35:30--42:00 & Dairesel liste, çift yönlü liste, polinom\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Kod ve örnekler 3 numaralı slayttan (\texttt{3-list\_tr.pdf}). Video 10'un kalanı yığın konusudur, bir sonraki bölümde.
+
+% =====================================================================
+\subsection{Veri yapısı ve soyut veri tipi}
+
+Veri yapısı bir \textbf{depolama yeridir}. Tanımlarken iki şeye karar verirsiniz \zd{8 25:32–27:20}:
+
+\begin{enumerate}
+\item \textbf{Nesneler kümesi.} Ne saklayacağım? Tam sayı (\texttt{int}), ondalık sayı (\texttt{float}), karakter (\texttt{char}), öğrenci kaydı\dots
+\item \textbf{İşlemler kümesi.} Bunlarla ne yapacağım? \texttt{int} için toplama, çıkarma, çarpma, bölme. \texttt{char} için ``a + b'' toplama değil, yan yana koyma (``ab''), ``$-$'' ise iki kelimenin harf farkı olabilir.
+\end{enumerate}
+
+Dilde hazır gelen tipleri birleştirip \emph{kendi} tipinizi yaparsanız, davranışını da siz programlarsınız. Buna \textbf{soyut veri tipi} (SVT) denir.
+
+\begin{hoca}
+\zd{8 30:52} \alinti{Soyut veri yapısıyla soyut veri tipi aynı şey.} Slaytta bazen SVY, bazen SVT yazar. Dizi ve string de eskiden soyuttu. Bugün kütüphanede hazır geldikleri için temel sayılıyorlar.
+\end{hoca}
+
+\begin{itemize}
+\item \textbf{Benzetme} \zd{8 43:01}. Kum, çimento ve tutkal temel malzemedir, birleşince beton olur. Bitler birleşip byte'ı, byte'lar birleşip string ve dizileri oluşturur.
+\item \textbf{Soyutlama.} \texttt{x + y} yazarken toplamanın nasıl yapıldığını düşünmezsiniz. Biri yazıp kütüphaneye koymuştur.
+\item \textbf{class ile struct farkı.} class'ın içinde değişkenler \emph{ve} fonksiyonlar birlikte durur. struct'ta fonksiyonlar dışarıdadır, başkası da kullanabilir, bu bir risktir. Bu yüzden SVT'yi C++'ta \texttt{class} ile yazarız.
+\item \textbf{Örnekler.} Küme (birleşim, kesişim, boyut), kuyruk (oluştur, ekle, incele, sil, yok et). Adları aynı olan iki SVT'nin arkasındaki fonksiyonlar farklı olabilir.
+\item \textbf{Avantajları.} Modülerlik, bilgi gizleme, hızlı prototip. Hocanın örneği \zd{8 39:18}: bir şirkete girince önce bir iki ay kütüphanelerini incelemeniz istenir. Hata bulmak kolaylaşır, birkaç kişi aynı anda çalışabilir.
+\item \textbf{Dezavantajı} verimlilik kaybıdır \zd{8 41:22}. Tarih-saat yapısının yalnız tarihini kullansanız da saat kısmı arkada yüklüdür.
+\end{itemize}
+
+% =====================================================================
+\subsection{Liste ve işlemleri}
+
+\textbf{Liste}, art arda dizilmiş elemanlardır: $A_1, A_2, \dots, A_N$. $N$ listenin uzunluğudur. $A_1$ ilk, $A_N$ son elemandır. $N=0$ ise liste \textbf{boştur}. (Slaytta burada ``listeyi boşalt'' yazıyor, kastedilen boş listedir.) Elemanların küçükten büyüğe sıralı olması \vurg{gerekmez}.
+
+Slaytın örnek listesi: \textbf{34, 12, 52, 16, 12}. Altı işlem bunun üzerinde gösteriliyor \zd{8 42:14–48:50}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule İşlem & Sonuç & Ne yapar?\\\midrule
+\texttt{printList} & -- & Listeyi ekrana yazar.\\
+\texttt{makeEmpty} & -- & Listeyi boşaltır. \alinti{Dönem bitti ve sınıf listesini benim boşaltmam lazım.}\\
+\texttt{find(52)} & 3 & Elemanın \emph{konumunu} verir. Sıralı olmadığı için baştan tek tek bakılır.\\
+\texttt{insert(3, x)} & 34, 12, 52, \textbf{x}, 16, 12 & 3. elemandan \emph{sonra} ekler.\\
+\texttt{remove(52)} & 34, 12, x, 16, 12 & Bulur ve çıkarır. Önceki ile sonraki birbirine bağlanır. (Slayt bunu x eklenmiş listeye uyguluyor.)\\
+\texttt{findKth(5)} & 12 & Baştan $k$'ıncı elemanı verir. Hocanın örneği kura: 60. sıradakine ödül verilecek \zd{8 48:06}.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}[{Neden 1'den sayıyoruz? \zd{8 45:49}}]
+Öğrenci soruyor: \alinti{Hocam neden sıfırdan başlamıyor?} Cevap: bağlantılı liste \alinti{head'i sıfır kabul ettiği için} saymaya birden başlanır. İlk düğüm 1 numaradır. \texttt{InsertNode(0, x)} bu yüzden ``head'den hemen sonraya ekle'' demektir.
+\end{hoca}
+
+\begin{bilgi}[Aynı veri iki kez varsa]
+Ders ``her veriden bir tane var'' diye kabul ediyor. Slayttaki listede ise 12 iki kez geçiyor. \texttt{find(12)} ilk gördüğünü, yani \textbf{2}'yi döndürür.
+\end{bilgi}
+
+Listeyi iki şekilde kurabiliriz: \textbf{dizi} ile ya da \textbf{bağlantılı liste} ile.
+
+% =====================================================================
+\subsection{Dizi ile liste ve sorunları}
+
+Önce bildiğimiz diziyi deneyelim. Dört eksiği var \zd{8 27:30–30:40}:
+
+\begin{enumerate}
+\item \textbf{Boyutu sabittir.} 10'luk diziye 11. eleman giremez.
+\item \textbf{Art arda yer ister.} Hafızada toplam yer olsa bile yan yana değilse dizi sığmaz \zd{8 28:05}.
+\item \textbf{Tek tip veri tutar.} Dizi \texttt{int} ise her hücresi \texttt{int}'tir.
+\item \textbf{Hücrede tek veri vardır.} Öğrencinin numarası, adı ve soyadı için üç ayrı dizi gerekir. ``1. hücreler aynı öğrencinin'' bilgisini yalnız programcı bilir.
+\end{enumerate}
+
+İkinci maddenin şekli:
+
+\begin{center}
+\sigdir{\frag{d04_hafiza_dizi}}
+\end{center}
+
+\subsubsection*{Dizide ekleme ve silme neden yavaş?}
+
+Sona eklemek kolaydır. Başa eklemek için \emph{herkes} bir hücre kayar. Baştan silince de boşluk kalmasın diye herkes geri kayar \zd{8 51:25–54:45}.
+
+\begin{center}
+\sigdir{\frag{d04_dizi_kay}}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c X}
+\toprule İşlem & Dizide & Neden?\\\midrule
+\texttt{printList} & $O(n)$ & $n$ elemanın hepsi yazılır.\\
+\texttt{find} & $O(n)$ & Aranan en sonda olabilir.\\
+\texttt{findKth} & $O(1)$ & \texttt{dizi[k]} ile doğrudan gidilir.\\
+\texttt{insert} & $O(n)$ & Başa eklemede bütün elemanlar kayar.\\
+\texttt{remove} & $O(n)$ & Baştan silmede kalanlar kayar.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{8 55:21} En büyük boyutu baştan bilmek gerekir. \alinti{Kontenjanla 40 kişi} açılan derse 20 kişi yazılırsa 20 hücre boşa durur.
+
+\zd{8 56:16} \texttt{findKth} için hoca önce başka bir şey söyledi, bir öğrenci sabit olduğunu belirtti, hoca \alinti{doğru söylüyorsun} dedi. Sınavda dizi için \textbf{sabit}, yani $O(1)$ yazın.
+\end{hoca}
+
+% =====================================================================
+\subsection{Bağlantılı listenin yapısı}
+
+Yan yana yer bulmak zorunda kalmasak? Her elemanı hafızada nereye denk gelirse oraya koyalım. Yanına da \emph{bir sonrakinin adresini} yazalım. Hoca tahtada böyle dağınık hücreler çizip aralarına ok atıyor \zd{9 05:05–06:00}.
+
+\begin{center}
+\sigdir{\frag{d04_hafiza_liste}}
+\end{center}
+
+Okları takip edince sıra çıkıyor: 7, 4, 52, 5. Bir vagona yakından bakalım. İki parçası var:
+
+\begin{center}
+\sigdir{\frag{d04_dugum}}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Düğüm} (node): veri ve sonraki düğümün adresi. Veri kısmına numara, ad, soyad gibi birkaç bilgi birden konabilir.
+\item \textbf{İşaretçi} (pointer): içinde veri değil, \emph{adres} yazan değişken. Hocanın benzetmesi \zd{9 60:15}: \alinti{Bizim bir evimiz var, evin adresi var; her yere evi taşımaya gerek yok, o adrese posta gelir.}
+\item \textbf{head}: ilk düğümün adresi. İçinde veri yoktur. \alinti{Bir lokomotifte verinin olmaması gibi} \zd{9 13:01}.
+\item \textbf{NULL}: ``gösterdiğim bir yer yok''. Son düğümün işaretçisinde yazar. Tahtada topraklama işareti ya da $\varnothing$ ile çizilir \zd{9 06:56}. Listeyi gezerken NULL görünce dururuz.
+\end{itemize}
+
+\begin{bilgi}[Bu bölümdeki şekiller nasıl okunur?]
+Hocanın yazdığı gibi 1. düğümün adresine A1, 2. düğümünkine A2 diyoruz. Yeni düğümün adresi \textbf{Y}. Her kutunun sağ gözünde \texttt{next}'in içindeki adres yazar. Ok da o adrese gider. $\varnothing$ NULL demektir. \vurg{Kırmızı ok} o satırda değişen işaretçidir, kesik gri ok ise kopan eski bağlantıdır.
+\end{bilgi}
+
+Şekilleri okumak için tek kural yeter. \texttt{A = B} yazınca B'nin içindeki \textbf{adres} A'ya kopyalanır. Düğümün kendisi yerinden oynamaz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Yazım & Okunuşu\\\midrule
+\texttt{currNode} & Şu an üzerinde durduğumuz düğümün adresi\\
+\texttt{currNode->data} & O düğümün verisi\\
+\texttt{currNode->next} & O düğümden sonrakinin adresi\\
+\texttt{currNode = currNode->next} & Bir sonraki düğüme geç\\
+\texttt{head = \dots} & Listenin başı artık orası\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}[{Bağlantı koparsa \zd{9 12:09}}]
+İki vagonun arasındaki kancayı kaybederseniz arkadaki bütün vagonları da kaybedersiniz. \alinti{Bağlantılı listelerin arasındaki verileri de kaybederiz.} Hafızada dururlar ama adreslerini bilen kimse kalmaz. Hoca buna \textbf{serseri veri} diyor.
+\end{hoca}
+
+\subsubsection*{Dizi mi, bağlantılı liste mi?}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule & Dizi & Bağlantılı liste\\\midrule
+Boyut & Sabit, baştan verilir & Değişir, sınırı bellektir\\
+Bellek & Art arda hücre ister & Dağınık durabilir\\
+Veri & Tek tip, hücrede tek veri & Düğümde farklı tipte birkaç veri\\
+Ek yer & Yok & Her düğümde bir işaretçi\\
+Başa ekleme, silme & $O(n)$, herkes kayar & $O(1)$, iki işaretçi değişir\\
+$k$'ıncı eleman & $O(1)$ & $O(n)$, baştan sayılır\\
+Bulma, yazdırma & $O(n)$ & $O(n)$\\
+Kodlaması & Kolay & Daha zor\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{9 10:40} İşaretçi de yer kaplar. Veri 1 MB, işaretçi 16 KB ise fark etmez. Veri çok küçükse işaretçiler belleğin çoğunu yer. O zaman listenin tek kazancı veriyi dağınık tutabilmektir.
+\end{hoca}
+
+% =====================================================================
+\subsection{Kod: \texttt{Node} ve \texttt{List} sınıfları}
+
+Önce kâğıtta yapıyı çiziyoruz, sonra iki sınıf yazıyoruz. \texttt{Node} tek bir düğüm, \texttt{List} listenin tamamıdır.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+class Node {
+public:
+    double data;      // veri
+    Node*  next;      // sonraki dugumun adresi
+};
+class List {
+public:
+    List(void) { head = NULL; }             // yapici
+    ~List(void);                            // yikici
+    bool  IsEmpty() { return head == NULL; }
+    Node* InsertNode(int index, double x);
+    int   FindNode(double x);
+    int   DeleteNode(double x);
+    void  DisplayList(void);
+private:
+    Node* head;       // ilk dugumun adresi
+};
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{\texttt{Node* next}.} Sonraki eleman da bir \texttt{Node} olduğu için işaretçinin tipi \texttt{Node*}'dır.
+\item \textbf{\texttt{data}} anlatım kolay olsun diye tek bir \texttt{double}. Öğrenci için \texttt{int ogrNo; string ad; string soyad;} yazılırdı.
+\item \textbf{public ve private} \zd{9 19:05}. public olana her yerden, private olana yalnız sınıfın kendi fonksiyonlarından ulaşılır. \texttt{head} private'tır, çünkü listenin başını dışarıdan kimse bozmamalı. \texttt{protected} ve kalıtım bu dersin kapsamında değil.
+\item \textbf{Yapıcı} (constructor) \zd{9 23:19}. Sınıfla aynı adı taşır, \texttt{List ogrenciListesi;} satırında kendiliğinden çalışır. \texttt{head}'e NULL yazar ve bekler.
+\item \textbf{Yıkıcı} (destructor) \zd{9 26:03}. Adının başında $\sim$ vardır. \alinti{Tilda işareti olumsuzluk ekidir.} Değişkenin kapsamı (scope) bitince kendiliğinden çalışır ve hafızayı boşaltır.
+\item \textbf{\texttt{IsEmpty}} \zd{9 29:10}. \texttt{head} NULL ise liste boştur, true döner. Tek \texttt{=} atama, çift \texttt{==} karşılaştırmadır.
+\end{itemize}
+
+Dört fonksiyonun ne aldığını ve ne döndürdüğünü karıştırmayın, sınavda imzayı da siz yazacaksınız. İşlem listesindeki remove ile buradaki delete aynı şeydir:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule Fonksiyon & Ne yapar? & Ne döndürür?\\\midrule
+\texttt{InsertNode(index, x)} & index'inci düğümden \emph{sonra} x'i ekler & Yeni düğümün \textbf{adresi}, olmazsa NULL\\
+\texttt{FindNode(x)} & x'i arar & \textbf{Konumu} (1, 2, 3\dots), yoksa 0\\
+\texttt{DeleteNode(x)} & x'i bulup siler & Sildiğinin \textbf{konumu}, yoksa 0\\
+\texttt{DisplayList()} & Hepsini ekrana yazar & Bir şey döndürmez\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{9 35:18} \alinti{Bir çözüm anlatacağız ama farklı çözümler de var literatürde. Haberiniz olsun.} Başka doğru kod da kabul edilir. Ama derste bu kod üzerinden gidiliyor, siz de bunu öğrenin.
+\end{hoca}
+
+% =====================================================================
+\subsection{InsertNode: düğüm ekleme}
+
+\subsubsection*{Fikir: dört adım}
+
+3. ile 4. vagonun arasına vagon koyacaksınız. Hoca işi dört adıma bölüyor \zd{9 36:38}:
+
+\begin{enumerate}
+\item index'inci düğümü \textbf{bul}. Yoksa hata ver, çık.
+\item Yeni düğüm için \textbf{yer aç}, x'i içine yaz. Hafıza doluysa düğüm oluşturulamaz.
+\item \textbf{Yeni düğüm sonrakini göstersin.}
+\item \textbf{Önceki düğüm yeni düğümü göstersin.}
+\end{enumerate}
+
+3. ve 4. adımın sırası değişmez. Önce yeni vagonu arkadakine bağlarsınız, sonra öndeki kancayı ona takarsınız.
+
+Eklenecek yer dört türlü olabilir ama kod bunları iki gruba indirir \zd{9 40:20–41:41}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Durum & \texttt{index} & Kodda nerede?\\\midrule
+Boş listeye & 0 & \texttt{if (index == 0)}, değişen \texttt{head}\\
+Başa & 0 & aynı satırlar\\
+Ortaya & $1$ ile $n-1$ arası & \texttt{else}, değişen önceki düğümün \texttt{next}'i\\
+Sona & $n$ & aynı satırlar\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\needspace{28\baselineskip}
+\subsubsection*{Kod}
+
+Satır numaraları hocanın derste tahtadaki koda yazdığı numaralardır \zd{9 45:28}. Şekillerde ve tablolarda hep bunları kullanacağız.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Node* List::InsertNode(int index, double x) {
+ 1     if (index < 0) return NULL;
+ 2     int currIndex = 1;
+ 3     Node* currNode = head;
+ 4     while (currNode && index > currIndex) {
+ 5         currNode = currNode->next;
+ 6         currIndex++;
+ 7     }
+ 8     if (index > 0 && currNode == NULL) return NULL;
+ 9     Node* newNode = new Node;
+10     newNode->data = x;
+11     if (index == 0) {
+12         newNode->next = head;
+13         head = newNode;
+14     }
+15     else {
+16         newNode->next = currNode->next;
+17         currNode->next = newNode;
+18     }
+19     return newNode;
+20 }
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{1. satır.} Eksi birinci düğümden sonraya eklenmez. NULL ``ekleyemedim'' demektir.
+\item \textbf{2--3. satırlar.} ``1 numaralı düğümdeyim.''
+\item \textbf{4--7. satırlar} 1. adımdır. İki koşul \texttt{\&\&} ile bağlı, ikisi de doğruysa dönülür. \texttt{currNode} tek başına yazılınca ``NULL değil mi?'' diye sorar.
+\item \textbf{8. satır.} index 0'dan büyük ama \texttt{currNode} NULL ise öyle bir düğüm yok.
+\item \textbf{9--10. satırlar} 2. adımdır.
+\item \textbf{12 ve 16. satırlar} 3. adım, \textbf{13 ve 17. satırlar} 4. adımdır.
+\end{itemize}
+
+\akisbaslik{InsertNode}
+\begin{center}
+\sigdir{\frag{d04_akis_ekle}}
+\end{center}
+
+\subsubsection*{Ortaya ekleme: \texttt{InsertNode(3, 25)}}
+
+Hocanın örneği: dört düğümlü listede 3. düğümden sonraya 25 ekle \zd{9 50:09–59:35}.
+
+\textbf{Bul.} \texttt{currNode} ilk düğümden başlar, \texttt{currIndex} 3 olana kadar ilerler.
+
+\begin{center}
+\sigdir{\frag{d04_orta_3}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_orta_5a}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_orta_5b}}
+\end{center}
+
+Döngünün her kontrolü tabloda:
+
+\begin{center}\small
+\frag{d04_orta_iz}
+\end{center}
+
+\textbf{Yer aç.} Yeni düğüm hafızada bir yerde oluştu, adresi Y. Listeye henüz bağlı değil. \texttt{next}'inde ne olduğu belli değil.
+
+\begin{center}
+\sigdir{\frag{d04_orta_10}}
+\end{center}
+
+\textbf{Yeni düğüm sonrakini göstersin.} 52'nin \texttt{next}'inde A4 yazıyordu. Onu yeni düğümün \texttt{next}'ine kopyaladık. Şu an A4'ü iki düğüm birden biliyor.
+
+\begin{center}
+\sigdir{\frag{d04_orta_16}}
+\end{center}
+
+\textbf{Önceki düğüm yeni düğümü göstersin.} 52'nin \texttt{next}'ine Y yazıldı, içindeki A4 silindi. Sorun değil, A4 yeni düğümde duruyor.
+
+\begin{center}
+\sigdir{\frag{d04_orta_17}}
+\end{center}
+
+Aynı listeyi düz çizelim. Hiçbir düğüm yerinden oynamadı, yalnız iki adres yazıldı.
+
+\begin{center}
+\sigdir{\frag{d04_orta_son}}
+\end{center}
+
+\subsubsection*{Boş listeye ekleme: \texttt{InsertNode(0, 7)}}
+
+Buradan sonraki üç durum slayttaki \texttt{main} programının eklemeleridir. Liste yeni oluştu, \texttt{head} NULL:
+
+\begin{center}
+\sigdir{\frag{d04_bos_0}}
+\end{center}
+
+index 0 olduğu için döngüye girilmez. 8. satır da index'in 0'dan büyük olmasını istediği için hata vermez.
+
+\begin{center}
+\sigdir{\frag{d04_bos_10}}
+\end{center}
+
+12. satırda \texttt{head}'in içindeki NULL kopyalanır. Yeni düğüm hem ilk hem son düğüm olacak.
+
+\begin{center}
+\sigdir{\frag{d04_bos_12}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_bos_13}}
+\end{center}
+
+\subsubsection*{Sona ekleme: \texttt{InsertNode(1, 5)}}
+
+Listede bir düğüm var, 1. düğümden sonraya yani sona ekliyoruz. Sona ekleme için ayrı satır \vurg{yoktur}, 16 ve 17 yeter.
+
+\begin{center}
+\sigdir{\frag{d04_sona_10}}
+\end{center}
+
+7'nin \texttt{next}'inde NULL vardı. Yeni düğüme kopyalanan da NULL oldu, yani yeni düğüm son düğüm.
+
+\begin{center}
+\sigdir{\frag{d04_sona_16}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_sona_17}}
+\end{center}
+
+\subsubsection*{Başa ekleme: \texttt{InsertNode(0, 6)}}
+
+\begin{center}
+\sigdir{\frag{d04_basa_10}}
+\end{center}
+
+Eski ilk düğümün adresi \texttt{head}'deydi. Önce onu yeni düğüme kopyalıyoruz.
+
+\begin{center}
+\sigdir{\frag{d04_basa_12}}
+\end{center}
+
+Sonra \texttt{head} yeni düğümü gösteriyor. 7 artık 2. düğüm.
+
+\begin{center}
+\sigdir{\frag{d04_basa_13}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_basa_son}}
+\end{center}
+
+\begin{hoca}
+\zd{9 42:11} \alinti{Head değişmiyor arkadaşlar. Dikkat edin. Head hiçbir zaman değişmeyecek.} Kodda ise \texttt{head = newNode} yazıyor. Çelişki yok: lokomotif aynı lokomotif, yalnız \emph{tuttuğu adres} değişiyor. Sınavda 13. satırı mutlaka yazın.
+\end{hoca}
+
+\subsubsection*{Eklenemeyen durumlar}
+
+\texttt{InsertNode(-1, 5)} 1. satırda biter. \texttt{InsertNode(8, 4)} üç düğümlü listede 8. düğümü arar ve bulamaz:
+
+\begin{center}\small
+\frag{d04_hata_iz}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_hata_8}}
+\end{center}
+
+8. satır olmasaydı kod 16. satırda NULL'ın \texttt{next}'ine bakmaya kalkardı. Orada düğüm yok, program çökerdi.
+
+\subsubsection*{Satırların sırası ters olursa}
+
+17'yi 16'dan önce yazalım. 52'nin \texttt{next}'ine Y yazıldığı anda A4 silinir. A4 yalnız orada yazılıydı.
+
+\begin{center}
+\sigdir{\frag{d04_ters_17}}
+\end{center}
+
+Şimdi 16 çalışınca \texttt{currNode->next} okunur ama içinde artık Y var. Yeni düğüm kendini gösterir.
+
+\begin{center}
+\sigdir{\frag{d04_ters_16}}
+\end{center}
+
+5 kayboldu. Listeyi ekrana yazdırırsanız 7, 4, 52, 25, 25, 25\dots\ diye sürer ve hiç bitmez, çünkü NULL gelmiyor.
+
+Başa eklemede de aynısı olur. 13 önce yazılırsa bütün eski liste kaybolur:
+
+\begin{center}
+\sigdir{\frag{d04_ters_13}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_ters_12}}
+\end{center}
+
+\begin{dikkat}[Akılda tutmak için]
+Bir işaretçinin üstüne yazmadan önce sorun: \emph{içindeki adres başka yerde yazılı mı?} Değilse önce onu bir yere kopyalayın. Yeni düğümün \texttt{next}'i boş olduğu için \textbf{hep önce yeni düğüm} bağlanır.
+\end{dikkat}
+
+\viz{liste}{7,4,52,5;ekle:3,25}
+
+\subsubsection*{Yürütme zamanı}
+
+$n$ listedeki düğüm sayısıdır. Hocanın sayımıyla her satır 1 işlem, \texttt{\&\&} ile bağlı iki koşul \textbf{2 işlemdir} \zd{5 33:49}.
+
+\textbf{En kötü durum} sona eklemedir (index $=n$). Koşula $n$ kez bakılır, gövde $n-1$ kez çalışır. \textbf{En iyi durum} index $=0$'dır, döngüye hiç girilmez.
+
+\begin{center}\small
+\frag{d04_ekle_say}
+\end{center}
+
+\[T(n)=4n+9=O(n),\qquad \text{en iyi } 13=\Omega(1)\]
+
+İki derece farklı olduğu için $\Theta$ yazılmaz. Zamanı alan şey eklemek değil, \textbf{yeri bulmaktır}. Bağlantıyı değiştirmek her zaman iki satır.
+
+\begin{bilgi}
+\texttt{\&\&}'yi tek işlem sayarsanız $3n+8$ ve 11 çıkar. Derece yine $O(n)$ ve $\Omega(1)$ olur. Sınavda hocanın kuralını, yani 2 işlemi kullanın ve bunu bir cümleyle yazın.
+\end{bilgi}
+
+% =====================================================================
+\subsection{FindNode: arama}
+
+Fikir aynı yürüyüş: baştan başla, her düğümde ``aradığım bu mu?'' diye sor. \texttt{InsertNode}'daki döngünün yalnız ikinci koşulu değişir \zd{9 61:30–62:30}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+int List::FindNode(double x) {
+ 1     Node* currNode = head;
+ 2     int currIndex = 1;
+ 3     while (currNode && currNode->data != x) {
+ 4         currNode = currNode->next;
+ 5         currIndex++;
+ 6     }
+ 7     if (currNode) return currIndex;
+ 8     return 0;
+}
+\end{lstlisting}
+
+Döngü iki sebeple biter: ya liste bitti (\texttt{currNode} NULL) ya da veri bulundu. 7. satır hangisi olduğunu ayırır.
+
+\akisbaslik{FindNode}
+\begin{center}
+\sigdir{\frag{d04_akis_bul}}
+\end{center}
+
+\subsubsection*{Örnek: \texttt{FindNode(52)}}
+
+Hocanın tahtadaki listesi: 5, 10, 52, 3 \zd{9 63:39–66:40}.
+
+\begin{center}
+\sigdir{\frag{d04_bul_1}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_bul_2}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_bul_3}}
+\end{center}
+
+\begin{center}\small
+\frag{d04_bul_iz}
+\end{center}
+
+\texttt{currNode} dolu, fonksiyon \textbf{3} döndürür. Aynı listede olmayan bir sayıyı, 8'i arayalım:
+
+\begin{center}\small
+\frag{d04_bul_yok_iz}
+\end{center}
+
+\texttt{currNode} NULL oldu, fonksiyon \textbf{0} döndürür.
+
+\begin{dikkat}[Koşulların sırası]
+Önce \texttt{currNode}, sonra \texttt{currNode->data} yazılır. Son turda \texttt{currNode} NULL iken önce veriye bakmaya kalkarsanız olmayan bir düğümü okursunuz.
+\end{dikkat}
+
+\begin{hoca}
+\zd{9 65:03} \alinti{İlk bulduğu X'i bize döndürecek. İlk bulduğundan sonra başka eleman varsa bu kod çalışmaz.} Hepsini istiyorsanız döngü listenin sonuna kadar gitmelidir.
+
+Hoca 8. videoda bulunamayınca ``NULL veya 0'' diyor. Bu fonksiyon \texttt{int} döndürdüğü için sınavda \textbf{0} yazın.
+\end{hoca}
+
+\begin{center}\small
+\frag{d04_bul_say}
+\end{center}
+
+\[T(n)=4n+6=O(n),\qquad \text{en iyi } 6=\Omega(1)\]
+
+\viz{liste}{5,10,52,3;bul:52}
+
+% =====================================================================
+\subsection{DeleteNode: düğüm silme}
+
+\subsubsection*{Fikir: bypass}
+
+Trenden vagon çıkarıyorsunuz. Önce vagonu bulur, sonra \emph{öndeki} ile \emph{arkadaki} vagonu birbirine bağlarsınız. Çıkan vagon boşa düşer.
+
+\begin{hoca}
+\zd{10 14:37} \alinti{Bypass yapıyorum. Yani aslında bir bypass ameliyatı gerçekleştirmiş oluyorum.}
+\end{hoca}
+
+Yeni bir sorun var: değişecek olan \textbf{önceki} düğümün \texttt{next}'i. Ama işaretçiler yalnız ileri gidiyor, geri dönemeyiz. Çözüm, yürürken bir önceki düğümü de aklımızda tutmak. Bunun için \texttt{prevNode} (previous, önceki) değişkenini ekliyoruz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Durum & Hangi işaretçi değişir?\\\midrule
+Ortadan ya da sondan silme & \texttt{prevNode->next}\\
+İlk düğümü silme & \texttt{head}, çünkü önünde düğüm yok, \texttt{prevNode} NULL\\
+Bulunamadı ya da liste boş & Hiçbiri, 0 döner\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection*{Kod}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+int List::DeleteNode(double x) {
+ 1     Node* prevNode = NULL;
+ 2     Node* currNode = head;
+ 3     int currIndex = 1;
+ 4     while (currNode && currNode->data != x) {
+ 5         prevNode = currNode;
+ 6         currNode = currNode->next;
+ 7         currIndex++;
+ 8     }
+ 9     if (currNode) {
+10         if (prevNode) {
+11             prevNode->next = currNode->next;
+12             delete currNode;
+13         }
+14         else {
+15             head = currNode->next;
+16             delete currNode;
+17         }
+18         return currIndex;
+19     }
+20     return 0;
+}
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{5. satır} \texttt{FindNode}'a göre döngüdeki tek yeni satırdır. 6. satırdan \vurg{önce} gelmelidir. Sonra yazılırsa \texttt{prevNode} da \texttt{currNode} da aynı düğümü gösterir.
+\item \textbf{9. satır.} \texttt{currNode} dolu ise aranan bulundu.
+\item \textbf{10. satır.} \texttt{prevNode} dolu ise önünde bir düğüm var, bypass ondan yapılır. NULL ise silinecek olan ilk düğümdür.
+\end{itemize}
+
+\akisbaslik{DeleteNode}
+\begin{center}
+\sigdir{\frag{d04_akis_sil}}
+\end{center}
+
+\subsubsection*{Ortadan silme: \texttt{DeleteNode(52)}}
+
+Hocanın tahtadaki örneği: 7, 4, 52, 5 \zd{10 04:05–10:54}.
+
+\begin{center}
+\sigdir{\frag{d04_sil_3}}
+\end{center}
+
+7 aranan değil. Önce \texttt{prevNode} buraya gelir:
+
+\begin{center}
+\sigdir{\frag{d04_sil_5a}}
+\end{center}
+
+Sonra \texttt{currNode} bir adım ilerler. Artık biri önde, biri arkada yürüyorlar.
+
+\begin{center}
+\sigdir{\frag{d04_sil_6a}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_sil_6b}}
+\end{center}
+
+52 bulundu, döngü bitti. İzleme tablosu:
+
+\begin{center}\small
+\frag{d04_sil_iz}
+\end{center}
+
+\textbf{Bypass.} 52'nin \texttt{next}'indeki A4, 4'ün \texttt{next}'ine kopyalandı.
+
+\begin{center}
+\sigdir{\frag{d04_sil_11}}
+\end{center}
+
+\textbf{Sil.} A3'teki hafıza geri verildi.
+
+\begin{center}
+\sigdir{\frag{d04_sil_12}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_sil_son}}
+\end{center}
+
+\subsubsection*{Baştan silme: \texttt{DeleteNode(7)}}
+
+Aranan ilk düğümde, döngüye hiç girilmez. \texttt{prevNode} NULL kalır ve \texttt{else} çalışır.
+
+\begin{center}
+\sigdir{\frag{d04_silbas_3}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_silbas_15}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_silbas_16}}
+\end{center}
+
+\subsubsection*{Sondan silme: \texttt{DeleteNode(5)}}
+
+Ortadan silmeyle aynı satırlar. 5'in \texttt{next}'i NULL olduğu için kopyalanan da NULL. 52 yeni son düğüm olur.
+
+\begin{center}
+\sigdir{\frag{d04_silson_11}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_silson_12}}
+\end{center}
+
+\subsubsection*{Tek elemanlı liste ve boş liste}
+
+Derste bir öğrenci sordu \zd{10 17:08}: listede yalnız 52 varsa ne olur? Aranan ilk düğümde olduğu için yine \texttt{else} çalışır.
+
+\begin{center}
+\sigdir{\frag{d04_siltek_3}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_siltek_15}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_siltek_16}}
+\end{center}
+
+Geriye NULL gösteren \texttt{head} kalır, yani boş liste. Fonksiyon 1 döndürür. Bir daha silmeye kalkarsanız:
+
+\begin{center}
+\sigdir{\frag{d04_silbos}}
+\end{center}
+
+\texttt{currNode} baştan NULL. Döngüye girilmez, 9. satır sağlanmaz, 0 döner. Boş liste için ayrı kontrol yazmaya gerek yoktur.
+
+\subsubsection*{Önce silip sonra bağlarsak}
+
+Slayt adımları ``düğümü sil, sonra önceki ile sonrakini bağla'' diye sıralıyor. Kod ise \textbf{önce bağlıyor, sonra siliyor}. Doğru sıra koddakidir, çünkü sonraki düğümün adresi silinecek düğümün içinde yazılı:
+
+\begin{center}
+\sigdir{\frag{d04_silters}}
+\end{center}
+
+\begin{hoca}[{\texttt{delete} yazmasak olmaz mı? \zd{10 16:42}}]
+Bypass'tan sonra düğüme zaten ulaşılamıyor. Yine de silmek gerekir, yoksa hafızada \alinti{garbage değer oluyor}. Başka bir program boş yer aradığında orayı dolu görür. Java'da bunu garbage collector temizler, C++'ta siz silersiniz. Sınavda \texttt{delete currNode} satırını yazın.
+\end{hoca}
+
+\begin{dikkat}[Videoda dil sürçmesi]
+\zd{10 13:31} İlk düğümü silmeyi anlatırken hoca bir an ``currNode'da null var'' diyor. NULL olan \textbf{\texttt{prevNode}}'dur. \zd{10 15:39} ``Adresini döndürüyorum'' diyor, oysa fonksiyon \texttt{int} döndürür. Sınavda \textbf{konumu} döndürün.
+\end{dikkat}
+
+\viz{liste}{7,4,52,5;sil:52}
+
+\subsubsection*{Yürütme zamanı}
+
+En kötü durum aranan verinin listede olmamasıdır. En iyi durum ilk düğümde olmasıdır.
+
+\begin{center}\small
+\frag{d04_sil_say}
+\end{center}
+
+\[T(n)=5n+7=O(n),\qquad \text{en iyi } 10=\Omega(1)\]
+
+Veri son düğümdeyse $5n+5$ çıkar, çok yakındır. Eklemede olduğu gibi zamanı alan şey aramaktır, bypass sabittir.
+
+% =====================================================================
+\subsection{DisplayList ve yıkıcı}
+
+\subsubsection*{DisplayList: baştan sona gezme}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+void List::DisplayList() {
+ 1     int num = 0;
+ 2     Node* currNode = head;
+ 3     while (currNode != NULL) {
+ 4         cout << currNode->data << endl;
+ 5         currNode = currNode->next;
+ 6         num++;
+ 7     }
+ 8     cout << "Number of nodes in the list: " << num << endl;
+}
+\end{lstlisting}
+
+Bu dört satırlık kalıbı ezberleyin: \emph{\texttt{head}'den başla, NULL olana kadar, işini yap, \texttt{next}'e geç.} ``Farz edin ki'' sorularında listeyi hep böyle gezeceğiz.
+
+\akisbaslik{DisplayList}
+\begin{center}
+\sigdir{\frag{d04_akis_yaz}}
+\end{center}
+
+Hocanın üç düğümlü listesi: D1, D2, D3 \zd{10 21:25–24:20}.
+
+\begin{center}\small
+\frag{d04_yaz_iz}
+\end{center}
+
+Her düğüm bir kez yazılır, $T(n)=4n+4$. En iyi ve en kötü durum aynı olduğu için $\Theta(n)$ yazılabilir.
+
+\subsubsection*{Yıkıcı: listenin ucunu bırakmadan silme}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+List::~List(void) {
+ 1     Node* currNode = head, *nextNode = NULL;
+ 2     while (currNode != NULL) {
+ 3         nextNode = currNode->next;
+ 4         delete currNode;
+ 5         currNode = nextNode;
+ 6     }
+}
+\end{lstlisting}
+
+\akisbaslik{Yıkıcı}
+\begin{center}
+\sigdir{\frag{d04_akis_yikici}}
+\end{center}
+
+Düğümü silince içindeki \texttt{next} de gider. Bu yüzden silmeden önce sonraki düğümün adresi \texttt{nextNode}'a alınır. İlk turu çizelim:
+
+\begin{center}
+\sigdir{\frag{d04_yik_3}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_yik_4}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_yik_5}}
+\end{center}
+
+\begin{center}\small
+\frag{d04_yik_iz}
+\end{center}
+
+\begin{hoca}
+\zd{10 26:26} \texttt{nextNode} geçici bir değişkendir. \alinti{Listenin ucunu tutuyor, ucunu bırakmıyor.} 3. satır yazılmazsa ilk düğüm silinince gerisinin adresi kalmaz.
+\end{hoca}
+
+Yıkıcı da her düğüme bir kez uğrar: $T(n)=4n+3$, yani $\Theta(n)$. 1. satırda iki atama olduğu için 2 işlem saydık.
+
+% =====================================================================
+\subsection{Hepsi bir arada: \texttt{main}}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+int main(void) {
+    List list;
+    list.InsertNode(0, 7.0);
+    list.InsertNode(1, 5.0);
+    list.InsertNode(-1, 5.0);
+    list.InsertNode(0, 6.0);
+    list.InsertNode(8, 4.0);
+    list.DisplayList();
+    if (list.FindNode(5.0) > 0) cout << "5.0 found" << endl;
+    else                        cout << "5.0 not found" << endl;
+    if (list.FindNode(4.5) > 0) cout << "4.5 found" << endl;
+    else                        cout << "4.5 not found" << endl;
+    list.DeleteNode(7.0);
+    list.DisplayList();
+    return 0;
+}
+\end{lstlisting}
+
+Her satırdan sonra liste ne oluyor \zd{10 30:50–33:55}?
+
+\begin{center}\small
+\frag{d04_main}
+\end{center}
+
+\begin{hoca}
+\zd{10 29:51} Sınıflar ve fonksiyonlar \texttt{main}'in \textbf{içinde} tanımlanmaz. Ya \texttt{main}'den önce yazılır ya da kütüphaneye konup \texttt{\#include} ile eklenir. Fonksiyonlar nokta ile çağrılır: \texttt{list.InsertNode(\dots)}.
+\end{hoca}
+
+Aynı programı adım adım oynatın:
+
+\viz{liste}{bos;ekle:0,7;ekle:1,5;ekle:-1,5;ekle:0,6;ekle:8,4;yaz;bul:5;bul:4.5;sil:7;yaz;yikici}
+
+% =====================================================================
+\subsection{Karmaşıklık özeti}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule İşlem & En iyi & En kötü & En kötü ne zaman?\\\midrule
+\texttt{InsertNode} & $13$, $\Omega(1)$ & $4n+9$, $O(n)$ & Sona ekleme\\
+\texttt{FindNode} & $6$, $\Omega(1)$ & $4n+6$, $O(n)$ & Aranan yok\\
+\texttt{DeleteNode} & $10$, $\Omega(1)$ & $5n+7$, $O(n)$ & Silinecek yok\\
+\texttt{DisplayList} & $4n+4$ & $4n+4$, $\Theta(n)$ & Hep aynı\\
+Yıkıcı & $4n+3$ & $4n+3$, $\Theta(n)$ & Hep aynı\\\bottomrule
+\end{tabularx}
+\end{center}
+
+En iyi sütununda geçersiz index sayılmadı ve arama ile silmede listenin boş olmadığı kabul edildi. Fonksiyonların hepsi birkaç yardımcı değişken kullanır, ek alan $O(1)$'dir.
+
+% =====================================================================
+\subsection{Dairesel ve çift yönlü liste}
+
+\subsubsection*{Dairesel (çevrimsel) liste}
+
+Son düğüm NULL yerine \textbf{ilk düğümü} gösterir \zd{10 35:30}.
+
+\begin{center}
+\sigdir{\frag{d04_dairesel}}
+\end{center}
+
+\texttt{head} ile içeri girer, dönüp durursunuz. NULL hiç gelmediği için \texttt{while (currNode != NULL)} sonsuza kadar sürer. Durma koşulu değişir: \texttt{currNode} yeniden \texttt{head}'in gösterdiği düğüme geldiyse tur bitmiştir.
+
+\subsubsection*{Çift yönlü liste}
+
+Her düğümde iki işaretçi vardır \zd{10 36:24}: \texttt{next} sonrakini, \texttt{prev} öncekini gösterir.
+
+\begin{center}
+\sigdir{\frag{d04_cift}}
+\end{center}
+
+\begin{itemize}
+\item \textbf{İki NULL} vardır: ilk düğümün \texttt{prev}'i ve son düğümün \texttt{next}'i.
+\item \textbf{Kazancı.} Tek yönlü listede bir önceki düğüme gitmek için baştan başlarsınız. Burada bir adım geri gidersiniz.
+\item \textbf{Bedeli.} Her düğümde bir işaretçilik daha yer kaplar. Eklemede ve silmede iki yönün de bağlantısı değiştirilir.
+\end{itemize}
+
+Slayt ve hoca bu iki tür için kod vermiyor. Şekilleri ve farkları bilmek yeter.
+
+% =====================================================================
+\subsection{Uygulama: polinom}
+
+Bir polinomu nasıl saklarsınız? Dizide $x^i$'nin katsayısı $i$ numaralı hücreye yazılır. Terimler art ardaysa sorun yok. Slaytın iki polinomuna bakın \zd{10 38:42–41:19}:
+
+\[P_1(x)=10x^{1000}+5x^{14}+1,\qquad P_2(x)=3x^{1990}-2x^{1492}+11x+5\]
+
+$P_1$'in üç terimi var ama dizi 0'dan 1000'e kadar 1001 hücre ister. Bu iki polinomu çarparken zamanın çoğu sıfırları çarpmaya gider.
+
+Bağlantılı listede her düğüme \textbf{katsayı} ve \textbf{üs} yazılır, yalnız var olan terimler tutulur. Üsler \emph{büyükten küçüğe} dizilir.
+
+\begin{center}
+\sigdir{\frag{d04_poli1}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d04_poli2}}
+\end{center}
+
+\begin{center}\small
+\frag{d04_poli_tab}
+\end{center}
+
+\begin{hoca}
+\zd{10 39:51} Hoca $P_1$ için ``997 tane boş hücre'' diyor. Hesap: $1001-3=\mathbf{998}$. Sınavda 998 yazın.
+\end{hoca}
+
+% =====================================================================
+\subsection{Sık yapılan hatalar}
+
+\begin{itemize}
+\item \textbf{Bağlantı sırasını ters yazmak.} Önce \texttt{newNode->next}, sonra önceki düğüm ya da \texttt{head}. Tersinde listenin kalanı kaybolur.
+\item \textbf{\texttt{index == 0} durumunu unutmak.} Başa eklemede değişen \texttt{head}'dir. Boş listede \texttt{currNode} NULL olduğu için \texttt{else} kolu çalışamaz.
+\item \textbf{index'i yanlış okumak.} \texttt{InsertNode(3, x)} 3. düğümden \emph{sonraya} ekler. Yeni düğüm 4. olur.
+\item \textbf{Yalnız bir hata kontrolü yazmak.} Biri negatif index, öteki listede olmayan konum. İkisi de gerekir.
+\item \textbf{\texttt{prevNode}'u geç güncellemek.} \texttt{prevNode = currNode} satırı, \texttt{currNode} ilerlemeden önce yazılır.
+\item \textbf{Silmede \texttt{prevNode} NULL durumunu unutmak.} İlk düğüm silinirken \texttt{prevNode->next} diye bir yer yoktur.
+\item \textbf{Önce silip sonra adres okumak.} Silmede de yıkıcıda da adres önce alınır.
+\item \textbf{\texttt{head}'i yürütmek.} Gezerken \texttt{head = head->next} yazarsanız listenin başını kaybedersiniz. Hep \texttt{currNode} yürür.
+\item \textbf{Dönüş değerlerini karıştırmak.} \texttt{InsertNode} adres, \texttt{FindNode} ve \texttt{DeleteNode} konum döndürür.
+\end{itemize}
+
+% =====================================================================
+\subsection{Sınavda nasıl çözeriz?}
+
+Liste iki biçimde soruluyor: ekleme fonksiyonunun kendisi, ya da 25 puanlık ``farz edin ki'' sorusunun içinde bir sınıf listesi olarak.
+
+\textbf{Fonksiyon sorulursa:}
+
+\begin{enumerate}
+\item \textbf{Küçük bir liste çizin.} \texttt{head}, üç düğüm, NULL. Yeni düğümü altına koyun.
+\item \textbf{İmzayı yazın.} Ne alıyor, ne döndürüyor?
+\item \textbf{Hata kontrollerini yazın.} Negatif index, bulunamayan konum.
+\item \textbf{Bulma döngüsünü yazın.} \texttt{currNode = head}, NULL kontrolü, \texttt{next}'e geç.
+\item \textbf{Bağlantıları doğru sırayla yazın.} Şeklin üstünde ok çizerek kontrol edin.
+\item \textbf{Dört durumu deneyin.} Boş liste, başa, ortaya, sona.
+\item \textbf{Akış diyagramını koddan çizin.} Her \texttt{if} ve \texttt{while} bir baklava, iki çıkışında Evet ve Hayır.
+\item \textbf{İşlemleri sayın.} $n$'nin ne olduğunu, en kötü durumu ve \texttt{\&\&}'yi 2 saydığınızı yazın.
+\end{enumerate}
+
+\textbf{Farz edin ki sorulursa:}
+
+\begin{enumerate}
+\item \textbf{İsteneni kümeyle söyleyin.} ``Matematik'te \emph{var}, İstatistik'te \emph{yok}.''
+\item \textbf{Bir yapıyı gezin, ötekilerde arayın.} ``Sadece A'' ve ``hepsi'' sorularında bir yapıyı gezmek yeter. ``Sadece bir ders'' sorusunda her yapı sırayla gezilir.
+\item \textbf{Aramayı numarayla yapın.} Numara tektir, ad ve soyad tekrar edebilir.
+\item \textbf{Yapıları bozmayın.} Yığından çıkanı geçici yığına koyup geri dökün. Kuyruktan çıkanı arkasına ekleyin.
+\item \textbf{Yardımcı fonksiyonun kodunu da yazın.}
+\end{enumerate}
+
+% =====================================================================
+\subsection{Çıkmış soru: InsertNode}
+
+\begin{soru}[Yılı bilinmeyen vize, Soru 5 (öğrenci aktarımı)]
+a) Bağlantılı listedeki ekleme fonksiyonunun akış diyagramını çiziniz.\\
+b) Zaman karmaşıklığını gösteriniz.
+\end{soru}
+
+\begin{bilgi}[Kaynak]
+Sınav kâğıdının aslı elimizde yok. İfade, beş soruluk bir vizeyi sınavdan sonra yazan bir öğrencinin mesajından. Aynı soru iki yerde daha geçiyor: bir öğrenci notunda \alinti{bağlantılı listeleme ekleme akış diyagramı, karmaşıklığı falan}, bir mesajda da hocanın \texttt{InsertNode}'un kaba kodunu sorduğu yazıyor. Bu yüzden kodu da hazır bilin.
+\end{bilgi}
+
+\begin{cevap}
+\textbf{Kaba kod.} Akış diyagramı bundan çizilir, istenmese de kenara yazın:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+InsertNode(index, x)
+ 1  if (index < 0) return NULL
+ 2  currIndex = 1
+ 3  currNode = head
+ 4  while (currNode != NULL && index > currIndex)
+ 5      currNode = currNode->next
+ 6      currIndex++
+ 7  if (index > 0 && currNode == NULL) return NULL
+ 8  newNode = new Node
+ 9  newNode->data = x
+10  if (index == 0)
+11      newNode->next = head
+12      head = newNode
+13  else
+14      newNode->next = currNode->next
+15      currNode->next = newNode
+16  return newNode
+\end{lstlisting}
+
+\textbf{a) Akış diyagramı.}
+
+\begin{center}
+\sigdir{\frag{d04_akis_ekle}}
+\end{center}
+
+\textbf{b) Zaman karmaşıklığı.} $n$ düğüm sayısı. İki kriterli koşulu 2 işlem sayıyoruz.
+
+\emph{En kötü durum}, sona ekleme (index $=n$). Koşula $n$ kez bakılır, gövde $n-1$ kez çalışır:
+\[T(n)=1+2+2n+2(n-1)+2+2+1+2+1=4n+9=O(n)\]
+
+\emph{En iyi durum}, başa ekleme (index $=0$). Koşula bir kez bakılır, gövde çalışmaz:
+\[T=1+2+2+0+2+2+1+2+1=13=\Omega(1)\]
+
+Dereceler farklı, $\Theta$ yazılmaz. Dizide ise başa ekleme bütün elemanları kaydırdığı için $O(n)$'dir.
+\end{cevap}
+
+% =====================================================================
+\subsection{Çıkmış sorular: içinde liste olan ``farz edin ki''ler}
+
+Sorunun aslını gördüğümüz yedi tane var. Hepsinde aynı iki not yazıyor: veriler sıralı değildir ve fonksiyonun sonunda listeler değişmeyecektir. Çözümlerin hepsi aynı kalıpta: \textbf{gez, ara, yaz}.
+
+\subsubsection*{Ortak parçalar}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Yapı & Nasıl gezilir? & İçinde nasıl aranır?\\\midrule
+Bağlantılı liste & \texttt{head}'den \texttt{next} ile NULL'a kadar & \texttt{FindNode(no)}: varsa konumu ($>0$), yoksa 0. $4n+6$\\
+B+ ağacı & Yapraklar soldan sağa: \texttt{IlkOgrenci}, \texttt{SonrakiOgrenci} & İndeks neyse onunla, $O(\log n)$\\
+AVL ağacı & İçkök, özyinelemeli & \texttt{Ara(no)}: varsa düğümü, yoksa NULL. $O(\log n)$\\
+Yığın & \texttt{pop}, geçici yığına \texttt{push}, sonra geri & \texttt{YigindaVarMi}: en çok $7m+5$\\
+Kuyruk & \texttt{dequeue}, arkasına \texttt{enqueue}, boyutu kadar & \texttt{KuyruktaVarMi}: en çok $5k+6$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\texttt{FindNode} bu bölümdeki fonksiyonun aynısıdır, yalnız \texttt{data} yerine öğrencinin numarasına bakar. Yığın ve kuyruk bir sonraki bölümün konusu. İki yardımcı fonksiyonu burada bir kez yazıyoruz, sınavda kullandığınızı kâğıda da yazın:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool YigindaVarMi(Stack Y, int no)
+ 1  Stack G;  var = false
+ 2  while (Y.isEmpty() == false)
+ 3      o = Y.pop();  G.push(o)
+ 4      if (o.no == no)  var = true
+ 5  while (G.isEmpty() == false)
+ 6      Y.push(G.pop())
+ 7  return var
+
+bool KuyruktaVarMi(Queue Q, int no)
+ 1  var = false;  s = Q.size()
+ 2  for (i = 0; i < s; i++)
+ 3      o = Q.dequeue()
+ 4      if (o.no == no)  var = true
+ 5      Q.enqueue(o)
+ 6  return var
+\end{lstlisting}
+
+Yığın geçici yığına dökülünce ters döner, geri dökülünce düzelir. Kuyrukta çıkan eleman arkaya gider, tam bir tur sonunda herkes yerindedir.
+
+\subsubsection*{İki yapılı sorular}
+
+\begin{soru}[Çıkmış soru 1. 2020 Güz Vize, Soru 4 (25 puan)]
+Farz edin ki bir \textbf{bağlantılı listede} İstatistik, bir \textbf{B+ ağacında} Matematik dersini alan öğrenciler tutulmaktadır. Her iki derste de numara, ad ve soyad tutulur. B+ ağacında indeksleme öğrenci numarasına göredir.\\
+a) \textbf{Sadece Matematik} dersini alan öğrencilerin bilgilerini listeleyen fonksiyonun kaba kodunu yazınız.\quad b) Mantığını açıklayınız.\quad c) Akış diyagramını çiziniz.\quad d) Yürütme zamanını ve zaman karmaşıklığını hesap ediniz.
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Kaba kod}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceMatematik(BPlus mat, List ist)
+ 1  o = mat.IlkOgrenci()
+ 2  while (o != NULL)
+ 3      if (ist.FindNode(o.no) == 0)
+ 4          Yaz(o)
+ 5      o = mat.SonrakiOgrenci(o)
+\end{lstlisting}
+
+\textbf{b) Mantık.} İstenen: Matematik'te \emph{var}, İstatistik'te \emph{yok}. Matematik öğrencilerini B+ ağacının yapraklarında soldan sağa geziyoruz, çünkü bütün veriler yapraklardadır ve yapraklar birbirine bağlıdır. Her öğrencinin numarasını listede arıyoruz. \texttt{FindNode} 0 döndürürse İstatistik almıyordur, yazdırıyoruz. Liste sıralı olmadığı için baştan sona aranır. Hiçbir şey eklenip silinmediği için listeler değişmez.
+
+\textbf{c) Akış diyagramı}
+\begin{center}
+\sigdir{\frag{d04_akis_vize2020}}
+\end{center}
+\texttt{FindNode}'un diyagramı da istenirse arama başlığındaki çizilir.
+
+\textbf{d) Yürütme zamanı.} $m$: Matematik, $n$: İstatistik öğrenci sayısı. En kötü durumda ortak öğrenci yoktur, her arama listenin sonuna gider ve herkes yazdırılır.
+\begin{center}\small
+\begin{tabular}{c l c}
+\toprule Satır & İş & Toplam\\\midrule
+1 & İlk öğrenci & $1$\\
+2 & Döngü kontrolü & $m+1$\\
+3 & Arama ve karşılaştırma & $m(4n+6+1)$\\
+4 & Yazdırma & $m$\\
+5 & Sonraki öğrenci & $m$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T(m,n)=4mn+10m+2=O(m\cdot n)\]
+İki sınıf da $n$ kişiyse $O(n^2)$. İstatistik listesi boşsa arama 6 işlemdir, $T=10m+2=\Omega(m)$.
+\end{cevap}
+
+\begin{bilgi}
+Vize çözümleri dosyasında aynı soru $4mn+8m+2$ çıkıyor. Orada arama fonksiyon çağırmadan iç döngüyle yazılmış. İki sayım da kendi kodu için doğru, sonuç ikisinde de $O(m\cdot n)$.
+\end{bilgi}
+
+\begin{soru}[Çıkmış soru 2. 2020 Güz Final, Soru 4]
+Farz edin ki bir \textbf{bağlantılı listede} Programlama, bir \textbf{AVL ağacında} Fizik dersini alan öğrenciler tutulmaktadır. Numara, ad ve soyad tutulur. AVL ağacında indeksleme öğrenci numarasına göredir. \textbf{Sadece Fizik} dersini alan öğrencileri listeleyen fonksiyonun a) kaba kodu, b) mantığı, c) akış diyagramı, d) yürütme zamanı ve zaman karmaşıklığı (hesaplama adımlarıyla).
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Kaba kod.} İlk çağrı \texttt{SadeceFizik(fizik.kok, prog)}.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceFizik(Node* d, List prog)
+ 1  if (d == NULL) return
+ 2  SadeceFizik(d->sol, prog)
+ 3  if (prog.FindNode(d->ogr.no) == 0)
+ 4      Yaz(d->ogr)
+ 5  SadeceFizik(d->sag, prog)
+\end{lstlisting}
+
+\textbf{b) Mantık.} İstenen: Fizik'te var, Programlama'da yok. AVL ağacını içkök geziyoruz: önce sol alt ağaç, sonra düğümün kendisi, sonra sağ alt ağaç. Her öğrenciyi listede arıyoruz, 0 dönerse yazdırıyoruz. İçkök gezdiğimiz için sonuç numara sırasında çıkar. Ağaç da liste de değişmez.
+
+\textbf{c) Akış diyagramı.} Çift kenarlı kutu fonksiyonun kendini çağırmasıdır.
+\begin{center}
+\sigdir{\frag{d04_akis_final2020}}
+\end{center}
+
+\textbf{d) Yürütme zamanı.} $a$: Fizik, $n$: Programlama öğrenci sayısı. Ağaçta $a$ düğüm ve $a+1$ boş bağlantı vardır, fonksiyon ikisi için de çağrılır.
+\begin{center}\small
+\begin{tabular}{l l c}
+\toprule Çağrı & İş & Toplam\\\midrule
+$a+1$ boş çağrı & kontrol ve \texttt{return} & $2(a+1)$\\
+$a$ dolu çağrı & kontrol, iki çağrı, \texttt{if}, yazma & $5a$\\
+$a$ dolu çağrı & \texttt{FindNode} & $a(4n+6)$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T(a,n)=4an+13a+2=O(a\cdot n)\]
+Liste boşsa $13a+2=\Omega(a)$.
+\end{cevap}
+
+\begin{soru}[Çıkmış soru 3. Hocanın örnek soruları, Soru 6]
+Farz edin ki bir \textbf{bağlantılı listede} Veri Yapıları, bir \textbf{kuyrukta} Programlama dersini alan öğrenciler tutulmaktadır. Numara, ad ve soyad tutulur. a) \textbf{Her iki dersi de} alan öğrencileri bulan fonksiyonun kaba kodunu yazınız.\quad b) Mantığını açıklayınız.\quad c) Akış diyagramını çiziniz.
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Kaba kod}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+IkiDersiAlanlar(List vy, Queue prog)
+ 1  s = prog.size()
+ 2  for (i = 0; i < s; i++)
+ 3      o = prog.dequeue()
+ 4      if (vy.FindNode(o.no) > 0)
+ 5          Yaz(o)
+ 6      prog.enqueue(o)
+\end{lstlisting}
+
+\textbf{b) Mantık.} İki dersten birini gezmek yeter. Kuyruğu geziyoruz, çünkü listede aramak için hazır fonksiyonumuz var. Öndeki öğrenciyi çıkarıp listede arıyoruz, konum 0'dan büyükse iki dersi de alıyordur. Sonra öğrenciyi arkaya geri koyuyoruz. $s$ kadar dönünce kuyruk eski haline gelir.
+
+\textbf{c) Akış diyagramı}
+\begin{center}
+\sigdir{\frag{d04_akis_ornek6}}
+\end{center}
+
+\textbf{Yürütme zamanı} sorulmamış ama hazır bulunsun. $v$: liste, $p$: kuyruk. Kimse ortak değilse $T=1+(2p+2)+p+p(4v+7)+p=4pv+11p+3=O(p\cdot v)$.
+\end{cevap}
+
+\subsubsection*{Üç yapılı sorular}
+
+\begin{soru}[Çıkmış soru 4. 2020 Güz Bütünleme, Soru 4]
+Farz edin ki bir \textbf{bağlantılı listede} İstatistik, bir \textbf{B+ ağacında} Bilgisayar Ağları, bir \textbf{AVL ağacında} Diferansiyel Denklemler dersini alan öğrenciler tutulmaktadır. Numara, ad ve soyad tutulur. B+ ağacı \emph{soyada}, AVL ağacı \emph{numaraya} göre indekslidir. \textbf{Sadece Bilgisayar Ağları} dersini alan öğrencileri listeleyen fonksiyonun a) akış diyagramı, b) kaba kodu, c) mantığı, d) yürütme zamanı ve zaman karmaşıklığı.
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Akış diyagramı}
+\begin{center}
+\sigdir{\frag{d04_akis_but2020}}
+\end{center}
+
+\textbf{b) Kaba kod}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceAglar(BPlus ag, List ist, AVL dif)
+ 1  o = ag.IlkOgrenci()
+ 2  while (o != NULL)
+ 3      if (ist.FindNode(o.no) == 0 && dif.Ara(o.no) == NULL)
+ 4          Yaz(o)
+ 5      o = ag.SonrakiOgrenci(o)
+\end{lstlisting}
+
+\textbf{c) Mantık.} İstenen: Ağlar'da var, öteki ikisinde yok. Ağlar öğrencilerini B+ yapraklarında geziyoruz. Ağacın soyada göre indeksli olması burada sorun değil, çünkü içinde arama yapmıyoruz. Numarayı listede baştan sona, AVL'de ise indeksten arıyoruz. İkisinde de yoksa yazdırıyoruz.
+
+\textbf{d) Yürütme zamanı.} $b$: Ağlar, $n$: İstatistik, $d$: Diferansiyel öğrenci sayısı. AVL'de bir arama $c\log d$ işlemdir.
+\begin{center}\small
+\begin{tabular}{c l c}
+\toprule Satır & İş & Toplam\\\midrule
+1, 2 & İlk öğrenci, döngü kontrolü & $b+2$\\
+3 & İki koşul & $2b$\\
+3 & Listede arama & $b(4n+6)$\\
+3 & AVL'de arama & $b\cdot c\log d$\\
+4, 5 & Yazma, ilerleme & $2b$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T=4bn+11b+cb\log d+2=O(b\cdot n+b\log d)\]
+Üç sınıf da $n$ kişiyse liste araması baskındır: $O(n^2)$.
+\end{cevap}
+
+\begin{soru}[Çıkmış soru 5. 2021 Yaz Final, Soru 4]
+Farz edin ki bir \textbf{B+ ağacında} Programlama, bir \textbf{bağlantılı listede} Ayrık Matematik, bir \textbf{yığında} Matematik dersini alan öğrenciler tutulmaktadır. Numara, ad ve soyad tutulur. B+ ağacı öğrenci \emph{adına} göre indekslidir. \textbf{Her üç dersi de alan} öğrencileri listeleyen fonksiyonun a) kaba kodu, b) mantığı, c) akış diyagramı, d) yürütme zamanı ve zaman karmaşıklığı.
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Kaba kod.} \texttt{YigindaVarMi} yukarıda.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(BPlus prog, List ayrik, Stack mat)
+ 1  o = prog.IlkOgrenci()
+ 2  while (o != NULL)
+ 3      if (ayrik.FindNode(o.no) > 0 && YigindaVarMi(mat, o.no))
+ 4          Yaz(o)
+ 5      o = prog.SonrakiOgrenci(o)
+\end{lstlisting}
+
+\textbf{b) Mantık.} Üç dersi de alan öğrenci Programlama'da da vardır, bu yüzden yalnız onu gezmek yeter. Numarasını önce listede, sonra yığında arıyoruz. İkisinde de varsa yazdırıyoruz. B+ ağacını \emph{gezilen} yapı seçtik, çünkü ada göre indekslidir. Aynı adda iki öğrenci olabilir, numarayla arama yapmaya uygun değildir. Yığın her aramanın sonunda eski haline döner.
+
+\textbf{c) Akış diyagramı}
+\begin{center}
+\sigdir{\frag{d04_akis_final2021}}
+\end{center}
+
+\textbf{d) Yürütme zamanı.} $b$: Programlama, $v$: Ayrık Matematik, $y$: Matematik öğrenci sayısı. Her öğrenci için en çok:
+\begin{center}\small
+\begin{tabular}{l c}
+\toprule İş & En çok\\\midrule
+Döngü kontrolü, iki koşul & $1+2$\\
+Listede arama & $4v+6$\\
+Yığında arama & $7y+5$\\
+Yazma, ilerleme & $1+1$\\\bottomrule
+\end{tabular}
+\end{center}
+İlk öğrenci ve son kontrol için 2 ekleyince:
+\[T\le b(4v+7y+16)+2=4bv+7by+16b+2=O(b\cdot v+b\cdot y)\]
+Üç sınıf da $n$ kişiyse $O(n^2)$.
+\end{cevap}
+
+\begin{soru}[Çıkmış soru 6. Yılı yazmayan final (fotoğraf), Soru 5]
+Farz edin ki bir \textbf{bağlantılı listede} Veritabanı, bir \textbf{yığında} Matematik, bir \textbf{kuyrukta} Programlama dersini alan öğrencilerin \emph{numaraları} tutulmaktadır. a) \textbf{Üç dersi de alan} öğrencilerin numaralarını bulan fonksiyonun kaba kodunu yazınız.\quad b) Mantığını açıklayınız.\quad c) Akış diyagramını çiziniz.
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Kaba kod}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(List vt, Stack mat, Queue prog)
+ 1  d = vt.head
+ 2  while (d != NULL)
+ 3      if (YigindaVarMi(mat, d->no) && KuyruktaVarMi(prog, d->no))
+ 4          Yaz(d->no)
+ 5      d = d->next
+\end{lstlisting}
+
+\textbf{b) Mantık.} Üç yapıda da aynı anda bulunan numaraları arıyoruz. Gezilmesi en kolay yapı listedir: hiçbir şey çıkarmadan \texttt{head}'den NULL'a kadar yürünür. Her numara yığında ve kuyrukta aranır, ikisinde de varsa yazdırılır. İki yardımcı fonksiyon yapıları eski haline getirdiği için sınıf listeleri değişmez.
+
+\textbf{c) Akış diyagramı}
+\begin{center}
+\sigdir{\frag{d04_akis_foto}}
+\end{center}
+
+\textbf{Yürütme zamanı} sorulmamış. $v$, $y$, $q$ sınıf boyutlarıysa $T\le v(7y+5q+16)+2=O(v\cdot y+v\cdot q)$.
+\end{cevap}
+
+\begin{soru}[Çıkmış soru 7. 2024--2025 Vize (fotoğraf), Soru 4]
+Farz edin ki bir \textbf{AVL ağacında} Lojik, bir \textbf{yığında} Olasılık, bir \textbf{bağlantılı listede} İngilizce dersini alan öğrenciler tutulmaktadır. Bazı öğrenciler birden fazla ders alabilmektedir. \textbf{Sadece bir ders alan} öğrencileri bulan fonksiyonun a) kaba kodu, b) akış diyagramı ve mantığı, c) yürütme zamanı ve zaman karmaşıklığı.
+\end{soru}
+
+\begin{cevap}
+Soruda AVL'nin neye göre indekslendiği yazmıyor. \textbf{Öğrenci numarasına göre} kabul ediyoruz, kâğıda da bunu yazın.
+
+\textbf{a) Kaba kod}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceBirDers(AVL lojik, Stack olas, List ing)
+ 1  LojikGez(lojik.kok)
+ 2  Stack G
+ 3  while (olas.isEmpty() == false)
+ 4      o = olas.pop()
+ 5      if (lojik.Ara(o.no) == NULL && ing.FindNode(o.no) == 0)
+ 6          Yaz(o)
+ 7      G.push(o)
+ 8  while (G.isEmpty() == false)
+ 9      olas.push(G.pop())
+10  d = ing.head
+11  while (d != NULL)
+12      if (lojik.Ara(d->ogr.no) == NULL
+            && YigindaVarMi(olas, d->ogr.no) == false)
+13          Yaz(d->ogr)
+14      d = d->next
+
+LojikGez(Node* d)
+ 1  if (d == NULL) return
+ 2  LojikGez(d->sol)
+ 3  if (ing.FindNode(d->ogr.no) == 0
+        && YigindaVarMi(olas, d->ogr.no) == false)
+ 4      Yaz(d->ogr)
+ 5  LojikGez(d->sag)
+\end{lstlisting}
+
+\textbf{b) Mantık ve akış diyagramı.} Sadece bir ders alan öğrenci, bulunduğu yapıdan \emph{başka ikisinde de yoktur}. Bu öğrenci üç yapının herhangi birinde olabilir, o yüzden üçünü de sırayla geziyoruz. Bir öğrenci iki kez yazılmaz: iki yapıda birden varsa zaten koşulu sağlamaz.
+
+\emph{1. kısım, Lojik.} Ağaç içkök gezilir:
+\begin{center}
+\sigdir{\frag{d04_akis_2024_a}}
+\end{center}
+
+\emph{2. kısım, Olasılık.} Yığın geçici yığına boşaltılır, sonunda geri dökülür:
+\begin{center}
+\sigdir{\frag{d04_akis_2024_b}}
+\end{center}
+
+\emph{3. kısım, İngilizce.} Liste baştan sona gezilir:
+\begin{center}
+\sigdir{\frag{d04_akis_2024_c}}
+\end{center}
+
+\textbf{c) Yürütme zamanı.} $a$: Lojik, $y$: Olasılık, $l$: İngilizce öğrenci sayısı. En kötü durumda hiç ortak öğrenci yoktur. O zaman yığında arama $7y+4$ tutar, çünkü \texttt{var = true} hiç çalışmaz.
+\begin{center}\small
+\begin{tabular}{l l}
+\toprule Kısım & İşlem\\\midrule
+Lojik'i gezme & $4al+7ay+18a+2$\\
+Olasılık'ı gezme & $4yl+15y+3+cy\log a$\\
+İngilizce'yi gezme & $7ly+9l+2+cl\log a$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T=4al+7ay+11yl+18a+15y+9l+7+c(y+l)\log a\]
+Baskın terimler çarpımlardır: $O(al+ay+yl)$. Üç sınıf da $n$ kişiyse $O(n^2)$.
+\end{cevap}
+
+\begin{bilgi}
+Vize çözümleri dosyasında katsayılar biraz farklı ($3al+7ay+10yl+\dots$). Orada listede arama, içinde \texttt{\&\&} olmayan ayrı bir fonksiyonla yazılmış. Derece aynı.
+\end{bilgi}
+
+\subsubsection*{Aslı elimizde olmayanlar}
+
+Bunların yalnız öğrenci aktarımı var. Soru metnini uydurmamak için burada soru olarak yazmıyoruz:
+
+\begin{itemize}
+\item \textbf{2025--2026 Vize, Soru 3.} Liste, kuyruk ve AVL ile en az iki ders alanlar. Aktarıma dayanan çözüm vize çözümleri dosyasında.
+\item \textbf{2025--2026 Final.} Liste (Coğrafya), yığın (Tarih) ve B+ (Almanca). En çok ders alanlar istenmiş.
+\item \textbf{2024--2025 Final.} Üç dersten ikisini alanlar. Hangi dersin hangi yapıda olduğu bilinmiyor.
+\item ``Farz edin ki Soruları'' adlı PDF bir öğrenci derlemesidir, sınav kâğıdı değil. Cevaplarındaki kodlar da hatalı. Oradan çalışmayın.
+\end{itemize}
+
+% =====================================================================
+\subsection{Kendiniz deneyin}
+
+\begin{soru}[Kendiniz deneyin 1]
+Liste boş. Sırayla \texttt{InsertNode(0, 8)}, \texttt{InsertNode(0, 3)}, \texttt{InsertNode(2, 9)}, \texttt{InsertNode(1, 6)}, \texttt{InsertNode(5, 1)} ve \texttt{DeleteNode(3)} çalışıyor. Her adımdan sonra listeyi ve fonksiyonun ne döndürdüğünü yazın.
+\end{soru}
+
+\begin{cevap}
+\begin{center}\small
+\frag{d04_dene1}
+\end{center}
+\end{cevap}
+
+\begin{soru}[Kendiniz deneyin 2]
+\texttt{InsertNode} içinde 16 ve 17. satırların yeri değişti. Liste 7, 4, 52, 5 iken \texttt{InsertNode(4, 25)} çalışırsa ne olur? Kaybolan düğüm var mı?
+\end{soru}
+
+\begin{cevap}
+5'in \texttt{next}'inde zaten NULL vardı, arkada düğüm olmadığı için veri \textbf{kaybolmaz}. Ama yeni düğümün \texttt{next}'ine NULL yerine kendi adresi yazılır. Liste 7, 4, 52, 5, 25, 25, 25\dots\ diye döner, \texttt{DisplayList} hiç bitmez.
+\end{cevap}
+
+Kendi listenizi yazıp istediğiniz işlemi deneyin. ``Sırayı ters yaz'' düğmesi listenin nasıl koptuğunu gösterir:
+
+\viz{liste}{34,12,52,16,12}

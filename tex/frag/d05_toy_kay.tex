@@ -1,0 +1,36 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (5.5,0) {3};
+\node[text=gri,font=\scriptsize] at (5.5,5.3) {0};
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (16.5,0) {8};
+\node[text=gri,font=\scriptsize] at (16.5,5.3) {1};
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (27.5,0) {5};
+\node[text=gri,font=\scriptsize] at (27.5,5.3) {2};
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (38.5,0) {7};
+\node[text=gri,font=\scriptsize] at (38.5,5.3) {3};
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (49.5,0) {2};
+\node[text=gri,font=\scriptsize] at (49.5,5.3) {4};
+\draw[->,ana,thick] (5.5,-7.3)--(5.5,-3.7);
+\node[text=ana,font=\scriptsize\bfseries,anchor=north] at (5.5,-7.7) {front};
+\draw[->,turuncu,thick] (49.5,-7.3)--(49.5,-3.7);
+\node[text=turuncu,font=\scriptsize\bfseries,anchor=north] at (49.5,-7.7) {rear};
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (5.5,-31) {8};
+\node[text=gri,font=\scriptsize] at (5.5,-25.7) {0};
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (16.5,-31) {5};
+\node[text=gri,font=\scriptsize] at (16.5,-25.7) {1};
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (27.5,-31) {7};
+\node[text=gri,font=\scriptsize] at (27.5,-25.7) {2};
+\node[draw=black,fill=acik,minimum width=11mm,minimum height=6.6mm] at (38.5,-31) {2};
+\node[text=gri,font=\scriptsize] at (38.5,-25.7) {3};
+\node[draw=gri!60,fill=white,minimum width=11mm,minimum height=6.6mm] at (49.5,-31) {};
+\node[text=gri,font=\scriptsize] at (49.5,-25.7) {4};
+\draw[->,ana,thick] (5.5,-38.3)--(5.5,-34.7);
+\node[text=ana,font=\scriptsize\bfseries,anchor=north] at (5.5,-38.7) {front};
+\draw[->,turuncu,thick] (38.5,-38.3)--(38.5,-34.7);
+\node[text=turuncu,font=\scriptsize\bfseries,anchor=north] at (38.5,-38.7) {rear};
+\draw[->,vurgu,very thick] (-1,0)--(-11,0);\node[text=vurgu,anchor=east] at (-12,0) {3 çıktı};
+\draw[->,vurgu,thick] (16.5,-3.6)--(8.1,-23.6);
+\draw[->,vurgu,thick] (27.5,-3.6)--(16.5,-23.6);
+\draw[->,vurgu,thick] (38.5,-3.6)--(27.5,-23.6);
+\draw[->,vurgu,thick] (46.9,-3.6)--(38.5,-23.6);
+\node[anchor=west,align=left] at (60,-15) {5 eleman varken\\4 kaydırma};
+\end{tikzpicture}

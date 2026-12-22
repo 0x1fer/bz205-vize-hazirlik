@@ -1,0 +1,28 @@
+\textbf{Pivot kuralı:} dizinin (alt dizinin) EN SONUNDAKİ eleman pivot seçilir; bu kural \emph{her adımda} aynen uygulanır. Pivottan büyükler sağa, küçükler sola geçer. Yer değiştirme hocanın tek dizi yöntemiyle yapılır: eleman pivotun yerine yazılır, pivotun yanındaki eleman boşalan yere yazılır, pivot bir birim kayar.\par
+Başlangıç: OWS, TER, NİL, ÖRA, ÜTE, QAE, ŞLK, IRY, XHZ, TEM\par
+\medskip\noindent\textbf{Alt dizi [0..9]}, pivot = \vurg{TEM}\par
+\quad TER > TEM olduğundan pivotun sağına: \; OWS, XHZ, NİL, ÖRA, ÜTE, QAE, ŞLK, IRY, \textbf{\color{vurgu}TEM}, TER\par
+\quad XHZ > TEM olduğundan pivotun sağına: \; OWS, IRY, NİL, ÖRA, ÜTE, QAE, ŞLK, \textbf{\color{vurgu}TEM}, XHZ, TER\par
+\quad ÜTE > TEM olduğundan pivotun sağına: \; OWS, IRY, NİL, ÖRA, ŞLK, QAE, \textbf{\color{vurgu}TEM}, ÜTE, XHZ, TER\par
+\quad Sonuç: [OWS, IRY, NİL, ÖRA, ŞLK, QAE] \; \vurg{TEM} \; [ÜTE, XHZ, TER] \;$\Rightarrow$ TEM sıralamadaki yerini buldu (indis 6).\par
+\medskip\noindent\textbf{Alt dizi [0..5]}, pivot = \vurg{QAE}\par
+\quad ŞLK > QAE olduğundan pivotun sağına: \; OWS, IRY, NİL, ÖRA, \textbf{\color{vurgu}QAE}, ŞLK\par
+\quad Sonuç: [OWS, IRY, NİL, ÖRA] \; \vurg{QAE} \; [ŞLK] \;$\Rightarrow$ QAE sıralamadaki yerini buldu (indis 4).\par
+\medskip\noindent\textbf{Alt dizi [0..3]}, pivot = \vurg{ÖRA}\par
+Hiçbir eleman yer değiştirmedi (tüm elemanlar zaten doğru tarafta).\par
+\quad Sonuç: [OWS, IRY, NİL] \; \vurg{ÖRA} \; [] \;$\Rightarrow$ ÖRA sıralamadaki yerini buldu (indis 3).\par
+\medskip\noindent\textbf{Alt dizi [0..2]}, pivot = \vurg{NİL}\par
+\quad OWS > NİL olduğundan pivotun sağına: \; IRY, \textbf{\color{vurgu}NİL}, OWS\par
+\quad Sonuç: [IRY] \; \vurg{NİL} \; [OWS] \;$\Rightarrow$ NİL sıralamadaki yerini buldu (indis 1).\par
+\noindent$\triangleright$ [0..0] alt dizisinde tek eleman (IRY) kaldı $\Rightarrow$ yerini buldu.\par
+\noindent$\triangleright$ [2..2] alt dizisinde tek eleman (OWS) kaldı $\Rightarrow$ yerini buldu.\par
+\noindent$\triangleright$ [5..5] alt dizisinde tek eleman (ŞLK) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\noindent\textbf{Alt dizi [7..9]}, pivot = \vurg{TER}\par
+\quad ÜTE > TER olduğundan pivotun sağına: \; XHZ, \textbf{\color{vurgu}TER}, ÜTE\par
+\quad XHZ > TER olduğundan pivotun sağına: \; \textbf{\color{vurgu}TER}, XHZ, ÜTE\par
+\quad Sonuç: [] \; \vurg{TER} \; [XHZ, ÜTE] \;$\Rightarrow$ TER sıralamadaki yerini buldu (indis 7).\par
+\medskip\noindent\textbf{Alt dizi [8..9]}, pivot = \vurg{ÜTE}\par
+\quad XHZ > ÜTE olduğundan pivotun sağına: \; \textbf{\color{vurgu}ÜTE}, XHZ\par
+\quad Sonuç: [] \; \vurg{ÜTE} \; [XHZ] \;$\Rightarrow$ ÜTE sıralamadaki yerini buldu (indis 8).\par
+\noindent$\triangleright$ [9..9] alt dizisinde tek eleman (XHZ) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\textbf{Sıralı dizi:} IRY, NİL, OWS, ÖRA, QAE, ŞLK, TEM, TER, ÜTE, XHZ

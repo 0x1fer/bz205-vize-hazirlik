@@ -1,0 +1,20 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {ZincirSil(K)};
+\node[islem,below=of b,text width=46mm] (h) {b = K mod m\\ prevNode = NULL\\ currNode = T[b]};
+\node[karar,below=10mm of h] (w) {currNode var ve\\ data $\neq$ K ?};
+\node[islem,below=9mm of w,text width=46mm] (g) {prevNode = currNode\\ currNode = currNode$\to$next};
+\node[karar,right=20mm of w] (k) {currNode\\ = NULL mi?};
+\node[ekran,right=14mm of k] (y) {K tabloda yok};
+\node[karar,below=11mm of k] (p) {prevNode\\ = NULL mi?};
+\node[islem,below=10mm of p,text width=40mm] (t) {T[b] = currNode$\to$next};
+\node[islem,right=12mm of p,text width=46mm] (n) {prevNode$\to$next =\\ currNode$\to$next};
+\node[islem,below=9mm of t,text width=40mm] (s) {delete currNode};
+\node[dur,below=of s] (d) {Bitir};
+\coordinate (R) at ($(g.west |- w.west)+(-7mm,0)$);
+\coordinate (E) at ($(n.east)+(7mm,0)$);
+\draw[ok] (b)--(h); \draw[ok] (h)--(w); \draw[ok] (w)--node[right]{Evet}(g);
+\draw[ok] (g.south)--++(0,-3mm)-|(R)--(w.west);
+\draw[ok] (w)--node[above]{Hayır}(k); \draw[ok] (k)--node[above]{Evet}(y); \draw[ok] (k)--node[right]{Hayır}(p);
+\draw[ok] (p)--node[right]{Evet}(t); \draw[ok] (p)--node[above]{Hayır}(n); \draw[ok] (t)--(s); \draw[ok] (n.south)|-(s.east);
+\draw[ok] (s)--(d); \draw[ok] (y.east)-|(E)|-(d.east);
+\end{tikzpicture}

@@ -1,0 +1,113 @@
+\section{AVL Ağaçları}
+\subsection{Neden AVL?}
+İkili arama ağacına veriler sıralı gelirse ağaç bağlantılı listeye döner, yükseklik $n$ olur ve arama/ekleme/silme $O(n)$'e çıkar. AVL ağacı bir \textbf{ikili arama ağacıdır} (İAA'nın bütün kuralları -- ekleme, silme, gezme -- aynen geçerli) ve buna bir \textbf{denge kuralı} ekler; amaç yüksekliği $O(\log n)$'de tutarak işlemleri $O(\log n)$ garanti etmektir (\alinti{terazinin iki kefesi gibi}).
+
+\subsection{Denge kuralı}
+\begin{itemize}
+\item Bir düğümün yüksekliği = çocuklarının en büyük yüksekliği + 1 (boş ağaç $-1$, yaprak 0).
+\item \textbf{Her düğümde sol ve sağ alt ağaçların yükseklik farkı en fazla 1'dir.}
+\end{itemize}
+\begin{hoca}[{\zd{13 AVL 1 45:18}}]
+\alinti{Denge ne zaman bozulur? Aradaki fark 2 olduğu zaman bozulur. Aradaki fark asla 2'den fazla olmaz. Eğer 3, 4, 5 oluyorsa o ağaç tamamen yanlış demektir... 2'yi görünce düzeltmezsem o ağaç yanlış olur. \textbf{İstersek geri kalan işlemleri doğru yapalım fark etmez. O ağaç yanlış, puan alamaz.}}
+\end{hoca}
+Kontrol \emph{eklenen (veya silinen) düğümden köke doğru}, aşağıdan yukarı yapılır; dengesizliğin ilk görüldüğü (en alttaki) düğüm \textbf{problemli düğüm}dür. \alinti{Problem olan düğümün tespiti önemli.}
+
+\subsection{Dört problem ve çözümleri}
+Problemli düğüm X; problemin türü X'ten sonraki \emph{ilk iki dala} bakılarak belirlenir (öğrenci notu: \alinti{3. dallanmaya bakmıyoruz, sorun olan kökten sonraki dallar önemli}).
+\begin{center}\small
+\begin{tabular}{l l l}\toprule Problem & Tanım & Çözüm\\\midrule
+Sol--Sol & X'in solunun \emph{sol} tarafı uzun & X'ten \textbf{sağa tek dönüş}\\
+Sağ--Sağ & X'in sağının \emph{sağ} tarafı uzun & X'ten \textbf{sola tek dönüş}\\
+Sol--Sağ & X'in solunun \emph{sağ} tarafı uzun & çift dönüş: önce X'in solundan \textbf{sola}, sonra X'ten \textbf{sağa}\\
+Sağ--Sol & X'in sağının \emph{sol} tarafı uzun & çift dönüş: önce X'in sağından \textbf{sağa}, sonra X'ten \textbf{sola}\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{center}
+\begin{minipage}{0.48\linewidth}\centering\small\textbf{Sol--Sol: X'ten sağa tek dönüş}\\[2pt]
+\begin{forest} ag [X [Y [A,rectangle] [B,rectangle]] [C,rectangle]] \end{forest}
+\quad$\Rightarrow$\quad
+\begin{forest} ag [Y [A,rectangle] [X [B,rectangle] [C,rectangle]]] \end{forest}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\centering\small\textbf{Sağ--Sağ: X'ten sola tek dönüş}\\[2pt]
+\begin{forest} ag [X [A,rectangle] [Y [B,rectangle] [C,rectangle]]] \end{forest}
+\quad$\Rightarrow$\quad
+\begin{forest} ag [Y [X [A,rectangle] [B,rectangle]] [C,rectangle]] \end{forest}
+\end{minipage}
+\end{center}
+B alt ağacı \alinti{Y'den büyük, X'ten küçük olan bölgeye} taşınır (sol--solda X'in soluna, sağ--sağda X'in sağına).
+\begin{center}
+\begin{minipage}{0.98\linewidth}\centering\small\textbf{Sol--Sağ: önce Y'den sola, sonra X'ten sağa (Z yukarı çıkar)}\\[2pt]
+\begin{forest} ag [X [Y [A,rectangle] [Z [B1,rectangle] [B2,rectangle]]] [C,rectangle]] \end{forest}
+\quad$\Rightarrow$\quad
+\begin{forest} ag [X [Z [Y [A,rectangle] [B1,rectangle]] [B2,rectangle]] [C,rectangle]] \end{forest}
+\quad$\Rightarrow$\quad
+\begin{forest} ag [Z [Y [A,rectangle] [B1,rectangle]] [X [B2,rectangle] [C,rectangle]]] \end{forest}
+\end{minipage}
+\end{center}
+Sağ--Sol bunun ayna görüntüsüdür. Kısa yol: çift dönüşte \emph{ortadaki değer (Z)} köke çıkar, küçük olan sola, büyük olan sağa geçer; Z'nin alt ağaçları (B1, B2) aralıklarına göre dağıtılır.
+
+\subsection{Ekleme}
+İAA'daki gibi eklenir; eklenen yaprakdan köke doğru her düğümde denge kontrol edilir; bozulma varsa ilgili dönüş yapılır. \alinti{Her eklemede AVL ağacı özelliğini kontrol ediyoruz. Eğer denge bozulduysa dengeyi düzeltmeden bir sonraki adıma geçmiyoruz} \zd{14 25:06}. Eklemede tek bir dönüş (tek veya çift) ağacı dengeler.
+\akisbaslik{AVL ağacına ekleme (denge kontrolü ile)}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AVLEkle(d, x)
+  if (d == NULL) return YeniDugum(x)
+  if (x < d->veri)
+     d->sol = AVLEkle(d->sol, x)
+  else
+     d->sag = AVLEkle(d->sag, x)
+  d->h = max(h(sol), h(sag)) + 1
+  fark = h(sol) - h(sag)
+  if (fark == 2)
+     if (x < d->sol->veri)        // SOL-SOL
+        d = SagaDondur(d)
+     else                         // SOL-SAG
+        d->sol = SolaDondur(d->sol)
+        d = SagaDondur(d)
+  else if (fark == -2)
+     if (x > d->sag->veri)        // SAG-SAG
+        d = SolaDondur(d)
+     else                         // SAG-SOL
+        d->sag = SagaDondur(d->sag)
+        d = SolaDondur(d)
+  return d
+
+SagaDondur(x)                     // tek donus
+  y = x->sol;  x->sol = y->sag
+  y->sag = x;  yukseklikleri guncelle
+  return y
+\end{lstlisting}
+Özyinelemeden dönerken her düğümde denge kontrolü yapılır (eklenen düğümden köke).
+\begin{center}\sigdir{\akAVLEkle}\end{center}
+\subsubsection*{Derste çözülen örnek: 3, 2, 1, 4, 5, 6, 7, 16, 15, 14 ekle; kökü sil}
+\viz{avl}{3,2,1,4,5,6,7,16,15,14}
+\frag{k_avl}
+
+\subsection{Silme}
+\begin{enumerate}
+\item İAA silme kuralları: yaprak $\to$ sil; tek çocuk $\to$ dedeye bağla; iki çocuk $\to$ \textbf{sağ alt ağacın en küçüğü} yerine geçer.
+\item Silinen yerden köke doğru denge kontrolü; aynı dört problem ve aynı dönüşler. Silmede birden fazla seviyede dönüş gerekebilir.
+\item \vurg{Hocanın özel kuralı:} problemli düğümün altında hem sol--sol hem sol--sağ (veya hem sağ--sağ hem sağ--sol) \emph{eşit uzunluktaysa} \alinti{çift dönüşlü olanı tercih ediyoruz} \zd{14 38:38}. (Klasik kaynaklarda bu durumda tek dönüş yapılır; çift dönüş sonucu da dengeli çıkıyorsa hocanın tercihini uygulayın, çıkmıyorsa tek dönüş yapın ve bunu not edin.)
+\end{enumerate}
+\begin{dikkat}[Sınavda sık yapılan hatalar]
+\begin{itemize}
+\item ``İki kez kök silme''de ikinci silme \emph{yeni oluşan ağacın kökü} üzerinden yapılır. 2025 vizesinde: \alinti{bazılarında denge bozuldu bazılarında bozulmadı}, \alinti{en sağda XOR vardı, sola döndürmen lazımdı} -- silmeden sonra sağ alt ağacın derinlerinde de kontrol edin.
+\item Kelimeleri sayıya çevirmek yasak; \alinti{harfleri öğrenip çözmek daha kolay}.
+\item Gezme (öncekök/sonrakök) sorusunda hangi ağaç üzerinde istendiğine dikkat edin (``a şıkkında oluşturduğunuz'' = silmeden önceki ağaç).
+\item Sonuçta içkök gezme sıralı listeyi vermelidir -- kendi kontrolünüz için kullanın.
+\end{itemize}
+\end{dikkat}
+\begin{bilgi}[Zaman kazanma]
+\alinti{Bütün ağacı çizmek çok vakit alırsa... değişmeyecek alt ağaca 1 numara deyip aşağıda da 1 numara diye gösterebilirsiniz} \zd{14 01:08}; ama \alinti{en sonda son halini görmeyi beklerim}. Alt ağacın yüksekliğini yanına not edin. AVL sonuçlarınızı \texttt{cs.usfca.edu/\textasciitilde galles/visualization/AVLtree.html} ile doğrulayabilirsiniz (öğrenci önerisi; site silmede solun en büyüğünü kullanabilir, dikkat).
+\end{bilgi}
+\textbf{Karmaşıklık:} yükseklik $\approx 1.44\log_2 n$; arama, ekleme, silme $O(\log n)$; dönüş $O(1)$.
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Arama & $\Omega(1)$ & $O(\log n)$ & $O(1)$ & yükseklik her zaman $O(\log n)$; İAA'nın $O(n)$ en kötüsü oluşmaz\\
+Ekleme & $\Omega(\log n)$ & $O(\log n)$ & $O(\log n)$ & yaprağa kadar inilir, köke kadar denge kontrolü; en fazla bir (tek/çift) dönüş\\
+Silme & $\Omega(\log n)$ & $O(\log n)$ & $O(\log n)$ & birden fazla seviyede dönüş gerekebilir; her dönüş $O(1)$\\
+Tek / çift dönüş & $\Theta(1)$ & $\Theta(1)$ & $O(1)$ & sabit sayıda işaretçi değişir\\
+Gezmeler & $\Theta(n)$ & $\Theta(n)$ & $O(\log n)$ & her düğüm bir kez\\\bottomrule
+\end{tabularx}\end{center}
+

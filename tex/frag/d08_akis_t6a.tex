@@ -1,0 +1,14 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {1. kısım: Olasılık};
+\node[islem,below=of b,text width=64mm] (i) {s = olas.size()};\draw[ok] (b)--(i);
+\node[dongu,below=of i] (k) {i = 0;\; i $<$ s;\; i++};\draw[ok] (i)--(k);
+\node[islem,below=8mm of k,text width=64mm] (g0) {o = olas.dequeue()};\draw[ok] (k)--(g0);
+\node[fonk,below=5mm of g0,text width=64mm] (g1) {v1 = YigindaVarMi(lojik, o.no)};\draw[ok] (g0)--(g1);
+\node[fonk,below=5mm of g1,text width=64mm] (g2) {v2 = (felsefe.Ara(o.no) != NULL)};\draw[ok] (g1)--(g2);
+\node[karar,below=5mm of g2,aspect=2.8] (s) {v1 != v2 ?};\draw[ok] (g2)--(s);
+\node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
+\node[islem,below=8mm of y,text width=64mm] (n) {olas.enqueue(o)};\draw[ok] (y)--(n);
+\node[fit=(k)(s)(n),inner sep=0pt] (F) {};\coordinate (R) at ($(F.east |- s.east)+(7mm,0)$);\draw[ok] (s.east)--node[above,pos=.4]{Hayır}(R)|-(n.east);
+\coordinate (S) at ($(F.west)+(-6mm,0)$);\draw[ok] (n.west)-|(S |- k.west)--(k.west);
+\node[dur,right=16mm of k] (d) {Bitir};\draw[ok] (k)--(d);
+\end{tikzpicture}

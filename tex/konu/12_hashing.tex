@@ -1,0 +1,870 @@
+% Tablolar ve şekiller: python3 frag/uret_hashing.py  (frag/d12_*.tex)
+\section{Hashing}
+
+Bir listede kayıt ararken baştan başlayıp tek tek bakıyorduk. İkili arama ağacında her adımda sola ya da sağa gidiyorduk. Hashing'de ise kaydın \emph{nerede olduğunu hesaplıyoruz}. Kayda bir işlem uyguluyoruz, işlem bize bir yer numarası veriyor, doğrudan oraya bakıyoruz.
+
+Bölümün tamamı iki soruya cevap arar: \emph{Yer numarasını nasıl hesaplarım? Aynı yere iki kayıt gelirse ne yaparım?}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Video & Dakika & Ne anlatılıyor?\\\midrule
+21 & 36:03--37:36 & Hash tablosu nedir, neyi yapamaz\\
+21 & 37:37--40:28 & 29 kova örneği, elek benzetmesi, kullanım yerleri\\
+21 & 40:31--42:37 & Çarpışma, hash fonksiyonu seçimi, mod\\
+21 & 42:39--45:03 & Ayrı zincirleme\\
+21 & 45:07--47:07 & Açık adresleme ve üç yöntemi\\
+21 & 47:10--50:42 & Doğrusal araştırma örneği\\
+21 & 50:57--53:30 & Karesel araştırma örneği ve arama\\
+21 & 53:42--55:40 & Çift hashing\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Anlatım ayrıca 15 numaralı slaytın tamamına dayanıyor. Hoca birkaç slaytı hızlı geçiyor. Yalnız slaytta olan kuralları slayt numarasıyla belirttik.
+
+% =====================================================================
+\subsection{Fikir: 29 kova ve elek}
+
+Elinizde 200 kişilik bir sınıf listesi olsun. Hoca adları şöyle ayırıyor: Alfabede 29 harf var, 29 tane kova al. A ile başlayanları A kovasına, B ile başlayanları B kovasına koy \zd{21 38:14–38:32}.
+
+\begin{center}
+\frag{d12_elek}
+\end{center}
+
+Zeynep'i ararken 200 kişiye bakmayız. Z kovasına gider, yalnız oradakilere bakarız. Şekilde 29 kovanın yalnız beşi çizildi, adlar örnek olsun diye seçildi.
+
+\begin{hoca}
+\zd{21 38:58–39:04} Veriyi bir fonksiyondan geçirip kovalara koyuyoruz. \alinti{Bir elek gibi düşünebilirsiniz.} Hoca taş eleyen makineleri örnek veriyor: toprak ve taş karışık gelir, elekten geçince ayrılır. Burada elek, \textbf{hash fonksiyonudur}.
+\end{hoca}
+
+Kullanacağımız sözcükler:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Sözcük & Anlamı\\\midrule
+\textbf{Anahtar} ($K$) & Yerleştirdiğimiz ve aradığımız değer. Öğrenci numarası, ad gibi.\\
+\textbf{Hash tablosu} ($T$) & Kayıtların durduğu dizi. $T[0]$'dan $T[m-1]$'e kadar gider.\\
+$m$ & Tablodaki yer sayısı\\
+\textbf{Kova}, \textbf{hücre} & Tablonun bir gözü. Hoca kova, slayt hücre, bölme veya slot diyor. Hepsi aynı şey.\\
+\textbf{Hash fonksiyonu} ($h$) & Anahtarı alıp $0$ ile $m-1$ arasında bir yer numarası veren işlem\\
+\textbf{Hash değeri} ($h(K)$) & Fonksiyonun verdiği yer numarası\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Hashing'in Türkçesi kaynaktan kaynağa değişiyor. Slaytta çırpı, kırpma, özetleme ve adresleme adları geçiyor.
+
+\subsubsection*{Ne yapar, ne yapamaz?}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X X}
+\toprule Yapar & Yapamaz\\\midrule
+Bul & Minimum ve maksimumu bulma\\
+Ekle & Halef ve selef (bir sonraki ve bir önceki değer)\\
+Sil & Belirli aralığı listeleme, örneğin 5 ile 50 arası\\
+ & Sıralı listeleme\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{21 36:44–37:32} \alinti{Minimum ve maksimumu bulamayız hashing veri yapısında.} Ağaçta en sola gidince minimumu, en sağa gidince maksimumu buluyorduk, çünkü ağaç \textbf{sıralıydı}. Hash tablosunda sıra yoktur. 5 ile 6 yan yana durmak zorunda değildir.
+\end{hoca}
+
+\textbf{Nerede kullanılır?} Hoca veri tabanını, dosya düzenini, işletim sistemlerini ve bilgi güvenliğini sayıyor. İmla kontrolünde ve siz yazarken kelime öneren programlarda da işe yarar: A yazınca A kovasına gidilir \zd{21 36:03–36:15} \zd{21 39:27–40:24}. Slayt 6 derleyicilerin değişken adlarını hash tablosunda tuttuğunu ekliyor. Anahtarlar sıralı geldiğinde de kullanışlıdır. İkili arama ağacı o durumda tek kola dönüşürdü.
+
+% =====================================================================
+\subsection{Neden her anahtara kendi yerini vermiyoruz?}
+
+Akla ilk gelen çözüm şu: 5 anahtarını $T[5]$'e, 8 anahtarını $T[8]$'e koy. Olmayan anahtarın hücresi \texttt{NULL} kalsın. Ekle, sil ve bul en kötü durumda bile $O(1)$ olur. Slayt buna yine de \textbf{``realistik olmayan çözüm''} diyor (slayt 3--4).
+
+Sorun yerde. Öğrenci numaraları 8 rakamlıysa olabilecek numara sayısı $10^8$'dir. Okulda 32\,000 öğrenci var. 100 milyon hücre açıp yalnız 32 bin tanesini doldururuz.
+
+Hashing tabloyu küçük tutar. Karşılığında iki anahtarın aynı yere düşmesini göze alırız.
+
+% =====================================================================
+\subsection{Hash fonksiyonu: mod almak}
+
+En çok kullanılan fonksiyon \textbf{bölme metodudur}. Anahtarı tablo boyutuna böl, \emph{kalanı} al:
+
+\[h(K)=K \bmod m\]
+
+\begin{itemize}
+\item $m=12$, $K=100$: $100=8\cdot12+4$, kalan 4. $h(100)=\mathbf{4}$ (slayt 9).
+\item $m=10$, $K=89$: kalan 9. Mod 10 almak sayının \textbf{son rakamını} okumaktır.
+\end{itemize}
+
+Kalan hiçbir zaman $m$ olamaz, en çok $m-1$ olur. Tablonun da $0$'dan $m-1$'e kadar numaralanması bu yüzdendir.
+
+\begin{hoca}
+\zd{21 41:00–41:23} \zd{21 41:41–41:54} \alinti{Buradaki fonksiyon seçimi önemli arkadaşlar.} İyi fonksiyon anahtarları kovalara \textbf{eşit dağıtır}. Hepsi tek kovaya giderse hashing işe yaramaz. Genelde mod kullanılır ve \textbf{asal sayıya göre} alınması önerilir.
+\end{hoca}
+
+Slayt 8 iyi fonksiyondan iki şey istiyor: hızlı hesaplansın ve çarpışmayı azaltsın. Mod tek bir bölme olduğu için hızlıdır. Az çarpışma ise $m$'nin seçimine bağlı.
+
+\subsubsection*{$m$ neden asal sayı olsun?}
+
+10, 20, 30, 40, 50, 60 anahtarlarını iki tabloya yerleştirelim:
+
+\begin{center}
+\frag{d12_asal}
+\end{center}
+
+Bütün anahtarlar 10'un katı. $m=10$ olunca kalan hep 0 çıkıyor. $m=11$ ile her biri ayrı kovaya gidiyor. Anahtarların ortak bir düzeni varsa ve $m$ o düzenle bölen paylaşıyorsa sonuçlar tekrar eder. Asal sayının 1 ve kendisinden başka böleni olmadığı için böyle bir ortaklık zor kurulur.
+
+\begin{hoca}
+\zd{21 44:45–45:00} En önemli iş mod değerini iyi seçmek. \alinti{Kendisi ve birden başka böleni olmadığı için genelde asal sayı tercih edilir.} Amaç \textbf{tekrara düşmemek}.
+\end{hoca}
+
+Slayt 9'un $m$ için söyledikleri:
+\begin{itemize}
+\item $m=2^p$ \textbf{seçme}. Sonuç yalnız sayının ikilik yazılışındaki son $p$ bite bakar, kalanını görmez.
+\item Anahtarlar ondalık sayıysa $m=10$, 100, 1000 \textbf{seçme}. Sonuç yalnız son rakamlara bakar.
+\item \textbf{Asal seç}, 2'nin kuvvetlerine de çok yakın olmasın. 2000 sayıyı kova başına ortalama 3 kayıtla tutmak için $m=701$ iyidir: $2000/701\approx2{,}85$.
+\end{itemize}
+
+\begin{bilgi}[O zaman örnekler neden mod 10?]
+Slaytın da hocanın da örnekleri mod 10. Son rakama bakmak yettiği için tahtada kolay oluyor. Sınavda fonksiyon verilmişse, mod 10 bile olsa \textbf{verileni kullanın}. Seçim size bırakılmışsa asal seçin.
+\end{bilgi}
+
+\subsubsection*{Anahtar sayı değil de kelimeyse}
+
+Önce kelimeyi sayıya çevirir, sonra mod alırız. Slayt 10--11 üç yol gösteriyor. Hoca bu kısmı kısa geçiyor \zd{21 41:54–42:37}.
+
+\begin{itemize}
+\item \textbf{Metot 1.} Harflerin ASCII değerlerini topla. Kusuru: harflerin \emph{sırasını} görmez, KAR ile ARK aynı sonucu verir. Tablo büyükse toplamlar küçük kaldığı için tablonun sonu boş kalır.
+\item \textbf{Metot 2.} İlk üç harfi al, sıraya göre çarp: $\text{key}[0]+27\cdot\text{key}[1]+729\cdot\text{key}[2]$. 27, slaytta a'dan z'ye harfler ve boşluk demektir, $729=27^2$. Kusuru: gerçek dilde ilk üç harf rastgele değildir. Slayta göre 10\,007 hücrelik tablonun yalnız \%28'i kullanılabilir.
+\item \textbf{Metot 3.} \emph{Bütün} harfleri kullan, 37'nin kuvvetleriyle çarp: $\sum_{i=0}^{n-1}\text{key}[n-i-1]\cdot37^i$. Burada $n$ kelimenin uzunluğudur. Son harf $37^0$ ile, bir önceki $37^1$ ile çarpılır.
+\end{itemize}
+
+Aynı harflerden oluşan iki kelimeyle görelim. ASCII değerleri: K = 75, A = 65, R = 82. Oktan sonraki sayı 10\,007'ye göre kalandır.
+
+\begin{center}\small
+\frag{d12_metin}
+\end{center}
+
+KAR için Metot 3: $82\cdot1+65\cdot37+75\cdot1369=105162$. Kalanı 5092.
+
+\begin{hoca}
+\zd{21 42:53–42:59} \alinti{Eğer alfabe kullanıyorsanız mod 29 olacak.} Yani kova sayısı neye göre ayırdığınıza bağlıdır. 29 harf için 29 kova.
+\end{hoca}
+
+% =====================================================================
+\subsection{Çarpışma}
+
+$m=10$ iken 89 geldi, 9. kovaya kondu. Arkasından 49 geldi. $49\bmod10$ da 9. İki farklı anahtar aynı yeri istiyor. Buna \textbf{çarpışma} (collision) denir.
+
+\begin{hoca}
+\zd{21 40:42–40:48} \alinti{Kapasitesi dolu bir kovaya veri eklendiği zaman oluşan duruma çarpışma diyoruz.}
+\end{hoca}
+
+Çarpışmayı tamamen önleyemeyiz. Olabilecek anahtar sayısı $m$'den büyükse en az iki anahtar aynı kovaya düşmek zorundadır (slayt 8). O yüzden iki iş yaparız: iyi fonksiyon seçip çarpışmayı \emph{azaltırız}, olunca da \emph{çözeriz}.
+
+Çözmenin iki yolu var:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule & Ayrı zincirleme & Açık adresleme\\\midrule
+Fikir & Aynı kovaya gelenleri bir listeye diz & Kova doluysa başka boş hücre ara\\
+Kayıt nerede durur? & Kovadan çıkan bağlantılı listede & Tablonun kendi hücresinde\\
+Bir kovada kaç kayıt? & İstediğin kadar & Bir tane\\
+Yöntemler & Tek yöntem & Doğrusal, karesel, çift hashing\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Ayrı zincirleme}
+
+Tablonun her gözü bir \textbf{bağlantılı liste} başlatır. Aynı kovaya düşen anahtarlar o listeye eklenir. Kova hiç dolmaz, liste uzar.
+
+\begin{hoca}
+\zd{21 43:15–43:33} \alinti{Kova sayısı kadar bağlantılı liste var.} Yapı, graflardaki \textbf{komşuluk listesinin} aynısıdır. Orada her düğümün listesi vardı, burada her kovanın listesi var.
+\end{hoca}
+
+\subsubsection*{Ekleme kuralı ve kod}
+
+Slayt 13'ün kuralı:
+\begin{enumerate}
+\item Hangi listeye gideceğini bulmak için $h(K)$'yı hesapla.
+\item $T[h(K)]$ boşsa (\texttt{NULL}), içinde yalnız $K$ olan yeni bir liste başlat.
+\item Doluysa $K$'yı o listenin \textbf{en başına} ekle.
+\end{enumerate}
+
+Slayt kuralı cümleyle veriyor. Bağlantılı liste bölümündeki kod diliyle yazılışı:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ZincirEkle(K)
+ 1  b = K mod m
+ 2  newNode = new Node;  newNode->data = K
+ 3  if (T[b] == NULL)
+ 4      newNode->next = NULL
+ 5  else
+ 6      newNode->next = T[b]
+ 7  T[b] = newNode
+\end{lstlisting}
+
+6. satır yeni düğümü eski listenin önüne bağlar. 7. satır kovanın başını yeni düğüme çevirir. İkisinin yerini değiştirirseniz eski liste kaybolur.
+
+\akisbaslik{ayrı zincirlemede ekleme}
+\begin{center}\sigdir{\frag{d12_akis_zin_ekle}}\end{center}
+
+\subsubsection*{Adım adım: slayttaki zincirler}
+
+Slayt 12'de 0, 1, 4, 9, 16, 25, 36, 49, 64, 81 anahtarları $h(K)=K\bmod10$ ile yerleştirilmiş. Slayt yalnız son hali gösteriyor. Biz küçükten büyüğe ekleyerek oraya varalım.
+
+İlk altı anahtarın hepsi boş kovaya düşer, çarpışma yok:
+
+\begin{center}
+\frag{d12_zin_adim1}
+\end{center}
+
+36 gelir. $36\bmod10=6$ ve 6. kovada 16 var. \textbf{İlk çarpışma.} 36 listenin başına geçer, 16 arkasında kalır:
+
+\begin{center}
+\frag{d12_zin_adim2}
+\end{center}
+
+49, 64 ve 81 de dolu kovalara gelir, üçü de başa eklenir. Son hal slayttaki şeklin aynısıdır:
+
+\begin{center}
+\frag{d12_zin_son}
+\end{center}
+
+\begin{center}\small
+\frag{d12_zin_tablo}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Yeni kayıt başa mı, sona mı?}
+
+Burada slayt ile hoca ayrılıyor. Hoca aynı tabloya 11 ve 77'yi ekliyor. 11'i zincirin \emph{sonuna}, 1'in arkasına çiziyor.
+
+\begin{hoca}
+\zd{21 43:33–43:48} 11'in mod 10'u 1. \alinti{O zaman birinci kovaya eklenecek. Sonuna eklenir.} 77 de yedinci kovaya gider. Slayt 13 ise yeni kaydın listenin \emph{en başına} ekleneceğini yazıyor. Hoca o slaytı birkaç saniye gösterip geçiyor, farka değinmiyor.
+\end{hoca}
+
+\begin{center}
+\frag{d12_zin_fark}
+\end{center}
+
+İki durumda da kova aynıdır, yalnız zincirin içindeki sıra değişir. Arama ve silme ikisinde de doğru çalışır. Maliyet farkı şu: başa eklemek tek adımdır, sona eklemek için önce zincirin sonuna yürümek gerekir.
+
+\begin{bilgi}[Sınavda ne yazmalıyım?]
+\textbf{Başa ekleyin} ve yanına bir cümle yazın: ``Yeni anahtar, slayttaki kurala göre listenin başına eklenmiştir.'' Slaytın hem yazılı kuralı hem şekli ($81\to1$, $64\to4$) bunu gösteriyor. Soru ``sonuna ekleyiniz'' diyorsa sona ekleyin.
+\end{bilgi}
+
+\subsubsection*{Arama ve silme}
+
+\textbf{Arama:} $h(K)$'yı hesapla, yalnız o zincirde baştan sona yürü. 4'ü arayalım. $4\bmod10=4$, 4. kovanın zinciri $64\to4$. Önce 64'e, sonra 4'e bakılır, \textbf{bulundu}. 24'ü arasaydık aynı zincirin sonuna gelir, \texttt{NULL} görür ve ``yok'' derdik. Öteki dokuz kovaya hiç bakmayız.
+
+\textbf{Silme:} Anahtarı zincirde ara. Bulursan bağlantılı listeden düğüm siler gibi sil (slayt 13). \texttt{prevNode} bir önceki düğümü tutar.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ZincirSil(K)
+ 1  b = K mod m
+ 2  prevNode = NULL;  currNode = T[b]
+ 3  while (currNode != NULL && currNode->data != K)
+ 4      prevNode = currNode
+ 5      currNode = currNode->next
+ 6  if (currNode == NULL)
+ 7      return "K yok"
+ 8  if (prevNode == NULL)
+ 9      T[b] = currNode->next
+10  else
+11      prevNode->next = currNode->next
+12  delete currNode
+\end{lstlisting}
+
+1--7. satırlar aramanın kendisidir. 8--11. satırlar iki durumu ayırır:
+\begin{itemize}
+\item \textbf{Silinen zincirin başıysa} kova bir sonrakini gösterir. 64 silinince 4. kova doğrudan 4'ü gösterir.
+\item \textbf{Ortada ya da sondaysa} önceki düğüm, silinenin arkasındakine bağlanır. 4 silinince 64'ün \texttt{next}'i \texttt{NULL} olur.
+\end{itemize}
+
+\akisbaslik{ayrı zincirlemede arama ve silme}
+\begin{center}\sigdir{\frag{d12_akis_zin_sil}}\end{center}
+
+Yalnız arama sorulursa ``currNode = NULL mi?'' sorusunun Hayır kolunda ``K bulundu'' yazıp bitirin.
+
+Aşağıda iki ekleme kuralını, aramayı ve silmeyi oynatabilirsiniz. ``Zincirin sonuna'' seçilince \emph{bütün} anahtarlar sona eklenir, o yüzden 1. kova $1\to81\to11$ olur. Hoca ise 11'i slaytın hazır $81\to1$ zincirine ekliyor.
+
+\viz{hash}{10;7;0,1,4,9,16,25,36,49,64,81,11,77;chain-head,chain-tail;find:4;find:24;del:64>4}
+
+\subsubsection*{Karmaşıklık}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule İşlem & Maliyet & Neden?\\\midrule
+Başa ekleme & $O(1)$ & Mod al, iki bağlantı değiştir\\
+Sona ekleme & zincir boyu & Zincirin sonuna kadar yürünür\\
+Arama, silme (en iyi) & $O(1)$ & Aranan zincirin başındadır\\
+Arama, silme (en kötü) & $O(n)$ & $n$ anahtarın \emph{hepsi} aynı kovaya düşmüştür, tek uzun liste olur\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{21 44:00–44:18} Zincirler birbirine yakın uzunluktaysa en kötü durum ortalama duruma yaklaşır. \textbf{Biri çok uzun, öteki çok kısaysa} en iyi ile en kötü durum arasındaki fark çok büyür.
+\end{hoca}
+
+Slayt 14 $m$ için şunu öneriyor: $n$ anahtar tutacaksan $m$'yi \textbf{$n$'den büyük ilk asal sayı} yap. 10 anahtar için $m=11$. Fonksiyon da iyi dağıtıyorsa her zincirde birkaç anahtar olur ve üç işlem de sabit zamanda biter.
+
+\textbf{Artısı:} silmek kolaydır. \textbf{Eksisi:} her ekleme bellekte yeni düğüm ayırır, bu programı yavaşlatır (slayt 14).
+
+% =====================================================================
+\subsection{Açık adresleme: ortak fikir}
+
+Burada liste yok. Her hücreye bir kayıt sığar. Hücre doluysa kaydı \emph{başka bir boş hücreye} koyarız.
+
+\begin{hoca}
+\zd{21 46:09–46:21} \alinti{Burada zincirleme yok.} Her kovanın belli bir kapasitesi var. Hoca 1 veya 2 olabileceğini söylüyor, örnekte \textbf{kapasite 1}: ikinci elemanı yerleştiremeyiz.
+\end{hoca}
+
+Sıradaki hücreyi rastgele seçmeyiz, yoksa kaydı sonra bulamayız. Bir formül izleriz (slayt 16):
+
+\[h_i(K)=(h(K)+f(i))\bmod m,\qquad f(0)=0\]
+
+\begin{itemize}
+\item $i$ \textbf{deneme numarasıdır}. $i=0$ ile başlar. $f(0)=0$ olduğu için ilk bakılan hücre anahtarın kendi hücresidir.
+\item Orası doluysa $i=1$, o da doluysa $i=2$ denenir. İlk boş hücrede durulur.
+\item $f(i)$ kaç hücre ileri gidileceğini söyler. \textbf{Üç yöntemin tek farkı $f(i)$'dir.}
+\item Sondaki $\bmod m$ tablodan taşmayı önler. 9. hücreden sonra 0. hücreye dönülür.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabular}{l c l}
+\toprule Yöntem & $f(i)$ & Sırayla kaç ileri?\\\midrule
+Doğrusal araştırma (linear probing) & $i$ & 0, 1, 2, 3, 4, \dots\\
+Karesel araştırma (quadratic probing) & $i^2$ & 0, 1, 4, 9, 16, \dots\\
+Çift hashing (double hashing) & $i\cdot h_2(K)$ & 0, $h_2$, $2h_2$, $3h_2$, \dots\\\bottomrule
+\end{tabular}
+\end{center}
+
+\vurg{Bütün adımlar hep $h(K)$'dan ölçülür}, son bakılan hücreden değil.
+
+Üç yöntemi de slayttaki aynı soruyla çözeceğiz:
+
+\begin{soru}[Slayttaki örnek (slayt 18, 20, 23)]
+$m=10$ boyutlu boş tabloya sırasıyla 89, 18, 49, 58, 69 anahtarlarını $h(K)=K\bmod10$ kullanarak yerleştiriniz.
+\end{soru}
+
+Şekillerde \textbf{turuncu} bakılıp dolu bulunan hücre, \textbf{yeşil} anahtarın yerleştiği hücre, \textbf{gri} önceden dolu olan hücredir. Hücrenin altındaki $i$, kaçıncı denemede bakıldığını gösterir.
+
+% =====================================================================
+\subsection{Doğrusal araştırma}
+
+$f(i)=i$. Doluysa bir sonrakine, o da doluysa bir sonrakine bak.
+
+\[h_i(K)=(h(K)+i)\bmod m\]
+
+\begin{hoca}
+\zd{21 46:43–47:07} 5. kova doluysa $5+1$'in modunu, o da doluysa $5+2$'nin, sonra $5+3$'ün modunu alırız. \alinti{Ta ki boş yer bulana kadar.} $i$ birer birer artar.
+\end{hoca}
+
+\subsubsection*{Slayttaki kod}
+
+Slayt 17 eklemeyi döngüyle veriyor:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Ekle(K)
+ 1  h = K mod m
+ 2  for i = 0 to m-1
+ 3      L = (h + i) mod m
+ 4      if T[L] is empty
+ 5          T[L] = K
+ 6          return
+ 7  print "tablo dolu"
+\end{lstlisting}
+
+Döngü $m$ kez dönüp boş yer bulamazsa bütün hücrelere bakılmıştır. Tablo doludur ve hata mesajı verilir.
+
+\akisbaslik{doğrusal araştırma ile ekleme}
+\begin{center}\sigdir{\frag{d12_akis_dog}}\end{center}
+
+\subsubsection*{Adım adım çözüm}
+
+\textbf{89 ve 18.} $89\bmod10=9$ ve $18\bmod10=8$. İki hücre de boş, doğrudan yerleşirler \zd{21 47:36–48:13}.
+
+\begin{center}
+\frag{d12_dog_adim2}
+\end{center}
+
+\par\needspace{14\baselineskip}
+\textbf{49.} $49\bmod10=9$ ama 9. hücrede 89 var. Bir ileri gidince tablo biter, mod bizi 0'a döndürür \zd{21 48:19–49:16}.
+
+\frag{d12_dog_hesap3}
+
+\begin{center}
+\frag{d12_dog_adim3}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{58.} $58\bmod10=8$. Üç dolu hücreyi geçer, dördüncü bakışta yerleşir \zd{21 49:22–50:19}.
+
+\frag{d12_dog_hesap4}
+
+\begin{center}
+\frag{d12_dog_adim4}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{69.} $69\bmod10=9$. O da dört hücreye bakar \zd{21 50:19–50:40}.
+
+\frag{d12_dog_hesap5}
+
+\begin{center}
+\frag{d12_dog_adim5}
+\end{center}
+
+\subsubsection*{Tam çözüm tablosu}
+
+Slayt 18'deki tablo. $+89$ sütunu, 89 eklendikten \emph{sonraki} haldir (slaytta ``After 89''). Yeni yazılan anahtar kırmızıdır.
+
+\begin{center}\small
+\frag{d12_dog_slayt}
+\end{center}
+
+Kâğıda bunun yanına şu tabloyu da yazın. Hangi hücrelere baktığınız buradan okunur. ``Bakış'', kaç hücreye bakıldığıdır:
+
+\begin{center}\small
+\frag{d12_dog_tablo}
+\end{center}
+
+\subsubsection*{Arama}
+
+Slayt 15 soruyor: ``K değerini daha sonra nasıl arayacağız?'' Cevap: \textbf{eklerken izlediğimiz sırayı yeniden izleyerek.} Her bakışta üç durum olabilir:
+
+\begin{itemize}
+\item Hücrede $K$ var: \textbf{bulundu}.
+\item Hücrede başka anahtar var: $i$'yi artır, devam et.
+\item Hücre \textbf{boş}: $K$ tabloda \textbf{yok}. Olsaydı eklerken bu boş hücreye yerleşirdi.
+\end{itemize}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Ara(K)
+ 1  h = K mod m
+ 2  for i = 0 to m-1
+ 3      L = (h + i) mod m
+ 4      if T[L] == K
+ 5          return L
+ 6      if T[L] is empty
+ 7          return -1
+ 8  return -1
+\end{lstlisting}
+
+\akisbaslik{açık adreslemede arama (üç yöntemde ortak)}
+\begin{center}\sigdir{\frag{d12_akis_ara}}\end{center}
+
+Tabloda olmayan 79'u arayalım. $79\bmod10=9$. Sırayla 9, 0, 1, 2 dolu ama hiçbiri 79 değil. 3. hücre boş, arama durur: \textbf{79 yok}.
+
+\begin{center}
+\frag{d12_dog_ara79}
+\end{center}
+
+\subsubsection*{Silme}
+
+Hücreyi boşaltıp geçemeyiz. Slayt 25 bunu açıkça söylüyor: açık adreslemede \textbf{gerçek silme yapılamaz}, araştırma sırası bozulur. 89'u silip sonra 49'u arayalım:
+
+\begin{center}
+\frag{d12_dog_sil}
+\end{center}
+
+9. hücreyi boşaltırsak 49'u ararken orada boş hücre görür, ``yok'' deriz. Oysa 49 bir ileride, 0'da duruyor. Çözüm: hücreye silindiğini gösteren bir \textbf{bayrak} koymak. Slayt buna \texttt{DELETED} (tombstone, mezar taşı) diyor. Şekilde DEL diye kısalttık.
+
+\begin{itemize}
+\item \textbf{Arama} \texttt{DELETED}'i boş saymaz, üstünden geçip devam eder.
+\item \textbf{Ekleme} oraya yeni anahtar yazabilir, çünkü içinde kayıt yoktur. Bu cümle slaytta yok, bizim açıklamamız.
+\end{itemize}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Sil(K)
+ 1  L = Ara(K)
+ 2  if L != -1
+ 3      T[L] = DELETED
+\end{lstlisting}
+
+\akisbaslik{açık adreslemede silme (üç yöntemde ortak)}
+\begin{center}\sigdir{\frag{d12_akis_sil}}\end{center}
+
+Hoca slayt 25'i son saniyelerde gösteriyor ama anlatmıyor. Kural slayttan geliyor, yine de bilin.
+
+\subsubsection*{Kusuru: kümeleme}
+
+Tablonun son haline bakın: 8, 9, 0, 1, 2 dolu, 3--7 boş. Dolu hücreler yan yana yığıldı. Bitişik dolu hücre grubuna \textbf{küme} (cluster), bu yığılmaya \textbf{birincil kümeleme} (primary clustering) denir (slayt 19).
+
+\begin{itemize}
+\item Kümeye denk gelen her yeni anahtar kümeyi bir hücre \textbf{uzatır}.
+\item İki kümenin arasında tek boş hücre kaldıysa oraya gelen anahtar ikisini \textbf{birleştirir}. Küme birden büyür.
+\item Küme büyüdükçe ona çarpma olasılığı artar, ekleme \textbf{yavaşlar}. Slayta göre yeni anahtar ortalama kümenin ortasına düşer ve yaklaşık yarısını yürür.
+\end{itemize}
+
+\begin{hoca}
+\zd{21 51:06–51:21} \alinti{Böyle arka arkaya ip gibi diziliyorlar.} 58, 1. hücreyi kapmış durumda. Sonra 11 gelirse kendi yuvasını dolu bulur. Karesel araştırma araya boşluk bırakmak için düşünülmüş.
+\end{hoca}
+
+\viz{hash}{10;7;89,18,49,58,69;linear,quadratic,double;find:69;find:79;del:89>49}
+
+% =====================================================================
+\subsection{Karesel araştırma}
+
+$f(i)=i^2$. İleri gitme miktarı 1, 4, 9, 16 diye büyür.
+
+\[h_i(K)=(h(K)+i^2)\bmod m\]
+
+Kodda yalnız 3. satır değişir: \texttt{L = (h + i*i) mod m}. Hoca da ``tek farkı o'' diyor \zd{21 51:00–51:33}.
+
+\akisbaslik{karesel araştırma ile ekleme}
+\begin{center}\sigdir{\frag{d12_akis_kar}}\end{center}
+
+\subsubsection*{Adım adım çözüm}
+
+89, 18 ve 49 doğrusaldakiyle aynı yere gider, çünkü $1^2=1$. Fark ikinci çarpışmada başlar \zd{21 51:36–52:16}.
+
+\begin{center}
+\frag{d12_kar_adim3}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{58.} İkinci denemede 4 ileri gider ve kümenin dışına atlar \zd{21 52:16–52:46}.
+
+\frag{d12_kar_hesap4}
+
+\begin{center}
+\frag{d12_kar_adim4}
+\end{center}
+
+$i=2$ için $8+4=12$ yazdık. $9+4$ \textbf{değil}. Kare hep $h(K)=8$'e eklenir.
+
+\par\needspace{16\baselineskip}
+\textbf{69.} O da üçüncü bakışta yerleşir.
+
+\frag{d12_kar_hesap5}
+
+\begin{center}
+\frag{d12_kar_adim5}
+\end{center}
+
+\subsubsection*{Tam çözüm tablosu}
+
+\begin{center}\small
+\frag{d12_kar_slayt}
+\end{center}
+
+\begin{center}\small
+\frag{d12_kar_tablo}
+\end{center}
+
+1. hücre bu kez boş kaldı. Hocanın dediği gibi 11 gelse kendi yerine yerleşir.
+
+\subsubsection*{Arama ve silme}
+
+Kod aynı, yalnız formül karesel. Hoca derste 69'u arıyor:
+
+\begin{hoca}
+\zd{21 53:01–53:30} 9. hücreye bak, 69 yok. $1^2$ ekle, 0. hücreye bak, yok. $2^2$ ekle, 3. hücrede bulundu. Aynı formül \textbf{aramada da} kullanılıyor. Dezavantajı: \alinti{Belki de bütün kovaları ziyaret etmem gerekebilir.}
+\end{hoca}
+
+\begin{center}
+\frag{d12_kar_ara69}
+\end{center}
+
+Silmede yine \texttt{DELETED} yazılır. 49 silinip 69 aranırsa:
+
+\begin{center}
+\frag{d12_kar_sil}
+\end{center}
+
+\subsubsection*{Kusurları}
+
+\textbf{1. Boş yer varken bulamayabilir.} $m=10$ ve $h(K)=9$ olsun. Karesel sıra 9, 0, 3, 8, 5, 4 hücrelerini gezer, sonra bunları tekrarlar. 1, 2, 6 ve 7'ye \textbf{hiç bakmaz}. O altı hücre doluysa tabloda yer olduğu halde ekleme başarısız olur.
+
+Slayt 21'in kuralı bunu önler: \textbf{tablo boyutu asalsa ve tablonun en az yarısı boşsa} yeni anahtar her zaman eklenebilir. $m=10$ asal olmadığı için bu güvence yoktur. Slayttaki beş anahtar yine de sorunsuz yerleşti.
+
+\textbf{2. İkincil kümeleme} (secondary clustering). İlk hücresi farklı olan anahtarlar farklı sıra izler. Slayt 21'in $m=101$ örneği:
+
+\begin{center}\small
+\frag{d12_kar101}
+\end{center}
+
+Ama ilk hücresi \emph{aynı} olan anahtarlar aynı hücreleri aynı sırayla dener. 89, 49 ve 69'un hepsi 9, 0, 3 diye gider ve birbirinin önünü keser. Slayta göre zararı azdır, arama başına yarım bakıştan az ek iş çıkarır. Önlemek için sıranın ilk hücreye değil \emph{anahtarın kendisine} bağlı olması gerekir. Çift hashing bunu yapar.
+
+\viz{hash}{10;7;89,18,49,58,69;quadratic,linear,double;find:69;find:79;del:49>69}
+
+% =====================================================================
+\subsection{Çift hashing}
+
+İki hash fonksiyonu kullanırız. Birincisi \emph{nereden başlayacağımızı}, ikincisi \emph{kaçar kaçar ilerleyeceğimizi} söyler (slayt 22--23):
+
+\[h(K)=K\bmod m,\qquad h_2(K)=R-(K\bmod R)\]
+\[h_i(K)=(h(K)+i\cdot h_2(K))\bmod m\]
+
+$R$, $m$'den küçük bir asal sayıdır. $h_2(K)$'ye \textbf{adım} diyelim. $h_2$ her zaman 1 ile $R$ arasında çıkar, 0 olmaz.
+
+\begin{hoca}
+\zd{21 54:03–54:15} \alinti{Birinci fonksiyonun mod değeri ikinci fonksiyonundan büyük olması gerekir.} Slaytın üstüne $x \bmod m$ ve $\bmod\ n$ yazıp altına $\mathbf{m>n}$ ekliyor. Örnekte birincisi 10, ikincisi 7 \zd{21 54:51–55:00}.
+\end{hoca}
+
+Kodda iki satır değişir: başa \texttt{h2 = R - (K mod R)} eklenir, 3. satır \texttt{L = (h + i*h2) mod m} olur.
+
+\akisbaslik{çift hashing ile ekleme}
+\begin{center}\sigdir{\frag{d12_akis_cift}}\end{center}
+
+\subsubsection*{Adım adım çözüm: $m=10$, $R=7$}
+
+Hoca bu örneğin kuralını anlatıyor, adımlarını tek tek çözmüyor. Adımlar slayt 23'ten.
+
+89 ve 18 ilk bakışta yerleşir, ikinci fonksiyon gerekmez.
+
+\begin{center}
+\frag{d12_cift_adim2}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{49.} 9. hücre dolu. Adımı hesapla: $49\bmod7=0$, $h_2(49)=7-0=\mathbf{7}$.
+
+\frag{d12_cift_hesap3}
+
+\begin{center}
+\frag{d12_cift_adim3}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{58.} 8. hücre dolu. $58\bmod7=2$, $h_2(58)=7-2=\mathbf{5}$.
+
+\frag{d12_cift_hesap4}
+
+\begin{center}
+\frag{d12_cift_adim4}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{69.} 9. hücre dolu. $69\bmod7=6$, $h_2(69)=7-6=\mathbf{1}$.
+
+\frag{d12_cift_hesap5}
+
+\begin{center}
+\frag{d12_cift_adim5}
+\end{center}
+
+\begin{bilgi}[Slayttaki ``ikinci araştırma'']
+Slayt 23, 49 için ``ikinci araştırma $T[(9+7)\bmod10]$'' yazıyor. İlk hücreye bakmayı birinci sayıyor. Yani ikinci araştırma $i=1$ demektir, $i=2$ değil.
+\end{bilgi}
+
+\subsubsection*{Tam çözüm tablosu}
+
+\begin{center}\small
+\frag{d12_cift_slayt}
+\end{center}
+
+\begin{center}\small
+\frag{d12_cift_tablo}
+\end{center}
+
+\subsubsection*{Kümelemeyi nasıl önlüyor?}
+
+89, 49 ve 69'un üçü de 9'dan başlar. Karesel araştırmada hepsi aynı yolu izler, çift hashing'de her birinin adımı ayrıdır:
+
+\begin{center}\small
+\frag{d12_ikincil}
+\end{center}
+
+\subsubsection*{Arama ve silme}
+
+Aynı iki fonksiyonla aynı sıra izlenir. 79'u arayalım: $h=9$, $79\bmod7=2$, adım $7-2=5$. Önce 9 (dolu), sonra $(9+5)\bmod10=4$. 4. hücre boş, \textbf{79 yok}.
+
+\begin{center}
+\frag{d12_cift_ara79}
+\end{center}
+
+89 silinirse yerine \texttt{DELETED} yazılır. 69'u ararken üstünden geçilir:
+
+\begin{center}
+\frag{d12_cift_sil}
+\end{center}
+
+\subsubsection*{İkinci fonksiyonu seçerken}
+
+Slayt 24'ün kuralları:
+
+\begin{enumerate}
+\item \textbf{$h_2$ hiçbir zaman 0 olmasın.} Adım 0 ise hep aynı hücreye bakarız. Düz $K\bmod R$ kullanılmaz, çünkü 49 için 0 verirdi. $R-(K\bmod R)$ bu yüzden seçilmiştir.
+\item \textbf{$h_2$ ile $m$'nin 1'den başka ortak böleni olmasın.} Olursa aynı hücrelere dönüp dururuz. $h=0$ ve $h_2=m/2$ ise yalnız $T[0]$ ve $T[m/2]$ gezilir.
+\end{enumerate}
+
+İkinci kural slaytın kendi örneğinde bozuluyor. 58'in adımı 5, $m=10$. 8, 3, 8, 3 diye yalnız \textbf{iki hücre} gezilir. 3 boş olduğu için sorun çıkmadı. Dolu olsaydı 58 yerleşemezdi. $m$ asal olsaydı bu hiç yaşanmazdı, çünkü asal $m$'nin kendinden küçük bir adımla ortak böleni olmaz.
+
+\begin{dikkat}[Hoca ile slayt: ikinci fonksiyon]
+\textbf{Mod değeri.} İkisi aynı yöndedir. Hoca $m>n$ diyor, slayt $R<m$. Slayt fazladan $R$'nin \textbf{asal} olmasını şart koşuyor. Hoca bunu sonda öneri olarak söylüyor \zd{21 55:22–55:25}. Yöntemi anlatırken verdiği 10 kova ve 8 kova örneğinde \zd{21 54:15–54:28} 8 asal değildir. Siz asal alın: $m=10$ için $R=7$.
+
+\textbf{Görevi.} Hoca ``orası doluysa ikinci hash fonksiyonunu kullanıyor, ona göre yerleştiriyor'' diyor \zd{21 55:00–55:12}. Bundan 49'un doğrudan $h_2(49)=7$. hücreye konacağı anlaşılmasın. Slaytta $h_2$ yer değil \textbf{adımdır}, $h(K)$'ya eklenir: $(9+7)\bmod10=\mathbf{6}$. Sınavda slaytın formülünü yazın.
+\end{dikkat}
+
+\begin{bilgi}[Slayt 24'teki artılı formül]
+Slayt 22 ve 23 $R-(K\bmod R)$ kullanıyor, slayt 24 bir yerde $R+(K\bmod R)$ yazıyor. Soruda formül verilmişse onu kullanın. Verilmemişse \textbf{eksili olanı} yazın, çözülmüş örnek onunla. Artılı formülde adım $m$'ye eşit çıkabilir: $m=11$, $R=7$, $K=4$ için $7+4=11$ ve hep aynı hücreye bakılır.
+\end{bilgi}
+
+Slayt 24 karşılaştırmayı şöyle bitiriyor: karesel araştırma ikinci fonksiyon istemez, uygulamada daha basit ve hızlıdır.
+
+\viz{hash}{10;7;89,18,49,58,69;double,linear,quadratic;find:69;find:79;del:89>69}
+
+% =====================================================================
+\subsection{Üç yöntem yan yana}
+
+Aynı beş anahtar, aynı $h(K)=K\bmod10$. Yeşiller çarpışma yaşayıp başka hücreye giden anahtarlardır:
+
+\begin{center}
+\frag{d12_karsilastir}
+\end{center}
+
+\begin{center}\small
+\frag{d12_karsilastir_tablo}
+\end{center}
+
+89 ve 18 hiç çarpışmadığı için üçünde de aynı yerde. Bu örnekte en az bakışı çift hashing yaptı. Bu sıra her örnekte aynı çıkmaz, anahtarlara bağlıdır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X X}
+\toprule & Doğrusal & Karesel & Çift hashing\\\midrule
+$f(i)$ & $i$ & $i^2$ & $i\cdot h_2(K)$\\
+Kusuru & Birincil kümeleme & İkincil kümeleme & İkinci fonksiyon hesaplamak gerekir\\
+Boş yeri hep bulur mu? & Evet, bütün hücreleri gezer & $m$ asal ve en az yarısı boşsa & $h_2$ ile $m$'nin ortak böleni yoksa\\
+Artısı & En basiti & Araya boşluk bırakır & Aynı hücreden başlayanlar ayrı yola gider\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Hoca ile slayt nerede ayrılıyor?}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X X}
+\toprule Konu & Sınavda & Slayt & Hoca\\\midrule
+Zincire ekleme & Başa ekle, bir cümleyle belirt & Listenin başına (13) & Sonuna \zd{21 43:39}\\
+$i$ kaçtan başlar? & Aynı hücreler. İlk satırı $i=0$ diye yaz & $i=0$ (17) & Önce $h(K)$, doluysa $i=1$'den \zd{21 46:28–46:40}\\
+İkinci mod değeri & $m$'den küçük asal seç & $R$ asal ve $R<m$ (22) & $m>n$ \zd{21 54:09}, asal önerilir \zd{21 55:22}\\
+$h_2$ ne verir? & $(h+i\cdot h_2)\bmod m$ yaz & İleri gidilecek adım (23) & ``Ona göre yerleştirir'' \zd{21 55:06}\\
+Hücre kapasitesi & Belirtilmemişse 1 al & Bir kayıt & 1 veya 2 olabilir, örnekte 1 \zd{21 46:15}\\
+Silme bayrağı & Slayttaki gibi \texttt{DELETED} yaz & \texttt{DELETED} (25) & Anlatmıyor\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Hocanın cevap anahtarını görmedik. Bu tercihler slaytın yazılı kurallarına dayanıyor. Fırsatınız olursa hocaya sorun: ``Ayrı zincirlemede yeni kaydı başa mı, sona mı ekleyelim?''
+
+% =====================================================================
+\subsection{Açık adreslemenin zaman ve alan karmaşıklığı}
+
+Hoca derste sayım yapmıyor. Sorulursa doğrusal araştırmanın ekleme kodundan çıkaralım. Bölüm 2'deki kurallar geçerli: \texttt{for} satırında atama, kontrol ve artırma ayrı sayılır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X c c}
+\toprule Satır & İşlem & En kötü (tablo dolu) & En iyi (ilk hücre boş)\\\midrule
+1 & \texttt{h = K mod m} & $1$ & $1$\\
+2 & \texttt{for i = 0 to m-1} & $2m+2$ & $2$\\
+3 & \texttt{L = (h + i) mod m} & $m$ & $1$\\
+4 & \texttt{if T[L] is empty} & $m$ & $1$\\
+5 & \texttt{T[L] = K} & $0$ & $1$\\
+6 & \texttt{return} & $0$ & $1$\\
+7 & \texttt{print} & $1$ & $0$\\\midrule
+ & \textbf{Toplam} & $\mathbf{4m+4}$ & $\mathbf{7}$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+En kötü $O(m)$, en iyi $O(1)$. Karesel araştırmada sayım aynıdır. Çift hashing'de $h_2$ satırı ikisine de 1 ekler, sonuç değişmez. Arama ve silme de aynı döngüyü kullanır.
+
+\begin{center}\small
+\begin{tabular}{l c c c}
+\toprule Yöntem & En iyi & En kötü & Tuttuğu yer\\\midrule
+Her anahtara ayrı hücre & $O(1)$ & $O(1)$ & Olabilecek anahtar sayısı kadar\\
+Ayrı zincirleme (ara, sil) & $O(1)$ & $O(n)$ & $O(m+n)$\\
+Doğrusal, karesel, çift & $O(1)$ & $O(m)$ & $O(m)$\\\bottomrule
+\end{tabular}
+\end{center}
+
+$n$ anahtar sayısı, $m$ tablo boyutudur. Bu en kötü durumlar seyrek görülür. Fonksiyon iyi dağıtıyorsa ve tablo çok dolu değilse işlemler \textbf{sabit zamana yakın} biter. Hashing'in kullanılma sebebi budur.
+
+% =====================================================================
+\subsection{Sık yapılan hatalar}
+
+\begin{itemize}
+\item \textbf{Son bakılan hücreden devam etmek.} Karesel araştırmada 58 için 8, 9, sonra $9+4$ yazmak yanlış. Doğrusu $8+4$. $f(i)$ hep $h(K)$'ya eklenir.
+\item \textbf{Mod almayı unutmak.} $9+1=10$ diye hücre yok. $10\bmod10=0$, tablonun başına dönülür.
+\item \textbf{Hücreleri 1'den numaralamak.} Tablo $0$'dan başlar, $m-1$'de biter.
+\item \textbf{$h_2$'yi yer sanmak.} $h_2(49)=7$, 49'un 7. hücreye gideceği anlamına gelmez. 7 adım ileri gidilir.
+\item \textbf{$h_2$'de $R$'den çıkarmayı unutmak.} $58\bmod7=2$ adım değildir. Adım $7-2=5$.
+\item \textbf{Çarpışma yokken ikinci formülü uygulamak.} İlk hücre boşsa oraya yerleştirilir, biter.
+\item \textbf{Yeni anahtara kalınan $i$ ile başlamak.} Her anahtar için $i=0$'dan başlanır.
+\item \textbf{Silinen hücreyi boş bırakmak.} Açık adreslemede \texttt{DELETED} yazılır. Ayrı zincirlemede bayrak gerekmez, düğüm silinir.
+\item \textbf{İlk hücrede yok diye ``bulunamadı'' demek.} Ancak \emph{boş} hücre görünce ya da bütün denemeler bitince yok denir.
+\item \textbf{Yalnız son tabloyu çizmek.} Denenen hücreler yazılmazsa işlem adımı gösterilmemiş olur.
+\end{itemize}
+
+% =====================================================================
+\subsection{Sınavda nasıl çözeriz?}
+
+\begin{dikkat}[Çıkmış soru yok]
+Elimizdeki çıkmış sınavlarda (PDF'ler, metin notları ve fotoğraflar) \textbf{hashing sorusu bulamadık}. 2025-26 bütünlemesinden önce öğrencilerin ``hashing gelebilir'' tahmini var ama sorulduğuna dair kayıt yok. Aşağıdaki sorular bu yüzden çıkmış soru değildir, slayttaki örneğe benzetilerek hazırlanmış alıştırmalardır.
+\end{dikkat}
+
+\begin{enumerate}
+\item \textbf{Soruyu okuyun.} $m$ kaç? Hash fonksiyonu ne? Hangi yöntem? Çift hashing ise $R$ kaç?
+\item \textbf{Formülü en üste yazın.} Örneğin $h_i(K)=(K\bmod10+i^2)\bmod10$.
+\item \textbf{Boş tabloyu çizin}, hücreleri $0$'dan $m-1$'e numaralayın.
+\item \textbf{Bütün $h(K)$ değerlerini baştan hesaplayın.} Çift hashing'de $h_2(K)$ sütununu da ekleyin.
+\item \textbf{Anahtarları verilen sırayla ekleyin.} Sıra değişirse sonuç değişir.
+\item \textbf{Her çarpışmada $i=0,1,2,\dots$ satırlarını yazın.} Hangi hücre, dolu mu boş mu?
+\item \textbf{Slayttaki gibi sütunlu tablo yapın.} Her anahtardan sonra bir sütun.
+\item \textbf{Kontrol edin.} Tablodaki anahtar sayısı verilenle aynı mı? Yerinde olmayan her anahtarı formülle arayın, bulunuyor mu?
+\end{enumerate}
+
+``Akış diyagramını çiziniz'' denirse ilgili yöntemin ekleme diyagramını, ``karmaşıklığını hesaplayınız'' denirse satır satır sayım tablosunu yazın.
+
+\begin{soru}[Kendiniz deneyin 1. Ayrı zincirleme]
+$m=7$ ve $h(K)=K\bmod7$ ile 15, 8, 22, 10, 17, 4 anahtarlarını ayrı zincirleme kullanarak yerleştiriniz. En uzun zincir kaç elemanlıdır?
+\end{soru}
+
+\begin{cevap}
+$h$ değerleri sırayla 1, 1, 1, 3, 3, 4.
+
+\begin{center}
+\frag{d12_al1_bas}
+\end{center}
+
+Cevap soldakidir, sağdaki hocanın çizdiği sırayla nasıl görüneceğini gösterir. En uzun zincir 1. kovada, \textbf{3 elemanlı}. 15'i ararken soldaki tabloda 22, 8, 15 diye üç düğüme bakılır.
+\end{cevap}
+
+\begin{soru}[Kendiniz deneyin 2. Üç yöntem birden]
+$m=11$ boyutlu boş tabloya sırasıyla 45, 34, 23, 7, 18, 12 anahtarlarını $h(K)=K\bmod11$ ile (a) doğrusal, (b) karesel, (c) $R=7$ alarak çift hashing yöntemiyle yerleştiriniz.
+\end{soru}
+
+\begin{cevap}
+\textbf{(a) Doğrusal}
+\begin{center}\small
+\frag{d12_al2_dog}
+\end{center}
+
+\textbf{(b) Karesel.} 12 için $i=3$'te $(1+9)\bmod11=10$.
+\begin{center}\small
+\frag{d12_al2_kar}
+\end{center}
+
+\textbf{(c) Çift hashing.} 23 için $h_2=7-(23\bmod7)=7-2=5$, hücre $(1+5)\bmod11=6$.
+\begin{center}\small
+\frag{d12_al2_cift}
+\end{center}
+
+Son tablolar:
+\begin{center}
+\frag{d12_al2_sonuc}
+\end{center}
+\end{cevap}
+
+\viz{hash}{11;7;45,34,23,7,18,12;linear,quadratic,double;find:12;find:56;del:34>12}
+
+\begin{soru}[Kendiniz deneyin 3. Silme ve arama]
+2. sorunun (a) şıkkındaki tablodan 34 siliniyor. Ardından 12 aranıyor. Hangi hücrelere bakılır? 34'ün hücresi boş bırakılsaydı ne olurdu?
+\end{soru}
+
+\begin{cevap}
+34'ün hücresine (2) \texttt{DELETED} yazılır. 12 için $h=1$. Sırayla 1, 2, 3, 4 hücrelerine bakılır, \textbf{4. hücrede bulunur}.
+
+\begin{center}
+\frag{d12_al3}
+\end{center}
+
+2. hücre boş bırakılsaydı arama $i=1$'de dururdu ve tabloda olan 12 için ``yok'' denirdi.
+\end{cevap}

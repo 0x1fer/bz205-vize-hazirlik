@@ -1,0 +1,1821 @@
+\section{Graflar}
+
+Vizeye kadar gördüğümüz ağaçta her şey tek bir kökten başlıyor ve bir düğüme yalnız \textbf{tek bir yoldan} ulaşılıyordu. Gerçek hayattaki ilişkilerin çoğu böyle değil. Bir şehirden diğerine birkaç farklı yoldan gidilir ve ortada kök diyebileceğimiz tek bir şehir yoktur. Bu tür ilişkileri \textbf{graf} ile gösteririz. Bazı Türkçe kaynaklarda adı \emph{çizge} diye geçer.
+
+Bu bölüm hocanın üç dersini ders sırasıyla anlatıyor. Önce grafı tanıyıp kâğıda ve bilgisayara nasıl yazıldığını göreceğiz. Sonra grafı gezen iki algoritmayı, yani \textbf{BFS} ve \textbf{DFS}'yi adım adım çalıştıracağız. En sonda işleri önkoşullarına göre dizen \textbf{topolojik sıralama} var.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Video & Dakika & Ne anlatılıyor?\\\midrule
+18 & 17:55--26:00 & Graf nedir, nerede kullanılır\\
+18 & 26:00--37:00 & $V$ ve $E$ kümeleri, $\{A,B\}$ ile $(A,B)$ farkı, graf türleri\\
+18 & 37:00--47:50 & Komşuluk matrisi, komşuluk listesi, yol ve döngü\\
+19 & 00:00--29:30 & BFS'nin mantığı, kodu ve kuyruk izi\\
+19 & 29:30--46:50 & BFS'nin maliyeti, yol bulma ve BFS ağacı\\
+19 & 46:50--son & DFS\\
+20 & 00:00--06:05 & Bağlantılı bileşen, altgraf, ağaç\\
+20 & 06:05--14:00 & Yönlü graf, giriş ve çıkış derecesi, önkoşul\\
+20 & 14:00--son & Topolojik sıralama\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Graf nedir?}
+
+Graf iki şeyden oluşur.
+
+\begin{itemize}
+\item \textbf{Düğüm} (vertex, node): ilişki kurduğumuz nesneler. Yuvarlakla çizilir.
+\item \textbf{Kenar} (edge): iki düğüm arasındaki doğrudan ilişki. Çizgiyle çizilir.
+\end{itemize}
+
+Aşağıdaki grafta D'den B'ye gitmek istediğimizi düşünelim. Hoca derste bu grafın üstüne farklı yolları tek tek çizdi. Üçü de geçerli:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\begin{scope}[xshift=0cm]
+\node[g] (D0) at (0,1.8) {D}; \node[g] (A0) at (0,0) {A}; \node[g] (C0) at (1.5,.9) {C}; \node[g] (E0) at (3,1.8) {E}; \node[g] (B0) at (3,0) {B}; \node[g] (F0) at (4.4,.9) {F};
+\draw[gri!70] (D0)--(A0) (D0)--(C0) (D0)--(E0) (C0)--(A0) (C0)--(E0) (A0)--(B0) (B0)--(E0) (E0)--(F0) (B0)--(F0);
+\draw[->,ultra thick,vurgu] (D0)--(A0);
+\draw[->,ultra thick,vurgu] (A0)--(B0);
+\node[font=\small\bfseries] at (2.2,-.85) {D, A, B};
+\end{scope}
+\begin{scope}[xshift=6cm]
+\node[g] (D6) at (0,1.8) {D}; \node[g] (A6) at (0,0) {A}; \node[g] (C6) at (1.5,.9) {C}; \node[g] (E6) at (3,1.8) {E}; \node[g] (B6) at (3,0) {B}; \node[g] (F6) at (4.4,.9) {F};
+\draw[gri!70] (D6)--(A6) (D6)--(C6) (D6)--(E6) (C6)--(A6) (C6)--(E6) (A6)--(B6) (B6)--(E6) (E6)--(F6) (B6)--(F6);
+\draw[->,ultra thick,vurgu] (D6)--(E6);
+\draw[->,ultra thick,vurgu] (E6)--(B6);
+\node[font=\small\bfseries] at (2.2,-.85) {D, E, B};
+\end{scope}
+\begin{scope}[xshift=12cm]
+\node[g] (D12) at (0,1.8) {D}; \node[g] (A12) at (0,0) {A}; \node[g] (C12) at (1.5,.9) {C}; \node[g] (E12) at (3,1.8) {E}; \node[g] (B12) at (3,0) {B}; \node[g] (F12) at (4.4,.9) {F};
+\draw[gri!70] (D12)--(A12) (D12)--(C12) (D12)--(E12) (C12)--(A12) (C12)--(E12) (A12)--(B12) (B12)--(E12) (E12)--(F12) (B12)--(F12);
+\draw[->,ultra thick,vurgu] (D12)--(C12);
+\draw[->,ultra thick,vurgu] (C12)--(E12);
+\draw[->,ultra thick,vurgu] (E12)--(B12);
+\node[font=\small\bfseries] at (2.2,-.85) {D, C, E, B};
+\end{scope}
+\end{tikzpicture}}
+\end{center}
+
+Ağaçta böyle bir seçim olmazdı. Grafın işe yaradığı yer burasıdır.
+
+\begin{hoca}
+\zd{18 19:16} \alinti{Grafta bir yerden bir yere gitmenin birden fazla yolu varsa orada graf kullanılıyor.}
+\end{hoca}
+
+\subsubsection*{Aynı fikir, farklı problemler}
+
+Düğümün ve kenarın ne olduğuna problem karar verir. Hocanın verdiği örnekler \zd{18 19:51–25:20}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule Problem & Düğüm & Kenar & Sorulan soru\\\midrule
+Harita & kavşak & sokak, yol & Şuradan şuraya nasıl giderim?\\
+Sosyal ağ & kişi & arkadaşlık & Bu kişi arkadaşımın arkadaşı mı?\\
+Telefon & baz istasyonu & birbirini görme & Arama hangi istasyonlardan geçer?\\
+Uçuş & havalimanı & doğrudan sefer & Aktarmayla gidilir mi, en ucuzu hangisi?\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Uçuş örneğine biraz daha yakından bakalım, çünkü bölümün bütün sorularını içinde taşıyor. San Francisco'dan Tokyo'ya doğrudan sefer yoksa ama San Francisco--Hong Kong ve Hong Kong--Tokyo seferleri varsa tek aktarmayla gidilir.
+
+\begin{itemize}
+\item \emph{Gidilebiliyor mu?} Bu soru \textbf{iki düğüm arasında yol var mı} demektir. BFS veya DFS cevaplar.
+\item \emph{En az aktarma hangisi?} En az kenarlı yolu soruyor. \textbf{BFS} cevaplar.
+\item \emph{En ucuzu hangisi?} Kenarların üstüne bilet fiyatı yazılır. Bu artık ağırlıklı graftır ve sonraki bölümün konusu olan \textbf{Dijkstra} gerekir.
+\end{itemize}
+
+% =====================================================================
+\subsection{Grafın matematiksel gösterimi}
+
+Graf $G=(V,E)$ diye yazılır. $V$ düğümler kümesi, $E$ kenarlar kümesidir. Düğüm sayısına $n$, kenar sayısına $m$ deriz. Slayttaki örnek \zd{18 26:00}:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g] (a) at (0,.8) {a}; \node[g] (b) at (1.6,1.6) {b}; \node[g] (c) at (1.6,0) {c}; \node[g] (d) at (3.2,.8) {d}; \node[g] (e) at (4.8,1.6) {e}; \node[g] (f) at (4.8,0) {f};
+\draw (a)--(b)--(d)--(c)--(a) (b)--(e)--(f)--(c);
+\end{tikzpicture}}
+\end{center}
+
+\[V=\{a,b,c,d,e,f\}\qquad E=\{\{a,b\},\{a,c\},\{b,d\},\{c,d\},\{b,e\},\{c,f\},\{e,f\}\}\]
+
+Burada $n=6$, $m=7$. Şekli hiç görmesek de bu iki kümeden grafı yeniden çizebiliriz. Düğümleri sayfanın neresine koyduğumuz fark etmez, önemli olan kimin kime bağlı olduğudur.
+
+Bir kenarla doğrudan bağlı iki düğüme \textbf{komşu} (bitişik) denir. Yukarıda $a$'nın komşuları $b$ ve $c$'dir. $d$, $a$'nın komşusu değildir çünkü arada doğrudan kenar yok.
+
+\subsubsection*{$\{A,B\}$ ile $(A,B)$ arasındaki fark}
+
+\begin{hoca}
+\zd{18 26:36} Hoca bu farkı derste sorup sınavda da sorabileceğini söylüyor: \alinti{Burada da sorarım mesela, şu iki gösterim arasındaki fark nedir?}
+\end{hoca}
+
+\begin{itemize}
+\item $\{A,B\}$ \textbf{süslü parantez}. Bu bir kümedir ve kümede sıra yoktur, yani $\{A,B\}=\{B,A\}$. A'dan B'ye de B'den A'ya da gidilir. Kenar \textbf{yönsüzdür}.
+\item $(A,B)$ \textbf{normal parantez}. Bu sıralı ikilidir ve sıra önemlidir, yani $(A,B)\neq(B,A)$. Yalnız A'dan B'ye gidilir. Kenar \textbf{yönlüdür}.
+\end{itemize}
+
+Sıranın neden önemli olduğunu hoca koordinat düzleminden hatırlatıyor. $(2,5)$ noktası ile $(5,2)$ noktası aynı yer değildir.
+
+Yönsüz bir kenar iki yönlü kenarın birleşimidir:
+\[\{A,B\}=\{B,A\}=(A,B)\cup(B,A)\]
+
+Bu yüzden aşağıdaki ilk üç çizim \textbf{aynı şeyi} anlatır. Dördüncüsü farklıdır.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\foreach \x/\i in {0/1,3.6/2,7.2/3,10.8/4}{\node[g] (a\i) at (\x,0) {A}; \node[g] (b\i) at (\x+1.9,0) {B};}
+\draw[thick] (a1)--(b1); \draw[<->,thick] (a2)--(b2); \draw[->,thick] (a3) to[bend left=30] (b3); \draw[->,thick] (b3) to[bend left=30] (a3); \draw[->,thick,vurgu] (a4)--(b4);
+\node at (.95,-.95) {$\{A,B\}$}; \node at (4.55,-.95) {$\{A,B\}$}; \node at (8.15,-.95) {$(A,B)\cup(B,A)$}; \node[text=vurgu] at (11.75,-.95) {yalnız $(A,B)$};
+\node at (2.75,0) {$=$}; \node at (6.35,0) {$=$}; \node[text=vurgu] at (9.95,0) {$\neq$};
+\end{tikzpicture}}
+\end{center}
+
+\begin{dikkat}[Aralık gösterimiyle karıştırmayın]
+Matematikteki $[a,b]$ veya $[a,b)$ sayı aralığıdır. Graftaki $(A,B)$ bir aralık değil, A'dan B'ye giden tek bir oktur \zd{18 28:10}.
+\end{dikkat}
+
+% =====================================================================
+\subsection{Graf türleri}
+
+Hoca grafları iki ayrı ölçüte göre sınıflıyor \zd{18 33:20–36:50}. Bu iki ölçüt birbirinden bağımsızdır, bir graf hem yönlü hem ağırlıklı olabilir.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g] (A0) at (0,0) {A}; \node[g] (B0) at (1.1,1.5) {B}; \node[g] (C0) at (2.2,0) {C};
+\draw[-] (A0)--(B0);
+\draw[-] (B0)--(C0);
+\draw[-] (A0)--(C0);
+\node[align=center] at (1.1,-1) {yönsüz\\ ağırlıksız};
+\node[g] (A1) at (4,0) {A}; \node[g] (B1) at (5.1,1.5) {B}; \node[g] (C1) at (6.2,0) {C};
+\draw[->] (A1)--(B1);
+\draw[->] (B1)--(C1);
+\draw[->] (A1)--(C1);
+\node[align=center] at (5.1,-1) {yönlü\\ ağırlıksız};
+\node[g] (A2) at (8,0) {A}; \node[g] (B2) at (9.1,1.5) {B}; \node[g] (C2) at (10.2,0) {C};
+\draw[-] (A2)--node[fill=white,inner sep=1.5pt,font=\footnotesize]{4}(B2);
+\draw[-] (B2)--node[fill=white,inner sep=1.5pt,font=\footnotesize]{7}(C2);
+\draw[-] (A2)--node[fill=white,inner sep=1.5pt,font=\footnotesize]{2}(C2);
+\node[align=center] at (9.1,-1) {yönsüz\\ ağırlıklı};
+\node[g] (A3) at (12,0) {A}; \node[g] (B3) at (13.1,1.5) {B}; \node[g] (C3) at (14.2,0) {C};
+\draw[->] (A3)--node[fill=white,inner sep=1.5pt,font=\footnotesize]{4}(B3);
+\draw[->] (B3)--node[fill=white,inner sep=1.5pt,font=\footnotesize]{7}(C3);
+\draw[->] (A3)--node[fill=white,inner sep=1.5pt,font=\footnotesize]{2}(C3);
+\node[align=center] at (13.1,-1) {yönlü\\ ağırlıklı};
+\end{tikzpicture}}
+\end{center}
+
+\subsubsection*{Yöne göre}
+
+\begin{itemize}
+\item \textbf{Yönlendirilmemiş graf:} bütün kenarlar iki yönde de geçilir.
+\item \textbf{Yönlendirilmiş graf:} kenarlarda ok vardır, yalnız ok yönünde gidilir.
+\end{itemize}
+
+\begin{hoca}
+\zd{18 33:49} \alinti{En az bir kenarda yön varsa, tek yön varsa, o zaman yönlendirilmiş graf oluyor.} Yani 20 kenarın 19'u çift yönlü, biri tek yönlü olsa bile cevap \textbf{yönlendirilmiş}tir.
+\end{hoca}
+
+\subsubsection*{Ağırlığa göre}
+
+\begin{itemize}
+\item \textbf{Ağırlıklandırılmamış graf:} kenarların üstünde sayı yoktur. Her kenar 1 birim sayılır, en kısa yol \textbf{en az kenarlı} yoldur.
+\item \textbf{Ağırlıklandırılmış graf:} her kenarın bir maliyeti vardır (kilometre, süre, ücret). En kısa yol \textbf{toplamı en küçük} olan yoldur.
+\end{itemize}
+
+Slayttaki küçük örnek farkı gösteriyor \zd{18 36:25}. $a$'dan $d$'ye iki yol var ve ikisi de 2 kenarlı:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g] (a) at (0,.9) {a}; \node[g] (b) at (2,1.8) {b}; \node[g] (c) at (2,0) {c}; \node[g] (d) at (4,.9) {d};
+\draw[ultra thick,yesil] (a)--node[above left,text=black]{10}(b)--node[above right,text=black]{5}(d); \draw (a)--node[below left]{20}(c)--node[below right]{30}(d);
+\end{tikzpicture}}
+\end{center}
+
+\begin{itemize}
+\item $a\to b\to d$ yolu: $10+5=\mathbf{15}$
+\item $a\to c\to d$ yolu: $20+30=\mathbf{50}$
+\end{itemize}
+
+Ağırlıklara bakmasak ikisi eşit derdik. Ağırlıklarla birlikte $a,b,d$ açık farkla kısadır.
+
+% =====================================================================
+\subsection{Grafı bilgisayarda saklamak}
+
+Biz şekle bakıp grafı anlarız, bilgisayar anlamaz. Grafı bir veri yapısına çevirmemiz gerekir. İki temel yöntem var \zd{18 37:15}: \textbf{komşuluk matrisi} ve \textbf{komşuluk listesi}. İkisini de aynı grafta görelim. B'nin hiç kenarı olmadığına dikkat edin.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g] (A) at (0,1.4) {A}; \node[g] (C) at (2.4,1.4) {C}; \node[g] (D) at (0,0) {D}; \node[g] (E) at (2.4,0) {E}; \node[g] (B) at (4.2,.7) {B};
+\draw (A)--(C)--(E)--(D)--(A)--(E);
+\end{tikzpicture}}
+\end{center}
+
+\subsubsection*{Komşuluk matrisi}
+
+$n\times n$ boyutlu bir tablo kurarız. Satır \emph{nereden}, sütun \emph{nereye} demektir. Kenar varsa 1, yoksa 0 yazarız.
+
+\begin{center}
+\begin{tabular}{c|ccccc}
+ & A & B & C & D & E\\\hline
+\textbf{A} & 0 & 0 & \textbf{1} & \textbf{1} & \textbf{1}\\
+\textbf{B} & 0 & 0 & 0 & 0 & 0\\
+\textbf{C} & \textbf{1} & 0 & 0 & 0 & \textbf{1}\\
+\textbf{D} & \textbf{1} & 0 & 0 & 0 & \textbf{1}\\
+\textbf{E} & \textbf{1} & 0 & \textbf{1} & \textbf{1} & 0\\
+\end{tabular}
+\end{center}
+
+Matrisi doldururken satır satır ilerleyin. A satırında ``A kimlere bağlı?'' diye sorun: C, D, E. Bu üç sütuna 1 yazın, kalanlar 0 olsun. B kimseye bağlı olmadığı için hem satırı hem sütunu tamamen 0'dır.
+
+\textbf{Kontrol yolu.} Yönsüz grafta matris köşegene göre \textbf{simetriktir}, çünkü A--C kenarı hem $(A,C)$ hem $(C,A)$ hücresine 1 yazar. Yani $m$ kenar $2m$ tane 1 üretir. Burada 5 kenar var, matriste 10 tane 1 saymalısınız.
+
+Hoca aynı matriste iki değişiklik yapıp ne olacağını sordu \zd{18 38:30–39:30}:
+
+\begin{itemize}
+\item \textbf{A--C tek yönlü olursa} ($A\to C$): A satırı C sütunu 1 kalır, C satırı A sütunu \textbf{0 olur}. Matris artık simetrik değildir.
+\item \textbf{A--D kenarının ağırlığı 5 olursa}: 1 yerine ağırlığın kendisi yazılır. Kenar yönsüz olduğu için $(A,D)$ ve $(D,A)$ hücrelerinin \textbf{ikisine de 5} gelir.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{c|ccccc}
+ & A & B & C & D & E\\\hline
+\textbf{A} & 0 & 0 & 1 & \vurg{5} & 1\\
+\textbf{B} & 0 & 0 & 0 & 0 & 0\\
+\textbf{C} & \vurg{0} & 0 & 0 & 0 & 1\\
+\textbf{D} & \vurg{5} & 0 & 0 & 0 & 1\\
+\textbf{E} & 1 & 0 & 1 & 1 & 0\\
+\end{tabular}
+\end{center}
+
+\subsubsection*{Komşuluk listesi}
+
+Matriste sıfırlar da yer kaplıyor. Listede yalnız var olan kenarları tutarız. Her düğüm için bir bağlantılı liste açılır. Dizinin gözü listenin başıdır (head), arkasına komşular eklenir \zd{18 40:06}.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[draw,fill=ana!18,minimum size=6.5mm] (A0) at (0,-0) {\textbf{A}};
+\node[draw,fill=white,minimum size=6.5mm] (A1) at (1.5,-0) {C}; \draw[->] (A0)--(A1);
+\node[draw,fill=white,minimum size=6.5mm] (A2) at (3.0,-0) {D}; \draw[->] (A1)--(A2);
+\node[draw,fill=white,minimum size=6.5mm] (A3) at (4.5,-0) {E}; \draw[->] (A2)--(A3);
+\node[text=gri] (nA) at (6.0,-0) {null}; \draw[->,gri] (A3)--(nA);
+\node[draw,fill=ana!18,minimum size=6.5mm] (B0) at (0,-0.85) {\textbf{B}};
+\node[text=gri] (nB) at (1.5,-0.85) {null}; \draw[->,gri] (B0)--(nB);
+\node[draw,fill=ana!18,minimum size=6.5mm] (C0) at (0,-1.7) {\textbf{C}};
+\node[draw,fill=white,minimum size=6.5mm] (C1) at (1.5,-1.7) {A}; \draw[->] (C0)--(C1);
+\node[draw,fill=white,minimum size=6.5mm] (C2) at (3.0,-1.7) {E}; \draw[->] (C1)--(C2);
+\node[text=gri] (nC) at (4.5,-1.7) {null}; \draw[->,gri] (C2)--(nC);
+\node[draw,fill=ana!18,minimum size=6.5mm] (D0) at (0,-2.55) {\textbf{D}};
+\node[draw,fill=white,minimum size=6.5mm] (D1) at (1.5,-2.55) {A}; \draw[->] (D0)--(D1);
+\node[draw,fill=white,minimum size=6.5mm] (D2) at (3.0,-2.55) {E}; \draw[->] (D1)--(D2);
+\node[text=gri] (nD) at (4.5,-2.55) {null}; \draw[->,gri] (D2)--(nD);
+\node[draw,fill=ana!18,minimum size=6.5mm] (E0) at (0,-3.4) {\textbf{E}};
+\node[draw,fill=white,minimum size=6.5mm] (E1) at (1.5,-3.4) {A}; \draw[->] (E0)--(E1);
+\node[draw,fill=white,minimum size=6.5mm] (E2) at (3.0,-3.4) {C}; \draw[->] (E1)--(E2);
+\node[draw,fill=white,minimum size=6.5mm] (E3) at (4.5,-3.4) {D}; \draw[->] (E2)--(E3);
+\node[text=gri] (nE) at (6.0,-3.4) {null}; \draw[->,gri] (E3)--(nE);
+\end{tikzpicture}}
+\end{center}
+
+Aynı graf matriste 25 hücre tutarken listede 5 baş ve 10 komşu, toplam 15 eleman tutar.
+
+\subsubsection*{Hangisini ne zaman seçeriz?}
+
+Hoca bunu Kayseri örneğiyle açıklıyor \zd{18 39:35}. Şehirde 1000 kavşak olsun, her kavşaktan ortalama 4 yol çıksın.
+
+\begin{itemize}
+\item Matris $1000\times1000=1\,000\,000$ hücre ister. Bunların yalnız $1000\times4=4000$ tanesi 1'dir, gerisi boşa giden sıfırlardır.
+\item Liste 1000 baş ve 4000 komşuyla yetinir.
+\end{itemize}
+
+Buna karşılık ``A ile E bağlı mı?'' sorusunda matris öndedir. Matriste doğrudan $(A,E)$ hücresine bakarız. Listede A'nın listesini baştan sona aramamız gerekir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X l l}
+\toprule & Komşuluk matrisi & Komşuluk listesi\\\midrule
+Kapladığı alan & $\Theta(n^2)$ & $\Theta(n+m)$\\
+``u ile v bağlı mı?'' & $O(1)$ & $O(\text{derece}(u))$\\
+u'nun bütün komşularını gezmek & $O(n)$ & $O(\text{derece}(u))$\\
+Uygun olduğu graf & \textbf{yoğun} (çok kenar) & \textbf{seyrek} (az kenar)\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Yol, yolun uzunluğu ve döngü}
+
+\textbf{Yol}, birbirine kenarla bağlı düğümlerin sıralı halidir. Yazarken normal parantez kullanılır, çünkü sıra önemlidir. \textbf{Yolun uzunluğu} üzerindeki \textbf{kenar sayısıdır}, düğüm sayısı değil. $k$ düğümlü bir yolda $k-1$ kenar vardır.
+
+\begin{itemize}
+\item \textbf{Basit yol:} hiçbir düğüm tekrar etmez. Geçtiğimiz kavşağa bir daha gelmeyiz.
+\item \textbf{Döngü:} başladığımız düğüme geri döneriz, yani ilk ve son düğüm aynıdır.
+\end{itemize}
+
+Hocanın derste tek tek sorduğu beş örnek \zd{18 45:00–47:20}. Her satır için üç soru var: bu bir yol mu, döngü var mı, uzunluğu kaç?
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g] (A) at (0,.8) {A}; \node[g] (B) at (1.6,1.6) {B}; \node[g] (C) at (1.6,0) {C}; \node[g] (D) at (3.2,.8) {D}; \node[g] (E) at (4.8,1.6) {E}; \node[g] (F) at (4.8,0) {F};
+\draw (A)--(B)--(D)--(C)--(A) (B)--(E)--(F)--(C);
+\end{tikzpicture}}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c X}
+\toprule Dizi & Uzunluk & Cevap\\\midrule
+$(A,C,F,E)$ & 3 & Basit yol. Tekrar eden düğüm yok.\\
+$(A,B,D,C,F,E)$ & 5 & Basit yol. Aynı iki uç arasında daha uzun bir seçenek.\\
+$(A,C,D,B,D,C,F,E)$ & 7 & Basit değil. C ve D ikişer kez geçiyor. Hoca bunu da döngülü sayıyor.\\
+$(A,C,D,B,A)$ & 4 & Döngü. A'da başlayıp A'da bitiyor.\\
+$(A,C,F,E,B,D,C,A)$ & 7 & Döngü. Başı ve sonu A, ayrıca C iki kez geçiyor.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Bir dizinin yol olup olmadığını anlamak için ardışık her çifte bakın. Aradaki kenarlardan biri bile yoksa o dizi yol değildir. Örneğin bu grafta $(A,D)$ yazamazsınız, çünkü A--D kenarı yok.
+
+% =====================================================================
+\subsection{Grafta gezinme: başlamadan önce üç kural}
+
+Ağaçta düğümleri okumak için öncekök, içkök, sonrakök gezmelerini kullanıyorduk. Grafta da bütün düğümlere düzenli bir şekilde uğramanın yolları var. Derste iki temel algoritma görüyoruz \zd{19 01:08}:
+
+\begin{itemize}
+\item \textbf{BFS} (breadth first search, genişlik öncelikli arama): önce yakındakilerin hepsine bakar, sonra uzaklaşır.
+\item \textbf{DFS} (depth first search, derinlik öncelikli arama): bir yola girer, gidebildiği kadar gider, tıkanınca geri döner.
+\end{itemize}
+
+Algoritmaya geçmeden önce hocanın ısrarla söylediği üç kuralı öğrenelim. Sınavda aynı grafta farklı cevap çıkmasının sebebi hemen her zaman bunlardan biridir.
+
+\begin{hoca}
+\textbf{1. Başlangıç düğümü verilmelidir.} Grafta kök yoktur. \zd{19 02:46} \alinti{Hangi düğümün başlangıç olacağını bizim vermemiz lazım.} Başlangıca $s$ (start) denir. Başlangıç değişirse çözüm de değişir, algoritma baştan çalıştırılır.
+
+\textbf{2. Komşular verilen sırayla işlenir.} \zd{19 17:23} \alinti{Bize liste verilirse arkadaşlar bu listeye göre hareket etmemiz lazım.} Listede \texttt{1: 3, 7, 9, 2} yazıyorsa küçükten büyüğe dizmeyin. Önce 3'e, sonra 7'ye, sonra 9'a, en son 2'ye bakın. Kendi sıranızla giderseniz algoritma çalışır ama \textbf{mantık hatası} sayılır \zd{19 17:39}.
+
+\textbf{3. Liste verilmediyse sorudaki kurala bakılır.} ``Alfabetik olarak önde olan önceliklidir'' veya ``sonda olan önceliklidir'' gibi. Hiç kural yoksa bir sıra seçin, cevabınıza yazın ve sonuna kadar ona uyun.
+\end{hoca}
+
+% =====================================================================
+\subsection{BFS: genişlik öncelikli arama}
+
+\subsubsection*{Fikir: katman katman yayılmak}
+
+Durgun suya taş attığınızı düşünün. Dalga önce yakındaki noktalara, sonra biraz uzaktakilere ulaşır. BFS başlangıçtan böyle yayılır. Hoca akrabalık örneğini veriyor \zd{19 03:47}. Siz başlangıçsınız, önce birinci göbek akrabalarınız, onlar bitince ikinci göbek, sonra üçüncü göbek gelir.
+
+Bölüm boyunca slayttaki 10 düğümlü grafı kullanacağız. 2'den başlayınca katmanlar şöyle oluşur:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\fill[turuncu!50,opacity=.35,rounded corners=3pt] (-4.7,-0.5) rectangle (3.7,0.5);
+\node[anchor=west] at (3.9,-0.0) {\textbf{0. katman:} başlangıç};
+\fill[yesil!30,opacity=.35,rounded corners=3pt] (-4.7,-2.0) rectangle (3.7,-1.0);
+\node[anchor=west] at (3.9,-1.5) {\textbf{1. katman:} 1 kenar uzakta};
+\fill[ana!22,opacity=.35,rounded corners=3pt] (-4.7,-3.5) rectangle (3.7,-2.5);
+\node[anchor=west] at (3.9,-3.0) {\textbf{2. katman:} 2 kenar uzakta};
+\fill[vurgu!18,opacity=.35,rounded corners=3pt] (-4.7,-5.0) rectangle (3.7,-4.0);
+\node[anchor=west] at (3.9,-4.5) {\textbf{3. katman:} 3 kenar uzakta};
+\node[g] (2) at (0,0) {2};
+\node[g] (8) at (-3,-1.5) {8};
+\node[g] (1) at (0,-1.5) {1};
+\node[g] (4) at (3,-1.5) {4};
+\node[g] (0) at (-4,-3) {0};
+\node[g] (9) at (-2,-3) {9};
+\node[g] (7) at (0.9,-3) {7};
+\node[g] (3) at (3,-3) {3};
+\node[g] (6) at (0.9,-4.5) {6};
+\node[g] (5) at (3,-4.5) {5};
+\draw[gri!80] (0)--(8);
+\draw[gri!80] (8)--(2);
+\draw[gri!80] (2)--(4);
+\draw[gri!80] (4)--(3);
+\draw[gri!80] (3)--(5);
+\draw[gri!80] (5)--(6);
+\draw[gri!80] (6)--(7);
+\draw[gri!80] (7)--(1);
+\draw[gri!80] (1)--(3);
+\draw[gri!80] (2)--(1);
+\draw[gri!80] (1)--(9);
+\draw[gri!80] (9)--(8);
+\end{tikzpicture}}
+\end{center}
+
+Düğümün katman numarası, başlangıçtan ona gitmek için gereken \textbf{en az kenar sayısıdır}. Örneğin 6 üçüncü katmanda, demek ki 2'den 6'ya en az 3 kenarla gidilir.
+
+\begin{hoca}
+\zd{19 03:18} Genişlik dediğimiz şey için hoca \alinti{Katman katman gidiyor} diyor. Bir katman bitmeden sonrakine geçilmez.
+\end{hoca}
+
+\subsubsection*{Bize iki yardımcı lazım}
+
+\begin{itemize}
+\item \textbf{Kuyruk (Q).} Keşfettiğimiz ama komşularına henüz bakmadığımız düğümler burada sıra bekler. Kuyruk ilk giren ilk çıkar (FIFO) mantığıyla çalışır, bu yüzden önce keşfedilen yakın düğümler uzaktakilerden önce işlenir. Katman düzenini sağlayan şey kuyruktur. Yerine yığın koysak katman düzeni bozulur.
+\item \textbf{Ziyaret işareti (flag).} Her düğüm için \texttt{true/false} tutan bir dizi. İşaret olmasa 2'den 8'e, 8'den yine 2'ye gidip sonsuza kadar dönerdik.
+\end{itemize}
+
+\subsubsection*{Kaba kod}
+
+\par\needspace{16\baselineskip}
+Slayttaki kod 11 satır. Sınavda aynı satırları Türkçe adlarla da yazabilirsiniz \zd{19 11:40–16:25}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BFS(G, s)
+ 1  for each vertex v
+ 2      flag[v] := false
+ 3  Q := empty queue
+ 4  flag[s] := true
+ 5  enqueue(Q, s)
+ 6  while Q is not empty
+ 7      v := dequeue(Q)
+ 8      for each w adjacent to v
+ 9          if flag[w] = false
+10              flag[w] := true
+11              enqueue(Q, w)
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{1--5. satırlar hazırlık.} Herkesi ``ziyaret edilmedi'' yap, kuyruğu boşalt, başlangıcı işaretleyip kuyruğa koy.
+\item \textbf{6--7. satırlar.} Kuyrukta eleman olduğu sürece baştakini çıkar.
+\item \textbf{8--11. satırlar.} Çıkan düğümün komşularına \emph{listedeki sırayla} bak. İşareti \texttt{false} olanı \texttt{true} yap ve kuyruğun sonuna ekle. \texttt{true} olanı atla.
+\end{itemize}
+
+\begin{dikkat}[İşaret ne zaman konur?]
+Düğüm kuyruktan çıkarken değil, \textbf{kuyruğa girerken} işaretlenir (10 ve 11. satır yan yana). Çıkarken işaretlesek aynı düğüm iki farklı komşusu tarafından iki kez kuyruğa eklenebilirdi.
+\end{dikkat}
+
+Aynı algoritmanın akış diyagramı. 2025--2026 finalinde BFS'nin akış diyagramı ve karmaşıklığı soruldu, bunu bakmadan çizebilmelisiniz.
+
+\akisbaslik{genişlik öncelikli arama (BFS) -- kuyruk ile}
+\begin{center}\sigdir{\akBFS}\end{center}
+
+\subsubsection*{Adım adım çözüm: başlangıç 2}
+
+Komşuluk listesi soruda verilmiş. Sıralı olmadığına dikkat edin, aynen kullanacağız:
+
+\begin{center}
+\begin{tabular}{l l @{\qquad\qquad} l l}
+\toprule
+\textbf{0:} & 8 & \textbf{5:} & 3, 6\\
+\textbf{1:} & 3, 7, 9, 2 & \textbf{6:} & 7, 5\\
+\textbf{2:} & 8, 1, 4 & \textbf{7:} & 1, 6\\
+\textbf{3:} & 4, 5, 1 & \textbf{8:} & 2, 0, 9\\
+\textbf{4:} & 2, 3 & \textbf{9:} & 1, 8\\\bottomrule
+\end{tabular}
+\end{center}
+
+Slaytta olduğu gibi düğümlerin durumunu renkle izleyelim. \textbf{Turuncu} şu an kuyruktan çıkan, \textbf{yeşil} kuyrukta bekleyen, \textbf{pembe} işi bitmiş, \textbf{içi boş} olan henüz görülmemiş düğümdür. Kesikli çerçeve o adımda yeni eklenenleri gösterir.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\begin{scope}[xshift=0cm,yshift=0.0cm]
+\node[font=\small\bfseries] at (1.65,3.45) {Başlangıç};
+\node[g] (p0-0) at (-1.4,1.1) {0};
+\node[g] (p0-1) at (1,1.1) {1};
+\node[yq] (p0-2) at (1,2.6) {2};
+\node[g] (p0-3) at (3,1.1) {3};
+\node[g] (p0-4) at (3,2.6) {4};
+\node[g] (p0-5) at (4.7,1.1) {5};
+\node[g] (p0-6) at (4.7,-0.3) {6};
+\node[g] (p0-7) at (3,-0.3) {7};
+\node[g] (p0-8) at (-0.5,2.6) {8};
+\node[g] (p0-9) at (-0.5,1.1) {9};
+\draw[gri!70] (p0-0)--(p0-8);
+\draw[gri!70] (p0-8)--(p0-2);
+\draw[gri!70] (p0-2)--(p0-4);
+\draw[gri!70] (p0-4)--(p0-3);
+\draw[gri!70] (p0-3)--(p0-5);
+\draw[gri!70] (p0-5)--(p0-6);
+\draw[gri!70] (p0-6)--(p0-7);
+\draw[gri!70] (p0-7)--(p0-1);
+\draw[gri!70] (p0-1)--(p0-3);
+\draw[gri!70] (p0-2)--(p0-1);
+\draw[gri!70] (p0-1)--(p0-9);
+\draw[gri!70] (p0-9)--(p0-8);
+\node at (1.65,-1.05) {Kuyruk: \textbf{2}};
+\end{scope}
+\begin{scope}[xshift=8cm,yshift=0.0cm]
+\node[font=\small\bfseries] at (1.65,3.45) {1. adım: 2 çıkar};
+\node[g] (p1-0) at (-1.4,1.1) {0};
+\node[yq] (p1-1) at (1,1.1) {1};
+\node[c] (p1-2) at (1,2.6) {2};
+\node[g] (p1-3) at (3,1.1) {3};
+\node[yq] (p1-4) at (3,2.6) {4};
+\node[g] (p1-5) at (4.7,1.1) {5};
+\node[g] (p1-6) at (4.7,-0.3) {6};
+\node[g] (p1-7) at (3,-0.3) {7};
+\node[yq] (p1-8) at (-0.5,2.6) {8};
+\node[g] (p1-9) at (-0.5,1.1) {9};
+\draw[gri!70] (p1-0)--(p1-8);
+\draw[->,ultra thick,vurgu] (p1-2)--(p1-8);
+\draw[->,ultra thick,vurgu] (p1-2)--(p1-4);
+\draw[gri!70] (p1-4)--(p1-3);
+\draw[gri!70] (p1-3)--(p1-5);
+\draw[gri!70] (p1-5)--(p1-6);
+\draw[gri!70] (p1-6)--(p1-7);
+\draw[gri!70] (p1-7)--(p1-1);
+\draw[gri!70] (p1-1)--(p1-3);
+\draw[->,ultra thick,vurgu] (p1-2)--(p1-1);
+\draw[gri!70] (p1-1)--(p1-9);
+\draw[gri!70] (p1-9)--(p1-8);
+\node at (1.65,-1.05) {Eklenen: 8, 1, 4\quad Kuyruk: \textbf{8, 1, 4}};
+\end{scope}
+\begin{scope}[xshift=0cm,yshift=-5.6cm]
+\node[font=\small\bfseries] at (1.65,3.45) {2. adım: 8 çıkar};
+\node[yq] (p2-0) at (-1.4,1.1) {0};
+\node[q] (p2-1) at (1,1.1) {1};
+\node[d] (p2-2) at (1,2.6) {2};
+\node[g] (p2-3) at (3,1.1) {3};
+\node[q] (p2-4) at (3,2.6) {4};
+\node[g] (p2-5) at (4.7,1.1) {5};
+\node[g] (p2-6) at (4.7,-0.3) {6};
+\node[g] (p2-7) at (3,-0.3) {7};
+\node[c] (p2-8) at (-0.5,2.6) {8};
+\node[yq] (p2-9) at (-0.5,1.1) {9};
+\draw[->,ultra thick,vurgu] (p2-8)--(p2-0);
+\draw[gri!70] (p2-8)--(p2-2);
+\draw[gri!70] (p2-2)--(p2-4);
+\draw[gri!70] (p2-4)--(p2-3);
+\draw[gri!70] (p2-3)--(p2-5);
+\draw[gri!70] (p2-5)--(p2-6);
+\draw[gri!70] (p2-6)--(p2-7);
+\draw[gri!70] (p2-7)--(p2-1);
+\draw[gri!70] (p2-1)--(p2-3);
+\draw[gri!70] (p2-2)--(p2-1);
+\draw[gri!70] (p2-1)--(p2-9);
+\draw[->,ultra thick,vurgu] (p2-8)--(p2-9);
+\node at (1.65,-1.05) {Eklenen: 0, 9\quad Kuyruk: \textbf{1, 4, 0, 9}};
+\end{scope}
+\begin{scope}[xshift=8cm,yshift=-5.6cm]
+\node[font=\small\bfseries] at (1.65,3.45) {3. adım: 1 çıkar};
+\node[q] (p3-0) at (-1.4,1.1) {0};
+\node[c] (p3-1) at (1,1.1) {1};
+\node[d] (p3-2) at (1,2.6) {2};
+\node[yq] (p3-3) at (3,1.1) {3};
+\node[q] (p3-4) at (3,2.6) {4};
+\node[g] (p3-5) at (4.7,1.1) {5};
+\node[g] (p3-6) at (4.7,-0.3) {6};
+\node[yq] (p3-7) at (3,-0.3) {7};
+\node[d] (p3-8) at (-0.5,2.6) {8};
+\node[q] (p3-9) at (-0.5,1.1) {9};
+\draw[gri!70] (p3-0)--(p3-8);
+\draw[gri!70] (p3-8)--(p3-2);
+\draw[gri!70] (p3-2)--(p3-4);
+\draw[gri!70] (p3-4)--(p3-3);
+\draw[gri!70] (p3-3)--(p3-5);
+\draw[gri!70] (p3-5)--(p3-6);
+\draw[gri!70] (p3-6)--(p3-7);
+\draw[->,ultra thick,vurgu] (p3-1)--(p3-7);
+\draw[->,ultra thick,vurgu] (p3-1)--(p3-3);
+\draw[gri!70] (p3-2)--(p3-1);
+\draw[gri!70] (p3-1)--(p3-9);
+\draw[gri!70] (p3-9)--(p3-8);
+\node at (1.65,-1.05) {Eklenen: 3, 7\quad Kuyruk: \textbf{4, 0, 9, 3, 7}};
+\end{scope}
+\end{tikzpicture}}
+\end{center}
+
+İlk üç adımı sözle de geçelim.
+
+\begin{enumerate}
+\item \textbf{2 çıkar.} Komşuları sırayla 8, 1, 4. Üçü de \texttt{false}, üçü de işaretlenip bu sırayla kuyruğa girer.
+\item \textbf{8 çıkar.} Komşuları 2, 0, 9. 2 zaten işaretli, atlanır. 0 ve 9 kuyruğun \emph{sonuna} eklenir.
+\item \textbf{1 çıkar.} Komşuları 3, 7, 9, 2. 3 ve 7 eklenir. 9 işaretli, çünkü onu az önce 8 buldu. 2 de işaretli.
+\end{enumerate}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\begin{scope}[xshift=0cm,yshift=0.0cm]
+\node[font=\small\bfseries] at (1.65,3.45) {4. adım: 4 çıkar};
+\node[q] (p4-0) at (-1.4,1.1) {0};
+\node[d] (p4-1) at (1,1.1) {1};
+\node[d] (p4-2) at (1,2.6) {2};
+\node[q] (p4-3) at (3,1.1) {3};
+\node[c] (p4-4) at (3,2.6) {4};
+\node[g] (p4-5) at (4.7,1.1) {5};
+\node[g] (p4-6) at (4.7,-0.3) {6};
+\node[q] (p4-7) at (3,-0.3) {7};
+\node[d] (p4-8) at (-0.5,2.6) {8};
+\node[q] (p4-9) at (-0.5,1.1) {9};
+\draw[gri!70] (p4-0)--(p4-8);
+\draw[gri!70] (p4-8)--(p4-2);
+\draw[gri!70] (p4-2)--(p4-4);
+\draw[gri!70] (p4-4)--(p4-3);
+\draw[gri!70] (p4-3)--(p4-5);
+\draw[gri!70] (p4-5)--(p4-6);
+\draw[gri!70] (p4-6)--(p4-7);
+\draw[gri!70] (p4-7)--(p4-1);
+\draw[gri!70] (p4-1)--(p4-3);
+\draw[gri!70] (p4-2)--(p4-1);
+\draw[gri!70] (p4-1)--(p4-9);
+\draw[gri!70] (p4-9)--(p4-8);
+\node at (1.65,-1.05) {Eklenen: yok\quad Kuyruk: \textbf{0, 9, 3, 7}};
+\end{scope}
+\begin{scope}[xshift=8cm,yshift=0.0cm]
+\node[font=\small\bfseries] at (1.65,3.45) {7. adım: 3 çıkar};
+\node[d] (p7-0) at (-1.4,1.1) {0};
+\node[d] (p7-1) at (1,1.1) {1};
+\node[d] (p7-2) at (1,2.6) {2};
+\node[c] (p7-3) at (3,1.1) {3};
+\node[d] (p7-4) at (3,2.6) {4};
+\node[yq] (p7-5) at (4.7,1.1) {5};
+\node[g] (p7-6) at (4.7,-0.3) {6};
+\node[q] (p7-7) at (3,-0.3) {7};
+\node[d] (p7-8) at (-0.5,2.6) {8};
+\node[d] (p7-9) at (-0.5,1.1) {9};
+\draw[gri!70] (p7-0)--(p7-8);
+\draw[gri!70] (p7-8)--(p7-2);
+\draw[gri!70] (p7-2)--(p7-4);
+\draw[gri!70] (p7-4)--(p7-3);
+\draw[->,ultra thick,vurgu] (p7-3)--(p7-5);
+\draw[gri!70] (p7-5)--(p7-6);
+\draw[gri!70] (p7-6)--(p7-7);
+\draw[gri!70] (p7-7)--(p7-1);
+\draw[gri!70] (p7-1)--(p7-3);
+\draw[gri!70] (p7-2)--(p7-1);
+\draw[gri!70] (p7-1)--(p7-9);
+\draw[gri!70] (p7-9)--(p7-8);
+\node at (1.65,-1.05) {Eklenen: 5\quad Kuyruk: \textbf{7, 5}};
+\end{scope}
+\begin{scope}[xshift=0cm,yshift=-5.6cm]
+\node[font=\small\bfseries] at (1.65,3.45) {8. adım: 7 çıkar};
+\node[d] (p8-0) at (-1.4,1.1) {0};
+\node[d] (p8-1) at (1,1.1) {1};
+\node[d] (p8-2) at (1,2.6) {2};
+\node[d] (p8-3) at (3,1.1) {3};
+\node[d] (p8-4) at (3,2.6) {4};
+\node[q] (p8-5) at (4.7,1.1) {5};
+\node[yq] (p8-6) at (4.7,-0.3) {6};
+\node[c] (p8-7) at (3,-0.3) {7};
+\node[d] (p8-8) at (-0.5,2.6) {8};
+\node[d] (p8-9) at (-0.5,1.1) {9};
+\draw[gri!70] (p8-0)--(p8-8);
+\draw[gri!70] (p8-8)--(p8-2);
+\draw[gri!70] (p8-2)--(p8-4);
+\draw[gri!70] (p8-4)--(p8-3);
+\draw[gri!70] (p8-3)--(p8-5);
+\draw[gri!70] (p8-5)--(p8-6);
+\draw[->,ultra thick,vurgu] (p8-7)--(p8-6);
+\draw[gri!70] (p8-7)--(p8-1);
+\draw[gri!70] (p8-1)--(p8-3);
+\draw[gri!70] (p8-2)--(p8-1);
+\draw[gri!70] (p8-1)--(p8-9);
+\draw[gri!70] (p8-9)--(p8-8);
+\node at (1.65,-1.05) {Eklenen: 6\quad Kuyruk: \textbf{5, 6}};
+\end{scope}
+\begin{scope}[xshift=8cm,yshift=-5.6cm]
+\node[font=\small\bfseries] at (1.65,3.45) {9. adım: 5 çıkar};
+\node[d] (p9-0) at (-1.4,1.1) {0};
+\node[d] (p9-1) at (1,1.1) {1};
+\node[d] (p9-2) at (1,2.6) {2};
+\node[d] (p9-3) at (3,1.1) {3};
+\node[d] (p9-4) at (3,2.6) {4};
+\node[c] (p9-5) at (4.7,1.1) {5};
+\node[q] (p9-6) at (4.7,-0.3) {6};
+\node[d] (p9-7) at (3,-0.3) {7};
+\node[d] (p9-8) at (-0.5,2.6) {8};
+\node[d] (p9-9) at (-0.5,1.1) {9};
+\draw[gri!70] (p9-0)--(p9-8);
+\draw[gri!70] (p9-8)--(p9-2);
+\draw[gri!70] (p9-2)--(p9-4);
+\draw[gri!70] (p9-4)--(p9-3);
+\draw[gri!70] (p9-3)--(p9-5);
+\draw[gri!70] (p9-5)--(p9-6);
+\draw[gri!70] (p9-6)--(p9-7);
+\draw[gri!70] (p9-7)--(p9-1);
+\draw[gri!70] (p9-1)--(p9-3);
+\draw[gri!70] (p9-2)--(p9-1);
+\draw[gri!70] (p9-1)--(p9-9);
+\draw[gri!70] (p9-9)--(p9-8);
+\node at (1.65,-1.05) {Eklenen: yok\quad Kuyruk: \textbf{6}};
+\end{scope}
+\end{tikzpicture}}
+\end{center}
+
+Kalan adımlar aynı kuralın tekrarı. Çoğu komşu artık işaretli olduğu için kuyruğa giderek daha az düğüm ekleniyor. Bütün çözüm tek tabloda:
+
+\begin{center}\small
+\begin{tabular}{c c l l l}
+\toprule Adım & Çıkan & Komşuları (yeni olan kalın) & Eklenen & Kuyruk (baş solda)\\\midrule
+-- & -- & başlangıç & 2 & 2\\
+1 & 2 & \textbf{8}, \textbf{1}, \textbf{4} & 8, 1, 4 & 8, 1, 4\\
+2 & 8 & 2, \textbf{0}, \textbf{9} & 0, 9 & 1, 4, 0, 9\\
+3 & 1 & \textbf{3}, \textbf{7}, 9, 2 & 3, 7 & 4, 0, 9, 3, 7\\
+4 & 4 & 2, 3 & -- & 0, 9, 3, 7\\
+5 & 0 & 8 & -- & 9, 3, 7\\
+6 & 9 & 1, 8 & -- & 3, 7\\
+7 & 3 & 4, \textbf{5}, 1 & 5 & 7, 5\\
+8 & 7 & 1, \textbf{6} & 6 & 5, 6\\
+9 & 5 & 3, 6 & -- & 6\\
+10 & 6 & 7, 5 & -- & boş\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Kuyruk boşaldı, algoritma durur. Kuyruktan çıkış sırası sorunun cevabıdır:
+
+\begin{center}\vurg{2, 8, 1, 4, 0, 9, 3, 7, 5, 6}\end{center}
+
+\begin{dikkat}[Kuyruk boşalmadan bitirmeyin]
+5 eklendikten sonra geriye yalnız 6 kalıyor ve göz ``bitti'' demeye hazır oluyor. Bütün düğümler işaretlenmiş olsa da algoritma \textbf{kuyruk boşalınca} biter. Tabloda son satırın kuyruğu ``boş'' olmalı.
+\end{dikkat}
+
+Aynı çözümü aşağıda kendi hızınızda oynatabilir, başlangıcı değiştirip sonucun nasıl değiştiğini görebilirsiniz. Animasyon komşuları kenarların girildiği sırayla listeler, bu yüzden 1, 3 ve 9'un satırları yukarıdaki listeden farklı dizili görünür. Kuyruk izi ve cevap aynıdır.
+
+\viz{graf}{bfs:2:6;2-8,2-1,2-4,8-0,8-9,1-3,1-7,1-9,4-3,3-5,7-6,5-6}
+
+\subsubsection*{Ulaşılamayan düğüm olursa}
+
+Hoca grafa hiçbir yere bağlı olmayan bir 10 düğümü ekleyip ne olacağını soruyor \zd{19 27:55}. 10 kimsenin komşusu değildir, bu yüzden hiç kuyruğa girmez ve işareti \texttt{false} kalır. Algoritma hata vermez, yalnız 10'a ulaşamaz.
+
+Bunun yararlı bir sonucu var. BFS bitince \texttt{false} kalan düğümler, \textbf{başlangıçtan ulaşılamayan} düğümlerdir.
+
+Yönlü grafta da aynı durum görülebilir. Yalnız ok yönünde ilerleriz. Hoca örnek veriyor: 2'den 1'e ok varsa ama 1'den 2'ye yoksa, 1'in komşularını sayarken 2'yi yazmayız \zd{19 09:07}.
+
+\par\needspace{7\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+
+Komşuluk listesi kullanalım. Her düğüm kuyruğa en fazla bir kez girer ve bir kez çıkar, bu $n$ iştir. Çıkan düğümün bütün komşularına bakılır, yani $v$ için $\text{derece}(v)$ kadar iş yapılır. Bütün derecelerin toplamı $2m$'dir, çünkü her kenar iki ucundan birer kez sayılır.
+\[\sum_{v}(\text{derece}(v)+1)=2m+n=O(n+m)\]
+
+\begin{hoca}
+\zd{19 29:33} Hocanın kısa söyleyişi: \alinti{Kenar sayısı artı düğüm sayısı.}
+\end{hoca}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X l X}
+\toprule Gösterim & Zaman & Neden?\\\midrule
+Komşuluk listesi & $O(n+m)$ & Yalnız var olan komşulara bakılır.\\
+Komşuluk matrisi & $O(n^2)$ & Her düğüm için $n$ hücrelik satır taranır.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Ek alan $O(n)$'dir. İşaret dizisi $n$ gözlüdür, kuyrukta da en fazla $n$ düğüm bekler.
+
+% =====================================================================
+\subsection{BFS ile en kısa yolu bulmak}
+
+Buraya kadarki kod 6'ya \emph{ulaşılabildiğini} söyledi ama \emph{hangi yoldan} gidildiğini tutmadı. Bunun için her düğümün yanına ``beni kim buldu?'' bilgisini yazarız. Koda eklenen yalnız iki satırdır \zd{19 32:05}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BFS(G, s)
+ 1  for each vertex v
+ 2      flag[v] := false
+ 3      pred[v] := -1          <-- yeni
+ 4  Q := empty queue
+ 5  flag[s] := true
+ 6  enqueue(Q, s)
+ 7  while Q is not empty
+ 8      v := dequeue(Q)
+ 9      for each w adjacent to v
+10          if flag[w] = false
+11              flag[w] := true
+12              pred[w] := v   <-- yeni
+13              enqueue(Q, w)
+\end{lstlisting}
+
+\texttt{pred} dizisine Türkçe \textbf{önceki} diyelim. \texttt{önceki[w] = v}, ``w'yi kuyruğa v ekledi'' demektir. $-1$ ise ``öncekisi yok'' anlamına gelir. Başlangıçta hep $-1$ kalır.
+
+Az önceki tablodan okuyalım. 8, 1 ve 4'ü kuyruğa 2 ekledi, o yüzden önceki değerleri 2. 0 ve 9'u 8 ekledi, önceki değerleri 8:
+
+\begin{center}
+\begin{tabular}{l|cccccccccc}
+Düğüm & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} & \textbf{9}\\\hline
+Önceki & $8$ & $2$ & $-1$ & $1$ & $2$ & $3$ & $7$ & $1$ & $2$ & $8$\\
+Uzaklık & 2 & 1 & 0 & 2 & 1 & 3 & 3 & 2 & 1 & 2\\
+\end{tabular}
+\end{center}
+
+\subsubsection*{Yolu geriye doğru okumak}
+
+Hedeften başlayıp önceki değerlerini takip ederiz. Başlangıca varınca bulduğumuz sırayı ters çeviririz. Hoca buna geri izleme (backtracking) diyor \zd{19 40:20}.
+
+\begin{itemize}
+\item \textbf{Hedef 0:} 0'a 8'den, 8'e 2'den geldik. Tersten okuyunca \vurg{2, 8, 0}. Uzunluk 2.
+\item \textbf{Hedef 6:} 6'ya 7'den, 7'ye 1'den, 1'e 2'den geldik. Tersten okuyunca \vurg{2, 1, 7, 6}. Uzunluk 3.
+\item \textbf{Hedef 1:} 1'e 2'den geldik. Yol \vurg{2, 1}. Uzunluk 1.
+\end{itemize}
+
+Slayttaki özyinelemeli \texttt{Path} fonksiyonu ters çevirme işini kendiliğinden yapar:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Path(w)
+ 1  if pred[w] != -1
+ 2  then
+ 3      Path(pred[w])
+ 4  output w
+\end{lstlisting}
+
+\texttt{Path(6)} önce \texttt{Path(7)}'yi, o \texttt{Path(1)}'i, o da \texttt{Path(2)}'yi çağırır. 2'nin öncekisi $-1$ olduğu için ilk yazan 2 olur. Çağrılar geri döndükçe 1, 7 ve 6 yazılır: \textbf{2 1 7 6}.
+
+\begin{dikkat}[Path'i çağırmadan önce]
+Hedef hiç ziyaret edilmediyse (\texttt{flag[w] = false}) yol yoktur. Ulaşılamayan 10 için \texttt{Path(10)} yalnız ``10'' yazar. Bu bir yol değildir, cevap ``2'den 10'a yol yok'' olmalı.
+\end{dikkat}
+
+\subsubsection*{Aynı uzunlukta iki yol varsa hangisi doğru?}
+
+2'den 3'e iki yol var ve ikisi de 2 kenarlı: $2,1,3$ ve $2,4,3$. Hoca bu örneğin üstünde özellikle duruyor.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[c] (2) at (0,1.5) {2}; \node[q] (1) at (0,0) {1}; \node[q] (4) at (2.4,1.5) {4}; \node[g] (3) at (2.4,0) {3};
+\draw[->,ultra thick,yesil] (2)--(1); \draw[->,ultra thick,yesil] (1)--(3); \node[text=yesil] at (1.2,-.75) {listeye göre doğru: 2, 1, 3};
+\draw[->,thick,densely dashed,gri] (2)--(4); \draw[->,thick,densely dashed,gri] (4)--(3);
+\node[anchor=west] at (3.3,.75) {4, 3'e baktığında 3 zaten işaretli};
+\end{tikzpicture}}
+\end{center}
+
+Sorudaki listede \texttt{2: 8, 1, 4} yazıyor. 1, 4'ten önce geldiği için kuyruğa önce girdi ve önce çıktı. 3'ü o buldu, yani \texttt{önceki[3] = 1}. Sıra 4'e geldiğinde 3 zaten işaretliydi. Bu listeye göre algoritmanın bulduğu yol \vurg{2, 1, 3}'tür.
+
+\begin{hoca}
+\zd{19 38:42} \alinti{Hangisini önce işlerse o yol doğru.} $2,4,3$ de iki kenarlıdır ama verilen listeyle BFS onu üretmez. Hoca bu cevabı yanlış sayıyor.
+\end{hoca}
+
+\subsubsection*{BFS ağacı}
+
+Her düğümü kendisini bulan düğümün altına çizersek \textbf{BFS ağacı} çıkar \zd{19 46:10}. Kök başlangıçtır. Çocuklar soldan sağa kuyruğa giriş sırasıyla yazılır.
+
+\begin{center}
+\sigdir{\begin{forest} ag [2 [8 [0] [9]] [1 [3 [5]] [7 [6]]] [4]] \end{forest}}
+\end{center}
+
+Ağaçta kökten bir düğüme inen yol, grafta o düğüme giden en kısa yoldur. Düğümün derinliği de uzaklığıdır:
+\[d(s)=0,\qquad d(w)=d(v)+1\quad(\text{w'yi v bulduysa}),\qquad \text{ulaşılamayan için } d=\infty\]
+
+Ağaç yalnız kendi kökü için geçerlidir. Hoca illeri örnek veriyor: 81 ilin her birinden diğerlerine en kısa yolları istersek BFS'yi 81 kez çalıştırırız ve \textbf{81 ayrı ağaç} elde ederiz \zd{19 46:07}.
+
+\begin{dikkat}[BFS'nin sınırı]
+BFS en az \emph{kenarlı} yolu bulur. Kenarlarda ağırlık varsa en az kenarlı yol en ucuz yol olmayabilir. Ağırlıklı grafta BFS değil Dijkstra kullanılır.
+\end{dikkat}
+
+% =====================================================================
+\subsection{DFS: derinlik öncelikli arama}
+
+\subsubsection*{Fikir: gidebildiğin kadar git, tıkanınca dön}
+
+Hoca DFS'yi Türkiye turuna benzetiyor \zd{19 05:56}. Bir şehirden komşu bir şehre, oradan bir sonrakine geçiyorsunuz. Gidilmemiş komşusu kalmayan bir şehre gelince \textbf{bir önceki şehre} dönüp oradaki başka bir seçeneği deniyorsunuz.
+
+\begin{hoca}
+\zd{19 07:47} Tıkanınca ne olur? \alinti{Bu durumda arkadaşlar geri gider.} Geri dönüş başlangıca değil, \textbf{bir önceki düğümedir}. Oradan devam edilecek komşu varsa ona girilir, yoksa bir adım daha geri gidilir.
+\end{hoca}
+
+BFS sırayı kuyrukla tutuyordu. DFS'de ``en son nereden geldim?'' bilgisi gerekir. Bu son giren ilk çıkar mantığıdır, yani \textbf{yığın}. Özyineleme kullandığımızda yığını bilgisayar bizim yerimize tutar, çünkü her fonksiyon çağrısı bitince kendisini çağırana döner.
+
+\subsubsection*{Kaba kod}
+
+Slaytta iki parça var \zd{19 49:40}. Ana fonksiyon işaretleri temizler, asıl işi \texttt{RDFS} (recursive DFS) yapar.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+DFS(s)
+ 1  for each vertex v
+ 2      flag[v] := false
+ 3  RDFS(s)
+
+RDFS(v)
+ 1  flag[v] := true
+ 2  for each neighbor w of v
+ 3      if flag[w] = false
+ 4          RDFS(w)
+\end{lstlisting}
+
+\begin{itemize}
+\item Düğüme girince önce onu işaretle.
+\item Komşularına listedeki sırayla bak. İşaretsiz bir komşu bulduğun \textbf{anda} ona gir. Kalan komşular bekler.
+\item Döngü bittiyse fonksiyon biter ve çağıran düğüme dönülür. O düğüm kendi komşu listesinde \textbf{kaldığı yerden} devam eder.
+\end{itemize}
+
+\akisbaslik{derinlik öncelikli arama (DFS) -- özyineleme ile}
+\begin{center}\sigdir{\akDFS}\end{center}
+
+Akış diyagramında iki yazma kutusu var. Soruda hangisi isteniyorsa yalnız onu kullanın.
+
+\begin{itemize}
+\item \textbf{Öncekök (preorder):} düğüme \textbf{girerken} yazılır. Ziyaret sırası budur.
+\item \textbf{Sonrakök (postorder):} düğümden \textbf{çıkarken}, yani bütün komşuları bitince yazılır. Başlangıç düğümü hep en sona kalır.
+\end{itemize}
+
+\subsubsection*{Adım adım çözüm: başlangıç 2}
+
+Graf ve komşuluk listesi BFS'dekiyle aynı. Şekillerde \textbf{turuncu} şu an içinde olduğumuz, \textbf{yeşil} çağrısı açık bekleyen, \textbf{pembe} işi bitmiş düğümdür. Kalın oklar inilen kenarları gösterir.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\begin{scope}[xshift=0cm,yshift=0cm]
+\node[font=\small\bfseries] at (1.65,3.45) {0'a kadar inildi, 0 tıkandı};
+\node[c] (d1-0) at (-1.4,1.1) {0};
+\node[g] (d1-1) at (1,1.1) {1};
+\node[q] (d1-2) at (1,2.6) {2};
+\node[g] (d1-3) at (3,1.1) {3};
+\node[g] (d1-4) at (3,2.6) {4};
+\node[g] (d1-5) at (4.7,1.1) {5};
+\node[g] (d1-6) at (4.7,-0.3) {6};
+\node[g] (d1-7) at (3,-0.3) {7};
+\node[q] (d1-8) at (-0.5,2.6) {8};
+\node[g] (d1-9) at (-0.5,1.1) {9};
+\draw[->,ultra thick,vurgu] (d1-8)--(d1-0);
+\draw[->,ultra thick,vurgu] (d1-2)--(d1-8);
+\draw[gri!70] (d1-2)--(d1-4);
+\draw[gri!70] (d1-4)--(d1-3);
+\draw[gri!70] (d1-3)--(d1-5);
+\draw[gri!70] (d1-5)--(d1-6);
+\draw[gri!70] (d1-6)--(d1-7);
+\draw[gri!70] (d1-7)--(d1-1);
+\draw[gri!70] (d1-1)--(d1-3);
+\draw[gri!70] (d1-2)--(d1-1);
+\draw[gri!70] (d1-1)--(d1-9);
+\draw[gri!70] (d1-9)--(d1-8);
+\node at (1.65,-1.05) {Açık çağrılar: \textbf{2, 8, 0}};
+\end{scope}
+\begin{scope}[xshift=8cm,yshift=0cm]
+\node[font=\small\bfseries] at (1.65,3.45) {8'e dönüldü, 4'e kadar inildi};
+\node[d] (d2-0) at (-1.4,1.1) {0};
+\node[q] (d2-1) at (1,1.1) {1};
+\node[q] (d2-2) at (1,2.6) {2};
+\node[q] (d2-3) at (3,1.1) {3};
+\node[c] (d2-4) at (3,2.6) {4};
+\node[g] (d2-5) at (4.7,1.1) {5};
+\node[g] (d2-6) at (4.7,-0.3) {6};
+\node[g] (d2-7) at (3,-0.3) {7};
+\node[q] (d2-8) at (-0.5,2.6) {8};
+\node[q] (d2-9) at (-0.5,1.1) {9};
+\draw[->,ultra thick,vurgu] (d2-8)--(d2-0);
+\draw[->,ultra thick,vurgu] (d2-2)--(d2-8);
+\draw[gri!70] (d2-2)--(d2-4);
+\draw[->,ultra thick,vurgu] (d2-3)--(d2-4);
+\draw[gri!70] (d2-3)--(d2-5);
+\draw[gri!70] (d2-5)--(d2-6);
+\draw[gri!70] (d2-6)--(d2-7);
+\draw[gri!70] (d2-7)--(d2-1);
+\draw[->,ultra thick,vurgu] (d2-1)--(d2-3);
+\draw[gri!70] (d2-2)--(d2-1);
+\draw[->,ultra thick,vurgu] (d2-9)--(d2-1);
+\draw[->,ultra thick,vurgu] (d2-8)--(d2-9);
+\node at (1.65,-1.05) {Açık çağrılar: \textbf{2, 8, 9, 1, 3, 4}};
+\end{scope}
+\begin{scope}[xshift=0cm,yshift=-5.6cm]
+\node[font=\small\bfseries] at (1.65,3.45) {3'e dönüldü, 7'ye kadar inildi};
+\node[d] (d3-0) at (-1.4,1.1) {0};
+\node[q] (d3-1) at (1,1.1) {1};
+\node[q] (d3-2) at (1,2.6) {2};
+\node[q] (d3-3) at (3,1.1) {3};
+\node[d] (d3-4) at (3,2.6) {4};
+\node[q] (d3-5) at (4.7,1.1) {5};
+\node[q] (d3-6) at (4.7,-0.3) {6};
+\node[c] (d3-7) at (3,-0.3) {7};
+\node[q] (d3-8) at (-0.5,2.6) {8};
+\node[q] (d3-9) at (-0.5,1.1) {9};
+\draw[->,ultra thick,vurgu] (d3-8)--(d3-0);
+\draw[->,ultra thick,vurgu] (d3-2)--(d3-8);
+\draw[gri!70] (d3-2)--(d3-4);
+\draw[->,ultra thick,vurgu] (d3-3)--(d3-4);
+\draw[->,ultra thick,vurgu] (d3-3)--(d3-5);
+\draw[->,ultra thick,vurgu] (d3-5)--(d3-6);
+\draw[->,ultra thick,vurgu] (d3-6)--(d3-7);
+\draw[gri!70] (d3-7)--(d3-1);
+\draw[->,ultra thick,vurgu] (d3-1)--(d3-3);
+\draw[gri!70] (d3-2)--(d3-1);
+\draw[->,ultra thick,vurgu] (d3-9)--(d3-1);
+\draw[->,ultra thick,vurgu] (d3-8)--(d3-9);
+\node at (1.65,-1.05) {Açık çağrılar: \textbf{2, 8, 9, 1, 3, 5, 6, 7}};
+\end{scope}
+\begin{scope}[xshift=8cm,yshift=-5.6cm]
+\node[font=\small\bfseries] at (1.65,3.45) {Geri dönüşler bitti};
+\node[d] (d4-0) at (-1.4,1.1) {0};
+\node[d] (d4-1) at (1,1.1) {1};
+\node[d] (d4-2) at (1,2.6) {2};
+\node[d] (d4-3) at (3,1.1) {3};
+\node[d] (d4-4) at (3,2.6) {4};
+\node[d] (d4-5) at (4.7,1.1) {5};
+\node[d] (d4-6) at (4.7,-0.3) {6};
+\node[d] (d4-7) at (3,-0.3) {7};
+\node[d] (d4-8) at (-0.5,2.6) {8};
+\node[d] (d4-9) at (-0.5,1.1) {9};
+\draw[->,ultra thick,vurgu] (d4-8)--(d4-0);
+\draw[->,ultra thick,vurgu] (d4-2)--(d4-8);
+\draw[gri!70] (d4-2)--(d4-4);
+\draw[->,ultra thick,vurgu] (d4-3)--(d4-4);
+\draw[->,ultra thick,vurgu] (d4-3)--(d4-5);
+\draw[->,ultra thick,vurgu] (d4-5)--(d4-6);
+\draw[->,ultra thick,vurgu] (d4-6)--(d4-7);
+\draw[gri!70] (d4-7)--(d4-1);
+\draw[->,ultra thick,vurgu] (d4-1)--(d4-3);
+\draw[gri!70] (d4-2)--(d4-1);
+\draw[->,ultra thick,vurgu] (d4-9)--(d4-1);
+\draw[->,ultra thick,vurgu] (d4-8)--(d4-9);
+\node at (1.65,-1.05) {Açık çağrılar: \textbf{yok}};
+\end{scope}
+\end{tikzpicture}}
+\end{center}
+
+Hoca derste aynı izi girintili bir merdiven olarak kuruyor. Sınavda en rahat yol da bu. Her girinti bir çağrının içine girmek, sola dönmek geri gitmektir:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+RDFS(2)
+  RDFS(8)
+    RDFS(0)
+    0 bitti, geri: 8
+    RDFS(9)
+      RDFS(1)
+        RDFS(3)
+          RDFS(4)
+          4 bitti, geri: 3
+          RDFS(5)
+            RDFS(6)
+              RDFS(7)
+              7 bitti, geri: 6
+            6 bitti, geri: 5
+          5 bitti, geri: 3
+        3 bitti, geri: 1
+      1 bitti, geri: 9
+    9 bitti, geri: 8
+  8 bitti, geri: 2
+2 bitti, algoritma durur
+\end{lstlisting}
+
+Birkaç noktaya dikkat edin.
+
+\begin{itemize}
+\item 0'ın tek komşusu 8. 0 hemen tıkanır ve \textbf{8'e} dönülür, 2'ye değil. 8 kendi listesinde kaldığı yerden devam edip 9'a girer \zd{19 51:42}.
+\item 1'in listesi \texttt{3, 7, 9, 2}. Önce 3'e girilir ve 3'ün bütün işi bitmeden 7'ye bakılmaz. Geri dönüldüğünde 7 zaten 6 üzerinden ziyaret edilmiştir.
+\item 2'ye dönünce listedeki 1 ve 4'e bakılır. İkisi de işaretli olduğu için 2 de biter.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{l l}
+\toprule Öncekök (giriş sırası) & \vurg{2, 8, 0, 9, 1, 3, 4, 5, 6, 7}\\
+Sonrakök (bitiş sırası) & \vurg{0, 4, 7, 6, 5, 3, 1, 9, 8, 2}\\\bottomrule
+\end{tabular}
+\end{center}
+
+Aynı izi çağrı yığınıyla birlikte aşağıda oynatabilirsiniz.
+
+\viz{graf}{dfs:2:6;2-8,2-1,2-4,8-0,8-9,1-3,1-7,1-9,4-3,3-5,7-6,5-6}
+
+\subsubsection*{DFS ağacı ve DFS yolu}
+
+Kim kimi çağırdıysa onun altına çizilir. DFS ağacı genelde BFS ağacından daha derin ve ince olur.
+
+\begin{center}
+\sigdir{\begin{forest} ag [2 [8 [0] [9 [1 [3 [4] [5 [6 [7]]]]]]]] \end{forest}}
+\end{center}
+
+Önceki dizisini DFS'de de tutabiliriz. Ama ağaçtan okunan yol \textbf{geçerli bir yoldur, en kısa yol olmak zorunda değildir} \zd{19 58:00}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule Hedef & BFS'nin yolu & DFS'nin yolu\\\midrule
+0 & 2, 8, 0 \quad (2 kenar) & 2, 8, 0 \quad (2 kenar)\\
+6 & 2, 1, 7, 6 \quad (3 kenar) & 2, 8, 9, 1, 3, 5, 6 \quad (6 kenar)\\
+7 & 2, 1, 7 \quad (2 kenar) & 2, 8, 9, 1, 3, 5, 6, 7 \quad (7 kenar)\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\par\needspace{7\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+
+Hesap BFS ile aynıdır. Her düğüme bir kez girilir, her düğümün komşularına bir kez bakılır. Komşuluk listesiyle $O(n+m)$, komşuluk matrisiyle $O(n^2)$. Ek alan $O(n)$'dir, çünkü graf tek bir zincirse $n$ çağrı üst üste açık kalır.
+
+\subsubsection*{Sınav biçiminde küçük örnek}
+
+Vize sorularında graf harflerle verilir ve kural cümleyle yazılır. Aşağıda A'dan başlayan BFS ve DFS aynı grafta çözülüyor. Kural: alfabetik olarak önde olan önceliklidir.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=7mm,inner sep=1pt},thick]
+\node (A) at (0,1.4) {A}; \node (B) at (4.2,.7) {B}; \node (C) at (2.4,1.4) {C};
+\node (D) at (0,0) {D}; \node (E) at (2.4,0) {E};
+\draw (A)--(C)--(E)--(D)--(A)--(E);
+\end{tikzpicture}}
+\end{center}
+
+\frag{k_graf}
+
+% =====================================================================
+\subsection{BFS mi, DFS mi?}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule & BFS & DFS\\\midrule
+Gidiş biçimi & Katman katman yayılır & Bir yolda derine iner, tıkanınca döner\\
+Yardımcı yapı & \textbf{Kuyruk} (FIFO) & \textbf{Yığın} (LIFO) veya özyineleme\\
+Komşular & Hepsi birden kuyruğa eklenir & İlk işaretsiz komşuya hemen girilir\\
+Bulduğu yol & \textbf{En az kenarlı} yol & Geçerli bir yol, kısa olması gerekmez\\
+Kullanım & Ağırlıksız grafta en kısa yol & Sonrakök, döngü arama, topolojik sıralama\\
+Ortak kullanım & \multicolumn{2}{l}{Ulaşılabilirlik, graf bağlantılı mı, bağlantılı bileşenler}\\
+Zaman (liste) & $O(n+m)$ & $O(n+m)$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Bağlantılı graf ve bağlantılı bileşenler}
+
+Üçüncü ders şu şekille başlıyor \zd{20 00:50}. Tek bir graf çizilmiş ama üç ayrı ada gibi duruyor:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g,fill=yesil!30] (L) at (0,1.6) {L};
+\node[g,fill=yesil!30] (M) at (0,0.2) {M};
+\node[g,fill=yesil!30] (N) at (1.2,0.9) {N};
+\node[g,fill=yesil!30] (O) at (2.5,0.9) {O};
+\node[g,fill=yesil!30] (P) at (2.5,2.2) {P};
+\node[g,fill=yesil!30] (Q) at (3.8,1.6) {Q};
+\node[g,fill=yesil!30] (R) at (3.8,0.2) {R};
+\node[g,fill=yesil!30] (S) at (2.5,-0.4) {S};
+\node[g,fill=turuncu!35] (A) at (5.6,2) {A};
+\node[g,fill=turuncu!35] (D) at (5.6,0.2) {D};
+\node[g,fill=turuncu!35] (C) at (7,1.1) {C};
+\node[g,fill=turuncu!35] (B) at (8.4,2) {B};
+\node[g,fill=turuncu!35] (E) at (8.4,0.2) {E};
+\node[g,fill=turuncu!35] (F) at (9.8,0.2) {F};
+\node[g,fill=ana!22] (G) at (11.2,2) {G};
+\node[g,fill=ana!22] (H) at (12.6,2) {H};
+\node[g,fill=ana!22] (K) at (11.9,0.6) {K};
+\draw (L)--(N);
+\draw (M)--(N);
+\draw (N)--(O);
+\draw (O)--(P);
+\draw (O)--(Q);
+\draw (O)--(R);
+\draw (O)--(S);
+\draw (A)--(D);
+\draw (A)--(C);
+\draw (A)--(B);
+\draw (D)--(C);
+\draw (D)--(E);
+\draw (C)--(E);
+\draw (B)--(E);
+\draw (E)--(F);
+\draw (G)--(K);
+\draw (G)--(H);
+\draw (H)--(K);
+\node at (1.9,-1.3) {$C_1$}; \node at (7.6,-1.3) {$C_2$}; \node at (11.9,-1.3) {$C_3$};
+\end{tikzpicture}}
+\end{center}
+
+Hocanın soruları: A, F ile bağlı mı? A, L ile bağlı mı?
+
+\begin{itemize}
+\item \textbf{A ile F:} evet. Örneğin $A,B,E,F$ yolu var. Doğrudan kenar olması gerekmez, yol olması yeter.
+\item \textbf{A ile L:} hayır. A'nın adasından L'nin adasına geçen hiçbir kenar yok.
+\end{itemize}
+
+\textbf{Bağlantılı graf:} her düğümden diğer her düğüme bir yol varsa. \textbf{Bağlantılı bileşen:} kendi içinde bağlantılı olan ve dışındaki hiçbir düğüme bağlanmayan parça, yani adalardan her biri. Yukarıdaki graf bağlantılı değildir ve 3 bileşeni vardır.
+
+\subsubsection*{Bilgisayar bunu nasıl anlar?}
+
+Biz adaları gözle görürüz, 1000 düğümlü bir listede göremeyiz. BFS veya DFS işi çözer \zd{20 02:20}.
+
+\begin{itemize}
+\item \textbf{X'ten Y'ye yol var mı?} X'ten BFS veya DFS başlat. Bittiğinde Y'nin işareti \texttt{true} ise var, \texttt{false} ise yok.
+\item \textbf{Graf bağlantılı mı?} Herhangi bir düğümden başlat. Bittiğinde \emph{bütün} işaretler \texttt{true} ise bağlantılıdır.
+\item \textbf{Kaç bileşen var?} Bir düğümden başlat, bitince hâlâ \texttt{false} olan bir düğüm seçip yeniden başlat. Kaç kez başlattıysan o kadar bileşen vardır.
+\end{itemize}
+
+Yukarıdaki grafta A'dan başlatınca A--F adası, G'den başlatınca G--H--K adası, L'den başlatınca L--S adası işaretlenir. Üç kez başlattık, üç bileşen. Toplam maliyet yine $O(n+m)$'dir, çünkü her düğüm ve kenar yalnız kendi bileşeninin turunda işlenir.
+
+\subsubsection*{Altgraf}
+
+Bir grafın bazı düğümlerini ve o düğümler arasındaki bazı kenarları alırsak \textbf{altgraf} elde ederiz. Küme ve altküme ilişkisinin aynısı: $V_H\subset V_G$ ve $E_H\subset E_G$ \zd{20 05:25}. Yukarıdaki üç adanın her biri büyük grafın bir altgrafıdır.
+
+Hoca günlük hayattan şunu gösteriyor \zd{20 03:10}. Şehirde otobüs hatları bir graf, metro hatları başka bir graftır. İkisi ortak duraklardan bağlanınca tek bir ulaşım grafı olur ve otobüs ile metro onun altgrafları hâline gelir. Aktarma durağı olmasaydı iki ayrı bileşen kalırdı.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\foreach \n/\x/\y in {o1/0/2,o2/1.6/2,o3/4.8/2}{\node[g,fill=ana!22] (\n) at (\x,\y) {};}
+\foreach \n/\x/\y in {m1/0/0,m2/1.6/0,m3/4.8/0}{\node[g,fill=yesil!30] (\n) at (\x,\y) {};}
+\node[g,fill=turuncu!50,very thick] (x) at (3.2,1) {};
+\draw[ultra thick,ana] (o1)--(o2)--(x)--(o3); \draw[ultra thick,yesil] (m1)--(m2)--(x)--(m3);
+\node[anchor=west] at (5.3,2) {otobüs hattı (altgraf)}; \node[anchor=west] at (5.3,0) {metro hattı (altgraf)}; \node[anchor=west] at (5.3,1) {ortadaki turuncu: aktarma durağı};
+\end{tikzpicture}}
+\end{center}
+
+\subsubsection*{Ağaç da bir graftır}
+
+\textbf{Ağaç}, bağlantılı ve \textbf{döngüsüz} graftır \zd{20 05:55}. $n$ düğümlü bir ağaçta tam $n-1$ kenar bulunur. Bir kenar silersek ikiye bölünür, bir kenar eklersek döngü oluşur. BFS ve DFS ağaçlarının 10 düğüm ve 9 kenarla çıkmasının nedeni budur.
+
+% =====================================================================
+\subsection{Yönlü graflar ve dereceler}
+
+Topolojik sıralamaya geçmeden önce yönlü grafı biraz daha yakından tanıyalım. Yönlü kenara \textbf{yay} (arc) da denir. Slayttaki örnek \zd{20 06:05}:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g] (a) at (0,1.4) {a}; \node[g] (c) at (2.4,1.4) {c}; \node[g] (d) at (0,0) {d}; \node[g] (e) at (2.4,0) {e}; \node[g] (b) at (4.2,.7) {b};
+\draw[->] (a)--(c); \draw[->] (c)--(e); \draw[->] (d)--(a); \draw[->] (e)--(a); \draw[->] (e)--(d);
+\end{tikzpicture}}
+\end{center}
+
+\begin{center}
+\begin{tabular}{c|ccccc}
+ & a & b & c & d & e\\\hline
+\textbf{a} & 0 & 0 & 1 & 0 & 0\\
+\textbf{b} & 0 & 0 & 0 & 0 & 0\\
+\textbf{c} & 0 & 0 & 0 & 0 & 1\\
+\textbf{d} & 1 & 0 & 0 & 0 & 0\\
+\textbf{e} & 1 & 0 & 0 & 1 & 0\\
+\end{tabular}
+\qquad
+\begin{tabular}{l l}
+\textbf{a:} & c\\
+\textbf{b:} & --\\
+\textbf{c:} & e\\
+\textbf{d:} & a\\
+\textbf{e:} & a, d\\
+\end{tabular}
+\end{center}
+
+Artık her kenar matriste \textbf{tek} 1 üretir ve listede \textbf{tek} kez görünür. Listeye yalnız okun \emph{gittiği} düğümler yazılır. Bu grafta $m=5$, matriste 5 tane 1 var.
+
+\subsubsection*{Giriş ve çıkış derecesi}
+
+\begin{itemize}
+\item \textbf{Giriş derecesi} (indegree): düğüme \textbf{gelen} ok sayısı. Matriste düğümün \emph{sütunundaki} 1'ler.
+\item \textbf{Çıkış derecesi} (outdegree): düğümden \textbf{çıkan} ok sayısı. Matriste düğümün \emph{satırındaki} 1'ler.
+\end{itemize}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g,fill=turuncu!50] (v) at (0,0) {V};
+\foreach \y in {.9,0,-.9}{\draw[->,thick,ana] (-1.8,\y)--(v);}
+\foreach \y in {.6,-.6}{\draw[->,thick,vurgu] (v)--(1.8,\y);}
+\node[anchor=east,text=ana] at (-2,0) {giriş derecesi = 3}; \node[anchor=west,text=vurgu] at (2,0) {çıkış derecesi = 2};
+\end{tikzpicture}}
+\end{center}
+
+Her okun bir çıktığı, bir de girdiği yer vardır. Bu yüzden bütün giriş derecelerinin toplamı da bütün çıkış derecelerinin toplamı da kenar sayısına eşittir:
+\[\sum_v \text{giriş}(v)=\sum_v \text{çıkış}(v)=m\]
+
+Yönsüz grafta toplam $2m$ idi, burada her biri $m$. Dereceleri saydıktan sonra bu toplamla kontrol edin.
+
+% =====================================================================
+\subsection{Topolojik sıralama}
+
+\subsubsection*{Problem: hangi işi önce yapmalıyım?}
+
+Veri Yapıları dersini almak için önce Programlama dersini geçmek gerekiyor olsun. Dersleri düğüm, ``önce bu alınmalı'' ilişkisini ok yaparsak bir \textbf{önkoşul grafı} çıkar. $i\to j$ oku şunu söyler: \textbf{i bitmeden j başlayamaz} \zd{20 08:50}.
+
+\textbf{Topolojik sıralama}, bütün düğümleri öyle bir sıraya dizer ki her okun başlangıcı, gösterdiği düğümden önce gelir. Yani hiçbir işe önkoşulu tamamlanmadan sıra gelmez.
+
+Slayttaki grafı bölümün sonuna kadar kullanacağız:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g] (0) at (0,1.4) {0};
+\node[g] (6) at (1.6,2.6) {6};
+\node[g] (1) at (1.6,1.4) {1};
+\node[g] (4) at (1.6,0) {4};
+\node[g] (3) at (3.4,2.6) {3};
+\node[g] (2) at (3.4,1.4) {2};
+\node[g] (7) at (5.1,1.4) {7};
+\node[g] (5) at (5.1,0) {5};
+\node[g] (8) at (6.5,2.6) {8};
+\node[g] (9) at (7.6,1.4) {9};
+\draw[->] (0)--(6);
+\draw[->] (0)--(1);
+\draw[->] (0)--(4);
+\draw[->] (1)--(2);
+\draw[->] (2)--(5);
+\draw[->] (2)--(7);
+\draw[->] (3)--(8);
+\draw[->] (4)--(5);
+\draw[->] (5)--(9);
+\draw[->] (6)--(3);
+\draw[->] (6)--(2);
+\draw[->] (7)--(8);
+\draw[->] (8)--(9);
+\end{tikzpicture}}
+\end{center}
+
+Önce bir dizinin kurala uyup uymadığını kontrol etmeyi öğrenelim. Slaytta üç dizi sorulmuş \zd{20 09:30}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Dizi & Oklara uyuyor mu?\\\midrule
+0, 1, 2, 5, 9 & Evet. $0\to1$, $1\to2$, $2\to5$, $5\to9$ okları var.\\
+0, 4, 5, 9 & Evet. $0\to4$, $4\to5$, $5\to9$ okları var.\\
+0, 6, 3, 7 & Hayır. $3\to7$ oku yok. Bu dizi grafta bir yol değildir.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Bunlar yalnız birer \emph{yol}. Topolojik sıralama ise \textbf{bütün} düğümleri içermelidir.
+
+\subsubsection*{Fikir: Erciyes'ten inmek}
+
+Hoca derste Erciyes'i çiziyor \zd{20 11:05–13:55}. Zirveden başlayıp aşağı iniyorsunuz ve yol boyunca dinlenme noktaları var. Zirveye yukarıdan gelen hiçbir ok yoktur, giriş derecesi 0'dır. Oklar hep yukarıdan aşağıya gider. Bir noktadan ancak ona gelen bütün yukarı noktalar bittikten sonra geçebilirsiniz.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\draw[gri!60,densely dashed] (-2.08,-0.7)--(2.08,-0.7) node[right,text=gri] {3000 m};
+\draw[gri!60,densely dashed] (-3.2,-2.1)--(3.2,-2.1) node[right,text=gri] {2500 m};
+\draw[gri!60,densely dashed] (-4.32,-3.5)--(4.32,-3.5) node[right,text=gri] {2000 m};
+\draw[gri!60,densely dashed] (-6.56,-6.3)--(6.56,-6.3) node[right,text=gri] {1500 m};
+\draw[gri!50,very thick] (-7.6,-7.6)--(0,1.9)--(7.6,-7.6);
+\node[g,fill=turuncu!50] (0) at (0,0) {0};
+\node[g,fill=yellow!35] (6) at (-1.7,-1.4) {6};
+\node[g,fill=yellow!35] (1) at (0,-1.4) {1};
+\node[g,fill=yellow!35] (4) at (1.7,-1.4) {4};
+\node[g,fill=yellow!35] (3) at (-1.8,-2.8) {3};
+\node[g,fill=yellow!35] (2) at (0.4,-2.8) {2};
+\node[g,fill=yellow!35] (7) at (-0.4,-4.2) {7};
+\node[g,fill=yellow!35] (5) at (2.2,-4.2) {5};
+\node[g,fill=yellow!35] (8) at (-1.6,-5.6) {8};
+\node[g,fill=yellow!35] (9) at (0.8,-7) {9};
+\draw[->,ana,thick] (0)--(6);
+\draw[->,ana,thick] (0)--(1);
+\draw[->,ana,thick] (0)--(4);
+\draw[->,ana,thick] (1)--(2);
+\draw[->,ana,thick] (2)--(5);
+\draw[->,ana,thick] (2)--(7);
+\draw[->,ana,thick] (3)--(8);
+\draw[->,ana,thick] (4)--(5);
+\draw[->,ana,thick] (5)--(9);
+\draw[->,ana,thick] (6)--(3);
+\draw[->,ana,thick] (6)--(2);
+\draw[->,ana,thick] (7)--(8);
+\draw[->,ana,thick] (8)--(9);
+\node[anchor=west] at (1.9,.4) {zirve: giriş derecesi 0};
+\end{tikzpicture}}
+\end{center}
+
+Bundan algoritma kendiliğinden çıkıyor: \textbf{giriş derecesi 0 olanla başla, onu graftan çıkar, yeni 0 olanlarla devam et}.
+
+\begin{hoca}
+\textbf{1. Başlangıcı biz seçmeyiz, buluruz.} BFS ve DFS'de başlangıç soruda veriliyordu. Burada başlangıç, giriş derecesi 0 olan düğümdür \zd{20 14:18}.
+
+\textbf{2. Giriş derecesi 0 olan düğüm yoksa sıralama yapılamaz.} Çünkü grafta döngü vardır, herkes bir başkasını bekler.
+
+\textbf{3. Çıkan düğüm graftan koparılır.} \zd{20 15:38} \alinti{O düğümü graftan siliyorum.} Silince gösterdiği komşuların giriş derecesi 1 azalır. 0'a düşen kuyruğa eklenir.
+
+\textbf{4. Birden çok düğüm aynı anda 0 olursa verilen listedeki sırayla eklenir} \zd{20 19:30}.
+
+\textbf{5. Çıktıyı mutlaka yazın.} \zd{20 25:13} \alinti{Şu çıktıyı bizim göstermemiz lazım.} Yalnız kuyruk tablosunu çizip sonuç satırını yazmayan çok oluyor.
+\end{hoca}
+
+\subsubsection*{Kaba kod}
+
+Slayttaki kod BFS'ye çok benziyor \zd{20 17:10}. Fark şu: BFS'de düğüm \emph{ilk görüldüğünde} kuyruğa girerdi, burada \emph{giriş derecesi 0'a düştüğünde} girer. Bu yüzden ayrıca işaret dizisi gerekmez.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+TSort(G)
+ 1  Q := empty queue
+ 2  for each vertex v
+ 3      if indegree(v) = 0
+ 4          enqueue(Q, v)
+ 5  while Q is non-empty
+ 6      v := dequeue(Q)
+ 7      output v
+ 8      for each arc (v, w)
+ 9          indegree(w) := indegree(w) - 1
+10          if indegree(w) = 0
+11              enqueue(Q, w)
+\end{lstlisting}
+
+\akisbaslik{topolojik sıralama -- giriş derecesi ve kuyruk ile}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (b) {TSort(G)};
+\node[islem,below=of b] (i) {Q = boş kuyruk};
+\node[dongu,below=of i] (f0) {her düğüm v};
+\node[karar,below=8mm of f0] (k0) {giriş(v) == 0 ?};
+\node[islem,below=8mm of k0] (e0) {Q.enqueue(v)};
+\coordinate (R0) at ($(k0.west |- f0.west)+(-10mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(f0);
+\draw[ok] (f0)--node[right]{Evet}(k0); \draw[ok] (k0)--node[right]{Evet}(e0);
+\draw[ok] (e0.south)--++(0,-3mm)-|(R0)--(f0.west);
+\draw[thick] (k0.west)-|(R0); \node[above left] at (k0.west) {Hayır};
+\node[karar] (k1) at ($(f0)+(62mm,0)$) {Q boş değil mi?};
+\draw[ok] (f0.east)--node[above]{Hayır}(k1.west);
+\node[dur,above=8mm of k1] (d) {Bitir};
+\draw[ok] (k1)--node[right]{Hayır}(d);
+\node[islem,below=8mm of k1] (u) {v = Q.dequeue()};
+\node[ekran,below=of u] (y) {Yaz(v)};
+\node[dongu,below=of y] (f) {v'den çıkan her ok v $\to$ w};
+\node[islem,below=8mm of f,text width=44mm] (a) {giriş(w) = giriş(w) $-$ 1};
+\node[karar,below=of a] (k3) {giriş(w) == 0 ?};
+\node[islem,below=8mm of k3] (e) {Q.enqueue(w)};
+\node[fit=(f)(a)(k3)(e),inner sep=0pt] (G) {};
+\coordinate (R) at ($(G.west |- f.west)+(-7mm,0)$);
+\draw[ok] (k1)--node[right]{Evet}(u); \draw[ok] (u)--(y); \draw[ok] (y)--(f);
+\draw[ok] (f)--node[right]{Evet}(a); \draw[ok] (a)--(k3); \draw[ok] (k3)--node[right]{Evet}(e);
+\draw[ok] (e.south)--++(0,-3mm)-|(R)--(f.west);
+\draw[thick] (k3.west)-|(R); \node[above left] at (k3.west) {Hayır};
+\draw[ok] (f.east)--node[above]{Hayır}++(10mm,0)|-(k1.east);
+\end{tikzpicture}}
+\end{center}
+
+\subsubsection*{Adım adım çözüm}
+
+Önce verilenleri düzenli yazalım. Giriş derecesi için her düğüme gelen okları sayıyoruz:
+
+\begin{center}
+\begin{tabular}{l|cccccccccc}
+Düğüm & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} & \textbf{9}\\\hline
+Giriş derecesi & 0 & 1 & 2 & 1 & 1 & 2 & 1 & 1 & 2 & 2\\
+Okun gittikleri & 6,1,4 & 2 & 5,7 & 8 & 5 & 9 & 3,2 & 8 & 9 & --\\
+\end{tabular}
+\end{center}
+
+Kontrol: derecelerin toplamı $0+1+2+1+1+2+1+1+2+2=13$ ve grafta 13 ok var. Giriş derecesi 0 olan tek düğüm 0, demek ki başlangıç odur.
+
+Şekillerde düğümün yanındaki kırmızı sayı \textbf{o andaki} giriş derecesidir. Gri düğümler graftan koparılmış, yeşiller kuyrukta bekliyor.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\begin{scope}[xshift=0.0cm,yshift=0.0cm]
+\node[font=\small\bfseries] at (3.8,3.6) {Başlangıç};
+\node[q] (t0-0) at (0,1.4) {0};
+\node[g] (t0-6) at (1.6,2.6) {6};
+\node[g] (t0-1) at (1.6,1.4) {1};
+\node[g] (t0-4) at (1.6,0) {4};
+\node[g] (t0-3) at (3.4,2.6) {3};
+\node[g] (t0-2) at (3.4,1.4) {2};
+\node[g] (t0-7) at (5.1,1.4) {7};
+\node[g] (t0-5) at (5.1,0) {5};
+\node[g] (t0-8) at (6.5,2.6) {8};
+\node[g] (t0-9) at (7.6,1.4) {9};
+\draw[->] (t0-0)--(t0-6);
+\draw[->] (t0-0)--(t0-1);
+\draw[->] (t0-0)--(t0-4);
+\draw[->] (t0-1)--(t0-2);
+\draw[->] (t0-2)--(t0-5);
+\draw[->] (t0-2)--(t0-7);
+\draw[->] (t0-3)--(t0-8);
+\draw[->] (t0-4)--(t0-5);
+\draw[->] (t0-5)--(t0-9);
+\draw[->] (t0-6)--(t0-3);
+\draw[->] (t0-6)--(t0-2);
+\draw[->] (t0-7)--(t0-8);
+\draw[->] (t0-8)--(t0-9);
+\node[text=vurgu,font=\footnotesize\bfseries] at (0,1.95) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (2.02,3.02) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (2.02,1.82) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (2.02,0.42) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (3.82,3.02) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (3.5,1.95) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.1,1.95) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.2,0.55) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (6.92,3.02) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (8.02,1.82) {2};
+\node at (3.8,-0.9) {Kuyruk: \textbf{0}\quad Çıktı: --};
+\end{scope}
+\begin{scope}[xshift=9.4cm,yshift=0.0cm]
+\node[font=\small\bfseries] at (3.8,3.6) {0 çıktı};
+\node[s] (t1-0) at (0,1.4) {0};
+\node[q] (t1-6) at (1.6,2.6) {6};
+\node[q] (t1-1) at (1.6,1.4) {1};
+\node[q] (t1-4) at (1.6,0) {4};
+\node[g] (t1-3) at (3.4,2.6) {3};
+\node[g] (t1-2) at (3.4,1.4) {2};
+\node[g] (t1-7) at (5.1,1.4) {7};
+\node[g] (t1-5) at (5.1,0) {5};
+\node[g] (t1-8) at (6.5,2.6) {8};
+\node[g] (t1-9) at (7.6,1.4) {9};
+\draw[->,gri!40,densely dashed] (t1-0)--(t1-6);
+\draw[->,gri!40,densely dashed] (t1-0)--(t1-1);
+\draw[->,gri!40,densely dashed] (t1-0)--(t1-4);
+\draw[->] (t1-1)--(t1-2);
+\draw[->] (t1-2)--(t1-5);
+\draw[->] (t1-2)--(t1-7);
+\draw[->] (t1-3)--(t1-8);
+\draw[->] (t1-4)--(t1-5);
+\draw[->] (t1-5)--(t1-9);
+\draw[->] (t1-6)--(t1-3);
+\draw[->] (t1-6)--(t1-2);
+\draw[->] (t1-7)--(t1-8);
+\draw[->] (t1-8)--(t1-9);
+\node[text=vurgu,font=\footnotesize\bfseries] at (2.02,3.02) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (2.02,1.82) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (2.02,0.42) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (3.82,3.02) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (3.5,1.95) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.1,1.95) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.2,0.55) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (6.92,3.02) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (8.02,1.82) {2};
+\node at (3.8,-0.9) {Kuyruk: \textbf{6, 1, 4}\quad Çıktı: 0};
+\end{scope}
+\begin{scope}[xshift=0.0cm,yshift=-5.6cm]
+\node[font=\small\bfseries] at (3.8,3.6) {6 çıktı};
+\node[s] (t2-0) at (0,1.4) {0};
+\node[s] (t2-6) at (1.6,2.6) {6};
+\node[q] (t2-1) at (1.6,1.4) {1};
+\node[q] (t2-4) at (1.6,0) {4};
+\node[q] (t2-3) at (3.4,2.6) {3};
+\node[g] (t2-2) at (3.4,1.4) {2};
+\node[g] (t2-7) at (5.1,1.4) {7};
+\node[g] (t2-5) at (5.1,0) {5};
+\node[g] (t2-8) at (6.5,2.6) {8};
+\node[g] (t2-9) at (7.6,1.4) {9};
+\draw[->,gri!40,densely dashed] (t2-0)--(t2-6);
+\draw[->,gri!40,densely dashed] (t2-0)--(t2-1);
+\draw[->,gri!40,densely dashed] (t2-0)--(t2-4);
+\draw[->] (t2-1)--(t2-2);
+\draw[->] (t2-2)--(t2-5);
+\draw[->] (t2-2)--(t2-7);
+\draw[->] (t2-3)--(t2-8);
+\draw[->] (t2-4)--(t2-5);
+\draw[->] (t2-5)--(t2-9);
+\draw[->,gri!40,densely dashed] (t2-6)--(t2-3);
+\draw[->,gri!40,densely dashed] (t2-6)--(t2-2);
+\draw[->] (t2-7)--(t2-8);
+\draw[->] (t2-8)--(t2-9);
+\node[text=vurgu,font=\footnotesize\bfseries] at (2.02,1.82) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (2.02,0.42) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (3.82,3.02) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (3.5,1.95) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.1,1.95) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.2,0.55) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (6.92,3.02) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (8.02,1.82) {2};
+\node at (3.8,-0.9) {Kuyruk: \textbf{1, 4, 3}\quad Çıktı: 0 6};
+\end{scope}
+\begin{scope}[xshift=9.4cm,yshift=-5.6cm]
+\node[font=\small\bfseries] at (3.8,3.6) {1 ve 4 çıktı};
+\node[s] (t4-0) at (0,1.4) {0};
+\node[s] (t4-6) at (1.6,2.6) {6};
+\node[s] (t4-1) at (1.6,1.4) {1};
+\node[s] (t4-4) at (1.6,0) {4};
+\node[q] (t4-3) at (3.4,2.6) {3};
+\node[q] (t4-2) at (3.4,1.4) {2};
+\node[g] (t4-7) at (5.1,1.4) {7};
+\node[g] (t4-5) at (5.1,0) {5};
+\node[g] (t4-8) at (6.5,2.6) {8};
+\node[g] (t4-9) at (7.6,1.4) {9};
+\draw[->,gri!40,densely dashed] (t4-0)--(t4-6);
+\draw[->,gri!40,densely dashed] (t4-0)--(t4-1);
+\draw[->,gri!40,densely dashed] (t4-0)--(t4-4);
+\draw[->,gri!40,densely dashed] (t4-1)--(t4-2);
+\draw[->] (t4-2)--(t4-5);
+\draw[->] (t4-2)--(t4-7);
+\draw[->] (t4-3)--(t4-8);
+\draw[->,gri!40,densely dashed] (t4-4)--(t4-5);
+\draw[->] (t4-5)--(t4-9);
+\draw[->,gri!40,densely dashed] (t4-6)--(t4-3);
+\draw[->,gri!40,densely dashed] (t4-6)--(t4-2);
+\draw[->] (t4-7)--(t4-8);
+\draw[->] (t4-8)--(t4-9);
+\node[text=vurgu,font=\footnotesize\bfseries] at (3.82,3.02) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (3.5,1.95) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.1,1.95) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.2,0.55) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (6.92,3.02) {2};
+\node[text=vurgu,font=\footnotesize\bfseries] at (8.02,1.82) {2};
+\node at (3.8,-0.9) {Kuyruk: \textbf{3, 2}\quad Çıktı: 0 6 1 4};
+\end{scope}
+\begin{scope}[xshift=0.0cm,yshift=-11.2cm]
+\node[font=\small\bfseries] at (3.8,3.6) {3 ve 2 çıktı};
+\node[s] (t6-0) at (0,1.4) {0};
+\node[s] (t6-6) at (1.6,2.6) {6};
+\node[s] (t6-1) at (1.6,1.4) {1};
+\node[s] (t6-4) at (1.6,0) {4};
+\node[s] (t6-3) at (3.4,2.6) {3};
+\node[s] (t6-2) at (3.4,1.4) {2};
+\node[q] (t6-7) at (5.1,1.4) {7};
+\node[q] (t6-5) at (5.1,0) {5};
+\node[g] (t6-8) at (6.5,2.6) {8};
+\node[g] (t6-9) at (7.6,1.4) {9};
+\draw[->,gri!40,densely dashed] (t6-0)--(t6-6);
+\draw[->,gri!40,densely dashed] (t6-0)--(t6-1);
+\draw[->,gri!40,densely dashed] (t6-0)--(t6-4);
+\draw[->,gri!40,densely dashed] (t6-1)--(t6-2);
+\draw[->,gri!40,densely dashed] (t6-2)--(t6-5);
+\draw[->,gri!40,densely dashed] (t6-2)--(t6-7);
+\draw[->,gri!40,densely dashed] (t6-3)--(t6-8);
+\draw[->,gri!40,densely dashed] (t6-4)--(t6-5);
+\draw[->] (t6-5)--(t6-9);
+\draw[->,gri!40,densely dashed] (t6-6)--(t6-3);
+\draw[->,gri!40,densely dashed] (t6-6)--(t6-2);
+\draw[->] (t6-7)--(t6-8);
+\draw[->] (t6-8)--(t6-9);
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.1,1.95) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (5.2,0.55) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (6.92,3.02) {1};
+\node[text=vurgu,font=\footnotesize\bfseries] at (8.02,1.82) {2};
+\node at (3.8,-0.9) {Kuyruk: \textbf{5, 7}\quad Çıktı: 0 6 1 4 3 2};
+\end{scope}
+\begin{scope}[xshift=9.4cm,yshift=-11.2cm]
+\node[font=\small\bfseries] at (3.8,3.6) {5 ve 7 çıktı};
+\node[s] (t8-0) at (0,1.4) {0};
+\node[s] (t8-6) at (1.6,2.6) {6};
+\node[s] (t8-1) at (1.6,1.4) {1};
+\node[s] (t8-4) at (1.6,0) {4};
+\node[s] (t8-3) at (3.4,2.6) {3};
+\node[s] (t8-2) at (3.4,1.4) {2};
+\node[s] (t8-7) at (5.1,1.4) {7};
+\node[s] (t8-5) at (5.1,0) {5};
+\node[q] (t8-8) at (6.5,2.6) {8};
+\node[g] (t8-9) at (7.6,1.4) {9};
+\draw[->,gri!40,densely dashed] (t8-0)--(t8-6);
+\draw[->,gri!40,densely dashed] (t8-0)--(t8-1);
+\draw[->,gri!40,densely dashed] (t8-0)--(t8-4);
+\draw[->,gri!40,densely dashed] (t8-1)--(t8-2);
+\draw[->,gri!40,densely dashed] (t8-2)--(t8-5);
+\draw[->,gri!40,densely dashed] (t8-2)--(t8-7);
+\draw[->,gri!40,densely dashed] (t8-3)--(t8-8);
+\draw[->,gri!40,densely dashed] (t8-4)--(t8-5);
+\draw[->,gri!40,densely dashed] (t8-5)--(t8-9);
+\draw[->,gri!40,densely dashed] (t8-6)--(t8-3);
+\draw[->,gri!40,densely dashed] (t8-6)--(t8-2);
+\draw[->,gri!40,densely dashed] (t8-7)--(t8-8);
+\draw[->] (t8-8)--(t8-9);
+\node[text=vurgu,font=\footnotesize\bfseries] at (6.92,3.02) {0};
+\node[text=vurgu,font=\footnotesize\bfseries] at (8.02,1.82) {1};
+\node at (3.8,-0.9) {Kuyruk: \textbf{8}\quad Çıktı: 0 6 1 4 3 2 5 7};
+\end{scope}
+\end{tikzpicture}}
+\end{center}
+
+Bütün adımlar tek tabloda:
+
+\begin{center}\small
+\begin{tabular}{c l l l l}
+\toprule Çıkan & Azalan dereceler & Eklenen & Kuyruk & O ana kadarki çıktı\\\midrule
+-- & derecesi 0 olanları ekle & 0 & 0 & --\\
+0 & 6: $1\to0$, 1: $1\to0$, 4: $1\to0$ & 6, 1, 4 & 6, 1, 4 & 0\\
+6 & 3: $1\to0$, 2: $2\to1$ & 3 & 1, 4, 3 & 0 6\\
+1 & 2: $1\to0$ & 2 & 4, 3, 2 & 0 6 1\\
+4 & 5: $2\to1$ & -- & 3, 2 & 0 6 1 4\\
+3 & 8: $2\to1$ & -- & 2 & 0 6 1 4 3\\
+2 & 5: $1\to0$, 7: $1\to0$ & 5, 7 & 5, 7 & 0 6 1 4 3 2\\
+5 & 9: $2\to1$ & -- & 7 & 0 6 1 4 3 2 5\\
+7 & 8: $1\to0$ & 8 & 8 & 0 6 1 4 3 2 5 7\\
+8 & 9: $1\to0$ & 9 & 9 & 0 6 1 4 3 2 5 7 8\\
+9 & -- & -- & boş & 0 6 1 4 3 2 5 7 8 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{4 çıkınca} 5'in derecesi 2'den 1'e düşer. 0 olmadığı için kuyruğa \emph{girmez}, 2'yi beklemesi gerekir.
+\item \textbf{3 çıkınca} 8'in derecesi 1'e düşer, 7'yi bekler.
+\item \textbf{2 çıkınca} hem 5 hem 7 sıfırlanır. Listede \texttt{2: 5, 7} yazdığı için önce 5 eklenir.
+\item \textbf{5 çıkınca} 9'un derecesi 1'e düşer, 8'i bekler.
+\end{itemize}
+
+\begin{center}Çıktı: \vurg{0, 6, 1, 4, 3, 2, 5, 7, 8, 9}\end{center}
+
+\textbf{Sonucu kontrol edin.} Grafın 13 okunun her birinde ok başlangıcı çıktıda daha solda olmalı. Örneğin $3\to8$ için 3 beşinci, 8 dokuzuncu sırada, uygun.
+
+\viz{graf}{topo;0>6,0>1,0>4,1>2,2>5,2>7,3>8,4>5,5>9,6>3,6>2,7>8,8>9}
+
+\subsubsection*{Kaç farklı sıralama olabilir?}
+
+Komşuluk listesi verilmişse cevap tektir. Verilmemişse aynı anda 0 olan düğümleri istediğimiz sırayla alabiliriz ve farklı sonuçlar çıkar. Hoca bunu iki parçalı soruyor: graf sıralanabilir mi, sıralanabilirse kaç farklı şekilde \zd{20 22:15–25:00}.
+
+\begin{itemize}
+\item 0 çıkınca 6, 1 ve 4 birlikte hazır olur. Bunlar 6 türlü dizilir: 614, 641, 164, 146, 416, 461.
+\item 2 çıkınca 5 ile 7 birlikte hazır olur. Bunlar 2 türlü dizilir: 5,7 veya 7,5.
+\end{itemize}
+
+Hocanın gösterdiği bu iki seçim bile $6\times2=12$ farklı sıralama verir. Başka serbestlikler de var. Örneğin 3, hazır olduktan sonra 2'den önce de sonra da alınabilir. Bütün geçerli sıralamalar sayılınca toplam \textbf{142} çıkıyor. Önemli olan hazır düğümler arasındaki seçimleri görüp göstermektir.
+
+\subsubsection*{Hocanın ek soruları}
+
+\textbf{Grafa bir 10 düğümü ve $10\to9$ oku eklenirse?} \zd{20 26:28} Artık giriş derecesi 0 olan iki düğüm var, 0 ve 10. İkisi de baştan kuyruğa girer. Hangisinin önce geleceğini liste belirler. Liste yoksa sıralama \texttt{0, 10, ...} diye de \texttt{10, 0, ...} diye de başlayabilir.
+
+\textbf{Bir de $11\to8$ ve $11\to9$ eklenirse?} \zd{20 28:16} Bu sefer üç başlangıç olur: 0, 10 ve 11. Graf yine sıralanır.
+
+\begin{hoca}
+\zd{20 22:15} \alinti{Giriş derecesi sıfır olan düğüm varsa sıralanabilir.}
+\end{hoca}
+
+\textbf{Giriş derecesi 0 olan düğüm var ama arkasında döngü varsa?} Hoca şu şekli çiziyor \zd{20 28:59}:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=6.5mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},s/.style={g,fill=gri!15,draw=gri!50,text=gri!70},>=Stealth,semithick]
+\node[g,fill=turuncu!50] (A) at (0,2.7) {A}; \node[g] (B) at (-1.8,1.2) {B}; \node[g] (C) at (1.8,1.2) {C}; \node[g] (D) at (0,-.3) {D};
+\draw[->] (A)--(B); \draw[->] (A)--(C); \draw[->] (A)--(D); \draw[<->,vurgu,thick] (B)--(D); \draw[<->,vurgu,thick] (D)--(C); \draw[<->,vurgu,thick] (B) to[bend left=22] (C);
+\end{tikzpicture}}
+\end{center}
+
+Yalnız A'nın derecesi 0. A çıkarılınca B, C ve D'nin dereceleri birer azalır ama birbirlerine karşılıklı ok verdikleri için hiçbiri 0'a düşmez. Kuyruk boşalır ve çıktı yalnız \textbf{A} olur.
+
+\begin{dikkat}[Bu sorunun cevabını nasıl yazmalı?]
+Hoca bu grafın sıralanabildiğini ve çıktının A olduğunu söylüyor. Ders kitaplarındaki tanımda topolojik sıralama bütün düğümleri içerir, o tanıma göre bu graf \emph{sıralanamaz}, çünkü döngü vardır. Sınavda ikisini birlikte yazmak en güvenlisi: ``Başlangıç A'dır, algoritma A'yı yazar ve durur. B, C, D arasında döngü olduğu için onların derecesi hiç 0 olmaz, tam sıralama elde edilemez.''
+\end{dikkat}
+
+Pratik kontrol: algoritma bitince \textbf{çıktıdaki düğüm sayısı $n$'den azsa grafta döngü vardır}.
+
+\par\needspace{7\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+
+Her düğüm kuyruğa bir kez girip çıkar ($n$), her ok bir kez silinir ($m$). Komşuluk listesiyle toplam $O(n+m)$. Matris kullanılırsa her düğümün satırı taranır, $O(n^2)$ olur. Ek alan derece dizisi ve kuyruk için $O(n)$. Hocanın söyleyişiyle \zd{20 29:44} \alinti{Düğüm ve kenar sayılarının toplamı}.
+
+% =====================================================================
+\subsection{Sınavda nasıl çözeriz?}
+
+Graf sorusu çıkmış sınavlarda şu biçimlerde geldi: verilen harften BFS ve sonrakök DFS (2024 vize ve mazeret), DFS ağacı ve sonrakök (2021 yaz finali), BFS ile en kısa yollar ve topolojik sıralama (2020 güz finali), BFS akış diyagramı ve karmaşıklığı (2025--2026 finali).
+
+\begin{enumerate}
+\item \textbf{Kuralı okuyun.} Başlangıç hangisi? Öncelik verilen listede mi, alfabetik önde olan mı, \emph{sonda olan} mı? 2024 sorularında sonda olan öncelikliydi.
+\item \textbf{Komşuluk listesini kendiniz yazın.} Kurala göre dizilmiş liste, çözümün yarısıdır. Yönlü grafta yalnız çıkan okları yazın. Yönsüzde her kenar iki listede de görünmeli.
+\item \textbf{Türkçe alfabeye dikkat edin.} C'den sonra Ç, I'dan sonra İ, O'dan sonra Ö, S'den sonra Ş, U'dan sonra Ü gelir.
+\item \textbf{BFS'de kuyruk tablosu çizin.} Sütunlar: çıkan, eklenen, kuyruk, önceki. Tablo kuyruk boşalınca biter.
+\item \textbf{DFS'de çağrı merdivenini yazın.} Sonrakökte her düğümü geri dönerken listeye ekleyin. Başlangıç en sonda çıkmalı.
+\item \textbf{En kısa yolu geriden okuyun.} Hedeften öncekilere gidip sırayı ters çevirin.
+\item \textbf{Topolojik sıralamada dereceleri baştan yazın.} Toplamı ok sayısıyla karşılaştırın, sonunda çıktı satırını ayrıca yazın.
+\item \textbf{Ulaşılamayan düğümü belirtin.} ``B'ye A'dan yol yoktur'' cümlesi cevabın parçasıdır.
+\end{enumerate}
+
+\begin{soru}
+\textbf{Özgün örnek 1. BFS ile en kısa yollar ve topolojik sıralama.}
+Bir atölyedeki işler ÇAM, DAL, IŞIK, İNCİ, ŞAL, ÜZÜM ve YOL'dur. ÇAM tamamlanınca DAL ve IŞIK yapılabilir. İNCİ ile ŞAL'ın her biri için hem DAL hem IŞIK gereklidir. ÜZÜM için İNCİ, ŞAL ve YOL gereklidir. Oklar önkoşuldan ilgili işe doğru ve birim uzunluktadır.
+
+ÇAM'dan BFS uygulayıp her hedefe bir en kısa yol verin. Sonra giriş derecesi 0 olan düğümleri kuyrukla işleyerek bir topolojik sıra bulun ve kaç farklı topolojik sıra olduğunu hesaplayın. Başlangıç adaylarını ve aynı adımda eklenen komşuları alfabetik önde önceliğiyle ele alın.
+\end{soru}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={draw,rounded corners=2pt,fill=ana!7,minimum height=6mm,inner sep=3pt,font=\small},>=Stealth,thick]
+\node (c) at (0,0) {ÇAM};
+\node (d) at (2,1) {DAL}; \node (i) at (2,-1) {IŞIK};
+\node (j) at (4,1) {İNCİ}; \node (s) at (4,-1) {ŞAL};
+\node (u) at (6,0) {ÜZÜM}; \node (y) at (6,1.5) {YOL};
+\draw[->] (c)--(d); \draw[->] (c)--(i);
+\draw[->] (d)--(j); \draw[->] (d)--(s);
+\draw[->] (i)--(j); \draw[->] (i)--(s);
+\draw[->] (j)--(u); \draw[->] (s)--(u); \draw[->] (y)--(u);
+\end{tikzpicture}}
+\end{center}
+
+\begin{cevap}
+BFS kuyruğu \textbf{[ÇAM]} ile başlar. YOL'a ÇAM'dan okları izleyerek ulaşılamaz. ÜZÜM'e ulaşmak için graf üzerinde bir yol yeterlidir. İşleri tamamlamanın önkoşulları ikinci hesapta uygulanır.
+
+\smallskip
+{\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Kuyruktan çıkan & İlk bulunan & İşlem sonundaki BFS kuyruğu\\\midrule
+ÇAM & DAL, IŞIK & [DAL, IŞIK]\\
+DAL & İNCİ, ŞAL & [IŞIK, İNCİ, ŞAL]\\
+IŞIK & -- & [İNCİ, ŞAL]\\
+İNCİ & ÜZÜM & [ŞAL, ÜZÜM]\\
+ŞAL & -- & [ÜZÜM]\\
+ÜZÜM & -- & boş\\\bottomrule
+\end{tabularx}
+
+\smallskip
+\begin{tabularx}{\linewidth}{l c l X}
+\toprule Hedef & Uzaklık & Önceki & En kısa yol\\\midrule
+ÇAM & 0 & -- & ÇAM\\
+DAL & 1 & ÇAM & ÇAM, DAL\\
+IŞIK & 1 & ÇAM & ÇAM, IŞIK\\
+İNCİ & 2 & DAL & ÇAM, DAL, İNCİ\\
+ŞAL & 2 & DAL & ÇAM, DAL, ŞAL\\
+ÜZÜM & 3 & İNCİ & ÇAM, DAL, İNCİ, ÜZÜM\\
+YOL & $\infty$ & -- & yol yok\\\bottomrule
+\end{tabularx}
+}
+\end{cevap}
+
+\begin{cevap}
+Topolojik sıralamada başlangıç dereceleri ÇAM ve YOL için 0, DAL ve IŞIK için 1, İNCİ ve ŞAL için 2, ÜZÜM için 3'tür.
+
+\smallskip
+{\small
+\begin{tabular}{l l l}
+\toprule Çıkan & Kalan derecelerde değişim & İşlem sonundaki kuyruk\\\midrule
+-- & Başlangıç & [ÇAM, YOL]\\
+ÇAM & DAL ve IŞIK $1\to0$ & [YOL, DAL, IŞIK]\\
+YOL & ÜZÜM $3\to2$ & [DAL, IŞIK]\\
+DAL & İNCİ ve ŞAL $2\to1$ & [IŞIK]\\
+IŞIK & İNCİ ve ŞAL $1\to0$ & [İNCİ, ŞAL]\\
+İNCİ & ÜZÜM $2\to1$ & [ŞAL]\\
+ŞAL & ÜZÜM $1\to0$ & [ÜZÜM]\\
+ÜZÜM & Çıkış kenarı yok & boş\\\bottomrule
+\end{tabular}
+}
+
+FIFO ile \textbf{ÇAM, YOL, DAL, IŞIK, İNCİ, ŞAL, ÜZÜM} elde edilir. Tüm geçerli sıraları saymak için önce YOL'u çıkarın. Geriye ÇAM, DAL ile IŞIK'ın herhangi bir sırası, İNCİ ile ŞAL'ın herhangi bir sırası ve en sonda ÜZÜM kalır. YOL, ÜZÜM'den önce olmak koşuluyla ÇAM'dan önce, ilk beş düğümün aralarındaki dört konumdan birinde veya ÜZÜM'ün hemen önünde yer alabilir. Toplam $2\cdot2\cdot6=24$ geçerli sıra vardır.
+\end{cevap}
+
+\begin{soru}
+\textbf{Özgün örnek 2. DFS ağacı ve sonrakök.}
+Yönlü bir grafta ŞAL'dan ÜZÜM, İNCİ ve IŞIK'a ok vardır. ÜZÜM'den ÖYKÜ ve ÇAM'a gidilir. ÖYKÜ'den ŞAL ve IŞIK'a, IŞIK'tan ŞAL'a gidilir. Ayrıca ÇAM'dan DAL'a, DAL'dan İNCİ'ye, İNCİ'den ÜZÜM'e ve ZİL'den ŞAL'a ok vardır.
+
+ŞAL'dan DFS yapın. Her adımda alfabetik olarak \textbf{sonda} olan işaretlenmemiş çıkış komşusunu önce seçin. DFS ağacını, öncekök ve sonrakök sıralarını yazın.
+\end{soru}
+
+\begin{cevap}
+ŞAL, önce ÜZÜM'ü seçer. ÜZÜM'de ÖYKÜ, ÇAM'dan sonra geldiği için önce ÖYKÜ'ye gidilir. ÖYKÜ'nün ŞAL oku daha önce ziyaret edilen bir düğüme çıkar. Sıradaki IŞIK'a inilir. IŞIK'ın tek çıkış komşusu ŞAL zaten işaretlidir. Sonraköke ilk IŞIK yazılır. ÖYKÜ bitince yürütme ÜZÜM'e döner ve ÇAM koluna iner.
+
+\smallskip
+{\small
+\begin{tabular}{l l l}
+\toprule Olay & Çağrı yığını (tepe sağda) & Yeni sonrakök\\\midrule
+ŞAL'a gir & [ŞAL] & --\\
+ÜZÜM'e gir & [ŞAL, ÜZÜM] & --\\
+ÖYKÜ'ye gir & [ŞAL, ÜZÜM, ÖYKÜ] & --\\
+IŞIK'a gir & [ŞAL, ÜZÜM, ÖYKÜ, IŞIK] & --\\
+IŞIK biter & [ŞAL, ÜZÜM, ÖYKÜ] & IŞIK\\
+ÖYKÜ biter & [ŞAL, ÜZÜM] & ÖYKÜ\\
+ÇAM'a gir & [ŞAL, ÜZÜM, ÇAM] & --\\
+DAL'a gir & [ŞAL, ÜZÜM, ÇAM, DAL] & --\\
+İNCİ'ye gir & [ŞAL, ÜZÜM, ÇAM, DAL, İNCİ] & --\\
+İNCİ biter & [ŞAL, ÜZÜM, ÇAM, DAL] & İNCİ\\
+DAL biter & [ŞAL, ÜZÜM, ÇAM] & DAL\\
+ÇAM biter & [ŞAL, ÜZÜM] & ÇAM\\
+ÜZÜM biter & [ŞAL] & ÜZÜM\\
+ŞAL biter & boş & ŞAL\\\bottomrule
+\end{tabular}
+}
+
+\textbf{Öncekök} ŞAL, ÜZÜM, ÖYKÜ, IŞIK, ÇAM, DAL, İNCİ.
+
+\textbf{Sonrakök} IŞIK, ÖYKÜ, İNCİ, DAL, ÇAM, ÜZÜM, ŞAL.
+
+ŞAL'a geri dönülünce İNCİ ve IŞIK zaten işaretlidir. ZİL'in ŞAL'a giden oku ters yönde izlenemediği için ŞAL köklü ağaçta ZİL yer almaz.
+\end{cevap}
+
+\begin{center}
+\sigdir{\begin{forest} ag [ŞAL [ÜZÜM [ÖYKÜ [IŞIK]] [ÇAM [DAL [İNCİ]]]]] \end{forest}}
+\end{center}

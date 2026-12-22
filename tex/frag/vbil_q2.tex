@@ -1,0 +1,33 @@
+\textbf{Ekleme adımları} (her eklemeden sonra eklenen düğümden köke doğru denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VAKA} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VAKA] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VANA} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VAKA [,phantom] [VANA]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VANE} eklendi\\ \scriptsize VAKA düğümünde denge bozuldu: SAĞ-SAĞ problemi $\Rightarrow$ VAKA'den sola tek dönüş.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VANA [VAKA] [VANE]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VONA} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VANA [VAKA] [VANE [,phantom] [VONA]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VAN} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VANA [VAKA [,phantom] [VAN]] [VANE [,phantom] [VONA]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VON} eklendi\\ \scriptsize VANE düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce VONA'den sağa, sonra VANE'den sola.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VANA [VAKA [,phantom] [VAN]] [VON [VANE] [VONA]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VONG} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VANA [VAKA [,phantom] [VAN]] [VON [VANE] [VONA [,phantom] [VONG]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VAND} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VANA [VAKA [,phantom] [VAN]] [VON [VANE [VAND] [,phantom]] [VONA [,phantom] [VONG]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VANI} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VANA [VAKA [,phantom] [VAN]] [VON [VANE [VAND] [VANI]] [VONA [,phantom] [VONG]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{VONB} eklendi\\ \scriptsize VONA düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce VONG'den sağa, sonra VONA'den sola.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [VANA [VAKA [,phantom] [VAN]] [VON [VANE [VAND] [VANI]] [VONB [VONA] [VONG]]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\textbf{Ağacın son hali} (kontrol: içkök gezme sıralı verir: VAKA, VAN, VANA, VAND, VANE, VANI, VON, VONA, VONB, VONG):
+\begin{center}\sigdir{\scalebox{0.95}{\begin{forest} ag [VANA [VAKA [,phantom] [VAN]] [VON [VANE [VAND] [VANI]] [VONB [VONA] [VONG]]]] \end{forest}}}\end{center}
+\textbf{Silme adımları} (iki çocuklu düğüm silinirken \emph{sağ alt ağacın en küçüğü} yerine geçer; ardından denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\small 1. kök silme: \textbf{VANA}\\ \scriptsize VANA iki çocuklu: sağ alt ağacın en küçüğü VAND köke/yerine geçer. Ardından VAND sağ alt ağaçtaki eski yerinden silinir: VAND yaprak, doğrudan silinir. Denge bozulmadı.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [VAND [VAKA [,phantom] [VAN]] [VON [VANE [,phantom] [VANI]] [VONB [VONA] [VONG]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\small 2. kök silme: \textbf{VAND}\\ \scriptsize VAND iki çocuklu: sağ alt ağacın en küçüğü VANE köke/yerine geçer. Ardından VANE sağ alt ağaçtaki eski yerinden silinir: VANE tek çocuklu, çocuğu VANI yukarı bağlanır. Denge bozulmadı.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [VANE [VAKA [,phantom] [VAN]] [VON [VANI] [VONB [VONA] [VONG]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}
+\textbf{Öncekök (preorder: kök--sol--sağ)} gezme (son ağaç üzerinde): \vurg{VANE, VAKA, VAN, VON, VANI, VONB, VONA, VONG}

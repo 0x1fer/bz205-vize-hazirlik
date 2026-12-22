@@ -1,0 +1,535 @@
+\section[Ek: B+ Ağaçları]{Ek: B+ Ağaçları (bazı yıllarda vizeye girdi)}
+2020 ve 2024 vizelerinde B+, 2024 vizesinde ve 2024--25 mazeret sınavında graf (BFS/sonrakök) soruldu. Hoca konuları hızlı işlerse vizeye girer; B+ bütün finallerde var.
+
+\subsection{B+ ağacı: derslerin haritası}
+B+ dört videoda anlatıldı. \textbf{15 b+ ağacı 1} kuralları, aramayı ve eklemenin üç durumunu anlatır. \textbf{16 b+ ağacı 2} vize öncesi soru--cevap dersidir (aynı harflerle ikili ağaç sorusu, tekrar eden veri, ``farz edin ki'' sorusundaki B+). \textbf{17 b+ devam} kuralları tekrar eder, slayttaki ekleme örneğini adım adım çözer ve silmeye başlar. \textbf{18 b+ silme -- graf 1} silmeyi bitirir; 17:55'ten sonrası graftır. Aşağıda ``15'', ``17'' gibi sayılar video numarasıdır; dakikalar Whisper transkriptinden alınmıştır. Slaytlar: \texttt{9-btree1\_tr.pdf} (23 sayfa, tanım--arama--ekleme) ve \texttt{10-btree2\_tr.pdf} (26 sayfa, silme); ikisi de H.\ Qu'nun sunumlarından uyarlanmıştır.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule Video ve dakika & Hocanın sırasıyla anlatılanlar\\\midrule
+15, 00:03--06:58 & İkili ağaç ve AVL'nin tekrarı; 2 çocuk yerine $M$ çocuk: yükseklik $\log_2 n$'den $\log_M n$'e iner\\
+15, 06:58--13:20 & RAM--disk karşılaştırması: B+ \textbf{disk tabanlı} ağaçtır; anahtarlar RAM'de, veri diskte (``elek'' benzetmesi); AVL hafızaya sığmazsa yavaşlar\\
+15, 13:20--20:43 & Kurallar: çocuk sayısı $\geq 3$; iç düğüm en fazla $M$ çocuk; anahtar sayısı $\lceil M/2\rceil-1$ ile $M-1$ arası; anahtarlar sıralı; kökün ``süperliği''; yaprağı $L$ yönetir; kullanım alanları\\
+15, 20:43--29:25 & Slayt 5 örneği ($M=5$, $L=6$): RAM bölgesi--disk bölgesi, anahtar $\neq$ veri, ``aile'' benzetmesi, en az/en fazla hesabı\\
+15, 29:25--34:37 & Slayt 6 ($M=L=4$ harf ağacı): formüllerin uygulanması, L'yi arama\\
+15, 34:37--38:31 & İç düğüme hangi anahtar yazılır: \textbf{sağdakinin minimumu yukarı kopyalanır} ($i+1$ kuralı)\\
+15, 38:31--41:29 & Arama: K'yi ara, X'i ara (yok), Q'yu ara (anahtarda var ama veri yaprakta olmalı); eşitlikte sağa\\
+15, 41:29--44:13 & Öğrenci sorusu: kökte de $i+1$ kuralı geçerli\\
+15, 44:13--50:11 & Ekleme: önce arama, tekrar eden veri yok; yaprak bölme formülü ($x_L$, $x_R$); Durum 1: O'yu ekle\\
+15, 50:11--56:54 & Durum 2: T'yi ekle (yaprak bölünür, S yukarı kopyalanır)\\
+15, 56:54--67:32 & Durum 3: M'yi ekle (yaprak ve iç düğüm bölünür), iç düğüm bölme formülü, özet\\
+16, 03:41--17:32 & Aynı harflerle (F, G, A, Q, K, L, M, G, K, X) \emph{ikili arama ağacı} sorusu; tekrar eden veri tartışması\\
+16, 28:48--31:44 & 2020 vizesi ``farz edin ki'' sorusu: B+ yaprağında numara, ad, soyad; indeksleme numaraya göre\\
+17, 00:01--13:46 & Tekrar: amaç, kurallar, formüller, arama, ekleme durumları\\
+17, 13:46--50:06 & Slayt 23 örneği: \texttt{F, G, A, Q, K, L, M, G, K, X}, $M=L=4$ (10 adım)\\
+17, 50:29--58:30 & Silme: en az sayı kuralı; Durum 1: 15'i sil, 9'u sil\\
+18, 00:01--08:57 & Durum 2: 10'u sil, \textbf{birleştir--böl}; ``aile yapısını koru''\\
+18, 09:17--14:40 & Durum 3: 12'yi sil: iki yaprak \textbf{birleştirilir}, iç düğüm sağ kardeşinden çocuk alır\\
+18, 14:40--17:55 & 5'i sil: yapraklar ve iki aile birleşir, kök küçülür; silme biter, graf başlar\\\bottomrule
+\end{tabularx}\end{center}
+
+% =====================================================================
+\subsection{Neden B+? İki çocuktan $M$ çocuğa}
+Hoca konuya şimdiye kadar gördüğümüz iki ağaçla başlıyor \zd{15 00:03}:
+\begin{itemize}
+\item \textbf{İkili (arama) ağaç:} bir düğümün en fazla iki çocuğu vardır. Denge kuralı yoktur; en kötü durumda $O(n)$ olur.
+\item \textbf{AVL ağacı:} yine en fazla iki çocuk, \emph{artı denge kuralı}. En kötü durumda bile $O(\log n)$ garanti edilir \zd{15 01:56}.
+\end{itemize}
+Bu ağaçlara İngilizcede \emph{binary tree} denir; ``bi'' iki demektir. Hocanın sorusu: \alinti{Acaba iki çocuk değil de daha fazla çocuk verirsek ne olacak? Ağacın yüksekliği kısalacak. Ağacın yüksekliği kısaldığı için de bütün işlemlerimiz daha hızlı olacak} \zd{15 03:12}.
+
+Çok çocuklu ağaçlara \textbf{çoklu ağaç} veya \textbf{$M$-ary (M-li) ağaç} denir: her düğümün $M$ tane çocuğu olabilir. Yüksekliğin hesabı:
+\begin{center}\small
+\begin{tabular}{l c c}\toprule & Yükseklik & $n=16$ veri için\\\midrule
+İkili ağaç (2 çocuk) & $h = \log_2 n$ & $\log_2 16 = 4$\\
+4 çocuklu ağaç & $h = \log_4 n$ & $\log_4 16 = 2$\\
+16 çocuklu ağaç & $h = \log_{16} n$ & $\log_{16} 16 = 1$\\\bottomrule
+\end{tabular}\end{center}
+\alinti{Çok çocuk olursa o zaman logaritmanın tabanı değişiyor} \zd{15 06:20}. B+ ağacı bu çoklu ağaçlardan biridir; hoca \alinti{bunun dışında daha bir sürü ağaç var, biz sadece çoklu ağaçların nasıl çalıştığını görmemiz açısından B+ ağaçlarını göreceğiz} diyor \zd{15 05:48}. İlk varyasyon \textbf{B ağacıydı}, sonra B+ çıktı, sonra başka varyasyonlar; \alinti{ikili ağacın dezavantajını gidermek için AVL çıktığı gibi} her biri bir öncekinin dezavantajını gidermek için çıktı \zd{15 14:52}.
+
+% =====================================================================
+\subsection{B+ disk tabanlı bir ağaçtır}
+Hocanın ikinci karşılaştırması verinin \emph{nerede} durduğudur \zd{15 06:58}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}\toprule & İkili ağaç / AVL & B+ ağacı\\\midrule
+Çocuk sayısı & en fazla 2 & en fazla $M$ (kullanıcı verir)\\
+Nerede durur & bütünüyle \textbf{hafızada (RAM)} & iç düğümler (anahtarlar) RAM'de, \textbf{veri yapraklarda, yapraklar diskte}\\
+Veri nerede & her düğümde veri vardır & veri \textbf{sadece yapraklarda}; iç düğümlerde sadece anahtar\\
+Elektrik giderse & ağaç kaybolur (dosyaya kaydedilmediyse) & bütün veri diskte durur; sadece anahtarlar etkilenir \zd{15 10:23}\\\bottomrule
+\end{tabularx}\end{center}
+\begin{hoca}
+\alinti{Bu anahtar kısmını bir elek gibi düşünün. Belli kriterleri eleyerekten diskin sadece belli bir bölgesine erişim sağlıyor. Veya belli bir yaprak kısmını çağırıyorum. Geriye kalan kısmı ellemiyorum} \zd{15 10:09}.
+
+\alinti{Sınıfta 20 kişi var diyelim. 20 kişinin bütün verisinin bu diskte olması lazım. Çünkü veri kaybının olmaması gerekiyor} \zd{15 09:25}.
+\end{hoca}
+\textbf{AVL neden yetmiyor?} (slayt 2) AVL, bütün yapı ana hafızaya sığarsa iyi bir indeksleme yapısıdır. Hoca: \alinti{Düşünün her öğrenci için 1 MB yer tuttuğunu. 100 öğrenci için 100 MB olacak... Bu kadar yer hafızada yoksa o AVL ağacını etkili bir şekilde kullanmam mümkün olmayacak} \zd{15 10:53}. Veri hafızaya sığmazsa her işaretçiyi bulmak diske erişim ister. Slayttaki hesap (hoca \alinti{bu analiz kısmını geçeceğim} dedi, kısaca): $n = 2^{20}\approx 10^6$ veride kökten yaprağa $\log_2 n = 20$ disk erişimi gerekir; 7200 rpm diskte bu 0{,}166 saniye, 10 arama 1 saniyeden fazla sürer.
+
+\textbf{B+ fikri} (slayt 3): İşlemci çok hızlıdır; daha çok CPU komutu harcayıp \emph{disk erişimini azaltmak} önemlidir. Her iç düğüm $M$ çocuğa sahip olursa yükseklik $\log_M n$ olur. $M = 20$ için $\log_{20} 2^{20} < 5$: \alinti{20 çocuklu bir ağaç oluşturursam 5 disk erişiminden daha az tutacak... 2 çocuklu olsaydı 20 birim olacaktı} \zd{15 12:47}. \alinti{Arama işlemini hızlandırırız. Tabii ki ekleme ve silme işlemi de hızlanmış oluyor. Çünkü ekleme silmede önce arama yapıyoruz} \zd{15 13:07}.
+
+\textbf{Nerede kullanılır} \zd{15 14:20}: Oracle, Microsoft SQL Server gibi \alinti{bütün veritabanlarında}, dosya organizasyonunda (klasördeki dosyalara erişim). Slayt 8'e göre her düğüm/yaprak bir disk bloğuna (I/O blok) sığacak şekilde tasarlanır; ilk bir iki katman hafızada tutulur. \textbf{Dezavantajı:} düğümlerin çoğu genelde $M-1$'den az anahtar tutar; bu alan israfıdır. Bu yüzden hafızadaki veri için iyi bir indeksleme yapısı değildir.
+
+% =====================================================================
+\subsection{B+ ağacının kuralları}
+Hoca: \alinti{Bu kuralları not edebilirsiniz bir yere... Şimdi biz bu kurallar üzerinden gireceğiz} \zd{15 13:57}. 17. videoda da aynı uyarıyı tekrar ediyor: \alinti{Bu kuralları not almanızı öneriyorum şimdi} \zd{17 02:41}.
+\begin{enumerate}
+\item \textbf{Çocuk sayısı 3 ve 3'ten fazla olmalı} ($M \geq 3$). \alinti{Eğer 3'ten az ise çocuk sayısı o zaman B+ ağacını kullanmaya gerek yok. İkili ağaç kullanmak lazım. Çünkü B+ ağacının da bir bakım maliyeti var} \zd{15 13:38}.
+\item \textbf{Her iç düğüm en fazla $M$ çocuğa sahiptir.} $M$ kullanıcı tarafından verilir; \alinti{ikili ağaçta vermeye gerek yoktu} \zd{15 14:20}.
+\item \textbf{Her iç düğüm (kök hariç) $\lceil M/2\rceil - 1$ ile $M-1$ arasında anahtar tutar.} \alinti{Bu kurallardaki bütün hedefimiz: ağacı mümkün olduğu kadar ikili ağaca döndürmemeye çalışıyoruz... Eğer biz ikili ağaca döndüreceksek o zaman ikili ağaç kullanalım} \zd{15 18:25}.
+\item \textbf{Her düğümdeki anahtarlar sıralıdır} \zd{15 18:56}. Sayı ise küçükten büyüğe; harf veya kelime ise alfabetik (hoca: \emph{leksikografik} sıra \zd{17 05:29}).
+\item \textbf{Kök} ya bir yapraktır ya da 1 ile $M-1$ arasında anahtar tutar. \alinti{Kökün süperliği var. Bunu unutmamanız lazım} \zd{15 18:25}: kök en az kuralına uymak zorunda değildir.
+\item \textbf{Veri sadece yapraklardadır; bütün yapraklar aynı derinliktedir.} Yaprağı $L$ (\emph{leaf}) parametresi yönetir: her yaprak $\lceil L/2\rceil - 1$ ile $L-1$ arasında veri tutar. \alinti{Genelde $M$ eşittir $L$ verilir... Eğer eşit verilmezse ona uymamız lazım} \zd{15 19:56}. (Slayt 4: genelde $L \ll M$'dir ama örneklerin çoğunda $M = L$ alınır.)
+\end{enumerate}
+
+\begin{center}\small
+\begin{tabular}{l c c}\toprule & En fazla & En az\\\midrule
+İç düğümde çocuk & $M$ & $\lceil M/2\rceil$\\
+İç düğümde anahtar & $M-1$ & $\lceil M/2\rceil - 1$\\
+Yaprakta veri & $L-1$ & $\lceil L/2\rceil - 1$\\
+Kökte anahtar & $M-1$ & 1 (kök yapraksa 0 da olabilir)\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Neden ``anahtar = çocuk $-$ 1''?} Hoca bir iç düğüm çiziyor \zd{15 16:09}: $M = 5$ ise düğümden 5 işaretçi (pointer) çıkar, \alinti{bağlantılı listelerdeki next gibi}. Beş çocuğu birbirinden ayırmak için aralarına 4 anahtar gerekir: $A_1, A_2, A_3, A_4$. \alinti{Bu anahtarlar hangi pointer'a, hangi çocuğa gitmemiz gerektiğine karar veren anahtarlar... Bunlar veri değil} \zd{15 17:04}. $M=5$ için en az $\lceil 5/2\rceil - 1 = 3 - 1 = 2$, en fazla $5 - 1 = 4$ anahtar.
+
+\begin{dikkat}[Yukarı yuvarlama]
+Formüldeki $\lceil\;\rceil$ yukarı yuvarlamadır: \alinti{Eğer küsürat çıkarsa yukarı yuvarlayıp 3'e yuvarlayıp 3'ten çıkaracaktım} \zd{17 16:09}. $M$ çiftse yuvarlama etkisizdir ($\lceil 4/2\rceil = 2$), tekse önemlidir ($\lceil 5/2\rceil = 3$). Hoca formülü yazarken yuvarlama işaretini her seferinde ayrıca çiziyor: sınavda da yazın.
+\end{dikkat}
+
+\textbf{Soru dilinden $M$ ve $L$'yi bulmak.} Sınav soruları $M$ ve $L$'yi farklı şekillerde verir:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X c}\toprule Soruda yazan & Anlamı\\\midrule
+``iç düğüm çocuk sayısı 4'' & $M = 4$\\
+``iç düğüm anahtar sayısı 3'' (2024 vize) & $M - 1 = 3 \Rightarrow M = 4$\\
+``yapraklarda tutulan maksimum veri 4'' (2020 vize) & $L - 1 = 4 \Rightarrow L = 5$\\
+``yapraklarda tutulan maksimum eleman 3'' (2024 vize) & $L - 1 = 3 \Rightarrow L = 4$\\
+``$M = L = 4$'' (slayt 23) & ikisi de 4: yaprakta en fazla 3 veri\\\bottomrule
+\end{tabularx}\end{center}
+Hoca: \alinti{$M$'yi 4, $L$'yi 5 verdiğimiz zaman o zaman yapraktaki 5'e göre yapmamız gerekiyor} \zd{17 03:59}. $M = L$ ise \alinti{L çok fazla kullanılmaz}, formüllerde hep $M$ yazılır \zd{17 17:24}; ama yaprakla uğraşırken aslında $L$'yi kullandığınızı unutmayın.
+
+\subsubsection*{Örnek 1 (slayt 5): $M = 5$, $L = 6$}
+\begin{center}\sigdir{\begin{forest} bpb
+[{41\bpa 66\bpa 87},icdugum
+  [{8\bpa 18\bpa 26\bpa 35},icdugum
+    [{2\\4\\6},yaprak,dikey] [{8\\10\\12\\14\\16},yaprak,dikey] [{18\\20\\22\\24},yaprak,dikey] [{26\\28\\30\\31\\32},yaprak,dikey] [{35\\36\\37\\38\\39},yaprak,dikey]]
+  [{48\bpa 51\bpa 54},icdugum
+    [{41\\42\\44\\46},yaprak,dikey] [{48\\49\\50},yaprak,dikey] [{51\\52\\53},yaprak,dikey] [{54\\56\\58\\59},yaprak,dikey]]
+  [{72\bpa 78\bpa 83},icdugum
+    [{66\\68\\69\\70},yaprak,dikey] [{72\\73\\74\\76},yaprak,dikey] [{78\\79\\81},yaprak,dikey] [{83\\84\\85},yaprak,dikey]]
+  [{92\bpa 97},icdugum
+    [{87\\89\\90},yaprak,dikey] [{92\\93\\95},yaprak,dikey] [{97\\98\\99},yaprak,dikey]]]
+\end{forest}}\\[2pt]{\footnotesize Mavi: iç düğümler (RAM bölgesi, anahtarlar). Sarı: yapraklar (disk bölgesi, veriler). Hoca yaprakları slayttaki gibi dikey çiziyor.}\end{center}
+Hocanın bu ağaç üzerindeki açıklamaları \zd{15 21:08}:
+\begin{itemize}
+\item En üstteki $[41 \mid 66 \mid 87]$ \textbf{kök}; altındaki dört düğüm \textbf{iç düğüm}; en alttakiler \textbf{yaprak}. Kök ve iç düğümler RAM bölgesi, yapraklar disk bölgesidir.
+\item \textbf{$M = 5$}: her iç düğümün en fazla 5 çocuğu olur. $[8\mid18\mid26\mid35]$ 5 çocuğuyla dolu; $[48\mid51\mid54]$'ün 4 çocuğu var, \alinti{buraya bir çocuk daha eklenebilir}; $[92\mid97]$'nin 3 çocuğu var, \alinti{2 tane daha eklenebilir} \zd{15 22:51}. İç düğümde en az 2, en fazla 4 anahtar.
+\item \textbf{$L = 6$}: yaprakta en fazla $6 - 1 = 5$, en az $\lceil 6/2\rceil - 1 = 2$ veri \zd{15 28:50}. \alinti{Eğer tek veri kalırsa bu yaprağa ihtiyacımız yok. O zaman bu yaprağı bizim kaldırmamız gerekir} \zd{15 29:06}.
+\item \textbf{Anahtar veri değildir.} \alinti{Yukarıda 66 olması bu 66 numaralı öğrencinin burada olduğunu göstermez. Bunlar anahtarlar} \zd{15 24:20}. Sınıfta 100 öğrenci varsa \emph{yüzü de} yapraklardadır.
+\item \textbf{Anahtar herhangi bir ayırıcı olabilir.} $[26\ldots32]$ ile $[35\ldots39]$ yapraklarını ayıran 35 yerine \alinti{ben 34 yazsam sıkıntı olmaz... 33 de olabilir... 32 buçuk da olabilir. Yine 2 yaprağı ayırmamı sağlar} \zd{15 25:23}. Ama sınıfta 34 numaralı öğrenci olmayabilir; \alinti{gerçekten veri varsa yaprakta olmalı}.
+\item Veri sayı olmak zorunda değil: \alinti{Harf de olabilir. Kelime de olabilir... Ahmet, Mehmet gibi}; o zaman alfabetik sıra kullanılır \zd{15 26:14}.
+\item \textbf{Aile benzetmesi} \zd{15 26:49}: her iç düğüm ve altındaki yapraklar bir aile gibidir; \alinti{bu ailenin çocukları var... içeride de bu çocukları yöneten anne, abla, baba gibi yöneticiler} (anahtarlar) var. Bu benzetme silmede çok kullanılacak.
+\end{itemize}
+
+\subsubsection*{Örnek 2 (slayt 6): $M = L = 4$ harf ağacı}
+Bu ağaç arama ve ekleme anlatımının başlangıç ağacıdır; aşağıda $T_0$ diye anılacak.
+\begin{center}\sigdir{\begin{forest} bpb
+[{Q},icdugum
+  [{D\bpa J\bpa N},icdugum [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K\bpa L},yaprak] [{N\bpa P},yaprak]]
+  [{U\bpa Y},icdugum [{Q\bpa R\bpa S},yaprak] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\[2pt]{\footnotesize $T_0$: slayt 6'daki $M = L = 4$ ağacı}\end{center}
+Hocanın tahtadaki hesabı \zd{15 30:14}:
+\begin{center}\small
+\begin{tabular}{l l}\toprule İç düğümde en fazla çocuk & $M = 4$\\
+İç düğümde en fazla anahtar & $M - 1 = 4 - 1 = 3$\\
+İç düğümde en az anahtar & $\lceil 4/2\rceil - 1 = 2 - 1 = 1$\\
+Yaprakta en fazla veri & $L - 1 = 3$\\
+Yaprakta en az veri & $\lceil 4/2\rceil - 1 = 1$\\\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item $[D\mid J\mid N]$ dolu: 3 anahtar, 4 çocuk. $[U\mid Y]$'nin 3 çocuğu var, 4. işaretçi şu an \alinti{null değeri} \zd{15 32:15}. Kökün de 4 çocuğu olabilir ama 2'si var.
+\item $[U\mid Y]$'de Y olmasa sadece U olsa da en az kuralı sağlanır (en az 1 anahtar) \zd{15 32:44}.
+\item Harfler alfabetik sıralı: \alinti{D, J, N sonra U, Y gibi... A, B, D, E, F bunlar sıralı} \zd{15 33:19}.
+\item Slayt 6'nın notu: ``sol çocuk işaretçisi'' ve ``sağ çocuk işaretçisi'' yine konuşulabilir. N'nin sol çocuk işaretçisi ile J'nin sağ çocuk işaretçisi aynıdır ($[J\mid K\mid L]$ yaprağını gösterir).
+\end{itemize}
+
+% =====================================================================
+\subsection{İç düğüme hangi anahtar yazılır? ($i+1$ kuralı)}
+Hoca soruyu şöyle soruyor \zd{15 35:02}: \alinti{Bu veriler bunlar veri olmadığına göre buraya D nasıl geldi? J nasıl geldi? N nasıl geldi? Bir kural koymamız lazım.} $[A\mid B]$ ile $[D\mid E\mid F]$'yi ayırmak için D yerine C de yazılabilirdi, \alinti{C yazdığım zaman burada bir yanlışlık olmaz}. Ama pratik bir kural seçilmiştir.
+
+\begin{bilgi}[Bu ders kapsamındaki kural (slayt 7)]
+Bir iç düğümdeki $i$. anahtar, o düğümün $(i+1)$. alt ağacındaki \textbf{en küçük} anahtardır; yani anahtarın \textbf{sağ alt ağacının en küçüğüdür}.
+
+Hocanın sözleriyle: \alinti{Sağdakinin minimumu... sağdakinin en küçük verisi yukarıya anahtar olarak kopyalanmış... Taşınmıyor, kopyalanıyor} \zd{15 36:52}.
+\end{bilgi}
+\begin{itemize}
+\item Kural sadece iç düğümde değil \textbf{kökte de} geçerlidir. Bir öğrencinin sorusu üzerine hoca: \alinti{Aynen geçerli. Doğru söylüyorsun} \zd{15 41:46}. İlk yaprak bölündüğünde kök oluşur ve köke de sağdaki yaprağın en küçüğü kopyalanır.
+\item \textbf{Neden kopyalanır, taşınmaz?} \alinti{Çünkü bütün veriler yaprakta kalmak zorunda. Eğer yukarıya taşırsam veriyi kaybederim} \zd{17 09:44}.
+\item Slayt 7'nin son notu: bu mantık takip edilse bile, aynı veri kümesi için \textbf{tek bir B+ ağacı yoktur}; ekleme sırası değişirse ağaç değişir.
+\end{itemize}
+$T_0$'da kontrol: D $=$ $[D\mid E\mid F]$'nin en küçüğü, J $=$ $[J\mid K\mid L]$'nin, N $=$ $[N\mid P]$'nin, U $=$ $[U\mid V]$'nin, Y $=$ $[Y\mid Z]$'nin en küçüğü. Kökteki Q da sağ alt ağacın ($[U\mid Y]$ ailesinin) en küçüğüdür.
+
+% =====================================================================
+\subsection{Arama}
+Her düğümdeki anahtarlar ve yapraklardaki veriler sıralı olduğu için arama İAA'daki gibi yol seçerek yapılır. Tek fark, bir iç düğümde birden çok anahtar olmasıdır.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BArtiAra(x)                         // slayt 10
+  v = kok
+  while (v ic dugum)
+     anahtarlarda x'i soldan saga dogrusal ara:
+       x <  K_min ise            -> K_min'in sol cocuguna in
+       K_i <= x < K_(i+1) ise    -> K_(i+1)'in sol cocuguna in
+       x >= K_max ise            -> K_max'in sag cocuguna in
+  yaprakta x'i dogrusal ara
+  bulunursa butun kaydi dondur, yoksa "bulunamadi"
+\end{lstlisting}
+\textbf{Eşitlik sağa gider}: ``$K_i \leq x$'' yazdığı için anahtara eşit olan değer anahtarın sağına bakar. Hoca: \alinti{Eğer eşitlik varsa sağ tarafa atmış. Dolayısıyla büyük eşit olunca sağ tarafa bakacağım} \zd{15 40:10}. Bu, $i+1$ kuralının doğal sonucudur: anahtar sağdakinin en küçüğüdür, yani o değer sağdadır.
+
+\textbf{Hocanın üç araması ($T_0$ üzerinde):}
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering
+\sigdir{\begin{forest} bpb
+[{Q},yol
+  [{D\bpa J\bpa N},yol [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K\bpa L},yeni] [{N\bpa P},yaprak]]
+  [{U\bpa Y},icdugum [{Q\bpa R\bpa S},yaprak] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\{\footnotesize K'yi ara: \textbf{bulundu}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+\sigdir{\begin{forest} bpb
+[{Q},yol
+  [{D\bpa J\bpa N},icdugum [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K\bpa L},yaprak] [{N\bpa P},yaprak]]
+  [{U\bpa Y},yol [{Q\bpa R\bpa S},yaprak] [{U\bpa V},sec] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\{\footnotesize X'i ara: \textbf{yok}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+\sigdir{\begin{forest} bpb
+[{Q},yol
+  [{D\bpa J\bpa N},icdugum [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K\bpa L},yaprak] [{N\bpa P},yaprak]]
+  [{U\bpa Y},yol [{Q\bpa R\bpa S},yeni] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\{\footnotesize Q'yu ara: \textbf{yaprakta bulundu}}
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item \textbf{K'yi ara} \zd{15 38:43}: K, Q'dan önce $\Rightarrow$ sola. K, D'den sonra, J'den sonra, N'den önce $\Rightarrow$ J ile N arası, 3. çocuk. \alinti{Diskten bu kısmı getiririz.} Yaprak sıralı olduğu için sırayla bakılır: J, K $\Rightarrow$ bulundu. \alinti{Eğer bulamazsam o zaman aradığımız şey burada yok demektir.}
+\item \textbf{X'i ara} \zd{15 39:19}: X, Q'dan sonra $\Rightarrow$ sağa. X, U'dan sonra, Y'den önce $\Rightarrow$ $[U\mid V]$ yaprağı. Yaprakta X yok $\Rightarrow$ \alinti{X bulunamadı denir.}
+\item \textbf{Q'yu ara} \zd{15 40:10}: Q kökte var \alinti{ama bu anahtar dikkat edin... Bu Q'dur deyip Q'yu bulduk diyemeyiz. Q varsa yaprakta olması lazım}. Q $=$ Q olduğu için (eşitlik) sağa; Q, U'dan önce $\Rightarrow$ $[Q\mid R\mid S]$; yaprakta Q var $\Rightarrow$ bulundu.
+\end{enumerate}
+\begin{hoca}
+\alinti{Bir verinin yukarıda anahtarda olması onun var olduğu manasına gelmez} \zd{15 41:05}. \alinti{Bir B+ ağacında eğer bir veri varsa bu veri kesinlikle yaprakta olmalı. İç düğümlerde veya kökte olması o verinin B+ ağacında olduğunu garanti etmez} \zd{17 04:52}.
+\end{hoca}
+
+% =====================================================================
+\subsection{Ekleme}
+\textbf{Önce arama.} \alinti{Ekleme yaparken önce eklenecek veri aranıyor} \zd{15 44:13}. B+ ağacı genelde \textbf{verinin tekrar etmediği} yerlerde kullanılır: öğrenci numarası, TC kimlik numarası. \alinti{Adı soyadı için mesela B+ indeksi genelde kullanılmaz. Çünkü bir sürü Ahmet var, bir sürü Ayşe var} \zd{15 44:43}. Aranan veri ağaçta varsa eklenmez; yoksa bulunan yaprağa eklenir. (Slayt 23 örneğinde yine de tekrar eden G ve K eklenir; aşağıda bkz.)
+
+AVL'de denge bozulunca dönüş yapıyorduk; B+'da dönüş yoktur, onun yerine en az--en fazla kapasite kurallarına göre \textbf{bölme} yapılır \zd{15 45:16}. Hoca eklemeyi üç duruma ayırıyor ve \alinti{basitten zora doğru} gidiyor \zd{15 44:13}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule Durum & Ne yapılır\\\midrule
+1. Yaprakta boş yer var & Veri yaprağa \textbf{sıralı} eklenir. Bitti.\\
+2. Yaprak dolu, iç düğümde yer var & Yaprak ikiye bölünür; sağdakinin en küçüğü iç düğüme \textbf{kopyalanır}.\\
+3. Yaprak dolu, iç düğüm de dolu & Yaprak bölünür, iç düğüm de bölünür; iç düğümün ortadaki anahtarı bir üste \textbf{taşınır}. Kök bölünürse yeni kök oluşur, ağaç bir seviye uzar.\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsubsection*{Durum 1: Yaprakta boş yer var -- O'yu ekle (slayt 13)}
+\alinti{Yaprakta boş yer varsa direkt eklemeyi yapıyoruz} \zd{15 46:22}. O'yu ara: O, Q'dan önce; D, J, N'den sonra $\Rightarrow$ $[N\mid P]$ yaprağı. \alinti{Bunun kapasitesi 3 birim. Bir tane boş yer var} \zd{15 49:44}. \alinti{Eklerken sıralayıp eklerim}: N, O, P.
+\begin{center}\sigdir{\begin{forest} bpb
+[{Q},icdugum
+  [{D\bpa J\bpa N},icdugum [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K\bpa L},yaprak] [{N\bpa O\bpa P},yeni]]
+  [{U\bpa Y},icdugum [{Q\bpa R\bpa S},yaprak] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\end{center}
+
+\subsubsection*{Durum 2: Yaprak dolu -- T'yi ekle (slayt 14--16)}
+$T_0$'dan başlanır. T'yi ara: \alinti{P, Q, R, S, T. T Q'dan sonra. Dolayısıyla bu tarafa geldim. T U'dan önce} \zd{15 50:53} $\Rightarrow$ $[Q\mid R\mid S]$. T eklenince yaprakta 4 veri olur, en fazla 3: \alinti{Şurada taşma var... Bu 4 veriyi tutmak için tek yaprak yetmiyor} \zd{15 51:08}.
+\begin{bilgi}[Yaprak bölme formülü (slayt 12)]
+Taşan yaprakta $L$ veri vardır. Yaprak $x_L$ (sol) ve $x_R$ (sağ) diye ikiye bölünür:
+\begin{itemize}
+\item $x_L$'ye $\lfloor L/2\rfloor$ (aşağı yuvarla) tane \textbf{en küçük} veri,
+\item $x_R$'ye kalan $\lceil L/2\rceil$ (yukarı yuvarla) tane \textbf{en büyük} veri,
+\item $x_R$'nin en küçüğü ($J$) üstteki iç düğüme \textbf{kopyalanır}.
+\end{itemize}
+Slaytta $L$ yerine $M$ yazar (çünkü $M = L$ varsayılmış); hoca: \alinti{Normalde burası L bölü 2 olması lazım} \zd{17 07:48}.
+\end{bilgi}
+$L = 4$: sola $\lfloor 4/2\rfloor = 2$ en küçük (Q, R), sağa $\lceil 4/2\rceil = 2$ en büyük (S, T). Sağdakinin minimumu S yukarı kopyalanır \zd{15 56:03}. $[U\mid Y]$'de boş yer var: \alinti{Direkt S'yi buraya ekleyebilirim. Eğer burası dolu olsaydı o zaman bunu da iki parçaya bölmem gerekirdi} \zd{15 56:18}. S, U, Y sıralı yazılır.
+\begin{center}
+\begin{minipage}[c]{0.48\linewidth}\centering
+\sigdir{\begin{forest} bpb
+[{Q},icdugum
+  [{D\bpa J\bpa N},icdugum [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K\bpa L},yaprak] [{N\bpa P},yaprak]]
+  [{U\bpa Y},icdugum [{Q\bpa R\bpa S\bpa T},sec] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\{\footnotesize T eklendi: yaprak taştı (4 veri)}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering
+\sigdir{\begin{forest} bpb
+[{Q},icdugum
+  [{D\bpa J\bpa N},icdugum [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K\bpa L},yaprak] [{N\bpa P},yaprak]]
+  [{S\bpa U\bpa Y},yeni [{Q\bpa R},yeni] [{S\bpa T},yeni] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\{\footnotesize Q, R \,|\, S, T; S yukarı kopyalandı}
+\end{minipage}
+\end{center}
+Slayt 16'nın notları: iki yaprağı yazmak için 2, ebeveyni güncellemek için 1 disk erişimi gerekir. $L = 32$ için bölünme 16 ve 17 elemanlı iki yaprak oluşturur; böylece başka bölünme olmadan 15 ekleme daha yapılabilir. Yani bölünme sık olmaz.
+
+\subsubsection*{Durum 3: Yaprak ve iç düğüm dolu -- M'yi ekle (slayt 17--22)}
+Slayt bu örnekte O'nun eklendiği ağaçtan ($[N\mid O\mid P]$ yaprağı olan) devam eder. M'yi ara: Q'dan önce; D'den, J'den sonra, N'den önce $\Rightarrow$ $[J\mid K\mid L]$ \zd{15 57:54}. M eklenince J, K, L, M: taşma.
+\begin{enumerate}
+\item \textbf{Yaprağı böl} (Durum 2'deki gibi): sola 2 en küçük (J, K), sağa 2 (L, M). Sağdakinin minimumu L yukarı kopyalanır \zd{15 58:31}.
+\item \textbf{İç düğüm taştı}: L, $[D\mid J\mid N]$'ye girince $[D\mid J\mid L\mid N]$ olur. \alinti{Çocuk sayısı artmış oluyor. Bir, iki, üç, dört, beş... Ama bizim tasarımımıza göre bu iç düğüm dört çocuğu kaldırabilirdi... Bu aile beş çocuğu kaldıramıyor. O zaman bizim burada ikinci bir aile oluşturmamız lazım} \zd{15 58:54}.
+\end{enumerate}
+\begin{center}
+\begin{minipage}[c]{0.48\linewidth}\centering
+\sigdir{\begin{forest} bpb
+[{Q},icdugum
+  [{D\bpa J\bpa N},icdugum [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K\bpa L\bpa M},sec] [{N\bpa O\bpa P},yaprak]]
+  [{U\bpa Y},icdugum [{Q\bpa R\bpa S},yaprak] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\{\footnotesize M eklendi: yaprak taştı}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering
+\sigdir{\begin{forest} bpb
+[{Q},icdugum
+  [{D\bpa J\bpa L\bpa N},sec [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak] [{J\bpa K},yeni] [{L\bpa M},yeni] [{N\bpa O\bpa P},yaprak]]
+  [{U\bpa Y},icdugum [{Q\bpa R\bpa S},yaprak] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\{\footnotesize Yaprak bölündü, L kopyalandı: iç düğüm taştı (4 anahtar, 5 çocuk)}
+\end{minipage}
+\end{center}
+\begin{bilgi}[İç düğüm bölme formülü (slayt 19)]
+Taşan iç düğümde $M$ anahtar ($M+1$ çocuk) vardır. $x_L$ ve $x_R$ diye ikiye bölünür:
+\begin{itemize}
+\item $x_L$'ye $\lceil M/2\rceil - 1$ tane \textbf{en küçük} anahtar,
+\item $x_R$'ye $\lfloor M/2\rfloor$ tane \textbf{en büyük} anahtar,
+\item $\lceil M/2\rceil$. anahtar ($J$) ne $x_L$'ye ne $x_R$'ye konur; bir üst düğüme \textbf{taşınır}.
+\end{itemize}
+Sayı kontrolü: $(\lceil M/2\rceil - 1) + 1 + \lfloor M/2\rfloor = M$. Her parça, anahtar sayısının bir fazlası kadar çocuk alır.
+\end{bilgi}
+Hocanın hesabı ($M = 4$) \zd{15 61:25}: $x_L$: $\lceil 4/2\rceil - 1 = 1$ en küçük $\Rightarrow$ D. $x_R$: $\lfloor 4/2\rfloor = 2$ en büyük $\Rightarrow$ L, N. Yukarı: $\lceil 4/2\rceil = 2.$ anahtar $\Rightarrow$ J.
+\alinti{D'yi sola attım. D tek anahtar, iki çocuk kaldırabilir. Dolayısıyla iki çocuğu verdim: A, B ve D, E, F. L, N'de iki anahtar var. Bu iki anahtar üç tane çocuk kaldırabilir} \zd{15 65:13}. J kökteki Q'nun yanına gider: $[J\mid Q]$.
+\begin{center}\sigdir{\begin{forest} bpb
+[{J\bpa Q},yeni
+  [{D},yeni [{A\bpa B},yaprak] [{D\bpa E\bpa F},yaprak]]
+  [{L\bpa N},yeni [{J\bpa K},yaprak] [{L\bpa M},yaprak] [{N\bpa O\bpa P},yaprak]]
+  [{U\bpa Y},icdugum [{Q\bpa R\bpa S},yaprak] [{U\bpa V},yaprak] [{Y\bpa Z},yaprak]]]
+\end{forest}}\\[2pt]{\footnotesize Sonuç (slayt 21): iki aileli yapı üç aileli oldu \zd{15 66:24}.}\end{center}
+\begin{dikkat}[Kopyalama mı, taşıma mı?]
+\begin{itemize}
+\item \textbf{Yaprak} bölünürken sağ yaprağın en küçüğü yukarı \textbf{kopyalanır}: veri yaprakta da kalır (S hem anahtar hem $[S\mid T]$ yaprağında).
+\item \textbf{İç düğüm} bölünürken ortadaki anahtar yukarı \textbf{taşınır}: alttaki iki parçada artık yoktur (J sadece kökte; $[D]$ ve $[L\mid N]$'de J yok). Anahtar zaten veri değildir; iki kez yazmaya gerek yoktur.
+\end{itemize}
+\end{dikkat}
+\textbf{Sonlandırma (slayt 22).} Bölme, dolu iç düğümlerle karşılaşıldığı sürece yukarı doğru devam eder: \alinti{Eğer şurası da dolu olsaydı burayı da bölecektim... ağacın kökü doluysa eğer o zaman ağacın seviyesi bir birim yükselecekti} \zd{15 65:40}. Bölünen düğümün ebeveyni yoksa (kök bölündüyse) yeni bir kök oluşturulur; yeni kök $J$'yi ve iki çocuğunu içerir. \textbf{B+ ağacı yukarı doğru büyür}; bu yüzden bütün yapraklar hep aynı derinlikte kalır.
+
+\subsubsection*{Farklı $M$ ve $L$ için bölme sayıları}
+Formülü ezberlemek yerine her seferinde uygulamak gerekir: \alinti{Formüle uyarak gitmemiz lazım. Ezbere gidersek orada hata yaparız} \zd{18 08:08}. Çift ve tek değerlerde sonuç farklıdır:
+\begin{center}\small
+\begin{tabular}{c|c c|c c c}\toprule
+ & \multicolumn{2}{c|}{Yaprak bölme (taşınca $L$ veri)} & \multicolumn{3}{c}{İç düğüm bölme (taşınca $M$ anahtar)}\\
+$L$ veya $M$ & sola $\lfloor L/2\rfloor$ & sağa $\lceil L/2\rceil$ & sola $\lceil M/2\rceil{-}1$ & yukarı taşınan & sağa $\lfloor M/2\rfloor$\\\midrule
+3 & 1 & 2 & 1 & 2. anahtar & 1\\
+4 & 2 & 2 & 1 & 2. anahtar & 2\\
+5 & 2 & 3 & 2 & 3. anahtar & 2\\
+6 & 3 & 3 & 2 & 3. anahtar & 3\\\bottomrule
+\end{tabular}\\[2pt]{\footnotesize Yaprak bölünmesinde sağ yaprağın en küçüğü yukarı \textbf{kopyalanır}.}\end{center}
+Örneğin 2020 vizesinde ($M = 4$, $L = 5$) yaprak 5 veriyle taşar: sola 2, sağa 3; iç düğüm 4 anahtarla taşar: sola 1, 2. anahtar yukarı, sağa 2.
+
+% =====================================================================
+\subsection{Ekleme örneği (slayt 23): F, G, A, Q, K, L, M, G, K, X; $M = L = 4$}
+Hoca bu soruyu 17. videoda \alinti{biraz önce gördüğümüz senaryoları uygulayacağız} diyerek adım adım çözüyor \zd{17 13:46}. Önce kuralları tahtaya yazıyor \zd{17 14:22}: iç düğümde en az $\lceil 4/2\rceil - 1 = 1$, en fazla $4 - 1 = 3$ anahtar; yaprakta en az 1, en fazla 3 veri. Her adımı ``1. ekle F'', ``2. ekle G'' diye numaralıyor; sınavda da bu yazım beklenir.
+\viz{bplus}{F,G,A,Q,K,L,M,G,K,X}
+
+\noindent\textbf{1--3. ekle F, G, A} \zd{17 17:58}. Ağaç tek yaprakla başlar: \alinti{Normalde aslında bu başlangıç bir yaprak gibi başlar. Çünkü biz yaprağa verileri koyacağız} \zd{17 19:37}. Her veri sıralı eklenir: F $\to$ F, G $\to$ A, F, G. Yaprak tam kapasite dolu.
+\begin{center}\sigdir{\begin{forest} bpb [{F},yeni,adim=1] \end{forest}}\qquad
+\sigdir{\begin{forest} bpb [{F\bpa G},yeni,adim=2] \end{forest}}\qquad
+\sigdir{\begin{forest} bpb [{A\bpa F\bpa G},yeni,adim=3] \end{forest}}\end{center}
+
+\noindent\textbf{4. ekle Q} \zd{17 20:12}. A, F, G, Q: \alinti{taşma var}. \alinti{Artık bu demektir ki tek yaprak işimizi görmüyor. Benim iki tane yaprak oluşturmam lazım... ve bu iki yaprağı da bir tane kök oluşturmam lazım} \zd{17 21:15}. Yaprak bölme: sola $\lfloor 4/2\rfloor = 2$ en küçük (A, F), sağa 2 en büyük (G, Q). \alinti{Sağdakinin minimumu yukarı anahtar olarak gider. Dolayısıyla G buraya anahtar olarak gelir} \zd{17 25:37}.
+\begin{center}\sigdir{\begin{forest} bpb [{A\bpa F\bpa G\bpa Q},sec,adim=4] \end{forest}}\quad$\Rightarrow$\quad
+\sigdir{\begin{forest} bpb [{G},yeni,adim=4 [{A\bpa F},yeni] [{G\bpa Q},yeni]] \end{forest}}\end{center}
+
+\noindent\textbf{5. ekle K} \zd{17 26:39}. K $\geq$ G $\Rightarrow$ sağ yaprak. \alinti{G'nin altına veri olarak ekleyeceğiz... Eğer anahtar kelimesi yanlış olur}: K bir \emph{veridir}, yaprağa girer. G, K, Q: 3 veri, sığar.
+
+\noindent\textbf{6. ekle L} \zd{17 27:54}. L $\geq$ G $\Rightarrow$ G, K, L, Q: taşma. Sola G, K; sağa L, Q. Sağdakinin minimumu L köke: $[G\mid L]$. \alinti{Benim şu ana kadar 6 veri ekledim. 6 verinin de yaprakta olması lazım} \zd{17 29:08}.
+\begin{center}\sigdir{\begin{forest} bpb [{G},icdugum,adim=5 [{A\bpa F},yaprak] [{G\bpa K\bpa Q},yeni]] \end{forest}}\qquad
+\sigdir{\begin{forest} bpb [{G\bpa L},yeni,adim=6 [{A\bpa F},yaprak] [{G\bpa K},yeni] [{L\bpa Q},yeni]] \end{forest}}\end{center}
+
+\noindent\textbf{7. ekle M} \zd{17 31:22}. M $\geq$ L $\Rightarrow$ $[L\mid Q]$ yaprağı: L, M, Q. Boş yer var, \alinti{hiçbir değişiklik olmaz}.
+
+\noindent\textbf{8. ekle G} \zd{17 32:18}. G ağaçta zaten var. \alinti{B+ ağacında neydi? Eşit ve büyükse eğer sağ tarafa eklenecekti.} G $=$ G $\Rightarrow$ G anahtarının sağı: $[G\mid K]$ yaprağı $\Rightarrow$ G, G, K (3 veri, sığar).
+\begin{center}\sigdir{\begin{forest} bpb [{G\bpa L},icdugum,adim=7 [{A\bpa F},yaprak] [{G\bpa K},yaprak] [{L\bpa M\bpa Q},yeni]] \end{forest}}\qquad
+\sigdir{\begin{forest} bpb [{G\bpa L},icdugum,adim=8 [{A\bpa F},yaprak] [{G\bpa G\bpa K},yeni] [{L\bpa M\bpa Q},yaprak]] \end{forest}}\end{center}
+
+\noindent\textbf{9. ekle K} \zd{17 34:11}. G $\leq$ K $<$ L $\Rightarrow$ $[G\mid G\mid K]$: G, G, K, K taşar. Sola 2 en küçük (G, G), sağa 2 (K, K). Sağdakinin minimumu K yukarı: $[G\mid K\mid L]$. İç düğümde 3 anahtar, en fazla 3: sığar. \alinti{Şu ana kadar 9 veri de yaprakta duruyor... yukarıdakilerin bir önemi yok, bunlar zaten anahtar} \zd{17 37:01}.
+\begin{center}\sigdir{\begin{forest} bpb [{G\bpa K\bpa L},yeni,adim=9 [{A\bpa F},yaprak] [{G\bpa G},yeni] [{K\bpa K},yeni] [{L\bpa M\bpa Q},yaprak]] \end{forest}}\end{center}
+
+\noindent\textbf{10. ekle X} \zd{17 37:31}. X $\geq$ L $\Rightarrow$ L, M, Q, X: yaprak taşar. \alinti{Bunu böldükten sonra yukarıda taşma olacak} \zd{17 38:26}.
+\begin{enumerate}
+\item Yaprak bölme: sola L, M; sağa Q, X; Q yukarı kopyalanır \zd{17 40:49}. Kök $[G\mid K\mid L\mid Q]$ olur: 4 anahtar, 5 çocuk $\Rightarrow$ taşma.
+\item İç düğüm (kök) bölme \zd{17 41:43}: sola $\lceil 4/2\rceil - 1 = 1$ en küçük $\Rightarrow$ G; sağa $\lfloor 4/2\rfloor = 2$ en büyük $\Rightarrow$ L, Q; yukarı $\lceil 4/2\rceil = 2.$ anahtar $\Rightarrow$ K \zd{17 45:47}.
+\item Bölünen kök olduğu için K yeni kök olur. $[G]$ iki çocuk alır (A, F ve G, G); $[L\mid Q]$ üç çocuk alır (K, K; L, M; Q, X) \zd{17 46:29}.
+\end{enumerate}
+\begin{center}
+\sigdir{\begin{forest} bpb [{G\bpa K\bpa L\bpa Q},sec,adim=10 [{A\bpa F},yaprak] [{G\bpa G},yaprak] [{K\bpa K},yaprak] [{L\bpa M},yeni] [{Q\bpa X},yeni]] \end{forest}}\\[4pt]$\Downarrow$\\[2pt]
+\sigdir{\begin{forest} bpb
+[{K},yeni,adim={son hal}
+  [{G},yeni [{A\bpa F},yaprak] [{G\bpa G},yaprak]]
+  [{L\bpa Q},yeni [{K\bpa K},yaprak] [{L\bpa M},yaprak] [{Q\bpa X},yaprak]]]
+\end{forest}}\end{center}
+\alinti{Burada baktığınız zaman ağacın boyu bir birim artmış oldu... Ağacın yüksekliğini artırma işlemi dikkat ederseniz bu şekilde oluyor} \zd{17 47:14}. Kontrol: 10 verinin 10'u da yapraklarda (A, F, G, G, K, K, L, M, Q, X); her anahtar sağ alt ağacının en küçüğü (K: sağ alt ağacın en küçüğü K; L: $[L\mid M]$'nin; Q: $[Q\mid X]$'in; G: $[G\mid G]$'nin).
+
+\begin{bilgi}[Aynı harfler ikili arama ağacında (16. video)]
+Hoca vize öncesi derste diğer grupta çözdükleri soruyu tekrar ediyor \zd{16 03:41}: aynı harfleri \emph{ikili ağaca} yerleştirin (\alinti{ikili ağaç dediğimiz zaman ikili ağaç kuralları aklınıza gelmesi lazım}). Kolaylık için tekrar eden G ve K silinmiş: F, G, A, Q, K, L, M, X. Sonuç: kök F; F'nin solu A, sağı G; G'nin sağı Q; Q'nun solu K, sağı X; K'nin sağı L; L'nin sağı M. Ardından kök silme (F yerine sağ alt ağacın en küçüğü G), tekrar kök silme (G yerine K) ve Q silme (yerine X) soruluyor. \alinti{B şıkkını yanlış yaparsanız C şıkkı da zaten otomatikman yanlış olacak} \zd{16 10:24}.
+
+\textbf{Tekrar eden veri} \zd{16 13:44}: \alinti{Sınavda tekrar eden harf olursa silmeyeceksiniz, çözeceksiniz.} \alinti{Genelde ikili ağaçlarda ve B+ ağaçlarında tekrar eden veri konmaz}; konursa \textbf{eşitlik durumunda sağ tarafa gider} \zd{16 14:32}. Ama bu durumda arama ilk bulduğu G'de durur, silme ilk G'yi siler; bütün G'leri silmek için kodun değiştirilmesi gerekir. \alinti{Onun için özellikle SQL Server'da, Oracle'da tekrar eden veri olduğu zaman genelde ikili ağaçlar kullanılmaz. B+ ağaçlar da kullanılmaz} \zd{16 15:33}.
+\end{bilgi}
+
+% =====================================================================
+\subsection{Silme}
+\alinti{Silme işleminde biraz önceki formüller aynen geçerli} \zd{17 51:40}. Hedef: \alinti{Bir iç düğümdeki veya yapraktaki minimum veri kriterinden daha az veri kalmamasını sağlamak} \zd{18 00:01}. Silmede iki şeye dikkat edilir (slayt 1):
+\begin{enumerate}
+\item Silinen veri bir iç düğümde (veya kökte) \textbf{anahtar} olarak da görünüyor olabilir. Yeni en küçük elemanla değiştirilir.
+\item Silindikten sonra yaprakta $\lceil L/2\rceil - 1$'den \textbf{az} veri kalabilir. Düğümler düzenlenir veya birleştirilir.
+\end{enumerate}
+Hoca silmeyi de üç duruma ayırıyor \zd{17 52:55}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule Durum & Ne yapılır\\\midrule
+1. En az kuralı bozulmuyor & Direkt silinir; silinen veri anahtar olarak kullanılıyorsa yerine gelen yazılır.\\
+2. En az kuralı bozuluyor, kardeşte fazla veri var & Kardeşle \textbf{birleştir--böl}: veriler iki yaprağa yeniden paylaştırılır, aradaki anahtar güncellenir.\\
+3. Kardeş de en azda & İki yaprak \textbf{birleştirilir}, aradaki anahtar silinir. İç düğüm en azın altına düşerse aynı mantık (çocuk al veya aileleri birleştir) yukarıda uygulanır.\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{Hangi kardeş?} \alinti{Eğer bir yaprakta, en sağdaki yaprak değilse, minimum veri sayısı kriterini ihlal eden durum oluşursa, o zaman bu yaprak sağındaki yaprakla birleşir ve bölünür} \zd{18 03:25}. \alinti{Sadece en sağdaki yaprağın sıkıntısı var. En sağdaki yaprak solundaki ile birleşip bölünecek} \zd{18 04:14}. Kardeş \emph{aynı ailedendir} (aynı ebeveyn): \alinti{Meseleyi biz aile içerisinde çözmeye çalışıyoruz... diğer bir aileye problemi yansıtmamak istiyoruz} \zd{18 04:38}.
+
+\begin{hoca}[Silmede hocanın hedefi]
+\alinti{Şuradaki yapıyı bozmamak. Mümkün olduğu kadar bu yapıyı korumak. Yapı dediğim şey, 3 tane ailesi olan... Ve her 3 ailenin içerisindeki çocuk sayılarını korumaya çalışıyorum... ki bu durumda diskte ve hafızada yapacağım pointer aritmetiğini devre dışı bırakıyorum} \zd{18 02:19}.
+\end{hoca}
+
+\subsubsection*{Silme örneğinin başlangıç ağacı (slayt 5): $M = L = 5$}
+\alinti{Burada $M$ eşittir 5... $L$ değeri de burada 5... 4 tane maksimum veri tutuyor} \zd{17 53:31}. En az: $\lceil 5/2\rceil - 1 = 3 - 1 = 2$. \alinti{Bir yaprakta ve iç düğümde en az ya 2 veri olacak ya da 2 anahtar olacak} \zd{17 54:44}. Kök en az 1 anahtar tutabilir.
+\begin{center}\sigdir{\begin{forest} bpb
+[{7\bpa 15},icdugum
+  [{3\bpa 5},icdugum [{1\bpa 2},yaprak] [{3\bpa 4},yaprak] [{5\bpa 6},yaprak]]
+  [{9\bpa 12},icdugum [{7\bpa 8},yaprak] [{9\bpa 10\bpa 11},yaprak] [{12\bpa 13\bpa 14},yaprak]]
+  [{18\bpa 20\bpa 22},icdugum [{15\bpa 16\bpa 17},sec] [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\[2pt]{\footnotesize Başlangıç ağacı. Örnekte sırasıyla 15, 9, 10, 12, 5 silinir; her silme bir önceki ağaçtan devam eder.}\end{center}
+\viz{bplus}{silme}
+
+\subsubsection*{Durum 1: Direkt silme -- 15'i sil, 9'u sil}
+\textbf{15'i sil} \zd{17 55:17}: $[15\mid16\mid17]$'den 15 silinir, 16 ve 17 birer bölme kayar. Yaprakta 2 veri kaldı; en az 2 $\Rightarrow$ kural bozulmadı. 15 kökte anahtar olarak da vardı:
+\begin{hoca}
+\alinti{15 yerine eğer 16 gelirse bu iç düğüm ve kökte de 15 olan yerlere benim 16 yazmam kolaylık açısından, işlemi takip etmem açısından önemli. Yazmasak olur mu? Olur. Bir sıkıntı olmaz. Yani 15'ten küçükler, 15'ten büyükler diye. Ama genelde ağacın bakımı ve yönetimi kolay olsun diye bir eleman silinirse o eleman anahtar olarak bir yerde kullanılıyorsa o zaman silinen elemanın yerine ne gelirse o yazılır} \zd{17 55:40}.
+\end{hoca}
+Slayt 2 (silmede Durum 1) bunun neden kolay olduğunu söyler: silinen veri en fazla \emph{bir} atada anahtar olarak görünür ve aramada o düğümden zaten geçtik; doğrudan erişip yeni en küçükle değiştiririz.
+
+\textbf{9'u sil} \zd{17 57:51}: $[9\mid10\mid11]$ $\to$ $[10\mid11]$, 2 veri: kural bozulmadı, direkt silinir. 9, $[9\mid12]$ iç düğümünde anahtardı; yerine yaprağın yeni en küçüğü 10 yazılır.
+\begin{center}
+\sigdir{\begin{forest} bpb
+[{7\bpa 16},yeni
+  [{3\bpa 5},icdugum [{1\bpa 2},yaprak] [{3\bpa 4},yaprak] [{5\bpa 6},yaprak]]
+  [{9\bpa 12},icdugum [{7\bpa 8},yaprak] [{9\bpa 10\bpa 11},yaprak] [{12\bpa 13\bpa 14},yaprak]]
+  [{18\bpa 20\bpa 22},icdugum [{16\bpa 17},yeni] [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\{\footnotesize 15 silindi; kökteki 15 $\to$ 16}\\[8pt]
+\sigdir{\begin{forest} bpb
+[{7\bpa 16},icdugum
+  [{3\bpa 5},icdugum [{1\bpa 2},yaprak] [{3\bpa 4},yaprak] [{5\bpa 6},yaprak]]
+  [{10\bpa 12},yeni [{7\bpa 8},yaprak] [{10\bpa 11},yeni] [{12\bpa 13\bpa 14},yaprak]]
+  [{18\bpa 20\bpa 22},icdugum [{16\bpa 17},yaprak] [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\{\footnotesize 9 silindi; iç düğümdeki 9 $\to$ 10}
+\end{center}
+
+\subsubsection*{Durum 2: Birleştir--böl -- 10'u sil}
+\zd{18 01:43} $[10\mid11]$'den 10 silinince \alinti{tek eleman kalacak}: $[11]$. En az 2 olmalı $\Rightarrow$ kural bozuldu. 10'un anahtar olduğu yerlere 11 yazılır: $[11\mid12]$.
+
+$[11]$ en sağdaki yaprak değil $\Rightarrow$ sağ kardeşi $[12\mid13\mid14]$ ile \textbf{birleşir ve bölünür} \zd{18 03:56}. Birleşince 11, 12, 13, 14 (4 veri). Bölerken \textbf{eksik kalan yaprağa en az sayı kadar veri} konur, kalanlar kardeşte kalır:
+\begin{hoca}
+\alinti{Sağ taraftakinde minimum kriter 2 mi? O zaman en az 2 tane veri olacak şekilde buraya koyacağız. Geriye kalanlar burada olur... 3 eleman varsa 2--2 paylaşırlar. Minimum 2 olduğu için 2 tane buraya atar. Geriye kalan 2'sini buraya atar. 4 eleman olsaydı bir daha oldu 5 olurdu... 2 tanesini sol tarafa, 3 tanesini de sağ tarafa atar} \zd{18 05:54}.
+
+\alinti{$M$ değeri 7--8 olsaydı o zaman şu formüle göre o kadar şeyi sol tarafa, geri kalanı da sağ tarafa... Formüle uyarak gitmemiz lazım. Ezbere gidersek orada hata yaparız} \zd{18 07:51}.
+\end{hoca}
+11, 12 sola; 13, 14 sağa. \alinti{13--14 geldiği zaman en küçük sayı burada 13 oluyor. Sağdakinin minimumu yukarı anahtar olarak gidiyor} \zd{18 08:30}: iç düğüm $[11\mid13]$. Tekrar kontrol: kuralı bozan yer yok, işlem bitti. Slaytın ifadesiyle (B+ Ağaçları 4, Durum 1): $v$ sağ kardeş ve en az $\lceil M/2\rceil$ veri tutuyorsa \textbf{$v$'nin en soldaki kaydı $u$'ya taşınır} ve ebeveyndeki anahtar $v$'nin yeni en küçüğü yapılır. Sonuç aynıdır: 12 sola geçti, anahtar 13 oldu.
+\begin{center}
+\sigdir{\begin{forest} bpb
+[{7\bpa 16},icdugum
+  [{3\bpa 5},icdugum [{1\bpa 2},yaprak] [{3\bpa 4},yaprak] [{5\bpa 6},yaprak]]
+  [{11\bpa 12},icdugum [{7\bpa 8},yaprak] [{11},sec] [{12\bpa 13\bpa 14},yol]]
+  [{18\bpa 20\bpa 22},icdugum [{16\bpa 17},yaprak] [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\{\footnotesize 10 silindi: $[11]$ tek kaldı ($u$), sağ kardeş $v$}\\[8pt]
+\sigdir{\begin{forest} bpb
+[{7\bpa 16},icdugum
+  [{3\bpa 5},icdugum [{1\bpa 2},yaprak] [{3\bpa 4},yaprak] [{5\bpa 6},yaprak]]
+  [{11\bpa 13},yeni [{7\bpa 8},yaprak] [{11\bpa 12},yeni] [{13\bpa 14},yeni]]
+  [{18\bpa 20\bpa 22},icdugum [{16\bpa 17},yaprak] [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\{\footnotesize Birleştir--böl: 11, 12 \,|\, 13, 14; anahtar 13}
+\end{center}
+\textbf{Eksik kalan en sağdaki yapraksa} (slayt 4, Durum 2): sol kardeş $v$'nin \textbf{en sağdaki} kaydı $u$'ya geçer ve ebeveyndeki anahtar $u$'nun yeni en küçüğü yapılır. Yani yine eksik kalan yaprak en az sayıya tamamlanır, fazlası kardeşte kalır. (Hoca bu alt durumu örnekte çözmedi.)
+
+\subsubsection*{Durum 3: İki yaprağı birleştirme -- 12'yi sil}
+\zd{18 09:17} $[11\mid12]$'den 12 silinir, $[11]$ kalır. Sağ kardeş $[13\mid14]$ ile birleştir--böl denenirse toplam 3 veri olur: \alinti{İki yapraktan birisi kesinlikle ikiden az sayıda verisi olacak. Dolayısıyla kural ihlali yapıyor. Bu durumda demek ki artık iki yaprağa ihtiyacımız yok. Bu iki yaprağı birleştirmemiz gerekecek} \zd{18 09:37}.
+\begin{bilgi}[Birleştir--böl mü, birleştir mi?]
+Eksik kalan yaprak ile kardeşinin toplam veri sayısı \textbf{$2\times$(en az)} veya daha fazlaysa birleştir--böl yapılır (iki yaprak da en azı sağlar). Daha azsa iki yaprak \textbf{tek yaprakta birleştirilir}. Slayt 10'un ifadesi: kardeş $v$ tam olarak en az sayıda ($\lceil M/2\rceil - 1$) eleman tutuyorsa $u$ ile $v$ birleştirilir: $u$'daki veriler $v$'ye taşınır, ebeveyndeki $u$ işaretçisi ve $u$ ile $v$'yi ayıran anahtar silinir.
+\end{bilgi}
+Birleşince $[11\mid13\mid14]$ (en fazla 4, sığar). Boşalan yaprak \alinti{devre dışı kalacak}; \alinti{artık iki anahtara ihtiyaç yok}: ayırıcı 13 silinir, iç düğümde sadece 11 kalır \zd{18 10:38}.
+\begin{center}\sigdir{\begin{forest} bpb
+[{7\bpa 16},icdugum
+  [{3\bpa 5},icdugum [{1\bpa 2},yaprak] [{3\bpa 4},yaprak] [{5\bpa 6},yaprak]]
+  [{11},sec [{7\bpa 8},yaprak] [{11\bpa 13\bpa 14},yeni]]
+  [{18\bpa 20\bpa 22},yol [{16\bpa 17},yaprak] [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\[2pt]{\footnotesize Yapraklar birleşti; iç düğümde tek anahtar kaldı: \alinti{çok az anahtar!} (slayt 15)}\end{center}
+\textbf{Şimdi iç düğüm kuralı bozuk} \zd{18 10:55}: \alinti{Bu kural bu iç düğüm için de geçerli. Bir iç düğümde en az iki tane anahtar olması gerekiyor.} Yine aile yapısı korunmaya çalışılır: $[11]$ ailesi \textbf{sağındaki aileden} birleşir--bölünür, \alinti{veya bir çocuk alır öyle diyelim} \zd{18 11:24}. Sağ kardeş $[18\mid20\mid22]$'nin 3 anahtarı (4 çocuğu) var, en azdan fazla $\Rightarrow$ bir çocuk verebilir.
+\begin{bilgi}[İç düğümden anahtar silinmesi (slayt 16--20)]
+$u$ iç düğümünde $\lceil M/2\rceil - 1$'den az anahtar kaldı:
+\begin{itemize}
+\item \textbf{Durum (1): $u$ kökse.} Kök en az kuralına uymaz. Sadece $u$ \emph{boş} kaldıysa $u$ kaldırılır ve tek çocuğu yeni kök olur (ağaç bir seviye kısalır).
+\item \textbf{Durum (2): kardeş $v$'de fazla anahtar var (çocuk ödünç alma).} Ebeveyndeki $u$ ile $v$'yi ayıran anahtar \textbf{aşağı}, $u$'ya iner; $v$'nin en soldaki çocuğu $u$'nun en sağdaki çocuğu olur; $v$'nin en soldaki anahtarı ebeveyne \textbf{çıkar}. ($v$ sol kardeşse aynası: en sağdaki çocuk ve anahtar kullanılır.)
+\item \textbf{Durum (3): kardeş $v$ tam en az sayıda anahtar tutuyor (aileleri birleştirme).} Ebeveyndeki ayırıcı anahtar $u$'ya iner; $u$'nun anahtar ve çocukları $v$'ye taşınır; ebeveynden $u$'ya olan işaretçi kaldırılır. Ebeveyn de eksik kalırsa aynı işlem bir üstte tekrarlanır.
+\end{itemize}
+\end{bilgi}
+Hocanın anlatımı \zd{18 12:56}: \alinti{Şu bağlantı kopar. Bunu buraya veririm}: $[16\mid17]$ yaprağı $u$'nun en sağ çocuğu olur. \alinti{Sağdakinin minimumu yukarı anahtar olarak gider. Burası 16 olur}: $u = [11\mid16]$. \alinti{16 olduğu için artık şu 18 anahtarına ihtiyacım yok}: $v = [20\mid22]$. Kökte 16'nın yerine $v$'nin yeni en küçüğü 18 gelir: kök $[7\mid18]$ \zd{18 13:41}. \alinti{İki aile de iki anahtarlı bir yapıya dönmüş olur.}
+\begin{center}\sigdir{\begin{forest} bpb
+[{7\bpa 18},yeni
+  [{3\bpa 5},icdugum [{1\bpa 2},yaprak] [{3\bpa 4},yaprak] [{5\bpa 6},yaprak]]
+  [{11\bpa 16},yeni [{7\bpa 8},yaprak] [{11\bpa 13\bpa 14},yaprak] [{16\bpa 17},yeni]]
+  [{20\bpa 22},yeni [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\[2pt]{\footnotesize 12 silindi, son hal (slayt 19): ``ebeveyn ve sağ kardeşten ödünç''. Üç aileli yapı korundu.}\end{center}
+
+\subsubsection*{Durum 3 (devam): Aileleri birleştirme -- 5'i sil}
+\alinti{Eğer birleştir--böldüğümüzde de yeterli bir şekilde iki aile olamazsa o zaman da aileleri birleştirmemiz gerekecek} \zd{18 14:40}.
+\begin{enumerate}
+\item $[5\mid6]$'dan 5 silinir, $[6]$ kalır; 5'in anahtar olduğu yere 6 yazılır: $[3\mid6]$ \zd{18 14:56}.
+\item $[6]$ ailesinin \textbf{en sağdaki} yaprağıdır $\Rightarrow$ \textbf{sol} kardeşi $[3\mid4]$ ile birleştir--böl denenir: toplam 3 veri, \alinti{yine yapraklardan bir tanesi tek eleman kalmış olur} \zd{18 15:16}. Yetmez $\Rightarrow$ \alinti{İki yaprağı birleştireceğim. Çünkü artık iki ayrı yaprağa gerek yok}: $[3\mid4\mid6]$. Ayırıcı 6 silinir, iç düğüm $[3]$ kalır.
+\item $[3]$ tek anahtar: \alinti{Burada tek anahtar olamaz. En az iki anahtar olması lazım} \zd{18 15:54}. Sağ kardeş $[11\mid16]$'da tam 2 anahtar var (en az); bir çocuk verirse kendisi bozulur. \alinti{Yine kural ihlalini biz gideremeyiz. Bu durumda arkadaşlar bu iki aile birleşecek} \zd{18 16:26}.
+\item Aileleri birleştirme (Durum 3): kökteki ayırıcı 7 aşağı iner; $[3]$, 7 ve $[11\mid16]$ birleşir: $[3\mid7\mid11\mid16]$ (4 anahtar, en fazla 4: sığar). Hoca anahtarları ``sağdakinin minimumu'' kuralıyla tek tek doğruluyor: \alinti{1 ile 3: 3 yukarı anahtar gider. 3 ile 7: 7 yukarı anahtar gidecek. 7 ile 11: 11...} \zd{18 16:41}.
+\item Kök $[7\mid18]$'den 7 indi, kök $[18]$ kaldı. Kökün en az kuralı yok (1 anahtar yeterli): işlem biter. \alinti{Artık iki aileli yapıya ihtiyacım yok. Gereksiz yere diskte ve hafızada yer tutuyor} \zd{18 16:55}.
+\end{enumerate}
+\begin{center}
+\sigdir{\begin{forest} bpb
+[{7\bpa 18},icdugum
+  [{3},sec [{1\bpa 2},yaprak] [{3\bpa 4\bpa 6},yeni]]
+  [{11\bpa 16},yol [{7\bpa 8},yaprak] [{11\bpa 13\bpa 14},yaprak] [{16\bpa 17},yaprak]]
+  [{20\bpa 22},icdugum [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\{\footnotesize 5 silindi, $[3\mid4]$ ile $[6]$ birleşti; $[3]$ eksik (slayt 24)}\\[8pt]
+\sigdir{\begin{forest} bpb
+[{18},yeni
+  [{3\bpa 7\bpa 11\bpa 16},yeni [{1\bpa 2},yaprak] [{3\bpa 4\bpa 6},yaprak] [{7\bpa 8},yaprak] [{11\bpa 13\bpa 14},yaprak] [{16\bpa 17},yaprak]]
+  [{20\bpa 22},icdugum [{18\bpa 19},yaprak] [{20\bpa 21},yaprak] [{22\bpa 23},yaprak]]]
+\end{forest}}\\{\footnotesize Aileler birleşti, kök $[18]$ (slayt 26)}
+\end{center}
+\textbf{Kök de boşalsaydı:} kökte tek anahtar varken iki çocuk aile birleştirmesi yapsaydı kök boş kalırdı. O zaman (iç düğüm silme Durum 1) boş kök kaldırılır, tek çocuğu yeni kök olur ve ağaç bir seviye kısalır. B+ ağacı eklemede yukarı doğru uzadığı gibi silmede de \textbf{yukarıdan kısalır}; yapraklar yine aynı derinlikte kalır.
+
+\begin{dikkat}[Silmede sık yapılan hatalar]
+\begin{itemize}
+\item Kardeş \emph{aynı ebeveynin} çocuğudur. $[6]$ yaprağı kendi ailesinin en sağındadır; yanındaki $[7\mid8]$ başka ailedendir, onunla birleştirilmez; sol kardeşi $[3\mid4]$ kullanılır.
+\item Önce \textbf{birleştir--böl} denenir; ancak yetmezse \textbf{birleştirilir}. Aileler için de aynı sıra: önce kardeşten çocuk al, olmazsa aileleri birleştir.
+\item Yapraktan başlayan düzeltme \textbf{yukarı yayılabilir}; her düzeltmeden sonra bir üst düğüm de kontrol edilir (\alinti{tekrar kontrol edelim... ihlal eden bir durum var mı?} \zd{18 08:43}).
+\item Her adımdan sonra anahtarları \alinti{sağdakinin minimumu} kuralına göre güncelleyin.
+\end{itemize}
+\end{dikkat}
+
+% =====================================================================
+\subsection{Sınav için: hocanın beklentileri}
+\begin{itemize}
+\item \textbf{Önce parametreleri yazın.} Hoca her soruya $M$, $L$ ve en az/en fazla hesabını tahtaya yazarak başlıyor \zd{17 14:22}. Soru ``anahtar sayısı'' veya ``maksimum veri'' diyorsa önce $M$ ve $L$'ye çevirin.
+\item \textbf{Adımları numaralayın}: ``1. ekle F, 2. ekle G...''; taşma olan her adımda ara hali ve bölünmüş hali çizin. Hoca ara adımlara puan veriyor; \alinti{cevabını ben anlayabildiğim sürece istediğin gibi yazabilirsin. Cevabını eğer ben anlayamazsam... sonucun doğru olsa bile} not veremeyebilir \zd{16 01:02}.
+\item \textbf{Şıklar birbirine bağlıdır}: ekleme yanlışsa silme de yanlış olur (\alinti{B şıkkını yanlış yaparsanız C şıkkı da otomatikman yanlış olacak} \zd{16 10:24}). Eklemeyi bitirince 2 kontrol yapın: bütün veriler yapraklarda mı, her anahtar sağ alt ağacının en küçüğü mü?
+\item \textbf{Kelimelerle sorular}: 2020 vizesinde kelimeler (AST, BOR, CAN, HAN...), 2024 vizesinde de kelime dizisi soruldu. Alfabetik sıra Türkçe+İngilizce birleşik alfabeye göredir (Q, W, X dahil); kelimeler harf harf karşılaştırılır.
+\item \textbf{``Farz edin ki'' sorularında B+} \zd{16 30:21}: \alinti{B+ ağacındaki her bir yaprakta da demek ki öğrencinin numarası, adı, soyadı tutuluyor. Ve deniliyor ki B+ ağacındaki indeksleme öğrenci numarasına göre yapılıyor. Yani indeksleme derken anahtar olarak öğrenci numarası kullanılmış.} Bütün öğrencileri gezmek için yapraklar soldan sağa okunur; numarayla arama $O(\log_M n)$'dir. Teknik terimleri kullanın: \alinti{Insert-Node, Delete-Node... bunları kullanmamız lazım} \zd{16 21:14}.
+\item Çözülmüş sınav soruları: 2020 vize Soru 3 ($M=4$, $L=5$, kelimeler) ve 2024 vize Soru 3 ($M=L=4$, PER ve OTO silme) için \emph{Vize Çözümleri} belgesine bakın.
+\end{itemize}
+
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Arama & $\Omega(\log_M n)$ & $O(\log_M n)$ & $O(1)$ & kökten yaprağa bütün yollar eşit uzunlukta (yapraklar aynı seviyede)\\
+Ekleme & $\Omega(\log_M n)$ & $O(\log_M n)$ & $O(1)$ & önce arama; bölünme köke kadar yayılabilir; her seviyede sabit iş\\
+Silme & $\Omega(\log_M n)$ & $O(\log_M n)$ & $O(1)$ & birleştir--böl / birleştirme köke kadar yayılabilir\\
+Sıralı gezme & $\Theta(n)$ & $\Theta(n)$ & $O(1)$ & yapraklar soldan sağa okunur\\\bottomrule
+\end{tabularx}\end{center}
+Disk açısından asıl kazanç: her seviye bir disk erişimi olduğu için erişim sayısı $\log_2 n$ yerine $\log_M n$ olur (slayt 3: $n = 2^{20}$, $M = 20$ için 20 yerine 5'ten az).
+
+Graf gösterimleri, BFS, DFS ve topolojik sıralama Bölüm 10’da (\textbf{Graflar}) anlatılmaktadır.

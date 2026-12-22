@@ -1,0 +1,74 @@
+\textbf{A) Parçalama} -- pivot $= \lfloor(\text{ilk}+\text{son})/2\rfloor$ (aşağı yuvarlanır), pivot sol parçada kalır, indisler alt parçalarda \emph{sıfırdan başlamaz}:
+\begin{center}\small\begin{tabular}{c c l l}\toprule Parça (indis) & Pivot hesabı & Pivot & Bölünme\\\midrule
+0--9 & (0+9)/2 = 4,5 $\to$ 4 & ilk & [wan, kar, nam, hut, \textbf{ilk}] $\mid$ [kör, ırk, üst, que, can]\\
+0--4 & (0+4)/2 = 2 & nam & [wan, kar, \textbf{nam}] $\mid$ [hut, ilk]\\
+5--9 & (5+9)/2 = 7 & üst & [kör, ırk, \textbf{üst}] $\mid$ [que, can]\\
+0--2 & (0+2)/2 = 1 & kar & [wan, \textbf{kar}] $\mid$ [nam]\\
+3--4 & (3+4)/2 = 3,5 $\to$ 3 & hut & [\textbf{hut}] $\mid$ [ilk]\\
+5--7 & (5+7)/2 = 6 & ırk & [kör, \textbf{ırk}] $\mid$ [üst]\\
+8--9 & (8+9)/2 = 8,5 $\to$ 8 & que & [\textbf{que}] $\mid$ [can]\\
+0--1 & (0+1)/2 = 0,5 $\to$ 0 & wan & [\textbf{wan}] $\mid$ [kar]\\
+5--6 & (5+6)/2 = 5,5 $\to$ 5 & kör & [\textbf{kör}] $\mid$ [ırk]\\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{c l}\toprule Seviye & Parçalar\\\midrule
+0 & [wan, kar, nam, hut, ilk, kör, ırk, üst, que, can]\\
+1 & [wan, kar, nam, hut, ilk]\; [kör, ırk, üst, que, can]\\
+2 & [wan, kar, nam]\; [hut, ilk]\; [kör, ırk, üst]\; [que, can]\\
+3 & [wan, kar]\; [nam]\; [hut]\; [ilk]\; [kör, ırk]\; [üst]\; [que]\; [can]\\
+4 & [wan]\; [kar]\; [kör]\; [ırk]\\
+\bottomrule\end{tabular}\end{center}
+Rekürsifliğin en derin noktasına ulaşıldı; birleştirme süreci başlar.\par
+\textbf{B) Birleştirme} -- iki sıralı parçanın yalnızca \emph{ön elemanları} karşılaştırılır, küçük olan yazılır; bir parça bitince diğerinde kalanlar karşılaştırılmadan \emph{aynen aktarılır}. Birleştirmeler kodun çalışma sırasıyla numaralandırılmıştır:
+{\footnotesize\begin{longtable}{c l l l}\toprule No & Karşılaştırma & Gerekçe & Yazılan\\\midrule\endhead
+\multicolumn{4}{l}{\textbf{1) [wan] + [kar]}}\\
+ & wan -- kar & K $<$ W & kar\\
+ & \multicolumn{3}{l}{sağ parça bitti $\to$ wan aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[kar, wan]}}\\[2pt]
+\multicolumn{4}{l}{\textbf{2) [kar, wan] + [nam]}}\\
+ & kar -- nam & K $<$ N & kar\\
+ & wan -- nam & N $<$ W & nam\\
+ & \multicolumn{3}{l}{sağ parça bitti $\to$ wan aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[kar, nam, wan]}}\\[2pt]
+\multicolumn{4}{l}{\textbf{3) [hut] + [ilk]}}\\
+ & hut -- ilk & H $<$ İ & hut\\
+ & \multicolumn{3}{l}{sol parça bitti $\to$ ilk aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[hut, ilk]}}\\[2pt]
+\multicolumn{4}{l}{\textbf{4) [kar, nam, wan] + [hut, ilk]}}\\
+ & kar -- hut & H $<$ K & hut\\
+ & kar -- ilk & İ $<$ K & ilk\\
+ & \multicolumn{3}{l}{sağ parça bitti $\to$ kar, nam, wan aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[hut, ilk, kar, nam, wan]}}\\[2pt]
+\multicolumn{4}{l}{\textbf{5) [kör] + [ırk]}}\\
+ & kör -- ırk & I $<$ K & ırk\\
+ & \multicolumn{3}{l}{sağ parça bitti $\to$ kör aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[ırk, kör]}}\\[2pt]
+\multicolumn{4}{l}{\textbf{6) [ırk, kör] + [üst]}}\\
+ & ırk -- üst & I $<$ Ü & ırk\\
+ & kör -- üst & K $<$ Ü & kör\\
+ & \multicolumn{3}{l}{sol parça bitti $\to$ üst aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[ırk, kör, üst]}}\\[2pt]
+\multicolumn{4}{l}{\textbf{7) [que] + [can]}}\\
+ & que -- can & C $<$ Q & can\\
+ & \multicolumn{3}{l}{sağ parça bitti $\to$ que aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[can, que]}}\\[2pt]
+\multicolumn{4}{l}{\textbf{8) [ırk, kör, üst] + [can, que]}}\\
+ & ırk -- can & C $<$ I & can\\
+ & ırk -- que & I $<$ Q & ırk\\
+ & kör -- que & K $<$ Q & kör\\
+ & üst -- que & Q $<$ Ü & que\\
+ & \multicolumn{3}{l}{sağ parça bitti $\to$ üst aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[can, ırk, kör, que, üst]}}\\[2pt]
+\multicolumn{4}{l}{\textbf{9) [hut, ilk, kar, nam, wan] + [can, ırk, kör, que, üst]}}\\
+ & hut -- can & C $<$ H & can\\
+ & hut -- ırk & H $<$ I & hut\\
+ & ilk -- ırk & I $<$ İ & ırk\\
+ & ilk -- kör & İ $<$ K & ilk\\
+ & kar -- kör & K = K, A $<$ Ö & kar\\
+ & nam -- kör & K $<$ N & kör\\
+ & nam -- que & N $<$ Q & nam\\
+ & wan -- que & Q $<$ W & que\\
+ & wan -- üst & Ü $<$ W & üst\\
+ & \multicolumn{3}{l}{sağ parça bitti $\to$ wan aynen aktarılır}\\
+ & \multicolumn{3}{l}{Sonuç: \textbf{[can, hut, ırk, ilk, kar, kör, nam, que, üst, wan]}}\\[2pt]
+\bottomrule\end{longtable}}
+Toplam 9 birleştirme ($n-1$). \textbf{Sıralı dizi:} can, hut, ırk, ilk, kar, kör, nam, que, üst, wan

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Push(x)};
+\node[karar,below=of b] (k) {IsFull() ?};
+\node[ekran,below=9mm of k] (h) {``yığın dolu''};
+\node[islem,right=10mm of k,text width=32mm] (a) {top = top + 1};
+\node[islem,text width=32mm] (y) at (a |- h) {values[top] = x};
+\node[dur,below=8mm of h] (d) {Bitir};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Evet}(h); \draw[ok] (k)--node[above]{Hayır}(a);
+\draw[ok] (a)--(y); \draw[ok] (h)--(d); \draw[ok] (y)|-(d);
+\end{tikzpicture}

@@ -1,0 +1,15 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {IkiDersiAlanlar(vy, prog)};
+\node[islem,below=of b,text width=44mm] (i) {s = prog.size();\; i = 0};\draw[ok] (b)--(i);
+\node[karar,below=of i] (k) {i $<$ s ?};
+\node[islem,below=8mm of k,text width=44mm] (g0) {o = prog.dequeue()};
+\draw[ok] (k)--node[right]{Evet}(g0);
+\node[karar,below=5mm of g0,aspect=2.8] (s) {vy.FindNode(o.no) $>$ 0 ?};
+\draw[ok] (g0)--(s);
+\node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
+\node[islem,below=8mm of y,text width=44mm] (n) {prog.enqueue(o);\; i++};\draw[ok] (y)--(n);
+\coordinate (R) at ($(s.east)+(6mm,0)$);\draw[ok] (s.east)--node[above]{Hayır}(R)|-(n.east);
+\node[fit=(k)(s)(n),inner sep=0pt] (F) {};\coordinate (S) at ($(F.west)+(-6mm,0)$);
+\draw[ok] (n.west)-|(S |- k.west)--(k.west);
+\node[dur,right=14mm of k] (d) {Bitir};\draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}

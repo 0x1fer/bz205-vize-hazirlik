@@ -1,0 +1,9 @@
+\begin{center}\small\begin{tabular}{l c c c}\toprule Satır & En iyi & En kötü & Ders dizisi\\\midrule
+\texttt{for (i=0; i<N-1; i++)} & $2n$ & $2n$ & 18\\
+\texttt{enkucuk = D[N-1]; index = N-1} & $2(n-1)$ & $2(n-1)$ & 16\\
+\texttt{for (j=i; j<N-1; j++)} & $n^2+n-2$ & $n^2+n-2$ & 88\\
+\texttt{if (D[j]<enkucuk)} & $n(n-1)/2$ & $n(n-1)/2$ & 36\\
+\texttt{enkucuk = D[j]; index = j} & 0 & $n(n-1)$ & 14\\
+\texttt{D[index] = D[i]; D[i] = enkucuk} & $2(n-1)$ & $2(n-1)$ & 16\\
+\midrule $T(n)$ & $\mathbf{\frac{3n^2+13n-12}{2}}$ & $\mathbf{\frac{5n^2+11n-12}{2}}$ & \textbf{188}\\\bottomrule
+\end{tabular}\end{center}

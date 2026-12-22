@@ -1,0 +1,37 @@
+\sigdir{\begin{tikzpicture}[w/.style={draw,rounded corners=2pt,fill=ana!7,minimum width=11mm,minimum height=6.5mm,inner sep=2pt,font=\small},s0/.style={w,fill=turuncu!50},yok/.style={w,fill=gri!15,draw=gri!60},>=Stealth,semithick]
+\node[w] (SQ) at (0,3.2) {SQ};
+\node[s0] (PSA) at (2.6,3.2) {PSA};
+\node[w] (RE) at (5.2,3.2) {RE};
+\node[w] (NS) at (7.8,3.2) {NS};
+\node[w] (AN) at (0,1.6) {AN};
+\node[w] (JU) at (2.6,1.6) {JU};
+\node[w] (TT) at (5.2,1.6) {TT};
+\node[w] (AO) at (7.8,1.6) {AO};
+\node[yok] (ŞU) at (0,0) {ŞU};
+\node[w] (ÜY) at (2.6,0) {ÜY};
+\node[w] (XH) at (5.2,0) {XH};
+\node[w] (PT) at (7.8,0) {PT};
+\draw[->,ultra thick,yesil] (PSA)--(SQ);
+\draw[->,ultra thick,yesil] (PSA)--(RE);
+\draw[->,ultra thick,yesil] (PSA)--(JU);
+\draw[->,ultra thick,yesil] (PSA)--(TT);
+\draw[->,ultra thick,yesil] (SQ)--(AN);
+\draw[->,gri!60] (SQ)--(JU);
+\draw[->,ultra thick,yesil] (RE)--(AO);
+\draw[->,gri!60] (NS)--(RE);
+\draw[->,gri!60] (AN)--(JU);
+\draw[->,gri!60] (JU)--(TT);
+\draw[->,ultra thick,yesil] (JU)--(ÜY);
+\draw[->,gri!60] (TT)--(RE);
+\draw[->,ultra thick,yesil] (TT)--(XH);
+\draw[->,ultra thick,yesil] (AO)--(NS);
+\draw[->,gri!60] (AO)--(TT);
+\draw[->,ultra thick,yesil] (AO)--(PT);
+\draw[->,gri!60] (ŞU)--(AN);
+\draw[->,gri!60] (ŞU)--(JU);
+\draw[->,gri!60] (ŞU)--(ÜY);
+\draw[->,gri!60] (ÜY)--(TT);
+\draw[->,gri!60] (ÜY)--(XH);
+\draw[->,gri!60] (XH)--(AO);
+\draw[->,gri!60] (PT)--(XH);
+\end{tikzpicture}}

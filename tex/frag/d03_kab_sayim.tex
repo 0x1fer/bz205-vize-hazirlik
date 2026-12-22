@@ -1,0 +1,7 @@
+\begin{center}\small\begin{tabular}{l c c c}\toprule Satır & En iyi & En kötü & Ders dizisi\\\midrule
+\texttt{for (hareket=0; hareket<N-1; hareket++)} & $2n$ & $2n$ & 18\\
+\texttt{for (k=0; k<N-1-hareket; k++)} & $n^2+n-2$ & $n^2+n-2$ & 88\\
+\texttt{if (D[k]>D[k+1])} & $n(n-1)/2$ & $n(n-1)/2$ & 36\\
+yer değiştirme, 3 atama & 0 & $3n(n-1)/2$ & 42\\
+\midrule $T(n)$ & $\mathbf{\frac{3n^2+5n-4}{2}}$ & $\mathbf{3n^2+n-2}$ & \textbf{184}\\\bottomrule
+\end{tabular}\end{center}

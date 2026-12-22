@@ -1,0 +1,15 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {HemBiyolojiHemFizik(fizik, biyoloji)};
+\node[karar,below=of b] (k) {fizik.isEmpty() == false ?};\draw[ok] (b)--(k);
+\node[islem,below=8mm of k,text width=44mm] (g0) {o = fizik.pop()\\ G.push(o)};
+\draw[ok] (k)--node[right]{Evet}(g0);
+\node[karar,below=5mm of g0,aspect=2.8] (s) {biyoloji.Ara(o.ad, o.no) != NULL ?};
+\draw[ok] (g0)--(s);
+\node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
+\coordinate[below=5mm of y] (J);
+\coordinate (n) at (J);\coordinate (R) at ($(s.east)+(6mm,0)$);\draw[thick] (s.east)--node[above]{Hayır}(R)|-(J) (y)--(J);
+\node[fit=(k)(s)(n),inner sep=0pt] (F) {};\coordinate (S) at ($(F.west)+(-6mm,0)$);
+\draw[ok] (J)-|(S |- k.west)--(k.west);
+\node[islem,text width=36mm,right=14mm of k] (d) {G boşalana kadar\\ fizik.push(G.pop())};\draw[ok] (k)--node[above]{Hayır}(d);
+\node[dur,below=7mm of d] (e) {Bitir};\draw[ok] (d)--(e);
+\end{tikzpicture}

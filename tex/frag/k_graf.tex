@@ -1,0 +1,27 @@
+\textbf{Komşuluk listesi} (komşular alfabetik olarak ÖNDE olan önce sıralanmış):\par
+\quad A: C, D, E\par
+\quad B: --\par
+\quad C: A, E\par
+\quad D: A, E\par
+\quad E: A, C, D\par
+\textbf{Genişlik öncelikli arama (BFS)} — kuyruk kullanılır:\par{\footnotesize\begin{longtable}{l p{4cm} p{3cm} p{5cm}}\toprule Çıkan & Komşular & Kuyruğa eklenen & Kuyruk\\\midrule
+A & C, D, E & C, D, E & C, D, E\\
+C & A, E & -- & D, E\\
+D & A, E & -- & E\\
+E & A, C, D & -- & boş\\
+\bottomrule\end{longtable}}
+\textbf{BFS ziyaret sırası:} \vurg{A, C, D, E}\par
+Uzaklıklar (kenar sayısı): A=0; C=1; D=1; E=1\par
+\textbf{Derinlik öncelikli gezme ve sonrakök (postorder)} — bir düğümün bütün (ziyaret edilmemiş) komşuları bitince düğüm listeye yazılır (yığın mantığı):\par{\footnotesize
+\quad A ziyaret edildi, yığın: [A]\par
+\quad C ziyaret edildi, yığın: [A, C]\par
+\quad E ziyaret edildi, yığın: [A, C, E]\par
+\quad D ziyaret edildi, yığın: [A, C, E, D]\par
+\quad D \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A, C, E]\par
+\quad E \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A, C]\par
+\quad C \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A]\par
+\quad A \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: []\par
+}
+\textbf{DFS (öncekök) ziyaret sırası:} A, C, E, D\par
+\textbf{Sonrakök (postorder) sırası:} \vurg{D, E, C, A}
+\par Not: B düğüm(ler)ine A'den yol yoktur, bu yüzden listeye girmez.

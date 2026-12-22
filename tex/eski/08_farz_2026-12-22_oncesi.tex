@@ -1,0 +1,89 @@
+\section{``Farz Edin Ki'' Soruları -- Çözüm Rehberi}
+Her sınavda (vize, final, büt) bir soru, \textbf{25 puan}. Birkaç ders, farklı veri yapılarında tutulur; belirli bir öğrenci kümesini listeleyen fonksiyon istenir: a) kaba kod, b) mantık, c) akış diyagramı, d) yürütme zamanı ve zaman karmaşıklığı.
+\begin{bilgi}[Ölçülen şey]
+Öğrenci yorumu (doğru tespit): \alinti{Bu soruda asıl ölçülen şey istenen veri yapılarının doğru işlemlerinin bilinip bilinmediği. Örneğin stackte push pop kullanmayı bilip bilmediği. Temel işlemleri kullanarak çok basit bir algoritma izlenmesi gerekiyor. Fakat bunu doğru şekilde yapmak ve açıklamak.}
+\end{bilgi}
+
+\subsection{Temel işlemler tablosu}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X c}\toprule Yapı & Kullanılacak işlemler & Bir elemanı bulmak\\\midrule
+Bağlantılı liste & \texttt{d = L.head; while(d != NULL)\{\dots; d = d->next;\}}, \texttt{FindNode(x)}, \texttt{InsertNode}, \texttt{DeleteNode} & $O(n)$ (sırasız)\\
+Yığın & \texttt{push}, \texttt{pop}, \texttt{top}, \texttt{isEmpty} (+ geçici yığın) & $O(n)$\\
+Kuyruk & \texttt{enqueue}, \texttt{dequeue}, \texttt{isEmpty}, \texttt{size} (+ döndürme) & $O(n)$\\
+İAA / AVL & \texttt{Ara(anahtar)} / \texttt{find}, \texttt{Ekle}, \texttt{Sil}, içkök gezme & indeks alanında $O(\log n)$ (AVL), İAA en kötü $O(n)$; başka alanda $O(n)$\\
+B+ & \texttt{search(anahtar)}, \texttt{insert}, \texttt{delete}, yaprakları soldan sağa gezme & indeks alanında $O(\log n)$\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{İndeksleme alanına dikkat:} AVL ``numaraya göre'' indeksliyse numarayla aramak $\log n$'dir; adla aramak gerekirse tüm ağaç gezilir ($O(n)$).
+
+\subsection{Küme işlemleri}
+\begin{center}\small
+\begin{tabular}{l l}\toprule İstenen & Mantık\\\midrule
+Sadece A & A'yı gez; B'de (ve C'de) \emph{yoksa} yaz\\
+Hem A hem B & A'yı (küçük/sırasız olanı) gez; B'de \emph{varsa} yaz (ağaçta aramak ucuzdur)\\
+Üçünü de & A'yı gez; B'de \emph{ve} C'de varsa yaz\\
+Sadece bir ders & her yapıyı ayrı gez; diğer ikisinin hiçbirinde yoksa yaz\\
+Tam iki ders & her öğrenci için kaç yapıda olduğunu say (sayaç == 2); tekrar yazmamaya dikkat\\
+En az iki (birden fazla / ``çok'') & A'yı gez: B veya C'de varsa yaz; sonra A'da olmayan ama B ve C'de olanlar\\
+\bottomrule\end{tabular}\end{center}
+
+\subsection{Şablon (hocanın tahtadaki çözümüne göre)}
+\begin{lstlisting}
+// Y: yigin (Matematik), K: kuyruk (Turkce), T: AVL (Hayat Bilgisi, numaraya gore)
+// Istenen: uc dersi de alanlar
+UcDersiAlanlar(Stack Y, Queue K, AVL T)
+   Stack Z                                  // gecici yigin (tanim ihmal)
+   while (Y.isEmpty() == false)
+      A = Y.pop();  Z.push(A)               // yigindan al, kaybetme
+      if (T.Find(A.no) != NULL)             // AVL'de ara: log n
+         n = K.size()
+         for (j = 1; j <= n; j++)           // kuyrugu bir tur dondur
+            B = K.dequeue()
+            if (A.no == B.no)  Yaz(A)
+            K.enqueue(B)                    // ayni sirayla geri koy
+   while (Z.isEmpty() == false)  Y.push(Z.pop())   // yigini eski haline getir
+\end{lstlisting}
+
+\akisbaslik{genel farz edin ki fonksiyonu}
+Bir yapıyı gez (yığın: geçici yığına aktararak, kuyruk: döndürerek, liste: \texttt{next} ile), her öğrenciyi diğer yapı(lar)da ara, koşul sağlanırsa yaz, sonunda yapıları geri yükle. Yığın ve kuyruk gezme diyagramları Bölüm 5'tedir.
+\begin{center}\scalebox{0.85}{\akisFarz{(geçici yapıları tanımla)\\ ilk öğrenciye konumlan}{gezilecek öğrenci\\ var mı?}{öğrenciyi al\\ (pop / dequeue / d$\to$ogr)}{diğer yapı(lar)da ara\\ (Ara / ListedeVarMi / \dots)}{istenen koşul\\ sağlanıyor mu?}{sonraki öğrenciye geç\\ (push G / enqueue / next)}{yapıları geri yükle}}\end{center}
+
+\subsection{Cevap kâğıdında olması gerekenler}
+\begin{enumerate}
+\item \textbf{Varsayımlar:} hangi yapıda hangi ders, ağacın hangi alana göre indeksli olduğu, ``öğrenci aynı = numara aynı'' kabulü, ``çok ders = en az iki'' gibi yorumlar.
+\item \textbf{Kaba kod:} satır numaralı, girintili; sadece temel işlemler. Yardımcı fonksiyon yazdıysanız (ör.\ \texttt{KuyruktaVarMi}) onun kodunu da verin.
+\item \textbf{Mantık:} her bloğun ne yaptığını madde madde açıklayın (\alinti{herşeyi ayrıntılı açıklama olarak istiyor yoksa puan vermez... köşelere akış diyagramlarında vs hepsi için geçerli}).
+\item \textbf{Yapıların korunması:} yığın/kuyruk için geçici yapı veya döndürme; ağaçtan silme yaptıysanız (ör.\ B+'tan geçici silme) sonunda geri ekleyin.
+\item \textbf{Akış diyagramı:} başla, döngü koşulu (karar), işlem kutuları, fonksiyon çağrısı (çift kenar), ekrana yazma (göz sembolü), dönüş okları, bitir.
+\item \textbf{Yürütme zamanı:} değişkenleri tanımlayın ($a$: AVL'deki, $y$: yığındaki, $k$: kuyruktaki öğrenci sayısı\dots), satır satır tekrar sayısı tablosu, toplam $T(\cdot)$, en büyük dereceli terim $\Rightarrow O(\cdot)$; en iyi/en kötü durumun ne zaman oluştuğu.
+\end{enumerate}
+\begin{dikkat}[Yapılmaması gerekenler]
+\begin{itemize}
+\item Yığına/kuyruğa indisle erişmek (\texttt{stack[i]}, \texttt{queue.pop[j]}), \texttt{push} ile veri okumak.
+\item ``\texttt{ogrsayi}'' gibi bilinmeyen boyutları sabit kabul etmek (gerekirse \texttt{size()} veya \texttt{isEmpty()} döngüsü kullanın).
+\item Yapıyı boşaltıp geri doldurmamak (Not2 ihlali).
+\item Klasördeki ``Farz edin ki Soruları.pdf'' kodlarını ezberlemek (hatalılar; hoca da \alinti{ezber farz edin ki kodlarını biliyor}).
+\item Okunaksız, düzensiz sayfa: \alinti{sayfa düzeni olmalı yoksa gene okumuyor karışık olduğunu düşünürse}.
+\end{itemize}
+\end{dikkat}
+\subsection{Son sınav sorusu: 2026--27 vize (B+ + yığın + kuyruk)}
+\frag{q2026_2}
+\textbf{Küme işlemi:} ``en az iki ders'' (yukarıdaki tablonun son satırı). Fizik'i (B+) gez: Müzik'te \emph{veya} Matematik'te varsa yaz; sonra Fizik'te \emph{olmayan} Müzik öğrencilerini gez: Matematik'te varsa yaz. Matematik kuyruğunu ayrıca gezmeye gerek yoktur (Matematik + başka bir ders alan herkes bu iki bölümden birinde yazılır).
+\begin{lstlisting}
+IkiVeyaDahaFazlaDers(BPlus fizik, Stack muzik, Queue mat)
+ // 1. BOLUM: Fizik alanlar (B+ yapraklari soldan saga)
+ ogr = fizik.IlkOgrenci()
+ while (ogr != NULL)
+    m = YigindaVarMi(muzik, ogr.no)       // gecici yiginla, yigin bozulmaz
+    k = KuyruktaVarMi(mat, ogr.no)        // size() kadar dequeue-enqueue
+    if (m == true || k == true)  Yaz(ogr)
+    ogr = fizik.SonrakiOgrenci(ogr)
+ // 2. BOLUM: Fizik almayan, Muzik + Matematik alanlar
+ Stack G
+ while (muzik.isEmpty() == false)
+    o = muzik.pop();  G.push(o)
+    if (fizik.Ara(o.no) == NULL && KuyruktaVarMi(mat, o.no) == true)  Yaz(o)
+ while (G.isEmpty() == false)  muzik.push(G.pop())
+\end{lstlisting}
+Yardımcı fonksiyonların kodu, her bölümün açıklaması, akış diyagramı ve satır satır yürütme zamanı \texttt{02\_Vize\_Cozumleri.pdf}'tedir. Sonuç ($f$, $m$, $k$: Fizik, Müzik, Matematik öğrenci sayısı): $T = 7fm + 5fk + 5mk + c\,m\log f + 18f + 15m + 4 \Rightarrow O(fm + fk + mk)$; hepsi $n$ ise $\Theta(n^2)$ (1.~bölümde yığın ve kuyruk her Fizik öğrencisi için her durumda baştan sona gezilir).
+
+Tüm çıkmış farz edin ki sorularının tam çözümleri: \texttt{02\_Vize\_Cozumleri.pdf} (2020, 2021, 2024, 2025, 2026, bilinmeyen yıl, örnek sorular).

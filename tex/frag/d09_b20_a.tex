@@ -1,0 +1,42 @@
+\par\needspace{9\baselineskip}
+\textbf{SQ ekle.} [QR, ROL, SQ, VA, WON]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [QR, ROL], sağda 3 [SQ, VA, WON]. SQ yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ODA\bpa PÜS\bpa \textcolor{yesil}{\textbf{SQ}}},icdugum[{KAL\\KİL\\MA\\NET},yaprak,dikey][{ORA\\ÖN\\PAT\\POR},yaprak,dikey][{QR\\ROL},yaprak,dikey,yeni][{SQ\\VA\\WON},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{RE ekle.} [QR, RE, ROL]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ODA\bpa PÜS\bpa SQ},icdugum[{KAL\\KİL\\MA\\NET},yaprak,dikey][{ORA\\ÖN\\PAT\\POR},yaprak,dikey][{QR\\\textcolor{yesil}{\textbf{RE}}\\ROL},yaprak,dikey][{SQ\\VA\\WON},yaprak,dikey]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{NS ekle.} [KAL, KİL, MA, NET, NS]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [KAL, KİL], sağda 3 [MA, NET, NS]. MA yukarı \emph{kopyalanır}. Üstteki iç düğüm [MA, ODA, PÜS, SQ]: 4 anahtar, en çok 3 olabilir. \textbf{İç düğüm bölünür:} solda [MA], sağda [PÜS, SQ], ODA yukarı \emph{taşınır}. Bölünen kök olduğu için [ODA] \textbf{yeni kök} olur.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{ODA}}},yeni[{MA},yeni[{KAL\\KİL},yaprak,dikey][{MA\\NET\\NS},yaprak,dikey]][{PÜS\bpa SQ},yeni[{ORA\\ÖN\\PAT\\POR},yaprak,dikey][{QR\\RE\\ROL},yaprak,dikey][{SQ\\VA\\WON},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{AN ekle.} [AN, KAL, KİL]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{TT ekle.} [SQ, TT, VA, WON]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{AO ekle.} [AN, AO, KAL, KİL]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ODA},icdugum[{MA},icdugum[{\textcolor{yesil}{\textbf{AN}}\\\textcolor{yesil}{\textbf{AO}}\\KAL\\KİL},yaprak,dikey][{MA\\NET\\NS},yaprak,dikey]][{PÜS\bpa SQ},icdugum[{ORA\\ÖN\\PAT\\POR},yaprak,dikey][{QR\\RE\\ROL},yaprak,dikey][{SQ\\\textcolor{yesil}{\textbf{TT}}\\VA\\WON},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ŞU ekle.} [SQ, ŞU, TT, VA, WON]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [SQ, ŞU], sağda 3 [TT, VA, WON]. TT yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ODA},icdugum[{MA},icdugum[{AN\\AO\\KAL\\KİL},yaprak,dikey][{MA\\NET\\NS},yaprak,dikey]][{PÜS\bpa SQ\bpa \textcolor{yesil}{\textbf{TT}}},icdugum[{ORA\\ÖN\\PAT\\POR},yaprak,dikey][{QR\\RE\\ROL},yaprak,dikey][{SQ\\ŞU},yaprak,dikey,yeni][{TT\\VA\\WON},yaprak,dikey,yeni]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ÜY ekle.} [TT, ÜY, VA, WON]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ODA},icdugum[{MA},icdugum[{AN\\AO\\KAL\\KİL},yaprak,dikey][{MA\\NET\\NS},yaprak,dikey]][{PÜS\bpa SQ\bpa TT},icdugum[{ORA\\ÖN\\PAT\\POR},yaprak,dikey][{QR\\RE\\ROL},yaprak,dikey][{SQ\\ŞU},yaprak,dikey][{TT\\\textcolor{yesil}{\textbf{ÜY}}\\VA\\WON},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{XH ekle.} [TT, ÜY, VA, WON, XH]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [TT, ÜY], sağda 3 [VA, WON, XH]. VA yukarı \emph{kopyalanır}. Üstteki iç düğüm [PÜS, SQ, TT, VA]: 4 anahtar, en çok 3 olabilir. \textbf{İç düğüm bölünür:} solda [PÜS], sağda [TT, VA], SQ yukarı \emph{taşınır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ODA\bpa \textcolor{yesil}{\textbf{SQ}}},icdugum[{MA},icdugum[{AN\\AO\\KAL\\KİL},yaprak,dikey][{MA\\NET\\NS},yaprak,dikey]][{PÜS},yeni[{ORA\\ÖN\\PAT\\POR},yaprak,dikey][{QR\\RE\\ROL},yaprak,dikey]][{TT\bpa VA},yeni[{SQ\\ŞU},yaprak,dikey][{TT\\ÜY},yaprak,dikey][{VA\\WON\\XH},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{PT ekle.} [ORA, ÖN, PAT, POR, PT]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [ORA, ÖN], sağda 3 [PAT, POR, PT]. PAT yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ODA\bpa SQ},icdugum[{MA},icdugum[{AN\\AO\\KAL\\KİL},yaprak,dikey][{MA\\NET\\NS},yaprak,dikey]][{\textcolor{yesil}{\textbf{PAT}}\bpa PÜS},icdugum[{ORA\\ÖN},yaprak,dikey,yeni][{PAT\\POR\\PT},yaprak,dikey,yeni][{QR\\RE\\ROL},yaprak,dikey]][{TT\bpa VA},icdugum[{SQ\\ŞU},yaprak,dikey][{TT\\ÜY},yaprak,dikey][{VA\\WON\\XH},yaprak,dikey]]]
+\end{forest}}\end{center}

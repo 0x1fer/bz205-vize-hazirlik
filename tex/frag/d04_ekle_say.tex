@@ -1,0 +1,12 @@
+\begin{tabular}{l l c c}
+\toprule Satır & Kod & En kötü (sona) & En iyi (başa)\\\midrule
+1 & \texttt{if (index < 0)} & $1$ & $1$\\
+2,3 & \texttt{currIndex = 1;\ currNode = head} & $2$ & $2$\\
+4 & \texttt{while (... \&\& ...)} & $2n$ & $2$\\
+5,6 & \texttt{döngünün gövdesi} & $2(n-1)$ & $0$\\
+8 & \texttt{if (... \&\& ...)} & $2$ & $2$\\
+9,10 & \texttt{new Node;\ data = x} & $2$ & $2$\\
+11 & \texttt{if (index == 0)} & $1$ & $1$\\
+12--17 & \texttt{iki bağlantı} & $2$ & $2$\\
+19 & \texttt{return newNode} & $1$ & $1$\\
+\midrule & \textbf{Toplam} & $\mathbf{4n+9}$ & $\mathbf{13}$\\\bottomrule\end{tabular}

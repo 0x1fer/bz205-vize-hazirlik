@@ -1,0 +1,10 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {$\sim$List()};
+\node[islem,below=of b,text width=34mm] (i) {currNode = head\\ nextNode = NULL};
+\node[karar,below=of i] (w) {currNode != NULL ?};
+\node[islem,right=12mm of w,text width=46mm] (g) {nextNode = currNode$\to$next\\ delete currNode\\ currNode = nextNode};
+\node[dur,below=9mm of w] (d) {Bitir};
+\coordinate (J) at ($(w.north)+(0,4mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(w); \draw[ok] (w)--node[above]{Evet}(g); \draw[ok] (g.north)|-(J);
+\draw[ok] (w)--node[right]{Hayır}(d);
+\end{tikzpicture}

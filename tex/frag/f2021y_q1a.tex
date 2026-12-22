@@ -1,0 +1,71 @@
+\textbf{A) Hip (kümeleme) ağacının oluşturulması} — zigzag (seviye seviye, soldan sağa) ekleme; her eklemede düğüm $\geq$ çocukları kontrolü (``büyük'' = alfabede sonra gelen):
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ĞWS} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ĞWS] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TER} eklendi; TER $\leftrightarrow$ ĞWS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TER [ĞWS]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{NİL} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TER [ĞWS] [NİL]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{HRA} eklendi; HRA $\leftrightarrow$ ĞWS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TER [HRA [ĞWS]] [NİL]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÜĞTE} eklendi; ÜĞTE $\leftrightarrow$ HRA, ÜĞTE $\leftrightarrow$ TER\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜĞTE [TER [ĞWS] [HRA]] [NİL]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{QAE} eklendi; QAE $\leftrightarrow$ NİL\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜĞTE [TER [ĞWS] [HRA]] [QAE [NİL]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Ş} eklendi; Ş $\leftrightarrow$ QAE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜĞTE [TER [ĞWS] [HRA]] [Ş [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{IRY} eklendi; IRY $\leftrightarrow$ ĞWS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜĞTE [TER [IRY [ĞWS]] [HRA]] [Ş [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{XHZ} eklendi; XHZ $\leftrightarrow$ IRY, XHZ $\leftrightarrow$ TER, XHZ $\leftrightarrow$ ÜĞTE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [XHZ [ÜĞTE [TER [ĞWS] [IRY]] [HRA]] [Ş [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{HTEM} eklendi; HTEM $\leftrightarrow$ HRA\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [XHZ [ÜĞTE [TER [ĞWS] [IRY]] [HTEM [HRA]]] [Ş [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\begin{center}\small\begin{tabular}{l l l}\toprule Eklenen & Yer değiştirmeler & H (zigzag sırası)\\\midrule
+ĞWS & -- & \texttt{ĞWS}\\
+TER & TER $\leftrightarrow$ ĞWS & \texttt{TER ĞWS}\\
+NİL & -- & \texttt{TER ĞWS NİL}\\
+HRA & HRA $\leftrightarrow$ ĞWS & \texttt{TER HRA NİL ĞWS}\\
+ÜĞTE & ÜĞTE $\leftrightarrow$ HRA, ÜĞTE $\leftrightarrow$ TER & \texttt{ÜĞTE TER NİL ĞWS HRA}\\
+QAE & QAE $\leftrightarrow$ NİL & \texttt{ÜĞTE TER QAE ĞWS HRA NİL}\\
+Ş & Ş $\leftrightarrow$ QAE & \texttt{ÜĞTE TER Ş ĞWS HRA NİL QAE}\\
+IRY & IRY $\leftrightarrow$ ĞWS & \texttt{ÜĞTE TER Ş IRY HRA NİL QAE ĞWS}\\
+XHZ & XHZ $\leftrightarrow$ IRY, XHZ $\leftrightarrow$ TER, XHZ $\leftrightarrow$ ÜĞTE & \texttt{XHZ ÜĞTE Ş TER HRA NİL QAE ĞWS IRY}\\
+HTEM & HTEM $\leftrightarrow$ HRA & \texttt{XHZ ÜĞTE Ş TER HTEM NİL QAE ĞWS IRY HRA}\\
+\bottomrule\end{tabular}\end{center}
+\textbf{B) Sıralama (koparma) aşaması} — kök koparılıp kenara yazılır, zigzag sırasına göre en son eleman köke gelir ve \emph{büyük olan çocukla} yer değiştirerek aşağı iner:
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{XHZ} koparıldı, HRA köke geldi; HRA $\leftrightarrow$ ÜĞTE, HRA $\leftrightarrow$ TER, HRA $\leftrightarrow$ IRY\\ \scriptsize Kopanlar: XHZ\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜĞTE [TER [IRY [ĞWS] [HRA]] [HTEM]] [Ş [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÜĞTE} koparıldı, HRA köke geldi; HRA $\leftrightarrow$ TER, HRA $\leftrightarrow$ IRY (HRA $\geq$ ĞWS, dur)\\ \scriptsize Kopanlar: XHZ, ÜĞTE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TER [IRY [HRA [ĞWS]] [HTEM]] [Ş [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TER} koparıldı, ĞWS köke geldi; ĞWS $\leftrightarrow$ Ş, ĞWS $\leftrightarrow$ QAE\\ \scriptsize Kopanlar: XHZ, ÜĞTE, TER\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [Ş [IRY [HRA] [HTEM]] [QAE [NİL] [ĞWS]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Ş} koparıldı, ĞWS köke geldi; ĞWS $\leftrightarrow$ QAE, ĞWS $\leftrightarrow$ NİL\\ \scriptsize Kopanlar: XHZ, ÜĞTE, TER, Ş\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [QAE [IRY [HRA] [HTEM]] [NİL [ĞWS]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{QAE} koparıldı, ĞWS köke geldi; ĞWS $\leftrightarrow$ NİL\\ \scriptsize Kopanlar: XHZ, ÜĞTE, TER, Ş, QAE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [NİL [IRY [HRA] [HTEM]] [ĞWS]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{NİL} koparıldı, HTEM köke geldi; HTEM $\leftrightarrow$ IRY (HTEM $\geq$ HRA, dur)\\ \scriptsize Kopanlar: XHZ, ÜĞTE, TER, Ş, QAE, NİL\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [IRY [HTEM [HRA]] [ĞWS]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{IRY} koparıldı, HRA köke geldi; HRA $\leftrightarrow$ HTEM\\ \scriptsize Kopanlar: XHZ, ÜĞTE, TER, Ş, QAE, NİL, IRY\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [HTEM [HRA] [ĞWS]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{HTEM} koparıldı, ĞWS köke geldi; ĞWS $\leftrightarrow$ HRA\\ \scriptsize Kopanlar: XHZ, ÜĞTE, TER, Ş, QAE, NİL, IRY, HTEM\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [HRA [ĞWS]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{HRA} koparıldı, ĞWS köke geldi\\ \scriptsize Kopanlar: XHZ, ÜĞTE, TER, Ş, QAE, NİL, IRY, HTEM, HRA\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ĞWS] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ĞWS} koparıldı\\ \scriptsize Kopanlar: XHZ, ÜĞTE, TER, Ş, QAE, NİL, IRY, HTEM, HRA, ĞWS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [$\emptyset$] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\begin{center}\small\begin{tabular}{l l l l}\toprule Koparılan & Köke gelen & Yer değiştirmeler & Kalan H\\\midrule
+XHZ & HRA & HRA $\leftrightarrow$ ÜĞTE, HRA $\leftrightarrow$ TER, HRA $\leftrightarrow$ IRY & \texttt{ÜĞTE TER Ş IRY HTEM NİL QAE ĞWS HRA}\\
+ÜĞTE & HRA & HRA $\leftrightarrow$ TER, HRA $\leftrightarrow$ IRY (HRA $\geq$ ĞWS, dur) & \texttt{TER IRY Ş HRA HTEM NİL QAE ĞWS}\\
+TER & ĞWS & ĞWS $\leftrightarrow$ Ş, ĞWS $\leftrightarrow$ QAE & \texttt{Ş IRY QAE HRA HTEM NİL ĞWS}\\
+Ş & ĞWS & ĞWS $\leftrightarrow$ QAE, ĞWS $\leftrightarrow$ NİL & \texttt{QAE IRY NİL HRA HTEM ĞWS}\\
+QAE & ĞWS & ĞWS $\leftrightarrow$ NİL & \texttt{NİL IRY ĞWS HRA HTEM}\\
+NİL & HTEM & HTEM $\leftrightarrow$ IRY (HTEM $\geq$ HRA, dur) & \texttt{IRY HTEM ĞWS HRA}\\
+IRY & HRA & HRA $\leftrightarrow$ HTEM & \texttt{HTEM HRA ĞWS}\\
+HTEM & ĞWS & ĞWS $\leftrightarrow$ HRA & \texttt{HRA ĞWS}\\
+HRA & ĞWS & -- & \texttt{ĞWS}\\
+ĞWS & -- & -- & \texttt{(boş)}\\
+\bottomrule\end{tabular}\end{center}
+Koparılanlar büyükten küçüğe çıktığı için sondan başa yazılır. \textbf{Sıralı dizi:} ĞWS, HRA, HTEM, IRY, NİL, QAE, Ş, TER, ÜĞTE, XHZ

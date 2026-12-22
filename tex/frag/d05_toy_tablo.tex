@@ -1,0 +1,11 @@
+\begin{tabularx}{\linewidth}{l c c c c c X}
+\toprule İşlem & [0] & [1] & [2] & front & rear & Ne oldu?\\\midrule
+başlangıç & & & & 0 & $-1$ & front $=0$, rear $=-1$: boş\\
+\texttt{Enqueue(3)} & 3 &  &  & 0 & $0$ & rear bir ilerledi\\
+\texttt{Enqueue(6)} & 3 & 6 &  & 0 & $1$ & \\
+\texttt{Enqueue(9)} & 3 & 6 & 9 & 0 & $2$ & rear son hücrede: dolu\\
+\texttt{Enqueue(5)} & 3 & 6 & 9 & 0 & $2$ & \vurg{kuyruk dolu}, eklenmez\\
+\texttt{Dequeue() \textrm{$\to$ 3}} & 6 & 9 &  & 0 & $1$ & 6 ve 9 birer öne kaydı\\
+\texttt{Dequeue() \textrm{$\to$ 6}} & 9 &  &  & 0 & $0$ & 9 öne kaydı\\
+\texttt{Dequeue() \textrm{$\to$ 9}} &  &  &  & 0 & $-1$ & yine boş\\
+\bottomrule\end{tabularx}

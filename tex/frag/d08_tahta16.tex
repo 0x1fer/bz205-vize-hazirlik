@@ -1,0 +1,27 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[anchor=west,text=ana] at (-2,7) {\textbf{Mat} (bağlantılı liste)};
+\node[draw,fill=acik,minimum width=11mm,minimum height=6mm] at (4,0) {\scriptsize head};
+\node[draw,fill=acik,minimum width=9mm,minimum height=6mm] at (20,0) {Ö$_1$};
+\draw[->] (9.8,0)--(15.3,0);
+\node[draw,fill=acik,minimum width=9mm,minimum height=6mm] at (35,0) {Ö$_2$};
+\draw[->] (24.7,0)--(30.3,0);
+\node[draw,fill=acik,minimum width=9mm,minimum height=6mm] at (50,0) {Ö$_3$};
+\draw[->] (39.7,0)--(45.3,0);
+\node[draw,fill=acik,minimum width=9mm,minimum height=6mm] at (65,0) {Ö$_4$};
+\draw[->] (54.7,0)--(60.3,0);
+\draw (69.7,0)--(75,0) (75,2.4)--(75,-2.4) (76.2,1.5)--(76.2,-1.5) (77.4,.7)--(77.4,-.7);
+\node[text=turuncu,anchor=west] at (15,-6) {\scriptsize no, ad, soyad};
+\draw[very thick,ana] (5,-15)|-(10,-34)-|(15,-15);
+\node[text=ana,font=\footnotesize\bfseries] at (10,-37.4) {\textbf{VYA} (yığın)};
+\node[draw,fill=acik,minimum width=8mm,minimum height=5.6mm] at (10,-30.4) {Ö$_1$};
+\node[draw,fill=acik,minimum width=8mm,minimum height=5.6mm] at (10,-24.4) {Ö$_2$};
+\node[draw,fill=acik,minimum width=8mm,minimum height=5.6mm] at (10,-18.4) {Ö$_3$};
+\draw[->,vurgu,thick] (17,-22)--(44,-22) node[midway,above=1mm,font=\scriptsize] {ikisinde de olan?};
+\draw[thick] (48,-34) rectangle (70,-10);
+\draw[gri] (52,-15)--(66,-15);
+\draw[gri] (52,-19.6)--(66,-19.6);
+\draw[gri] (52,-24.2)--(66,-24.2);
+\draw[gri] (52,-28.8)--(66,-28.8);
+\node[text=yesil] at (59,-37.4) {\textbf{rapor} (ekrana)};
+\node[anchor=west] at (78,-20) {\parbox{26mm}{\raggedright Bittiğinde liste de yığın da \textbf{aynı} kalacak.}};
+\end{tikzpicture}

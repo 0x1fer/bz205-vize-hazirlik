@@ -1,0 +1,10 @@
+\begin{tikzpicture}[ak,node distance=4mm]
+\node[basla] (b) {Inorder(x)};
+\node[karar,below=of b] (k) {x $\neq$ NULL ?};
+\node[fonk,below=8mm of k,text width=30mm] (L) {Inorder(left(x))};
+\node[ekran,below=4mm of L] (Y) {Yaz(key(x))};
+\node[fonk,below=4mm of Y,text width=30mm] (R) {Inorder(right(x))};
+\node[dur,below=4mm of R] (d) {Dön};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Evet}(L); \draw[ok] (L)--(Y); \draw[ok] (Y)--(R); \draw[ok] (R)--(d);
+\draw[ok] (k.east)--node[above]{Hayır}++(10mm,0)|-(d.east);
+\end{tikzpicture}

@@ -1,0 +1,40 @@
+\textbf{Pivot kuralı:} dizinin (alt dizinin) EN BAŞINDAKİ eleman pivot seçilir; bu kural \emph{her adımda} aynen uygulanır. Pivottan büyükler sağa, küçükler sola geçer. Yer değiştirme hocanın tek dizi yöntemiyle yapılır: eleman pivotun yerine yazılır, pivotun yanındaki eleman boşalan yere yazılır, pivot bir birim kayar.\par
+Başlangıç: REN, QİM, PER, OTO, TAŞ, QANO, PAS, SARA, ROL, ROT, PARA\par
+\medskip\noindent\textbf{Alt dizi [0..10]}, pivot = \vurg{REN}\par
+\quad QİM < REN olduğundan pivotun soluna: \; QİM, \textbf{\color{vurgu}REN}, PER, OTO, TAŞ, QANO, PAS, SARA, ROL, ROT, PARA\par
+\quad PER < REN olduğundan pivotun soluna: \; QİM, PER, \textbf{\color{vurgu}REN}, OTO, TAŞ, QANO, PAS, SARA, ROL, ROT, PARA\par
+\quad OTO < REN olduğundan pivotun soluna: \; QİM, PER, OTO, \textbf{\color{vurgu}REN}, TAŞ, QANO, PAS, SARA, ROL, ROT, PARA\par
+\quad QANO < REN olduğundan pivotun soluna: \; QİM, PER, OTO, QANO, \textbf{\color{vurgu}REN}, TAŞ, PAS, SARA, ROL, ROT, PARA\par
+\quad PAS < REN olduğundan pivotun soluna: \; QİM, PER, OTO, QANO, PAS, \textbf{\color{vurgu}REN}, TAŞ, SARA, ROL, ROT, PARA\par
+\quad PARA < REN olduğundan pivotun soluna: \; QİM, PER, OTO, QANO, PAS, PARA, \textbf{\color{vurgu}REN}, SARA, ROL, ROT, TAŞ\par
+\quad Sonuç: [QİM, PER, OTO, QANO, PAS, PARA] \; \vurg{REN} \; [SARA, ROL, ROT, TAŞ] \;$\Rightarrow$ REN sıralamadaki yerini buldu (indis 6).\par
+\medskip\noindent\textbf{Alt dizi [0..5]}, pivot = \vurg{QİM}\par
+\quad PER < QİM olduğundan pivotun soluna: \; PER, \textbf{\color{vurgu}QİM}, OTO, QANO, PAS, PARA\par
+\quad OTO < QİM olduğundan pivotun soluna: \; PER, OTO, \textbf{\color{vurgu}QİM}, QANO, PAS, PARA\par
+\quad QANO < QİM olduğundan pivotun soluna: \; PER, OTO, QANO, \textbf{\color{vurgu}QİM}, PAS, PARA\par
+\quad PAS < QİM olduğundan pivotun soluna: \; PER, OTO, QANO, PAS, \textbf{\color{vurgu}QİM}, PARA\par
+\quad PARA < QİM olduğundan pivotun soluna: \; PER, OTO, QANO, PAS, PARA, \textbf{\color{vurgu}QİM}\par
+\quad Sonuç: [PER, OTO, QANO, PAS, PARA] \; \vurg{QİM} \; [] \;$\Rightarrow$ QİM sıralamadaki yerini buldu (indis 5).\par
+\medskip\noindent\textbf{Alt dizi [0..4]}, pivot = \vurg{PER}\par
+\quad OTO < PER olduğundan pivotun soluna: \; OTO, \textbf{\color{vurgu}PER}, QANO, PAS, PARA\par
+\quad PAS < PER olduğundan pivotun soluna: \; OTO, PAS, \textbf{\color{vurgu}PER}, QANO, PARA\par
+\quad PARA < PER olduğundan pivotun soluna: \; OTO, PAS, PARA, \textbf{\color{vurgu}PER}, QANO\par
+\quad Sonuç: [OTO, PAS, PARA] \; \vurg{PER} \; [QANO] \;$\Rightarrow$ PER sıralamadaki yerini buldu (indis 3).\par
+\medskip\noindent\textbf{Alt dizi [0..2]}, pivot = \vurg{OTO}\par
+Hiçbir eleman yer değiştirmedi (tüm elemanlar zaten doğru tarafta).\par
+\quad Sonuç: [] \; \vurg{OTO} \; [PAS, PARA] \;$\Rightarrow$ OTO sıralamadaki yerini buldu (indis 0).\par
+\medskip\noindent\textbf{Alt dizi [1..2]}, pivot = \vurg{PAS}\par
+\quad PARA < PAS olduğundan pivotun soluna: \; PARA, \textbf{\color{vurgu}PAS}\par
+\quad Sonuç: [PARA] \; \vurg{PAS} \; [] \;$\Rightarrow$ PAS sıralamadaki yerini buldu (indis 2).\par
+\noindent$\triangleright$ [1..1] alt dizisinde tek eleman (PARA) kaldı $\Rightarrow$ yerini buldu.\par
+\noindent$\triangleright$ [4..4] alt dizisinde tek eleman (QANO) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\noindent\textbf{Alt dizi [7..10]}, pivot = \vurg{SARA}\par
+\quad ROL < SARA olduğundan pivotun soluna: \; ROL, \textbf{\color{vurgu}SARA}, ROT, TAŞ\par
+\quad ROT < SARA olduğundan pivotun soluna: \; ROL, ROT, \textbf{\color{vurgu}SARA}, TAŞ\par
+\quad Sonuç: [ROL, ROT] \; \vurg{SARA} \; [TAŞ] \;$\Rightarrow$ SARA sıralamadaki yerini buldu (indis 9).\par
+\medskip\noindent\textbf{Alt dizi [7..8]}, pivot = \vurg{ROL}\par
+Hiçbir eleman yer değiştirmedi (tüm elemanlar zaten doğru tarafta).\par
+\quad Sonuç: [] \; \vurg{ROL} \; [ROT] \;$\Rightarrow$ ROL sıralamadaki yerini buldu (indis 7).\par
+\noindent$\triangleright$ [8..8] alt dizisinde tek eleman (ROT) kaldı $\Rightarrow$ yerini buldu.\par
+\noindent$\triangleright$ [10..10] alt dizisinde tek eleman (TAŞ) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\textbf{Sıralı dizi:} OTO, PARA, PAS, PER, QANO, QİM, REN, ROL, ROT, SARA, TAŞ

@@ -1,0 +1,11 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Dequeue(x)};
+\node[karar,below=of b] (k) {IsEmpty() ?};
+\node[ekran,below=9mm of k] (h) {``kuyruk boş''};
+\node[dur,below=8mm of h] (d) {return false};
+\node[islem,right=10mm of k,text width=52mm] (a) {x = values[front]};
+\node[islem,text width=52mm] (y) at (a |- h) {front = (front + 1) \% maxSize\\ counter-{}-};
+\node[dur] (e) at (a |- d) {return true};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Evet}(h); \draw[ok] (k)--node[above]{Hayır}(a);
+\draw[ok] (a)--(y); \draw[ok] (h)--(d); \draw[ok] (y)--(e);
+\end{tikzpicture}

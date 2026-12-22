@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[draw,fill=white,minimum width=9mm,minimum height=6.2mm] at (4.5,0) {8};
+\node[draw,fill=white,minimum width=8mm,minimum height=6.2mm,font=\footnotesize\ttfamily] at (13,0) {A2};
+\node[text=ana,font=\scriptsize\ttfamily\bfseries] at (8.5,-5.4) {A1};
+\draw[->,semithick] (17,0)--(27,0);
+\node[draw,fill=white,minimum width=9mm,minimum height=6.2mm] at (31.5,0) {5};
+\node[draw,fill=white,minimum width=8mm,minimum height=6.2mm,font=\footnotesize\ttfamily] at (40,0) {\O};
+\node[text=ana,font=\scriptsize\ttfamily\bfseries] at (35.5,-5.4) {A2};
+\node[draw,fill=yesil!18,minimum width=9mm,minimum height=6.2mm] at (58.5,0) {7};
+\node[draw,fill=yesil!18,minimum width=8mm,minimum height=6.2mm,font=\footnotesize\ttfamily] at (67,0) {A3};
+\node[text=ana,font=\scriptsize\ttfamily\bfseries] at (62.5,-5.4) {A3};
+\draw[->,vurgu,very thick] (71,0)--++(4,0)--++(0,-9)-|(56,-3.1);
+\node[draw=ana,thick,minimum width=8mm,minimum height=5.4mm,font=\footnotesize\ttfamily] at (8.5,14.5) {A1};
+\node[text=ana,font=\scriptsize\bfseries] at (8.5,19) {front};
+\draw[->,ana,thick] (8.5,11.8)--(8.5,3.1);
+\node[draw=turuncu,thick,minimum width=8mm,minimum height=5.4mm,font=\footnotesize\ttfamily] at (62.5,14.5) {A3};
+\node[text=turuncu,font=\scriptsize\bfseries] at (62.5,19) {rear};
+\draw[->,turuncu,thick] (62.5,11.8)--(62.5,3.1);
+\node[anchor=west] at (-6,26) {\textbf{\textcolor{ana}{sonra}}\enspace \texttt{rear$\to$next = newNode}\quad\textcolor{gri}{counter $=2$}};
+\path (81,0);
+\end{tikzpicture}

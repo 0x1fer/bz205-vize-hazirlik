@@ -1,0 +1,25 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {balance(t)};
+\node[islem,below=of b,text width=74mm] (h) {t$\to$height = büyük olan alt yükseklik + 1\\ fark = height(t$\to$left) $-$ height(t$\to$right)};
+\node[karar,below=8mm of h] (k1) {fark == 2 ?};
+\node[karar,below=26mm of k1] (k2) {fark == $-2$ ?};
+\node[karar,right=16mm of k1] (s) {height(t$\to$left$\to$left) $>$\\ height(t$\to$left$\to$right) ?};
+\node[karar,right=16mm of k2] (g) {height(t$\to$right$\to$right) $>$\\ height(t$\to$right$\to$left) ?};
+\node[fonk,right=16mm of s,text width=44mm] (s1) {t = rotateRight(t)};
+\node[fonk,below=9mm of s1,text width=44mm] (s2) {t$\to$left = rotateLeft(t$\to$left)\\ t = rotateRight(t)};
+\node[fonk,right=16mm of g,text width=44mm] (g1) {t = rotateLeft(t)};
+\node[fonk,below=9mm of g1,text width=44mm] (g2) {t$\to$right = rotateRight(t$\to$right)\\ t = rotateLeft(t)};
+\node[dur] (d) at (k2|-g2) {return t};
+\coordinate (R) at ($(s1.east)+(8mm,0)$);
+\coordinate (T) at ($(g2.south)+(0,-7mm)$);
+\draw[ok] (b)--(h); \draw[ok] (h)--(k1); \draw[ok] (k1)--node[right]{Hayır}(k2); \draw[ok] (k1)--node[above]{Evet}(s);
+\draw[ok] (k2)--node[above]{Evet}(g); \draw[ok] (k2)--node[right]{Hayır}(d);
+\draw[ok] (s)--node[above]{Evet}(s1); \draw[ok] (s.south)|-node[above,pos=.75]{Hayır}(s2.west);
+\draw[ok] (g)--node[above]{Evet}(g1); \draw[ok] (g.south)|-node[above,pos=.75]{Hayır}(g2.west);
+\draw[thick] (s1.east)--(R)|-(T); \draw[thick] (s2.east)--(R|-s2.east); \draw[thick] (g1.east)--(R|-g1.east); \draw[thick] (g2.east)--(R|-g2.east);
+\draw[ok] (T)-|(d.south);
+\node[above=0.5mm of s1,font=\small\bfseries,text=vurgu] {sol-sol};
+\node[above=0.5mm of s2,font=\small\bfseries,text=vurgu] {sol-sağ (eşitse de)};
+\node[above=0.5mm of g1,font=\small\bfseries,text=vurgu] {sağ-sağ};
+\node[above=0.5mm of g2,font=\small\bfseries,text=vurgu] {sağ-sol (eşitse de)};
+\end{tikzpicture}

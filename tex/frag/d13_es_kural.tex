@@ -1,0 +1,22 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\footnotesize},ic/.style={circle,draw,fill=ana!10,minimum size=6.4mm,inner sep=0pt,font=\scriptsize},ha/.style={circle,draw,fill=turuncu!14,minimum size=6.4mm,inner sep=0pt},yic/.style={ic,fill=yesil!32,very thick},yha/.style={ha,fill=yesil!14,thick},sic/.style={ic,fill=turuncu!50,very thick},sha/.style={ha,fill=turuncu!50,very thick},ag/.style={font=\scriptsize,text=vurgu,inner sep=0.6pt},bit/.style={font=\scriptsize,text=ana,fill=white,inner sep=0.8pt},thick]
+\node[yha] (n0) at (0.00,-2.00) {ı};
+\node[ag,anchor=north] at (n0.south) {1};
+\node[yha] (n1) at (1.00,-2.00) {m};
+\node[ag,anchor=north] at (n1.south) {1};
+\node[yic] (n2) at (0.50,-1.00) {T1};
+\node[ag,anchor=south east] at (n2.140) {2};
+\node[yha] (n3) at (2.00,-2.00) {a};
+\node[ag,anchor=north] at (n3.south) {2};
+\node[yha] (n4) at (3.00,-2.00) {s};
+\node[ag,anchor=north] at (n4.south) {2};
+\node[yic] (n5) at (2.50,-1.00) {T2};
+\node[ag,anchor=south west] at (n5.40) {4};
+\node[yic] (n6) at (1.50,0.00) {T3};
+\node[ag,anchor=south west] at (n6.40) {6};
+\draw[] (n2)--node[bit]{0}(n0);
+\draw[] (n2)--node[bit]{1}(n1);
+\draw[] (n5)--node[bit]{0}(n3);
+\draw[] (n5)--node[bit]{1}(n4);
+\draw[] (n6)--node[bit]{0}(n2);
+\draw[] (n6)--node[bit]{1}(n5);
+\end{tikzpicture}}

@@ -1,0 +1,26 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {ParantezKontrol(metin)};
+\node[islem,below=of b] (i) {S = boş yığın;\; i = 0};
+\node[karar,below=of i] (k) {i $<$ n ?};
+\node[islem,below=9mm of k] (c) {c = metin[i]};
+\node[karar,below=of c] (a) {c açma mı ?};
+\node[islem,left=12mm of a,text width=20mm] (p) {S.push(c)};
+\node[karar,below=9mm of a] (q) {c kapama mı ?};
+\node[karar,below=9mm of q] (e) {S.isEmpty() ?};
+\node[islem,below=9mm of e,text width=24mm] (o) {a = S.pop()};
+\node[karar,below=of o] (s) {a, c'nin eşi mi ?};
+\node[islem,below=9mm of s,text width=20mm] (n) {i++};
+\node[karar,right=36mm of k] (z) {S.isEmpty() ?};
+\node[dur,below=9mm of z] (d) {DOĞRU};
+\node[dur] (h1) at (z |- e) {HATA: fazla kapama};
+\node[dur] (h2) at (z |- s) {HATA: eşi değil};
+\node[dur,above=8mm of z] (h3) {HATA: kapanmamış açma};
+\coordinate (L) at ($(p.west)+(-6mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k); \draw[ok] (k)--node[right]{Evet}(c); \draw[ok] (c)--(a);
+\draw[ok] (a)--node[above]{Evet}(p); \draw[ok] (a)--node[right]{Hayır}(q); \draw[ok] (q)--node[right]{Evet}(e);
+\draw[ok] (e)--node[above]{Evet}(h1); \draw[ok] (e)--node[right]{Hayır}(o); \draw[ok] (o)--(s);
+\draw[ok] (s)--node[above]{Hayır}(h2); \draw[ok] (s)--node[right]{Evet}(n);
+\draw[ok] (p)|-([yshift=1mm]n.west); \draw[ok] (q)-|node[above,pos=.2]{Hayır}($(p.south)+(-6mm,0)$ |- q)|-([yshift=-1mm]n.west);
+\draw[ok] (n.south)--++(0,-4mm)-|(L)|-(k.west);
+\draw[ok] (k)--node[above]{Hayır}(z); \draw[ok] (z)--node[right]{Evet}(d); \draw[ok] (z)--node[right]{Hayır}(h3);
+\end{tikzpicture}

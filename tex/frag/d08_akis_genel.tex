@@ -1,0 +1,14 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Soru(yapılar)};
+\node[islem,below=of b,text width=44mm] (i) {gezilecek yapının\\ ilk öğrencisine konumlan};\draw[ok] (b)--(i);
+\node[karar,below=of i] (k) {sırada öğrenci var mı ?};\draw[ok] (i)--(k);
+\node[islem,below=8mm of k,text width=44mm] (g0) {öğrenciyi al\\ (pop, dequeue, d$\to$ogr)};\draw[ok] (k)--node[right]{Evet}(g0);
+\node[fonk,below=5mm of g0,text width=44mm] (g1) {öteki yapılarda ara};\draw[ok] (g0)--(g1);
+\node[karar,below=5mm of g1,aspect=2.8] (s) {istenen koşul sağlandı mı ?};\draw[ok] (g1)--(s);
+\node[ekran,below=9mm of s] (y) {Yaz(öğrenci)};\draw[ok] (s)--node[right]{Evet}(y);
+\node[islem,below=8mm of y,text width=44mm] (n) {sonraki öğrenciye geç\\ (enqueue, next)};\draw[ok] (y)--(n);
+\node[fit=(k)(s)(n),inner sep=0pt] (F) {};\coordinate (R) at ($(F.east |- s.east)+(7mm,0)$);\draw[ok] (s.east)--node[above,pos=.4]{Hayır}(R)|-(n.east);
+\coordinate (S) at ($(F.west)+(-6mm,0)$);\draw[ok] (n.west)-|(S |- k.west)--(k.west);
+\node[islem,text width=40mm,right=16mm of k] (d) {boşalan yapıyı\\ geri yükle};\draw[ok] (k)--node[above]{Hayır}(d);
+\node[dur,below=7mm of d] (z) {Bitir};\draw[ok] (d)--(z);
+\end{tikzpicture}

@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[draw,fill=yesil!18,minimum width=9mm,minimum height=6.2mm] at (4.5,0) {8};
+\node[draw,fill=yesil!18,minimum width=8mm,minimum height=6.2mm,font=\footnotesize\ttfamily] at (13,0) {\O};
+\node[text=ana,font=\scriptsize\ttfamily\bfseries] at (8.5,-5.4) {A1};
+\node[draw=ana,thick,minimum width=8mm,minimum height=5.4mm,font=\footnotesize\ttfamily] at (3,14.5) {A1};
+\node[text=ana,font=\scriptsize\bfseries] at (3,19) {front};
+\draw[->,vurgu,very thick] (3,11.8)--(3,3.1);
+\node[draw=turuncu,thick,minimum width=8mm,minimum height=5.4mm,font=\footnotesize\ttfamily] at (14,14.5) {A1};
+\node[text=turuncu,font=\scriptsize\bfseries] at (14,19) {rear};
+\draw[->,vurgu,very thick] (14,11.8)--(14,3.1);
+\node[anchor=west] at (-6,26) {\textbf{\textcolor{ana}{satır 5--6}}\enspace \texttt{front = newNode;\ rear = newNode}\quad\textcolor{gri}{counter $=0$}};
+\path (40,0);
+\end{tikzpicture}

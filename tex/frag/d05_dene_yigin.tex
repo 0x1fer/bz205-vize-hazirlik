@@ -1,0 +1,12 @@
+\begin{tabular}{l c l l}
+\toprule İşlem & top & values[0..top] & Not\\\midrule
+\texttt{Push(4)} & 0 & 4 & \\
+\texttt{Push(9)} & 1 & 4, 9 & \\
+\texttt{Pop()} & 0 & 4 & 9 döner\\
+\texttt{Push(1)} & 1 & 4, 1 & \\
+\texttt{Push(7)} & 2 & 4, 1, 7 & \\
+\texttt{Push(2)} & 3 & 4, 1, 7, 2 & \\
+\texttt{Push(5)} & 3 & 4, 1, 7, 2 & yığın dolu, eklenmez\\
+\texttt{Top()} & 3 & 4, 1, 7, 2 & 2 döner\\
+\texttt{Pop()} & 2 & 4, 1, 7 & 2 döner\\
+\bottomrule\end{tabular}

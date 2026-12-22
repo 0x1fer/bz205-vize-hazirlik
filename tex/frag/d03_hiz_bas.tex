@@ -1,0 +1,250 @@
+\par\needspace{13\baselineskip}\noindent\textbf{1. bölümleme.} Parça 0--8: 3, 7, 8, 5, 2, 1, 9, 5, 4. Pivot en baştaki \vurg{3}.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=vurgu!30,very thick] (r0x0) at (0.00,0.00) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=ana!18] (r0x1) at (0.82,0.00) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x2) at (1.64,0.00) {8};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x3) at (2.46,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=turuncu!45,very thick] (r0x4) at (3.28,0.00) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x5) at (4.10,0.00) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x6) at (4.92,0.00) {9};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x7) at (5.74,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x8) at (6.56,0.00) {4};
+\node[nt] at (7.09,0.00) {7, 8, 5 kalır\\\textbf{2} $\le$ 3: sola};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x0) at (0.00,-1.32) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=vurgu!30,very thick] (r1x1) at (0.82,-1.32) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=ana!18] (r1x2) at (1.64,-1.32) {8};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x3) at (2.46,-1.32) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x4) at (3.28,-1.32) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=turuncu!45,very thick] (r1x5) at (4.10,-1.32) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x6) at (4.92,-1.32) {9};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x7) at (5.74,-1.32) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x8) at (6.56,-1.32) {4};
+\node[nt] at (7.09,-1.32) {\textbf{1} $\le$ 3: sola};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x0) at (0.00,-2.64) {2};
+\node[no] at (0.00,-3.19) {0};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x1) at (0.82,-2.64) {1};
+\node[no] at (0.82,-3.19) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=yesil!48,very thick] (r2x2) at (1.64,-2.64) {3};
+\node[no] at (1.64,-3.19) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x3) at (2.46,-2.64) {5};
+\node[no] at (2.46,-3.19) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x4) at (3.28,-2.64) {7};
+\node[no] at (3.28,-3.19) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x5) at (4.10,-2.64) {8};
+\node[no] at (4.10,-3.19) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x6) at (4.92,-2.64) {9};
+\node[no] at (4.92,-3.19) {6};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x7) at (5.74,-2.64) {5};
+\node[no] at (5.74,-3.19) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x8) at (6.56,-2.64) {4};
+\node[no] at (6.56,-3.19) {8};
+\node[nt] at (7.09,-2.64) {9, 5, 4 kalır\\\textbf{3} yerini buldu};
+\draw[->,turuncu,very thick] (r0x4.south)--(r1x0.north);
+\draw[->,ana] (r0x1.south)--(r1x4.north);
+\draw[->,vurgu,very thick] (r0x0.south)--(r1x1.north);
+\draw[->,turuncu,very thick] (r1x5.south)--(r2x1.north);
+\draw[->,ana] (r1x2.south)--(r2x5.north);
+\draw[->,vurgu,very thick] (r1x1.south)--(r2x2.north);
+\end{tikzpicture}}
+\end{center}
+Solunda [2, 1], sağında [5, 7, 8, 9, 5, 4] kaldı.
+\par\needspace{10\baselineskip}\noindent\textbf{2. bölümleme.} Parça 0--1: 2, 1. Pivot en baştaki \vurg{2}.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=vurgu!30,very thick] (r0x0) at (0.00,0.00) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=turuncu!45,very thick] (r0x1) at (0.82,0.00) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x2) at (1.64,0.00) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x3) at (2.46,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x4) at (3.28,0.00) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x5) at (4.10,0.00) {8};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x6) at (4.92,0.00) {9};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x7) at (5.74,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x8) at (6.56,0.00) {4};
+\node[nt] at (7.09,0.00) {\textbf{1} $\le$ 2: sola};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x0) at (0.00,-1.32) {1};
+\node[no] at (0.00,-1.87) {0};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=yesil!48,very thick] (r1x1) at (0.82,-1.32) {2};
+\node[no] at (0.82,-1.87) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x2) at (1.64,-1.32) {3};
+\node[no] at (1.64,-1.87) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x3) at (2.46,-1.32) {5};
+\node[no] at (2.46,-1.87) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x4) at (3.28,-1.32) {7};
+\node[no] at (3.28,-1.87) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x5) at (4.10,-1.32) {8};
+\node[no] at (4.10,-1.87) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x6) at (4.92,-1.32) {9};
+\node[no] at (4.92,-1.87) {6};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x7) at (5.74,-1.32) {5};
+\node[no] at (5.74,-1.87) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x8) at (6.56,-1.32) {4};
+\node[no] at (6.56,-1.87) {8};
+\node[nt] at (7.09,-1.32) {\textbf{2} yerini buldu};
+\draw[->,turuncu,very thick] (r0x1.south)--(r1x0.north);
+\draw[->,vurgu,very thick] (r0x0.south)--(r1x1.north);
+\end{tikzpicture}}
+\end{center}
+Sağında eleman yok, solunda [1] kaldı.
+\par\needspace{13\baselineskip}\noindent\textbf{3. bölümleme.} Parça 3--8: 5, 7, 8, 9, 5, 4. Pivot en baştaki \vurg{5}.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x0) at (0.00,0.00) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x1) at (0.82,0.00) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x2) at (1.64,0.00) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=vurgu!30,very thick] (r0x3) at (2.46,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=ana!18] (r0x4) at (3.28,0.00) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x5) at (4.10,0.00) {8};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x6) at (4.92,0.00) {9};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=turuncu!45,very thick] (r0x7) at (5.74,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x8) at (6.56,0.00) {4};
+\node[nt] at (7.09,0.00) {7, 8, 9 kalır\\\textbf{5} $\le$ 5: sola};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x0) at (0.00,-1.32) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x1) at (0.82,-1.32) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x2) at (1.64,-1.32) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x3) at (2.46,-1.32) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=vurgu!30,very thick] (r1x4) at (3.28,-1.32) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=ana!18] (r1x5) at (4.10,-1.32) {8};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x6) at (4.92,-1.32) {9};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x7) at (5.74,-1.32) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=turuncu!45,very thick] (r1x8) at (6.56,-1.32) {4};
+\node[nt] at (7.09,-1.32) {\textbf{4} $\le$ 5: sola};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x0) at (0.00,-2.64) {1};
+\node[no] at (0.00,-3.19) {0};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x1) at (0.82,-2.64) {2};
+\node[no] at (0.82,-3.19) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x2) at (1.64,-2.64) {3};
+\node[no] at (1.64,-3.19) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x3) at (2.46,-2.64) {5};
+\node[no] at (2.46,-3.19) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x4) at (3.28,-2.64) {4};
+\node[no] at (3.28,-3.19) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=yesil!48,very thick] (r2x5) at (4.10,-2.64) {5};
+\node[no] at (4.10,-3.19) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x6) at (4.92,-2.64) {9};
+\node[no] at (4.92,-3.19) {6};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x7) at (5.74,-2.64) {7};
+\node[no] at (5.74,-3.19) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x8) at (6.56,-2.64) {8};
+\node[no] at (6.56,-3.19) {8};
+\node[nt] at (7.09,-2.64) {\textbf{5} yerini buldu};
+\draw[->,turuncu,very thick] (r0x7.south)--(r1x3.north);
+\draw[->,ana] (r0x4.south)--(r1x7.north);
+\draw[->,vurgu,very thick] (r0x3.south)--(r1x4.north);
+\draw[->,turuncu,very thick] (r1x8.south)--(r2x4.north);
+\draw[->,ana] (r1x5.south)--(r2x8.north);
+\draw[->,vurgu,very thick] (r1x4.south)--(r2x5.north);
+\end{tikzpicture}}
+\end{center}
+Solunda [5, 4], sağında [9, 7, 8] kaldı.
+\par\needspace{10\baselineskip}\noindent\textbf{4. bölümleme.} Parça 3--4: 5, 4. Pivot en baştaki \vurg{5}.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x0) at (0.00,0.00) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x1) at (0.82,0.00) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x2) at (1.64,0.00) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=vurgu!30,very thick] (r0x3) at (2.46,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=turuncu!45,very thick] (r0x4) at (3.28,0.00) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x5) at (4.10,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x6) at (4.92,0.00) {9};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x7) at (5.74,0.00) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x8) at (6.56,0.00) {8};
+\node[nt] at (7.09,0.00) {\textbf{4} $\le$ 5: sola};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x0) at (0.00,-1.32) {1};
+\node[no] at (0.00,-1.87) {0};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x1) at (0.82,-1.32) {2};
+\node[no] at (0.82,-1.87) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x2) at (1.64,-1.32) {3};
+\node[no] at (1.64,-1.87) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x3) at (2.46,-1.32) {4};
+\node[no] at (2.46,-1.87) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=yesil!48,very thick] (r1x4) at (3.28,-1.32) {5};
+\node[no] at (3.28,-1.87) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x5) at (4.10,-1.32) {5};
+\node[no] at (4.10,-1.87) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x6) at (4.92,-1.32) {9};
+\node[no] at (4.92,-1.87) {6};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x7) at (5.74,-1.32) {7};
+\node[no] at (5.74,-1.87) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x8) at (6.56,-1.32) {8};
+\node[no] at (6.56,-1.87) {8};
+\node[nt] at (7.09,-1.32) {\textbf{5} yerini buldu};
+\draw[->,turuncu,very thick] (r0x4.south)--(r1x3.north);
+\draw[->,vurgu,very thick] (r0x3.south)--(r1x4.north);
+\end{tikzpicture}}
+\end{center}
+Sağında eleman yok, solunda [4] kaldı.
+\par\needspace{13\baselineskip}\noindent\textbf{5. bölümleme.} Parça 6--8: 9, 7, 8. Pivot en baştaki \vurg{9}.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x0) at (0.00,0.00) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x1) at (0.82,0.00) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x2) at (1.64,0.00) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x3) at (2.46,0.00) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x4) at (3.28,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x5) at (4.10,0.00) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=vurgu!30,very thick] (r0x6) at (4.92,0.00) {9};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=turuncu!45,very thick] (r0x7) at (5.74,0.00) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x8) at (6.56,0.00) {8};
+\node[nt] at (7.09,0.00) {\textbf{7} $\le$ 9: sola};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x0) at (0.00,-1.32) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x1) at (0.82,-1.32) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x2) at (1.64,-1.32) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x3) at (2.46,-1.32) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x4) at (3.28,-1.32) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r1x5) at (4.10,-1.32) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r1x6) at (4.92,-1.32) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=vurgu!30,very thick] (r1x7) at (5.74,-1.32) {9};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=turuncu!45,very thick] (r1x8) at (6.56,-1.32) {8};
+\node[nt] at (7.09,-1.32) {\textbf{8} $\le$ 9: sola};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x0) at (0.00,-2.64) {1};
+\node[no] at (0.00,-3.19) {0};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x1) at (0.82,-2.64) {2};
+\node[no] at (0.82,-3.19) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x2) at (1.64,-2.64) {3};
+\node[no] at (1.64,-3.19) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x3) at (2.46,-2.64) {4};
+\node[no] at (2.46,-3.19) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x4) at (3.28,-2.64) {5};
+\node[no] at (3.28,-3.19) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r2x5) at (4.10,-2.64) {5};
+\node[no] at (4.10,-3.19) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x6) at (4.92,-2.64) {7};
+\node[no] at (4.92,-3.19) {6};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r2x7) at (5.74,-2.64) {8};
+\node[no] at (5.74,-3.19) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=yesil!48,very thick] (r2x8) at (6.56,-2.64) {9};
+\node[no] at (6.56,-3.19) {8};
+\node[nt] at (7.09,-2.64) {\textbf{9} yerini buldu};
+\draw[->,turuncu,very thick] (r0x7.south)--(r1x6.north);
+\draw[->,vurgu,very thick] (r0x6.south)--(r1x7.north);
+\draw[->,turuncu,very thick] (r1x8.south)--(r2x7.north);
+\draw[->,vurgu,very thick] (r1x7.south)--(r2x8.north);
+\end{tikzpicture}}
+\end{center}
+Sağında eleman yok, solunda [7, 8] kaldı.
+\par\needspace{7\baselineskip}\noindent\textbf{6. bölümleme.} Parça 6--7: 7, 8. Pivot en baştaki \vurg{7}.
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},hu/.style={draw,minimum height=7mm,inner sep=0pt,text height=1.6ex,text depth=.35ex},no/.style={font=\scriptsize,text=gri},nt/.style={font=\footnotesize,anchor=west,align=left},et/.style={font=\footnotesize,text=gri,anchor=east},>={Stealth[length=2mm]},semithick]
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x0) at (0.00,0.00) {1};
+\node[no] at (0.00,-0.55) {0};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x1) at (0.82,0.00) {2};
+\node[no] at (0.82,-0.55) {1};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x2) at (1.64,0.00) {3};
+\node[no] at (1.64,-0.55) {2};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x3) at (2.46,0.00) {4};
+\node[no] at (2.46,-0.55) {3};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x4) at (3.28,0.00) {5};
+\node[no] at (3.28,-0.55) {4};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x5) at (4.10,0.00) {5};
+\node[no] at (4.10,-0.55) {5};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=yesil!48,very thick] (r0x6) at (4.92,0.00) {7};
+\node[no] at (4.92,-0.55) {6};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=white] (r0x7) at (5.74,0.00) {8};
+\node[no] at (5.74,-0.55) {7};
+\node[hu,minimum width=8.2mm,minimum height=7mm,fill=gri!10,text=gri!75,draw=gri!50] (r0x8) at (6.56,0.00) {9};
+\node[no] at (6.56,-0.55) {8};
+\node[nt] at (7.09,0.00) {8 kalır\\\textbf{7} yerini buldu};
+\end{tikzpicture}}
+\end{center}
+Solunda eleman yok, sağında [8] kaldı.

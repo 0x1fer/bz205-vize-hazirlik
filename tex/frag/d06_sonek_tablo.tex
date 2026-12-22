@@ -1,0 +1,16 @@
+\begin{tabularx}{\linewidth}{c l X}
+\toprule Okunan & Yapılan & Yığın (alt $\to$ tepe)\\\midrule
+a & yaprak yap, yığına koy & $a$\\
+b & yaprak yap, yığına koy & $a$, $b$\\
+c & yaprak yap, yığına koy & $a$, $b$, $c$\\
+* & son iki parçayı bağla: $b*c$ & $a$, $b*c$\\
++ & son iki parçayı bağla: $a+(b*c)$ & $a+(b*c)$\\
+d & yaprak yap, yığına koy & $a+(b*c)$, $d$\\
+e & yaprak yap, yığına koy & $a+(b*c)$, $d$, $e$\\
+* & son iki parçayı bağla: $d*e$ & $a+(b*c)$, $d*e$\\
+f & yaprak yap, yığına koy & $a+(b*c)$, $d*e$, $f$\\
++ & son iki parçayı bağla: $(d*e)+f$ & $a+(b*c)$, $(d*e)+f$\\
+g & yaprak yap, yığına koy & $a+(b*c)$, $(d*e)+f$, $g$\\
+* & son iki parçayı bağla: $((d*e)+f)*g$ & $a+(b*c)$, $((d*e)+f)*g$\\
++ & son iki parçayı bağla: $(a+(b*c))+(((d*e)+f)*g)$ & $(a+(b*c))+(((d*e)+f)*g)$\\
+\bottomrule\end{tabularx}

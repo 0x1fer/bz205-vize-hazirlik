@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[draw,semithick,fill=acik,minimum width=8mm,minimum height=6.4mm] (c0) at (4,0) {};\fill (c0) circle (.6);
+\node[below=1mm of c0,font=\footnotesize\bfseries] {head};
+\node[draw,semithick,minimum width=8mm,minimum height=6.4mm] (dc1) at (17,0) {A};
+\node[draw,semithick,minimum width=7mm,minimum height=6.4mm] (pc1) at (24.5,0) {};\fill (pc1) circle (.6);
+\draw[->,semithick] (c0.center)--(dc1.west);
+\node[draw,semithick,minimum width=8mm,minimum height=6.4mm] (dc2) at (38,0) {B};
+\node[draw,semithick,minimum width=7mm,minimum height=6.4mm] (pc2) at (45.5,0) {};\fill (pc2) circle (.6);
+\draw[->,semithick] (pc1.center)--(dc2.west);
+\node[draw,semithick,minimum width=8mm,minimum height=6.4mm] (dc3) at (59,0) {C};
+\node[draw,semithick,minimum width=7mm,minimum height=6.4mm] (pc3) at (66.5,0) {};\fill (pc3) circle (.6);
+\draw[->,semithick] (pc2.center)--(dc3.west);
+\draw[->,vurgu,very thick] (pc3.center)--++(0,9)-|(dc1.north);
+\end{tikzpicture}

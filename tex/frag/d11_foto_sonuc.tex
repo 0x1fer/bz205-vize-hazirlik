@@ -1,0 +1,21 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=7mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},w/.style={fill=white,inner sep=1.2pt,font=\footnotesize},>=Stealth,semithick]
+\node[g] (R) at (1.5,2.6) {R};
+\node[g] (O) at (4.1,2.6) {O};
+\node[g] (S) at (0,1.3) {S};
+\node[g] (W) at (3,1.3) {W};
+\node[c] (Q) at (5.8,1.3) {Q};
+\node[g] (P) at (1.9,0) {P};
+\node[g] (X) at (4.3,0) {X};
+\draw[->,gri!60] (R)--(O);
+\draw[->,gri!60] (R)--(S);
+\draw[->,ultra thick,yesil] (Q)--(O);
+\draw[->,gri!60] (O)--(W);
+\draw[->,ultra thick,yesil] (Q)--(W);
+\draw[->,ultra thick,yesil] (Q)--(X);
+\draw[->,gri!60] (W)--(P);
+\draw[->,gri!60] (W)--(X);
+\draw[->,ultra thick,yesil] (X)--(P);
+\draw[->,ultra thick,yesil] (W)--(R);
+\draw[->,ultra thick,yesil] (W)--(S);
+\draw[-,gri!60] (S)--(P);
+\end{tikzpicture}}

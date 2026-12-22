@@ -1,0 +1,21 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {HuffmanAgaci(metin)};
+\node[fonk,below=of b,text width=44mm] (f) {f = FrekansBul(metin)};
+\node[islem,below=5mm of f,text width=44mm] (q0) {Q = boş öncelikli kuyruk};
+\node[dongu,below=8mm of q0] (d1) {her farklı karakter c};
+\node[islem,below=8mm of d1,text width=44mm] (e) {tek düğümlü ağaç yap:\\ karakter c, ağırlık f[c]\\ Q'ya ekle};
+\node[karar] (w) at ($(d1.east)+(48mm,-19mm)$) {Q'da birden çok\\ ağaç var mı?};
+\node[islem,below=9mm of w,text width=50mm] (m) {A = Q'dan en küçüğü çıkar\\ B = Q'dan en küçüğü çıkar};
+\node[islem,below=6mm of m,text width=50mm] (t) {T.sol = A,\; T.sağ = B\\ T.ağırlık = A.ağırlık + B.ağırlık};
+\node[islem,below=6mm of t,text width=50mm] (q) {T'yi Q'ya ekle};
+\node[islem,above right=2mm and 10mm of w,text width=36mm] (k) {kök = Q'da kalan ağaç};
+\node[dur,above=8mm of k] (s) {kök'ü döndür};
+\coordinate (R) at ($(e.west |- d1.west)+(-5mm,0)$);
+\coordinate (R2) at ($(q.west |- w.west)+(-5mm,0)$);
+\draw[ok] (b)--(f); \draw[ok] (f)--(q0); \draw[ok] (q0)--(d1); \draw[ok] (d1)--node[right]{Evet}(e);
+\draw[ok] (e.south)--++(0,-3mm)-|(R)--(d1.west);
+\draw[ok] (d1.east)-|node[above,pos=.25]{Hayır}(w.north);
+\draw[ok] (w)--node[right]{Evet}(m); \draw[ok] (m)--(t); \draw[ok] (t)--(q);
+\draw[ok] (q.south)--++(0,-3mm)-|(R2)--(w.west);
+\draw[ok] (w.east)-|node[below,pos=.25]{Hayır}(k.south); \draw[ok] (k)--(s);
+\end{tikzpicture}

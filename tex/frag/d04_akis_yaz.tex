@@ -1,0 +1,12 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {DisplayList()};
+\node[islem,below=of b,text width=34mm] (i) {num = 0\\ currNode = head};
+\node[karar,below=of i] (w) {currNode != NULL ?};
+\node[ekran,right=10mm of w] (y) {Yaz(currNode$\to$data)};
+\node[islem,right=8mm of y,text width=52mm] (g) {currNode = currNode$\to$next\\ num++};
+\node[ekran,below=9mm of w] (s) {Yaz(num)};
+\node[dur,right=12mm of s] (d) {Bitir};
+\coordinate (J) at ($(w.north)+(0,4mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(w); \draw[ok] (w)--node[above]{Evet}(y); \draw[ok] (y)--(g); \draw[ok] (g.north)|-(J);
+\draw[ok] (w)--node[right]{Hayır}(s); \draw[ok] (s)--(d);
+\end{tikzpicture}

@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[draw,semithick,minimum width=7.5mm,minimum height=6.4mm,fill=acik] (h) at (3.8,0) {\ttfamily Y};
+\node[above=1mm of h,font=\footnotesize\bfseries] {head};
+\node[draw,semithick,minimum width=7mm,minimum height=6.4mm,fill=yesil!18] (dY) at (10.5,-15) {7};
+\node[draw,semithick,minimum width=7mm,minimum height=6.4mm,fill=yesil!18] (pY) at (17.5,-15) {\ttfamily \O};
+\node[anchor=west] at (22.5,-16) {\textcolor{gri}{1)\,}\textcolor{ana}{\ttfamily\bfseries Y}};
+\node[draw=gri,dashed,minimum width=10.5mm,minimum height=6.4mm,font=\footnotesize\ttfamily] (N) at (17.2,0) {NULL};
+\draw[->,gri,dashed] (7.5,0)--(12,0);
+\node[text=vurgu,font=\bfseries\small] at (9.3,0) {$\times$};
+\draw[->,vurgu,very thick] (3.8,-3.2)|-(7,-15);
+\draw[->,semithick] (17.5,-11.8)--(17.5,-3.2);
+\draw[->,turuncu,thick] (17.2,6.6)--(17.2,3.2);
+\node[text=turuncu,font=\footnotesize\ttfamily] at (17.2,8) {currNode};
+\draw[->,yesil,thick] (10.5,-21.4)--(10.5,-18.2);
+\node[text=yesil,font=\footnotesize\ttfamily] at (10.5,-22.8) {newNode};
+\node[anchor=west] at (0,12.2) {\textbf{\textcolor{ana}{satır 13}}\enspace \texttt{head = newNode}};
+\end{tikzpicture}

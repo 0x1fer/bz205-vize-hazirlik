@@ -1,0 +1,23 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Ekle(x)};
+\node[karar,below=7mm of b] (bos) {Ağaç boş mu?};
+\node[islem,right=20mm of bos,text width=42mm] (tek) {kök = tek yaprak [x]};
+\node[fonk,below=9mm of bos,text width=46mm] (a) {d = x'in gideceği yaprak\\ (aramadaki iniş)};
+\node[islem,below=of a,text width=46mm] (e) {x'i d'ye sıralı yerine koy};
+\node[karar,below=7mm of e] (t) {d'de L veri\\ oldu mu?};
+\node[islem,below=9mm of t,text width=54mm] (yb) {Yaprağı böl:\\ sola $\lfloor L/2\rfloor$, sağa $\lceil L/2\rceil$\\ y = sağın en küçüğü (\textbf{kopya})};
+\node[karar,below=9mm of yb] (kk) {Bölünen düğüm\\ kök mü?};
+\node[islem,right=20mm of kk,text width=42mm] (yk) {Yeni kök = [y]\\ iki çocuğu: sol ve sağ};
+\node[islem,below=9mm of kk,text width=54mm] (up) {y'yi ve sağ düğümü aileye\\ sıralı yerine yaz};
+\node[karar,below=7mm of up] (it) {Ailede M anahtar\\ oldu mu?};
+\node[islem,below=9mm of it,text width=54mm] (ib) {İç düğümü böl:\\ sola $\lceil M/2\rceil-1$, sağa $\lfloor M/2\rfloor$ anahtar\\ y = ortada kalan (\textbf{taşınır})};
+\node[dur,right=88mm of t] (d) {Bitir};
+\coordinate (R) at ($(ib.west)+(-9mm,0)$);
+\draw[ok] (b)--(bos); \draw[ok] (bos)--node[above]{Evet}(tek); \draw[ok] (bos)--node[right]{Hayır}(a);
+\draw[ok] (a)--(e); \draw[ok] (e)--(t); \draw[ok] (t)--node[right]{Evet}(yb); \draw[ok] (t)--node[above,pos=.12]{Hayır}(d);
+\draw[ok] (yb)--(kk); \draw[ok] (kk)--node[above]{Evet}(yk); \draw[ok] (kk)--node[right]{Hayır}(up);
+\draw[ok] (up)--(it); \draw[ok] (it)--node[right]{Evet}(ib);
+\draw[ok] (tek.east)-|(d.north); \draw[ok] (yk.east)-|($(d.south)+(-3mm,0)$);
+\draw[ok] (it.east)-|node[above,pos=.08]{Hayır}($(d.south)+(3mm,0)$);
+\draw[ok] (ib.west)--(R)|-(kk.west);
+\end{tikzpicture}

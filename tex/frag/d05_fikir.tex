@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\draw[thick] (0,4)--(58,4) (0,-4)--(58,-4);
+\node[draw,fill=acik,minimum width=10mm,minimum height=6.4mm] at (9,0) {3};
+\node[draw,fill=acik,minimum width=10mm,minimum height=6.4mm] at (22,0) {8};
+\node[draw,fill=acik,minimum width=10mm,minimum height=6.4mm] at (35,0) {5};
+\node[draw,fill=acik,minimum width=10mm,minimum height=6.4mm] at (48,0) {7};
+\draw[->,turuncu,very thick] (-2,0)--(-14,0);\node[anchor=east,align=right] at (-15,0) {\texttt{Dequeue}\\önden çıkar};
+\draw[->,yesil,very thick] (72,0)--(60,0);\node[anchor=west,align=left] at (73,0) {\texttt{Enqueue}\\arkaya eklenir};
+\node[text=ana,font=\footnotesize\bfseries] at (9,-7) {ön (front)};\node[text=turuncu,font=\footnotesize\bfseries] at (48,-7) {arka (rear)};
+\end{tikzpicture}

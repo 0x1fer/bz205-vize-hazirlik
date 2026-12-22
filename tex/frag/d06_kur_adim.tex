@@ -1,0 +1,14 @@
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 1}: $(a+b)$\\ {\scriptsize parantez}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [+,yeni [a] [b]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 2}: $(d+e)$\\ {\scriptsize parantez}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [+,yeni [d] [e]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 3}: $(g+h)$\\ {\scriptsize parantez}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [+,yeni [g] [h]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 4}: $c*(d+e)$\\ {\scriptsize çarpma önce}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [*,yeni [c] [+ [d] [e]]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 5.1}: $(a+b)+c*(d+e)$\\ {\scriptsize dış parantez, soldan}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [+,yeni [+ [a] [b]] [* [c] [+ [d] [e]]]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 5.2}: $(a+b)+c*(d+e)+f$\\ {\scriptsize f eklenir}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [+,yeni [+ [+ [a] [b]] [* [c] [+ [d] [e]]]] [f]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 6}: $(\dots)*(g+h)$\\ {\scriptsize iki taraf çarpılır}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [*,yeni [+ [+ [+ [a] [b]] [* [c] [+ [d] [e]]]] [f]] [+ [g] [h]]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\mbox{}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\mbox{}\end{minipage}
+\par\medskip
+\end{center}

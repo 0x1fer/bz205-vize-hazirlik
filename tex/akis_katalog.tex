@@ -1,0 +1,652 @@
+% =====================================================================
+% Akis diyagrami katalogu (arama, siralama, temel islemler)
+% Yardimci cizim makrolari
+% \geri[ofset]{kaynak}{kosul}: kaynagin altindan cikip kosulun soluna doner
+% \gerisol[ofset]{kaynak}{kosul}: kaynagin solundan cikip kosulun soluna doner
+% \hayirsag[ofset]{kosul}{hedef}: kosuldan saga "Hayir" cikip hedefin sagina girer
+% =====================================================================
+\newcommand{\geri}[3][8mm]{\draw[ok] (#2.south)--++(0,-3mm)-|($(#3.west)+(-#1,0)$)--(#3.west);}
+\newcommand{\gerisol}[3][8mm]{\draw[ok] (#2.west)-|($(#3.west)+(-#1,0)$)--(#3.west);}
+\newcommand{\hayirsag}[3][14mm]{\draw[ok] (#2.east)--node[above]{Hayır}++(#1,0)|-(#3.east);}
+\newcommand{\evetsag}[3][14mm]{\draw[ok] (#2.east)--node[above]{Evet}++(#1,0)|-(#3.east);}
+
+% ---------------------------------------------------------------- 1 Dogrusal arama
+\newcommand{\akDogrusal}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {DogrusalAra(D, n, x)};
+\node[dongu,below=of b] (f) {i = 0;\; i $<$ n;\; i++};
+\node[karar,below=8mm of f] (k2) {D[i] == x ?};
+\node[dur,right=12mm of k2] (r1) {return i};
+\node[dur,right=12mm of f] (r2) {return $-1$};
+\node[fit=(f)(k2),inner sep=0pt] (G) {};
+\draw[ok] (b)--(f);
+\draw[ok] (f)--node[right]{Evet}(k2); \draw[ok] (f)--node[above]{Hayır}(r2);
+\draw[ok] (k2)--node[above]{Evet}(r1);
+\draw[ok] (k2.south)--node[right]{Hayır}++(0,-6mm)-|($(G.west |- f.west)+(-7mm,0)$)--(f.west);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 2 Ikili arama
+\newcommand{\akIkili}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {IkiliAra(D, n, x)};
+\node[islem,below=of b] (i) {ilk = 0;\; son = n $-$ 1};
+\node[karar,below=of i] (k1) {ilk $\le$ son ?};
+\node[islem,below=8mm of k1] (o) {orta = $\lfloor$(ilk + son)/2$\rfloor$};
+\node[karar,below=of o] (k2) {D[orta] == x ?};
+\node[karar,below=8mm of k2] (k3) {x $<$ D[orta] ?};
+\node[islem,below=8mm of k3,text width=24mm] (a) {son = orta $-$ 1};
+\node[islem,right=10mm of k3,text width=24mm] (c) {ilk = orta + 1};
+\node[dur,right=12mm of k2] (r1) {return orta};
+\node[dur,right=12mm of k1] (r2) {return $-1$};
+\coordinate (J) at ($(a.south)+(0,-4mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k1); \draw[ok] (k1)--node[right]{Evet}(o); \draw[ok] (o)--(k2);
+\draw[ok] (k1)--node[above]{Hayır}(r2); \draw[ok] (k2)--node[above]{Evet}(r1);
+\draw[ok] (k2)--node[right]{Hayır}(k3);
+\draw[ok] (k3)--node[right]{Evet}(a); \draw[ok] (k3)--node[above]{Hayır}(c);
+\draw[thick] (a)--(J); \draw[thick] (c.south)|-(J);
+\draw[ok] (J)-|($(k1.west)+(-12mm,0)$)--(k1.west);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 3 En kucuk eleman
+\newcommand{\akEnKucuk}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {EnKucuk(D, n)};
+\node[islem,below=of b,text width=22mm] (i) {enk = D[0]};
+\node[dongu,below=of i] (f) {k = 1;\; k $<$ n;\; k++};
+\node[karar,below=8mm of f] (k2) {D[k] $<$ enk ?};
+\node[islem,below=8mm of k2,text width=22mm] (s) {enk = D[k]};
+\node[dur,right=12mm of f] (r) {return enk};
+\node[fit=(f)(k2)(s),inner sep=0pt] (G) {};
+\coordinate (J) at ($(s.south)+(0,-4mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(f); \draw[ok] (f)--node[right]{Evet}(k2); \draw[ok] (f)--node[above]{Hayır}(r);
+\draw[ok] (k2)--node[right]{Evet}(s);
+\draw[thick] (s)--(J); \draw[thick] (k2.east)--node[above]{Hayır}++(8mm,0)|-(J);
+\draw[ok] (J)-|($(G.west |- f.west)+(-7mm,0)$)--(f.west);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 4 Bagli listede arama (FindNode)
+\newcommand{\akFindNode}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {FindNode(x)};
+\node[islem,below=of b] (i) {currNode = head\\ currIndex = 1};
+\node[karar,below=of i,aspect=2.8] (k1) {currNode != NULL ve\\ currNode$\to$data != x ?};
+\node[islem,below=8mm of k1,text width=36mm] (s) {currNode = currNode$\to$next\\ currIndex++};
+\node[karar,below=12mm of s] (k2) {currNode != NULL ?};
+\node[dur,below=of k2] (r1) {return currIndex};
+\node[dur,right=10mm of k2] (r2) {return 0};
+\draw[ok] (b)--(i); \draw[ok] (i)--(k1); \draw[ok] (k1)--node[right]{Evet}(s);
+\geri{s}{k1}
+\draw[ok] (k1.east)--node[above]{Hayır}++(8mm,0)|-($(k2.north)+(0,4mm)$)--(k2.north);
+\draw[ok] (k2)--node[right]{Evet}(r1); \draw[ok] (k2)--node[above]{Hayır}(r2);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 5 IAA'da arama (iteratif)
+\newcommand{\akIAAAra}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Ara(kök, x)};
+\node[islem,below=of b,text width=20mm] (i) {d = kök};
+\node[karar,below=of i] (k1) {d != NULL ?};
+\node[karar,below=8mm of k1] (k2) {x == d$\to$veri ?};
+\node[karar,below=8mm of k2] (k3) {x $<$ d$\to$veri ?};
+\node[islem,below=8mm of k3,text width=22mm] (a) {d = d$\to$sol};
+\node[islem,right=10mm of k3,text width=22mm] (c) {d = d$\to$sağ};
+\node[dur,right=12mm of k2] (r1) {return d};
+\node[dur,right=12mm of k1] (r2) {return NULL};
+\coordinate (J) at ($(a.south)+(0,-4mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k1); \draw[ok] (k1)--node[right]{Evet}(k2); \draw[ok] (k1)--node[above]{Hayır}(r2);
+\draw[ok] (k2)--node[above]{Evet}(r1); \draw[ok] (k2)--node[right]{Hayır}(k3);
+\draw[ok] (k3)--node[right]{Evet}(a); \draw[ok] (k3)--node[above]{Hayır}(c);
+\draw[thick] (a)--(J); \draw[thick] (c.south)|-(J);
+\draw[ok] (J)-|($(k1.west)+(-12mm,0)$)--(k1.west);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 6 Genel ikili agacta arama (recursive)
+\newcommand{\akGenelAra}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {GenelAra(d, x)};
+\node[karar,below=of b] (k1) {d == NULL ?};
+\node[karar,below=8mm of k1] (k2) {d$\to$alan == x ?};
+\node[fonk,below=8mm of k2] (f1) {a = GenelAra(d$\to$sol, x)};
+\node[karar,below=of f1] (k3) {a != NULL ?};
+\node[fonk,below=8mm of k3] (f2) {a = GenelAra(d$\to$sağ, x)};
+\node[dur,below=of f2] (r4) {return a};
+\node[dur,right=12mm of k1] (r1) {return NULL};
+\node[dur,right=12mm of k2] (r2) {return d};
+\node[dur,right=12mm of k3] (r3) {return a};
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[above]{Evet}(r1); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[above]{Evet}(r2); \draw[ok] (k2)--node[right]{Hayır}(f1); \draw[ok] (f1)--(k3);
+\draw[ok] (k3)--node[above]{Evet}(r3); \draw[ok] (k3)--node[right]{Hayır}(f2); \draw[ok] (f2)--(r4);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 7 BFS
+\newcommand{\akBFS}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {BFS(G, s)};
+\node[islem,below=of b,text width=44mm] (i) {tüm düğümler: ziyaret = false\\ s.ziyaret = true;\; Q.enqueue(s)};
+\node[karar,below=of i] (k1) {Q boş değil mi?};
+\node[islem,below=8mm of k1,text width=40mm] (u) {u = Q.dequeue()};
+\node[ekran,below=of u] (y) {Yaz(u)};
+\node[dongu,below=of y] (f) {u'nun her komşusu v\\ (öncelik sırasıyla)};
+\node[karar,below=8mm of f] (k3) {v.ziyaret == false ?};
+\node[islem,below=8mm of k3,text width=40mm] (e) {v.ziyaret = true\\ Q.enqueue(v)};
+\node[dur,left=14mm of k1] (d) {Bitir};
+\node[fit=(f)(k3)(e),inner sep=0pt] (G) {};
+\coordinate (R) at ($(G.west |- f.west)+(-7mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k1); \draw[ok] (k1)--node[right]{Evet}(u); \draw[ok] (u)--(y); \draw[ok] (y)--(f);
+\draw[ok] (k1)--node[above]{Hayır}(d);
+\draw[ok] (f)--node[right]{Evet}(k3); \draw[ok] (k3)--node[right]{Evet}(e);
+\draw[ok] (e.south)--++(0,-3mm)-|(R)--(f.west);
+\draw[thick] (k3.west)-|(R); \node[above left] at (k3.west) {Hayır};
+\draw[ok] (f.east)--node[above]{Hayır}++(10mm,0)|-(k1.east);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 8 DFS (recursive) + sonrakok
+\newcommand{\akDFS}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {DFS(u)};
+\node[islem,below=of b,text width=34mm] (z) {u.ziyaret = true};
+\node[ekran,below=of z] (y1) {Yaz(u) (öncekök)};
+\node[dongu,below=of y1] (f) {u'nun her komşusu v\\ (öncelik sırasıyla)};
+\node[karar,below=8mm of f] (k2) {v.ziyaret == false ?};
+\node[fonk,below=8mm of k2,text width=20mm] (fn) {DFS(v)};
+\node[ekran,right=14mm of f] (y2) {Yaz(u) (sonrakök)};
+\node[dur,below=of y2] (d) {Dön};
+\node[fit=(f)(k2)(fn),inner sep=0pt] (G) {};
+\coordinate (R) at ($(G.west |- f.west)+(-7mm,0)$);
+\draw[ok] (b)--(z); \draw[ok] (z)--(y1); \draw[ok] (y1)--(f);
+\draw[ok] (f)--node[right]{Evet}(k2); \draw[ok] (k2)--node[right]{Evet}(fn);
+\draw[ok] (fn.south)--++(0,-3mm)-|(R)--(f.west);
+\draw[thick] (k2.west)-|(R); \node[above left] at (k2.west) {Hayır};
+\draw[ok] (f)--node[above]{Hayır}(y2); \draw[ok] (y2)--(d);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 9 Araya sokma
+\newcommand{\akInsertion}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {ArayaSokma(D, n)};
+\node[dongu,below=of b] (f) {i = 1;\; i $<$ n;\; i++};
+\node[islem,below=8mm of f,text width=26mm] (e) {ekle = D[i]};
+\node[dongu,below=of e] (f2) {k = i $-$ 1;\; k $\ge$ 0 ve ekle $\le$ D[k];\; k$--$};
+\node[islem,below=8mm of f2,text width=26mm] (s) {D[k+1] = D[k]};
+\node[islem,below=12mm of s,text width=26mm] (y) {D[k+1] = ekle};
+\node[dur,right=12mm of f] (d) {Dur};
+\node[fit=(f2)(s),inner sep=0pt] (G2) {};
+\node[fit=(f)(e)(f2)(s)(y),inner sep=0pt] (G1) {};
+\draw[ok] (b)--(f); \draw[ok] (f)--node[right]{Evet}(e); \draw[ok] (e)--(f2);
+\draw[ok] (f)--node[above]{Hayır}(d);
+\draw[ok] (f2)--node[right]{Evet}(s);
+\draw[ok] (s.south)--++(0,-3mm)-|($(G2.west |- f2.west)+(-6mm,0)$)--(f2.west);
+\draw[ok] (f2.east)--node[above]{Hayır}++(8mm,0)|-(y.east);
+\draw[ok] (y.south)--++(0,-3mm)-|($(G1.west |- f.west)+(-13mm,0)$)--(f.west);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 10 Secmeli (hocanin kodu)
+\newcommand{\akSelection}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Secmeli(D, n)};
+\node[dongu,below=of b] (f1) {i = 0;\; i $<$ n$-$1;\; i++};
+\node[islem,below=8mm of f1,text width=40mm] (e) {enk = D[n$-$1];\; indis = n$-$1};
+\node[dongu,below=of e] (f2) {j = i;\; j $<$ n$-$1;\; j++};
+\node[karar,below=8mm of f2] (k3) {D[j] $<$ enk ?};
+\node[islem,below=8mm of k3,text width=34mm] (s) {enk = D[j];\; indis = j};
+\node[islem,below=12mm of s,text width=40mm] (sw) {D[indis] = D[i]\\ D[i] = enk};
+\node[dur,right=12mm of f1] (d) {Dur};
+\node[fit=(f2)(k3)(s),inner sep=0pt] (G2) {};
+\node[fit=(f1)(e)(f2)(k3)(s)(sw),inner sep=0pt] (G1) {};
+\coordinate (J) at ($(s.south)+(0,-4mm)$);
+\draw[ok] (b)--(f1); \draw[ok] (f1)--node[right]{Evet}(e); \draw[ok] (e)--(f2);
+\draw[ok] (f1)--node[above]{Hayır}(d);
+\draw[ok] (f2)--node[right]{Evet}(k3); \draw[ok] (k3)--node[right]{Evet}(s);
+\draw[thick] (s)--(J); \draw[thick] (k3.east)--node[above]{Hayır}++(8mm,0)|-(J);
+\draw[ok] (J)-|($(G2.west |- f2.west)+(-6mm,0)$)--(f2.west);
+\draw[ok] (f2.east)--node[above]{Hayır}++(10mm,0)|-(sw.east);
+\draw[ok] (sw.south)--++(0,-3mm)-|($(G1.west |- f1.west)+(-13mm,0)$)--(f1.west);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 11 Kabarcik
+\newcommand{\akBubble}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Kabarcik(D, n)};
+\node[dongu,below=of b] (f1) {hareket = 0;\; hareket $<$ n$-$1;\; hareket++};
+\node[dongu,below=9mm of f1] (f2) {k = 0;\; k $<$ n$-$1$-$hareket;\; k++};
+\node[karar,below=8mm of f2] (k3) {D[k] $>$ D[k+1] ?};
+\node[islem,below=8mm of k3,text width=36mm] (s) {gecici = D[k]\\ D[k] = D[k+1]\\ D[k+1] = gecici};
+\node[dur,right=12mm of f1] (d) {Dur};
+\node[fit=(f2)(k3)(s),inner sep=0pt] (G2) {};
+\node[fit=(f1)(f2)(k3)(s),inner sep=0pt] (G1) {};
+\coordinate (J) at ($(s.south)+(0,-4mm)$);
+\draw[ok] (b)--(f1); \draw[ok] (f1)--node[right]{Evet}(f2);
+\draw[ok] (f1)--node[above]{Hayır}(d);
+\draw[ok] (f2)--node[right]{Evet}(k3); \draw[ok] (k3)--node[right]{Evet}(s);
+\draw[thick] (s)--(J); \draw[thick] (k3.east)--node[above]{Hayır}++(8mm,0)|-(J);
+\draw[ok] (J)-|($(G2.west |- f2.west)+(-6mm,0)$)--(f2.west);
+\draw[ok] (f2.east)--node[above]{Hayır}++(8mm,0)|-($(J)+(0,-6mm)$)-|($(G1.west |- f1.west)+(-13mm,0)$)--(f1.west);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 12 Birlesmeli: ana fonksiyon
+\newcommand{\akMerge}{%
+\begin{tikzpicture}[ak]
+\node[basla,align=center] (b) {Başla\\ BirlesmeliSirala(D, ilk, son)};
+\node[karar,below=of b] (k) {ilk $<$ son ?};
+\node[islem,below=8mm of k,text width=56mm] (p) {orta = $\lfloor$(ilk + son)/2$\rfloor$};
+\node[fonk,below=of p,text width=56mm] (f1) {BirlesmeliSirala(D, ilk, orta)};
+\node[fonk,below=of f1,text width=56mm] (f2) {BirlesmeliSirala(D, orta+1, son)};
+\node[fonk,below=of f2,text width=56mm] (f3) {Birlestir(D, ilk, orta, son)};
+\node[dur,below=of f3] (d) {Dur / geri dön};
+\coordinate (mergeexit) at ($(f2.east)+(8mm,0)$);
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Evet}(p); \draw[ok] (p)--(f1); \draw[ok] (f1)--(f2); \draw[ok] (f2)--(f3); \draw[ok] (f3)--(d);
+\draw[ok] (k.east)--node[above]{Hayır}(mergeexit |- k.east)
+  --(mergeexit |- d.east)--(d.east);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 13 Birlestir
+\newcommand{\akBirlestir}{%
+\begin{tikzpicture}[ak,node distance=5mm and 12mm,scale=0.85,transform shape]
+\node[basla,align=center] (b) {Başla\\ Birlestir(D, ilk, orta, son)};
+\node[islem,below=of b,text width=40mm] (i) {i = ilk\\ j = orta+1\\ t = 0};
+\node[karar,below=of i,aspect=2.6] (k1) {i $\le$ orta VE\\ j $\le$ son ?};
+\node[karar,below=8mm of k1] (k2) {D[i] $\le$ D[j] ?};
+\node[islem,below left=8mm and 8mm of k2,text width=32mm] (a) {G[t] = D[i]\\ i = i+1\\ t = t+1};
+\node[islem,below right=8mm and 8mm of k2,text width=32mm] (c) {G[t] = D[j]\\ j = j+1\\ t = t+1};
+\coordinate (J) at ($(a.south)!0.5!(c.south)+(0,-5mm)$);
+\node[karar,below=12mm of J] (kl) {i $\le$ orta ?};
+\node[islem,below=8mm of kl,text width=40mm] (sl) {G[t] = D[i]\\ i = i+1\\ t = t+1};
+\node[karar,below=12mm of sl] (kr) {j $\le$ son ?};
+\node[islem,below=8mm of kr,text width=40mm] (sr) {G[t] = D[j]\\ j = j+1\\ t = t+1};
+\node[dongu,below=12mm of sr] (fq) {q = 0;\; q $<$ t;\; q++};
+\node[islem,below=8mm of fq,text width=40mm] (cp) {D[ilk+q] = G[q]};
+\node[dur,below=12mm of cp] (d) {Dur / geri dön};
+\coordinate (leftreturn) at ($(a.west)+(-8mm,0)$);
+\coordinate (rightexit) at ($(c.east)+(12mm,0)$);
+\coordinate (exitmain) at ($(J)+(0,-5mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k1);
+\draw[ok] (k1)--node[right]{Evet}(k2);
+\draw[ok] (k2.west)-|node[above,pos=0.25]{Evet}(a.north);
+\draw[ok] (k2.east)-|node[above,pos=0.25]{Hayır}(c.north);
+\draw[thick] (a.south)|-(J); \draw[thick] (c.south)|-(J);
+\draw[ok] (J)-|(leftreturn |- J)--(leftreturn |- k1.west)--(k1.west);
+\draw[ok] (k1.east)--node[above]{Hayır}(rightexit |- k1.east)
+  --(rightexit |- exitmain)-|(kl.north);
+\draw[ok] (kl)--node[right]{Evet}(sl);
+\draw[ok] (sl.west)--++(-10mm,0)|-(kl.west);
+\draw[ok] (kl.east)--node[above]{Hayır}++(34mm,0)
+  |-($(kr.north)+(0,5mm)$)--(kr.north);
+\draw[ok] (kr)--node[right]{Evet}(sr);
+\draw[ok] (sr.west)--++(-10mm,0)|-(kr.west);
+\draw[ok] (kr.east)--node[above]{Hayır}++(34mm,0)
+  |-($(fq.north)+(0,5mm)$)--(fq.north);
+\draw[ok] (fq)--node[right]{Evet}(cp);
+\draw[ok] (cp.west)--++(-10mm,0)|-(fq.west);
+\draw[ok] (fq.east)--node[above]{Hayır}++(34mm,0)
+  |-($(d.north)+(0,5mm)$)--(d.north);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 14 Kumeleme: ana fonksiyon
+\newcommand{\akHeap}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Kumeleme(D, n)};
+\node[islem,below=of b,text width=24mm] (i) {H = boş hip};
+\node[dongu,below=of i] (f1) {i = 0;\; i $<$ n;\; i++};
+\node[fonk,below=8mm of f1,text width=30mm] (e) {HipEkle(H, D[i])};
+\node[dongu,below=14mm of e] (f2) {k = n$-$1;\; H boş değil;\; k$--$};
+\node[islem,below=8mm of f2,text width=40mm] (c) {D[k] = H[0]\\ (kökü kopar, kenara yaz)};
+\node[fonk,below=of c,text width=30mm] (ks) {KokSil(H)};
+\node[dur,right=12mm of f2] (d) {Dur};
+\node[fit=(f1)(e),inner sep=0pt] (G1) {};
+\node[fit=(f2)(c)(ks),inner sep=0pt] (G2) {};
+\draw[ok] (b)--(i); \draw[ok] (i)--(f1); \draw[ok] (f1)--node[right]{Evet}(e);
+\draw[ok] (e.south)--++(0,-3mm)-|($(G1.west |- f1.west)+(-7mm,0)$)--(f1.west);
+\draw[ok] (f1.east)--node[above]{Hayır}++(10mm,0)|-($(f2.north)+(0,5mm)$)--(f2.north);
+\draw[ok] (f2)--node[right]{Evet}(c); \draw[ok] (c)--(ks);
+\draw[ok] (ks.south)--++(0,-3mm)-|($(G2.west |- f2.west)+(-7mm,0)$)--(f2.west);
+\draw[ok] (f2)--node[above]{Hayır}(d);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 15 HipEkle (yukari tasima)
+\newcommand{\akHipEkle}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {HipEkle(H, x)};
+\node[islem,below=of b,text width=40mm] (i) {x'i H'nin sonuna ekle (zigzag)\\ c = son indis};
+\node[karar,below=of i,aspect=2.6] (k) {c $>$ 0 ve\\ H[(c$-$1)/2] $<$ H[c] ?};
+\node[islem,below=8mm of k,text width=40mm] (s) {H[c] $\leftrightarrow$ H[(c$-$1)/2]\\ c = (c$-$1)/2};
+\node[dur,right=12mm of k] (d) {Dön};
+\draw[ok] (b)--(i); \draw[ok] (i)--(k); \draw[ok] (k)--node[right]{Evet}(s); \geri{s}{k}
+\draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 16 KokSil (asagi indirme, buyuk cocuk)
+\newcommand{\akKokSil}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {KokSil(H)};
+\node[islem,below=of b,text width=40mm] (i) {H[0] = H[son]\\ son elemanı sil;\; c = 0};
+\node[karar,below=of i] (k1) {c'nin çocuğu var mı?};
+\node[islem,below=8mm of k1,text width=36mm] (bc) {b = büyük olan çocuğun indisi};
+\node[karar,below=of bc] (k2) {H[c] $<$ H[b] ?};
+\node[islem,below=8mm of k2,text width=30mm] (s) {H[c] $\leftrightarrow$ H[b]\\ c = b};
+\node[dur,right=12mm of k1] (d) {Dön};
+\draw[ok] (b)--(i); \draw[ok] (i)--(k1); \draw[ok] (k1)--node[right]{Evet}(bc); \draw[ok] (bc)--(k2);
+\draw[ok] (k2)--node[right]{Evet}(s); \geri{s}{k1}
+\draw[ok] (k1)--node[above]{Hayır}(d);
+\draw[ok] (k2.east)--node[above]{Hayır}++(10mm,0)|-(d.south);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 17 Radiks
+\newcommand{\akRadix}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Radiks(D, n)};
+\node[islem,below=of b,text width=48mm] (i) {d = en uzun elemanın hane sayısı\\ haneleri eşitle (sayı: başa 0,\\ kelime: sona A)};
+\node[dongu,below=of i] (f1) {h = d;\; h $\ge$ 1;\; h$--$};
+\node[dongu,below=9mm of f1] (f2) {i = 0;\; i $<$ n;\; i++};
+\node[islem,below=8mm of f2,text width=44mm] (q) {kova[D[i]'nin h. hanesi]\\ .enqueue(D[i])};
+\node[islem,below=12mm of q,text width=44mm] (t) {kovaları sırayla (0..9 / A..Z)\\ dequeue edip D'ye yaz};
+\node[islem,right=12mm of f1,text width=26mm] (s) {eklenen 0/A'ları at};
+\node[dur,right=8mm of s] (d) {Dur};
+\node[fit=(f2)(q),inner sep=0pt] (G2) {};
+\node[fit=(f1)(f2)(q)(t),inner sep=0pt] (G1) {};
+\draw[ok] (b)--(i); \draw[ok] (i)--(f1); \draw[ok] (f1)--node[right]{Evet}(f2);
+\draw[ok] (f2)--node[right]{Evet}(q);
+\draw[ok] (q.south)--++(0,-3mm)-|($(G2.west |- f2.west)+(-6mm,0)$)--(f2.west);
+\draw[ok] (f2.east)--node[above]{Hayır}++(10mm,0)|-(t.east);
+\draw[ok] (t.south)--++(0,-3mm)-|($(G1.west |- f1.west)+(-13mm,0)$)--(f1.west);
+\draw[ok] (f1)--node[above]{Hayır}(s); \draw[ok] (s)--(d);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 18 DeleteNode
+\newcommand{\akDeleteNode}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {DeleteNode(x)};
+\node[islem,below=of b,text width=36mm] (i) {prevNode = NULL\\ currNode = head;\; idx = 1};
+\node[karar,below=of i,aspect=2.8] (k1) {currNode != NULL ve\\ currNode$\to$data != x ?};
+\node[islem,below=8mm of k1,text width=36mm] (s) {prevNode = currNode\\ currNode = currNode$\to$next\\ idx++};
+\node[karar,below=12mm of s] (k2) {currNode != NULL ?};
+\node[karar,below=8mm of k2] (k3) {prevNode != NULL ?};
+\node[islem,below=8mm of k3,text width=40mm] (a) {prevNode$\to$next = currNode$\to$next};
+\node[islem,right=8mm of k3,text width=26mm] (c) {head = currNode$\to$next};
+\node[islem,below=8mm of a,text width=26mm] (del) {delete currNode};
+\node[dur,below=of del] (r) {return idx};
+\node[dur,right=10mm of k2] (r0) {return 0};
+\draw[ok] (b)--(i); \draw[ok] (i)--(k1); \draw[ok] (k1)--node[right]{Evet}(s); \geri{s}{k1}
+\draw[ok] (k1.east)--node[above]{Hayır}++(8mm,0)|-($(k2.north)+(0,4mm)$)--(k2.north);
+\draw[ok] (k2)--node[above]{Hayır}(r0); \draw[ok] (k2)--node[right]{Evet}(k3);
+\draw[ok] (k3)--node[right]{Evet}(a); \draw[ok] (k3)--node[above]{Hayır}(c);
+\draw[ok] (a)--(del); \draw[ok] (c.south)|-(del.east); \draw[ok] (del)--(r);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 19 Push / Pop
+\newcommand{\akPush}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Push(x)};
+\node[karar,below=of b] (k) {top == maxTop ?};
+\node[islem,below=8mm of k,text width=28mm] (s) {top = top + 1\\ values[top] = x};
+\node[ekran,right=10mm of k] (e) {``Yığın dolu''};
+\node[dur,below=of s] (d) {Dön};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Hayır}(s); \draw[ok] (s)--(d);
+\draw[ok] (k)--node[above]{Evet}(e); \draw[ok] (e.south)|-(d.east);
+\end{tikzpicture}}
+\newcommand{\akPop}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Pop()};
+\node[karar,below=of b] (k) {top == $-1$ ?};
+\node[islem,below=8mm of k,text width=28mm] (s) {x = values[top]\\ top = top $-$ 1};
+\node[ekran,right=10mm of k] (e) {``Yığın boş''};
+\node[dur,below=of s] (d) {return x};
+\node[dur,below=of e] (d2) {return $-1$};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Hayır}(s); \draw[ok] (s)--(d);
+\draw[ok] (k)--node[above]{Evet}(e); \draw[ok] (e)--(d2);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 20 Enqueue / Dequeue (dairesel)
+\newcommand{\akEnqueue}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Enqueue(x)};
+\node[karar,below=of b] (k) {counter $\ge$ maxSize ?};
+\node[islem,below=8mm of k,text width=36mm] (s) {rear = (rear+1) \% maxSize\\ values[rear] = x\\ counter++};
+\node[ekran,right=8mm of k] (e) {``Kuyruk dolu''};
+\node[dur,below=of s] (d) {return true};
+\node[dur,below=of e] (d2) {return false};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Hayır}(s); \draw[ok] (s)--(d);
+\draw[ok] (k)--node[above]{Evet}(e); \draw[ok] (e)--(d2);
+\end{tikzpicture}}
+\newcommand{\akDequeue}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Dequeue(\&x)};
+\node[karar,below=of b] (k) {counter == 0 ?};
+\node[islem,below=8mm of k,text width=36mm] (s) {x = values[front]\\ front = (front+1) \% maxSize\\ counter$--$};
+\node[ekran,right=8mm of k] (e) {``Kuyruk boş''};
+\node[dur,below=of s] (d) {return true};
+\node[dur,below=of e] (d2) {return false};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Hayır}(s); \draw[ok] (s)--(d);
+\draw[ok] (k)--node[above]{Evet}(e); \draw[ok] (e)--(d2);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 21 Postfix degerlendirme
+\newcommand{\akPostfix}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {PostfixHesapla(ifade)};
+\node[islem,below=of b,text width=24mm] (i) {S = boş yığın};
+\node[dongu,below=of i] (f) {her simge t\\ (soldan sağa)};
+\node[karar,below=8mm of f] (k2) {t sayı mı?};
+\node[islem,below=8mm of k2,text width=22mm] (p) {S.push(t)};
+\node[islem,right=10mm of k2,text width=36mm] (o) {b = S.pop() (sağ)\\ a = S.pop() (sol)\\ S.push(a t b)};
+\node[islem,right=52mm of f,text width=24mm] (r) {sonuç = S.pop()};
+\node[ekran,below=of r] (y) {sonuç};
+\node[dur,below=of y] (d) {Dur};
+\node[fit=(f)(k2)(p),inner sep=0pt] (G) {};
+\coordinate (J) at ($(p.south)+(0,-4mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(f); \draw[ok] (f)--node[right]{Evet}(k2);
+\draw[ok] (k2)--node[right]{Evet}(p); \draw[ok] (k2)--node[above]{Hayır}(o);
+\draw[thick] (p)--(J); \draw[thick] (o.south)|-(J);
+\draw[ok] (J)-|($(G.west |- f.west)+(-7mm,0)$)--(f.west);
+\draw[ok] (f)--node[above]{Hayır}(r); \draw[ok] (r)--(y); \draw[ok] (y)--(d);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 21b Parantez (sembol) kontrolu
+\newcommand{\akParantez}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {ParantezKontrol(ifade)};
+\node[islem,below=of b,text width=24mm] (i) {S = boş yığın};
+\node[dongu,below=of i] (f) {her karakter c\\ (soldan sağa)};
+\node[karar,below=8mm of f] (k1) {c açma mı?};
+\node[islem,left=8mm of k1,text width=16mm] (p) {S.push(c)};
+\node[karar,below=8mm of k1] (k2) {c kapama mı?};
+\node[karar,below=8mm of k2] (k3) {S boş mu?};
+\node[islem,below=8mm of k3,text width=20mm] (o) {a = S.pop()};
+\node[karar,below=8mm of o] (k4) {a, c'nin eşi mi?};
+\node[ekran,right=18mm of k3] (h) {``Hata''};
+\node[dur,right=6mm of h] (d1) {Dur};
+\node[karar] (k5) at (f -| h) {S boş mu?};
+\node[ekran,right=8mm of k5] (ok) {``Doğru''};
+\node[dur,below=of ok] (d2) {Dur};
+\coordinate (L) at ($(p.west)+(-6mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(f); \draw[ok] (f)--node[right]{Evet}(k1);
+\draw[ok] (k1)--node[above]{Evet}(p); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[right]{Evet}(k3); \draw[ok] (k3)--node[right]{Hayır}(o); \draw[ok] (o)--(k4);
+\draw[ok] (k3)--node[above]{Evet}(h); \draw[ok] (k4.east)-|node[pos=0.25,above]{Hayır}(h.south);
+\draw[ok] (h)--(d1);
+\draw[thick] (p.west)--(p.west -| L);
+\draw[thick] (k2.west)--node[above]{Hayır}(k2.west -| L);
+\draw[ok] (k4.west)--node[above]{Evet}(k4.west -| L)|-(f.west);
+\draw[ok] (f)--node[above]{Hayır}(k5);
+\draw[ok] (k5)--node[right]{Hayır}(h); \draw[ok] (k5)--node[above]{Evet}(ok); \draw[ok] (ok)--(d2);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 22 IAA ekleme
+\newcommand{\akIAAEkle}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Ekle(d, x)};
+\node[karar,below=of b] (k1) {d == NULL ?};
+\node[karar,below=8mm of k1] (k2) {x $<$ d$\to$veri ?};
+\node[fonk,below=8mm of k2,text width=34mm] (a) {d$\to$sol = Ekle(d$\to$sol, x)};
+\node[fonk,right=8mm of k2,text width=34mm] (c) {d$\to$sağ = Ekle(d$\to$sağ, x)};
+\node[dur,below=10mm of a] (d) {return d};
+\node[dur,right=12mm of k1] (n) {return YeniDugum(x)};
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[above]{Evet}(n); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[right]{Evet}(a); \draw[ok] (k2)--node[above]{Hayır}(c);
+\draw[ok] (a)--(d); \draw[ok] (c.south)|-(d.east);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 23 Agac gezmeleri
+\newcommand{\akGezme}[4]{%
+\begin{tikzpicture}[ak,node distance=4mm]
+\node[basla] (b) {#1(d)};
+\node[karar,below=of b] (k) {d == NULL ?};
+\node[#2,below=8mm of k,text width=26mm] (s1) {#3};
+\node[fonk,below=of s1,text width=26mm] (s2) {#4};
+\node[dur,below=of s2] (d) {Dön};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Hayır}(s1); \draw[ok] (s1)--(s2); \draw[ok] (s2)--(d);
+\draw[ok] (k.east)--node[above]{Evet}++(8mm,0)|-(d.east);
+\end{tikzpicture}}
+\newcommand{\akOncekok}{%
+\begin{tikzpicture}[ak,node distance=4mm]
+\node[basla] (b) {Oncekok(d)};
+\node[karar,below=of b] (k) {d == NULL ?};
+\node[ekran,below=8mm of k] (y) {Yaz(d$\to$veri)};
+\node[fonk,below=of y,text width=26mm] (f1) {Oncekok(d$\to$sol)};
+\node[fonk,below=of f1,text width=26mm] (f2) {Oncekok(d$\to$sağ)};
+\node[dur,below=of f2] (d) {Dön};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Hayır}(y); \draw[ok] (y)--(f1); \draw[ok] (f1)--(f2); \draw[ok] (f2)--(d);
+\draw[ok] (k.east)--node[above]{Evet}++(8mm,0)|-(d.east);
+\end{tikzpicture}}
+\newcommand{\akIckok}{%
+\begin{tikzpicture}[ak,node distance=4mm]
+\node[basla] (b) {Ickok(d)};
+\node[karar,below=of b] (k) {d == NULL ?};
+\node[fonk,below=8mm of k,text width=26mm] (f1) {Ickok(d$\to$sol)};
+\node[ekran,below=of f1] (y) {Yaz(d$\to$veri)};
+\node[fonk,below=of y,text width=26mm] (f2) {Ickok(d$\to$sağ)};
+\node[dur,below=of f2] (d) {Dön};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Hayır}(f1); \draw[ok] (f1)--(y); \draw[ok] (y)--(f2); \draw[ok] (f2)--(d);
+\draw[ok] (k.east)--node[above]{Evet}++(8mm,0)|-(d.east);
+\end{tikzpicture}}
+\newcommand{\akSonrakok}{%
+\begin{tikzpicture}[ak,node distance=4mm]
+\node[basla] (b) {Sonrakok(d)};
+\node[karar,below=of b] (k) {d == NULL ?};
+\node[fonk,below=8mm of k,text width=26mm] (f1) {Sonrakok(d$\to$sol)};
+\node[fonk,below=of f1,text width=26mm] (f2) {Sonrakok(d$\to$sağ)};
+\node[ekran,below=of f2] (y) {Yaz(d$\to$veri)};
+\node[dur,below=of y] (d) {Dön};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Hayır}(f1); \draw[ok] (f1)--(f2); \draw[ok] (f2)--(y); \draw[ok] (y)--(d);
+\draw[ok] (k.east)--node[above]{Evet}++(8mm,0)|-(d.east);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 24 AVL ekleme
+\newcommand{\akAVLEkle}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {AVLEkle(d, x)};
+\node[karar,below=of b] (k1) {d == NULL ?};
+\node[karar,below=8mm of k1] (k2) {x $<$ d$\to$veri ?};
+\node[fonk,below=8mm of k2,text width=36mm] (a) {d$\to$sol = AVLEkle(d$\to$sol, x)};
+\node[fonk,right=8mm of k2,text width=36mm] (c) {d$\to$sağ = AVLEkle(d$\to$sağ, x)};
+\node[islem,below=10mm of a,text width=40mm] (h) {d$\to$h = max(h(sol), h(sağ)) + 1\\ fark = h(sol) $-$ h(sağ)};
+\node[karar,below=of h] (k3) {fark == 2 ?};
+\node[islem,left=14mm of k3,text width=46mm] (L) {x $<$ d$\to$sol$\to$veri ise SOL--SOL: d'den sağa tek dönüş; değilse SOL--SAĞ: d$\to$sol'dan sola, d'den sağa};
+\node[karar,below=16mm of k3] (k4) {fark == $-2$ ?};
+\node[islem,right=14mm of k4,text width=46mm] (R) {x $>$ d$\to$sağ$\to$veri ise SAĞ--SAĞ: d'den sola tek dönüş; değilse SAĞ--SOL: d$\to$sağ'dan sağa, d'den sola};
+\node[dur,below=14mm of k4] (d) {return d (yeni kök)};
+\node[dur,right=12mm of k1] (n) {return YeniDugum(x)};
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[above]{Evet}(n); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[right]{Evet}(a); \draw[ok] (k2)--node[above]{Hayır}(c);
+\draw[ok] (a)--(h); \draw[ok] (c.south)|-(h.east);
+\draw[ok] (h)--(k3); \draw[ok] (k3)--node[above]{Evet}(L); \draw[ok] (k3)--node[right]{Hayır}(k4);
+\draw[ok] (k4)--node[above]{Evet}(R); \draw[ok] (k4)--node[right]{Hayır}(d);
+\draw[ok] (L.south)|-(d.west); \draw[ok] (R.south)|-(d.east);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- AVL agacindan silme (2026-27 vize 3a)
+\newcommand{\akAVLSil}{%
+\begin{tikzpicture}[ak,node distance=5mm and 8mm]
+\node[basla] (b) {AVLSil(d, x)};
+\node[karar,below=of b] (k0) {d == NULL ?};
+\node[dur,right=12mm of k0] (d0) {return NULL};
+\node[karar,below=8mm of k0] (k1) {x $<$ d$\to$veri ?};
+\node[fonk,right=10mm of k1,text width=32mm] (s1) {d$\to$sol = AVLSil(d$\to$sol, x)};
+\node[karar,below=8mm of k1] (k2) {x $>$ d$\to$veri ?};
+\node[fonk,right=10mm of k2,text width=32mm] (s2) {d$\to$sağ = AVLSil(d$\to$sağ, x)};
+\node[karar,below=8mm of k2] (k3) {iki çocuk\\ da var mı?};
+\node[islem,left=10mm of k3,text width=34mm] (t) {t = (sol varsa sol, yoksa sağ)\\ (yaprakta t = NULL)\\ delete d};
+\node[dur,below=of t] (dt) {return t};
+\node[fonk,below=8mm of k3,text width=46mm] (m) {m = EnKucuk(d$\to$sağ)\\ d$\to$veri = m$\to$veri\\ d$\to$sağ = AVLSil(d$\to$sağ, m$\to$veri)};
+\node[islem,below=8mm of m,text width=46mm] (h) {d$\to$h = max(h(sol), h(sağ)) + 1\\ fark = h(sol) $-$ h(sağ)};
+\node[karar,below=of h] (k4) {fark == 2 ?};
+\node[islem,left=12mm of k4,text width=48mm] (L) {fark(d$\to$sol) $>$ 0 ise SOL--SOL: d'den sağa tek dönüş; değilse (eşitlik dahil, hoca çift dönüşü tercih eder) d$\to$sol'dan sola, d'den sağa};
+\node[karar,below=18mm of k4] (k5) {fark == $-2$ ?};
+\node[islem,right=12mm of k5,text width=48mm] (R) {fark(d$\to$sağ) $<$ 0 ise SAĞ--SAĞ: d'den sola tek dönüş; değilse (eşitlik dahil, hoca çift dönüşü tercih eder) d$\to$sağ'dan sağa, d'den sola};
+\node[dur,below=16mm of k5] (d) {return d (yeni kök)};
+\draw[ok] (b)--(k0); \draw[ok] (k0)--node[above]{Evet}(d0);
+\draw[ok] (k0)--node[right]{Hayır}(k1);
+\draw[ok] (k1)--node[above]{Evet}(s1); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[above]{Evet}(s2); \draw[ok] (k2)--node[right]{Hayır}(k3);
+\draw[ok] (k3)--node[right]{Evet}(m); \draw[ok] (k3)--node[above]{Hayır}(t); \draw[ok] (t)--(dt);
+\draw[ok] (m)--(h);
+\draw[thick] (s1.east)--++(6mm,0) coordinate (R1); \draw[thick] (s2.east)--(s2.east -| R1);
+\draw[ok] (R1)|-(h.east);
+\draw[ok] (h)--(k4); \draw[ok] (k4)--node[above]{Evet}(L); \draw[ok] (k4)--node[right]{Hayır}(k5);
+\draw[ok] (k5)--node[above]{Evet}(R); \draw[ok] (k5)--node[right]{Hayır}(d);
+\draw[ok] (L.south)|-(d.west); \draw[ok] (R.south)|-(d.east);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 25 Yigini bozmadan gezme
+\newcommand{\akYiginGez}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {YiginGez(Y)};
+\node[islem,below=of b,text width=26mm] (i) {G = boş yığın};
+\node[karar,below=of i] (k1) {Y boş değil mi?};
+\node[islem,below=8mm of k1,text width=30mm] (p) {o = Y.pop()\\ G.push(o)};
+\node[fonk,below=of p,text width=30mm] (f) {İşle(o)\\ (ara / karşılaştır / yaz)};
+\node[karar,below=12mm of f] (k2) {G boş değil mi?};
+\node[islem,below=8mm of k2,text width=30mm] (g) {Y.push(G.pop())};
+\node[dur,right=12mm of k2] (d) {Dur};
+\draw[ok] (b)--(i); \draw[ok] (i)--(k1); \draw[ok] (k1)--node[right]{Evet}(p); \draw[ok] (p)--(f); \geri{f}{k1}
+\draw[ok] (k1.east)--node[above]{Hayır}++(8mm,0)|-($(k2.north)+(0,4mm)$)--(k2.north);
+\draw[ok] (k2)--node[right]{Evet}(g); \geri{g}{k2}
+\draw[ok] (k2)--node[above]{Hayır}(d);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 26 Kuyrugu dondurerek gezme
+\newcommand{\akKuyrukGez}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {KuyrukGez(K)};
+\node[islem,below=of b,text width=26mm] (i) {n = K.size()};
+\node[dongu,below=of i] (f) {i = 0;\; i $<$ n;\; i++};
+\node[islem,below=8mm of f,text width=30mm] (q) {o = K.dequeue()};
+\node[fonk,below=of q,text width=30mm] (fn) {İşle(o)\\ (ara / karşılaştır / yaz)};
+\node[islem,below=of fn,text width=30mm] (e) {K.enqueue(o)};
+\node[dur,right=12mm of f] (d) {Dur};
+\node[fit=(f)(q)(fn)(e),inner sep=0pt] (G) {};
+\draw[ok] (b)--(i); \draw[ok] (i)--(f); \draw[ok] (f)--node[right]{Evet}(q); \draw[ok] (q)--(fn); \draw[ok] (fn)--(e);
+\draw[ok] (e.south)--++(0,-3mm)-|($(G.west |- f.west)+(-7mm,0)$)--(f.west);
+\draw[ok] (f)--node[above]{Hayır}(d);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- 27 Bagli listeyi gezme
+\newcommand{\akListeGez}{%
+\begin{tikzpicture}[ak]
+\node[basla] (b) {ListeGez(L)};
+\node[islem,below=of b,text width=26mm] (i) {d = L.head};
+\node[karar,below=of i] (k) {d != NULL ?};
+\node[fonk,below=8mm of k,text width=30mm] (f) {İşle(d$\to$ogr)};
+\node[islem,below=of f,text width=26mm] (n) {d = d$\to$next};
+\node[dur,right=12mm of k] (d) {Dur};
+\draw[ok] (b)--(i); \draw[ok] (i)--(k); \draw[ok] (k)--node[right]{Evet}(f); \draw[ok] (f)--(n);
+\geri{n}{k} \draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- sinav graflari (soru metinleri: 01 ve 02)
+\newcommand{\grafYirmiDort}{%
+\begin{tikzpicture}[x=1.45cm,y=1.25cm,>={Stealth[length=2mm]},every node/.style={ellipse,draw,thick,font=\scriptsize,inner sep=1.5pt}]
+\node (XOR) at (0,2) {XOR}; \node (PIL) at (2,2.2) {PİL}; \node (QORA) at (4.4,2.2) {QORA}; \node (KILER) at (6.4,2.2) {KİLER};
+\node (TAS) at (0,1) {TAŞ}; \node (REN) at (2.2,1) {REN}; \node (SILI) at (4.4,1) {ŞİLİ}; \node (WAN) at (6.4,1) {WAN};
+\node (SAL) at (0,0) {ŞAL}; \node (SINA) at (2.4,0) {SİNA}; \node (WEN) at (4.6,0) {WEN}; \node (TIRE) at (6.8,0) {TİRE};
+\foreach \a/\b in {PIL/XOR,PIL/QORA,PIL/SILI,XOR/TAS,XOR/REN,TAS/REN,TAS/SAL,SAL/REN,SAL/SINA,SINA/REN,SINA/SILI,SINA/WEN,REN/PIL,REN/SILI,SILI/QORA,SILI/WEN,QORA/KILER,QORA/WAN,WAN/SILI,WAN/KILER,WAN/TIRE,WEN/WAN,WEN/TIRE}
+  \draw[->,thick] (\a) -- (\b);
+\end{tikzpicture}}
+
+\newcommand{\grafMazeret}{%
+\begin{tikzpicture}[x=1.45cm,y=1.2cm,>={Stealth[length=2mm]},every node/.style={ellipse,draw,thick,font=\scriptsize,inner sep=1.5pt}]
+\node (TORQ) at (0,2.1) {TORQ}; \node (QIRK) at (2.2,2.4) {QIRK}; \node (QILER) at (4.4,2.5) {QİLER}; \node (QIL) at (6.6,2.6) {QİL};
+\node (SEN) at (0,1.0) {ŞEN}; \node (SEK) at (2.2,1.2) {ŞEK}; \node (UST) at (4.4,1.4) {ÜST}; \node (UN) at (6.6,1.5) {ÜN};
+\node (TAS) at (0,0) {TAŞ}; \node (WERA) at (2.2,0.2) {WERA}; \node (YON) at (4.4,0.4) {YÖN}; \node (DUN) at (6.6,0.5) {DÜN};
+\foreach \a/\b in {TORQ/QIRK,TORQ/SEK,TORQ/SEN,SEN/QIRK,SEN/SEK,SEN/TAS,SEN/WERA,TAS/SEK,TAS/WERA,WERA/SEK,WERA/UST,WERA/YON,SEK/QIRK,SEK/UST,QIRK/QILER,QIRK/UST,UST/QILER,UST/YON,UN/UST,UN/QILER,UN/QIL,UN/YON,UN/DUN,QILER/QIL,YON/DUN}
+  \draw[->,thick] (\a) -- (\b);
+\end{tikzpicture}}

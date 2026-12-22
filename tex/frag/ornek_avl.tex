@@ -1,0 +1,34 @@
+\textbf{Ekleme adımları} (her eklemeden sonra eklenen düğümden köke doğru denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{10} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [10] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{30} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [10 [,phantom] [30]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{25} eklendi\\ \scriptsize 10 düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce 30'den sağa, sonra 10'den sola.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [25 [10] [30]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{20} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [25 [10 [,phantom] [20]] [30]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{70} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [25 [10 [,phantom] [20]] [30 [,phantom] [70]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{50} eklendi\\ \scriptsize 30 düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce 70'den sağa, sonra 30'den sola.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [25 [10 [,phantom] [20]] [50 [30] [70]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{40} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [25 [10 [,phantom] [20]] [50 [30 [,phantom] [40]] [70]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{35} eklendi\\ \scriptsize 30 düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce 40'den sağa, sonra 30'den sola.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [25 [10 [,phantom] [20]] [50 [35 [30] [40]] [70]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{30} eklendi\\ \scriptsize 50 düğümünde denge bozuldu: SOL-SOL problemi $\Rightarrow$ 50'den sağa tek dönüş.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [25 [10 [,phantom] [20]] [35 [30 [,phantom] [30]] [50 [40] [70]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{60} eklendi\\ \scriptsize 25 düğümünde denge bozuldu: SAĞ-SAĞ problemi $\Rightarrow$ 25'den sola tek dönüş.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [35 [25 [10 [,phantom] [20]] [30 [,phantom] [30]]] [50 [40] [70 [60] [,phantom]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{45} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [35 [25 [10 [,phantom] [20]] [30 [,phantom] [30]]] [50 [40 [,phantom] [45]] [70 [60] [,phantom]]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\textbf{Ağacın son hali} (kontrol: içkök gezme sıralı verir: 10, 20, 25, 30, 30, 35, 40, 45, 50, 60, 70):
+\begin{center}\sigdir{\scalebox{0.95}{\begin{forest} ag [35 [25 [10 [,phantom] [20]] [30 [,phantom] [30]]] [50 [40 [,phantom] [45]] [70 [60] [,phantom]]]] \end{forest}}}\end{center}
+\textbf{Silme adımları} (iki çocuklu düğüm silinirken \emph{sağ alt ağacın en küçüğü} yerine geçer; ardından denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\small 1. kök silme: \textbf{35}\\ \scriptsize 35 iki çocuklu: sağ alt ağacın en küçüğü 40 köke/yerine geçer. Ardından 40 sağ alt ağaçtaki eski yerinden silinir: 40 tek çocuklu, çocuğu 45 yukarı bağlanır. Denge bozulmadı.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [40 [25 [10 [,phantom] [20]] [30 [,phantom] [30]]] [50 [45] [70 [60] [,phantom]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\small \textbf{25} silindi\\ \scriptsize 25 iki çocuklu: sağ alt ağacın en küçüğü 30 köke/yerine geçer. Ardından 30 sağ alt ağaçtaki eski yerinden silinir: 30 tek çocuklu, çocuğu 30 yukarı bağlanır. Denge bozulmadı.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [40 [30 [10 [,phantom] [20]] [30]] [50 [45] [70 [60] [,phantom]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}

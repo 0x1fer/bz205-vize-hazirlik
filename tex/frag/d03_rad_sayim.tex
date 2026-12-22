@@ -1,0 +1,13 @@
+\begin{center}\small\begin{tabular}{c l c}\toprule \# & Satır & Kaç kez\\\midrule
+1 & \texttt{for i}: $1+(n+1)+n$ & $2n+2$\\
+2 & hane eşitleme & $n$\\
+3 & \texttt{for h}: $1+(d+1)+d$ & $2d+2$\\
+4 & \texttt{for i}, her geçişte $2n+2$ & $d(2n+2)$\\
+5 & \texttt{enqueue}, her geçişte her eleman & $dn$\\
+6 & \texttt{j = 0} & $d$\\
+7 & \texttt{for c}, her geçişte $2k+2$ & $d(2k+2)$\\
+8 & \texttt{while}, kova başına eleman $+1$ & $d(n+k)$\\
+9 & \texttt{dequeue} & $dn$\\
+10 & \texttt{j = j + 1} & $dn$\\
+\midrule & Toplam & $\mathbf{6dn+3dk+7d+3n+4}$\\\bottomrule
+\end{tabular}\end{center}

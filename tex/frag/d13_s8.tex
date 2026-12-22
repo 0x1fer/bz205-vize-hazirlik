@@ -1,0 +1,27 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\footnotesize},ic/.style={circle,draw,fill=ana!10,minimum size=6.4mm,inner sep=0pt,font=\scriptsize},ha/.style={circle,draw,fill=turuncu!14,minimum size=6.4mm,inner sep=0pt},yic/.style={ic,fill=yesil!32,very thick},yha/.style={ha,fill=yesil!14,thick},sic/.style={ic,fill=turuncu!50,very thick},sha/.style={ha,fill=turuncu!50,very thick},ag/.style={font=\scriptsize,text=vurgu,inner sep=0.6pt},bit/.style={font=\scriptsize,text=ana,fill=white,inner sep=0.8pt},thick]
+\node[ha] (n0) at (0.00,-4.75) {s};
+\node[ha] (n1) at (1.00,-4.75) {nl};
+\node[ic] (n2) at (0.50,-3.80) {};
+\node[ha] (n3) at (2.00,-3.80) {t};
+\node[ic] (n4) at (1.25,-2.85) {};
+\node[ha] (n5) at (3.00,-2.85) {a};
+\node[ic] (n6) at (2.12,-1.90) {};
+\node[ha] (n7) at (4.00,-1.90) {e};
+\node[ic] (n8) at (3.06,-0.95) {};
+\node[ha] (n9) at (5.00,-1.90) {i};
+\node[ha] (n10) at (6.00,-1.90) {sp};
+\node[ic] (n11) at (5.50,-0.95) {};
+\node[ic] (n12) at (4.28,0.00) {};
+\draw[] (n2)--node[bit]{0}(n0);
+\draw[] (n2)--node[bit]{1}(n1);
+\draw[] (n4)--node[bit]{0}(n2);
+\draw[] (n4)--node[bit]{1}(n3);
+\draw[] (n6)--node[bit]{0}(n4);
+\draw[] (n6)--node[bit]{1}(n5);
+\draw[] (n8)--node[bit]{0}(n6);
+\draw[] (n8)--node[bit]{1}(n7);
+\draw[] (n11)--node[bit]{0}(n9);
+\draw[] (n11)--node[bit]{1}(n10);
+\draw[] (n12)--node[bit]{0}(n8);
+\draw[] (n12)--node[bit]{1}(n11);
+\end{tikzpicture}}

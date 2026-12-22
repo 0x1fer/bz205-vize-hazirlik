@@ -1,0 +1,515 @@
+\section{Sıralama Algoritmaları}
+Ders kapsamındaki algoritmalar: araya sokma (insertion), seçmeli (selection), kabarcık (bubble), birleşmeli (merge), kümeleme (heap), hızlı (quick) ve radiks (radix). Hepsinin çalışma mantığı farklıdır; her birinin iyi ve kötü çalıştığı durumlar \emph{en iyi / en kötü durum} analiziyle belirlenir.
+\begin{hoca}[{\zd{4 Sıralama 1 56:17}}]
+\alinti{\textbf{Sınavlarda genelde alfabe üzerinden soruyorum. Alfabeyi öğrenelim.}} \zd{8 Sıralama 5 22:15}: Türkçe ve İngilizce harfler karışık gelebilir; birleşik sıra:\\[2pt]
+\centerline{\large\texttt{A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z}}
+\alinti{Bir kısmınız bunlar hem İngilizce hem Türkçe olduğu için sıralanamaz diye sınav kağıtlarında yazıyor} -- yanlış. \alinti{Programa soktum, Ğ, Ç, Ö, Ü'yü Z'den sonra gösterdi} -- \alinti{böyle olmaz}.
+\end{hoca}
+Örneklerde hocanın derste kullandığı dizi kullanılmıştır: \textbf{7, 3, 5, 8, 2, 9, 4, 15, 6}.
+
+%---------------------------------------------------------------
+\subsection{Araya sokma sıralama (Insertion sort)}
+\textbf{Mantık:} Dizi iki parçaya ayrılır: solda sıralı kısım, sağda sırasız kısım. İlk eleman sıralı kabul edilir. Sırasız kısmın ilk elemanı elde tutulur (\texttt{ekle}), sıralı kısımla \emph{sondan başa} karşılaştırılır; kendisinden büyük olanlar bir sağa kayarak \emph{yer açar}, boşluğa \texttt{ekle} yerleştirilir (iskambil kağıdı dizme gibi).
+\begin{lstlisting}
+void arayaSokma(int D[], int n) {
+  int i, k, ekle;                          // ihmal
+  for (i = 1; i < n; i++) {                // 1. eleman yerinde kalir
+     ekle = D[i];                          // siradaki eleman elde
+     for (k = i-1; k >= 0 && ekle <= D[k]; k--)
+        D[k+1] = D[k];                     // buyuk eleman bir saga kayar
+     D[k+1] = ekle;                        // bosluga yerlestir
+  }
+}
+\end{lstlisting}
+\viz{insertion}{7,3,5,8,2,9,4,15,6}
+\frag{k_insertion}
+\begin{itemize}
+\item \textbf{En kötü durum:} dizi büyükten küçüğe sıralı -- her eleman en başa kadar kayar. \vurg{Tüm elemanlar eşitse de en kötü durumdur} çünkü koşul \texttt{ekle <= D[k]} eşitlikte de döngüye girer \zd{5 37:43}.
+\item \textbf{En iyi durum:} dizi küçükten büyüğe sıralı -- kaydırma satırı hiç çalışmaz.
+\item Dış for: $1 + n + (n-1) = 2n$; \texttt{ekle} ataması $n-1$; iç döngü toplam $1+2+\dots+(n-1) = \frac{n^2-n}{2}$ $\Rightarrow$ $T(n)$ ikinci dereceden: \textbf{$O(n^2)$}, en iyi \textbf{$\Omega(n)$}.
+\item İç döngü koşulunda \textbf{iki kriter} var (\texttt{k >= 0} ve \texttt{ekle <= D[k]}); hoca her kontrolü \textbf{2 işlem} sayıyor: \alinti{Burada iki tane kriter var\dots ben buradaki maliyet ne bulursam 2 ile çarpmam lazım} \zd{5 33:49}. Hocanın derste kabaca verdiği sonuç: \alinti{2n² + 5n + 4 gibi bir polinom} \zd{5 42:59}.
+\end{itemize}
+\par\needspace{11\baselineskip}\noindent\textbf{Satır satır yürütme zamanı} (değişken tanımları ihmal edilmiştir; iki kriterli koşulun her kontrolü 2 işlem)
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Satır & En iyi & En kötü\\\midrule
+\texttt{for (i = 1; i < n; i++)} & $2n$ & $2n$\\
+\texttt{ekle = D[i]} & $n-1$ & $n-1$\\
+\texttt{for (k = i-1; \dots)}: atama \texttt{k = i-1} & $n-1$ & $n-1$\\
+\quad kontrol \texttt{k >= 0 \&\& ekle <= D[k]} ($2\times$) & $2(n-1)$ & $n^2+n-2$\\
+\quad azaltma \texttt{k--} & 0 & $n(n-1)/2$\\
+\texttt{D[k+1] = D[k]} (kaydırma) & 0 & $n(n-1)/2$\\
+\texttt{D[k+1] = ekle} & $n-1$ & $n-1$\\
+\midrule $T(n)$ & $\mathbf{7n-5}$ & $\mathbf{2n^2+5n-5}$\\\bottomrule
+\end{tabular}\end{center}
+En kötü durumda kontrol sayısı: her $i$ için $i+1$ kontrol, toplam $\frac{n^2-n}{2} + (n-1)$; iki kriter olduğu için $2\times$ $\Rightarrow n^2+n-2$. Toplam: $2n + (n-1) + (n-1) + (n^2+n-2) + \frac{n^2-n}{2} + \frac{n^2-n}{2} + (n-1) = 2n^2+5n-5$.
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule Durum & Karmaşıklık & Ne zaman / not\\\midrule
+En iyi & $\Omega(n)$ & dizi küçükten büyüğe sıralı: iç döngü koşulu ilk kontrolde yanlış, kaydırma yok\\
+En kötü & $O(n^2)$ & dizi büyükten küçüğe sıralı \emph{veya tüm elemanlar eşit} (\texttt{<=} yüzünden eşitte de kayar)\\
+Ortalama & -- & en iyi $n$, en kötü $n^2$ dereceli $\Rightarrow$ $\Theta$ verilmez\\
+Ek alan & $O(1)$ & sadece \texttt{ekle} değişkeni; dizi yerinde sıralanır\\\bottomrule
+\end{tabularx}\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{Araya sokma -- nihai özet}
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Özellik & En iyi durum & En kötü durum\\\midrule
+Eleman karşılaştırması (\texttt{ekle <= D[k]}) & $n-1$ & $n(n-1)/2$\\
+Kaydırma (\texttt{D[k+1] = D[k]}) & 0 & $n(n-1)/2$\\
+$T(n)$ & $7n-5$ & $2n^2+5n-5$\\
+Zaman karmaşıklığı & $\Omega(n)$ & $O(n^2)$\\
+Ek alan & $O(1)$ & $O(1)$\\\bottomrule
+\end{tabular}\end{center}
+\akisbaslik{araya sokma sıralama}
+İç döngü de kodda \texttt{for} olduğu için altıgen döngü sembolüyle çizilmiştir: başlangıç \texttt{k = i-1}, koşul \texttt{k >= 0 \&\& ekle <= D[k]}, artım \texttt{k--}; gövdesi yalnızca kaydırma satırıdır, döngü bitince (Hayır) \texttt{D[k+1] = ekle} yapılır.
+\begin{center}\sigdir{\akInsertion}\end{center}
+
+%---------------------------------------------------------------
+\subsection{Seçmeli sıralama (Selection sort)}
+\textbf{Mantık:} Dizideki en küçük eleman \emph{seçilir} ve en başa konur; kalanlar içinden en küçük seçilip ikinci sıraya konur\dots
+\begin{lstlisting}
+void secmeli(int D[], int n) {
+  int i, j, enk, indis;                    // ihmal
+  for (i = 0; i < n-1; i++) {
+     enk = D[n-1];  indis = n-1;           // EN SONDAKI eleman en kucuk kabul edilir
+     for (j = i; j < n-1; j++)
+        if (D[j] < enk) { enk = D[j]; indis = j; }
+     D[indis] = D[i];                      // bastaki eleman en kucugun yerine
+     D[i] = enk;                           // en kucuk basa
+  }
+}
+\end{lstlisting}
+\viz{selection}{7,3,5,8,2,9,4,15,6}
+\frag{k_selection}
+\par\noindent\textbf{Çıkmış soru:} 2020 Güz Final 1b (kelime dizisini seçmeli sıralama ile sıralama). Çözüm: \texttt{02\_Vize\_Cozumleri.pdf}.
+\begin{hoca}[{\zd{5 Sıralama 2 53:01--59:12}}]
+Hocanın kodunda başlangıç en küçüğü \emph{en sondaki} elemandır. Bu yüzden:\\
+\textbf{En iyi durum:} dizi \emph{tersten (büyükten küçüğe)} sıralı veya \emph{tüm elemanlar eşit} -- if içi hiç çalışmaz. (Küçükten büyüğe sıralı dizi en iyi durum \emph{değildir}: son eleman en büyük olduğundan ilk karşılaştırmada if içine girilir.)\\
+\textbf{En kötü durum:} son eleman en büyük ve geri kalanı büyükten küçüğe sıralı -- if içine her seferinde girilir.\\
+\alinti{Verilen koda göre düşünmemiz lazım... En küçüğü en baştakini alırsam senaryoyu ona göre ayarlamam lazım.}
+\end{hoca}
+İç döngü toplam $(n-1)+(n-2)+\dots+1 = \frac{n(n-1)}{2}$; en iyi ve en kötü durum ikisi de $n^2$ dereceli $\Rightarrow$ \textbf{$\Theta(n^2)$}.
+\par\needspace{9\baselineskip}\noindent\textbf{Satır satır yürütme zamanı} (değişken tanımları ihmal edilmiştir)
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Satır & En iyi & En kötü\\\midrule
+\texttt{for (i = 0; i < n-1; i++)} & $2n$ & $2n$\\
+\texttt{enk = D[n-1]; indis = n-1} & $2(n-1)$ & $2(n-1)$\\
+\texttt{for (j = i; j < n-1; j++)} & $n^2+n-2$ & $n^2+n-2$\\
+\texttt{if (D[j] < enk)} & $n(n-1)/2$ & $n(n-1)/2$\\
+\texttt{enk = D[j]; indis = j} & 0 & $n(n-1)$\\
+\texttt{D[indis] = D[i]; D[i] = enk} & $2(n-1)$ & $2(n-1)$\\
+\midrule $T(n)$ & $\mathbf{(3n^2+13n-12)/2}$ & $\mathbf{(5n^2+11n-12)/2}$\\\bottomrule
+\end{tabular}\end{center}
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule Durum & Karmaşıklık & Ne zaman / not\\\midrule
+En iyi & $\Omega(n^2)$ & if içi hiç çalışmaz (tüm elemanlar eşit; hocaya göre tersten sıralı da)\\
+En kötü & $O(n^2)$ & if içi her seferinde çalışır (son eleman en büyük, gerisi azalan)\\
+Ortalama & $\Theta(n^2)$ & en iyi ve en kötü aynı derecede; hoca: \alinti{ortalama durum maliyetinden bahsedebiliriz}\\
+Ek alan & $O(1)$ & \texttt{enk} ve \texttt{indis}; dizi yerinde sıralanır\\\bottomrule
+\end{tabularx}\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{Seçmeli -- nihai özet}
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Özellik & En iyi durum & En kötü durum\\\midrule
+Eleman karşılaştırması (\texttt{D[j] < enk}) & $n(n-1)/2$ & $n(n-1)/2$\\
+if içi (yeni en küçük bulma) & 0 & $n(n-1)/2$ (üst sınır)\\
+Yer değiştirme (her turda bir) & $n-1$ & $n-1$\\
+$T(n)$ & $(3n^2+13n-12)/2$ & $(5n^2+11n-12)/2$\\
+Zaman karmaşıklığı & $\Omega(n^2)$ & $O(n^2)$ $\Rightarrow \Theta(n^2)$\\
+Ek alan & $O(1)$ & $O(1)$\\\bottomrule
+\end{tabular}\end{center}
+\begin{dikkat}[Seçmelide en iyi/en kötü durumun inceliği]
+Tablodaki en iyi ve en kötü $T(n)$, hocanın analizindeki gibi \emph{if içi hiç çalışmaz} ve \emph{if içi her seferinde çalışır} kabulleriyle hesaplanmıştır. Simülasyonla kontrol edildiğinde: tüm elemanlar eşitse if içine gerçekten hiç girilmez; tersten sıralı dizide ise yalnız \emph{ilk turda} hiç girilmez, ilk yer değiştirmeden sonra sondaki eleman değiştiği için sonraki turlarda kısmen girilir. Derece ($n^2$) her durumda aynı kaldığından sonuç değişmez: $\Theta(n^2)$. Sınavda hocanın kabulünü yazın.
+\end{dikkat}
+\akisbaslik{seçmeli sıralama (başlangıç en küçüğü en sondaki eleman)}
+\begin{center}\sigdir{\akSelection}\end{center}
+
+%---------------------------------------------------------------
+\subsection{Kabarcık sıralama (Bubble sort)}
+\textbf{Mantık (deniz dalgası):} Her ``dalga hareketinde'' komşu elemanlar karşılaştırılır, büyük olan sağa geçer. Bir hareket sonunda en büyük eleman en sona yerleşir, küçükler öne yaklaşır (çift yönlü etki). Her harekette iç döngü bir eksik çalışır.
+\begin{lstlisting}
+void kabarcik(int D[], int n) {
+  int gecici, k, hareket;                  // ihmal
+  for (hareket = 0; hareket < n-1; hareket++)          // dalga hareketi
+     for (k = 0; k < n-1-hareket; k++)                // komsu karsilastirma
+        if (D[k] > D[k+1]) {
+           gecici = D[k];  D[k] = D[k+1];  D[k+1] = gecici;
+        }
+}
+\end{lstlisting}
+\viz{bubble}{7,3,5,8,2,9,4,15,6}
+\frag{k_bubble}
+\begin{itemize}
+\item En iyi durum: dizi küçükten büyüğe sıralı \emph{veya tüm elemanlar eşit} (if içi hiç çalışmaz). En kötü: tersten sıralı (if içine her seferinde girilir).
+\item İç döngü toplamı $\frac{n(n-1)}{2}$; en iyi ve en kötü fark yaklaşık $3n^2/2$ terimi (yer değiştirmenin 3 ataması) $\Rightarrow$ $\Omega(n^2)$, $O(n^2)$, \textbf{$\Theta(n^2)$}.
+\end{itemize}
+\par\needspace{9\baselineskip}\noindent\textbf{Satır satır yürütme zamanı} (değişken tanımları ihmal edilmiştir)
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Satır & En iyi & En kötü\\\midrule
+\texttt{for (hareket = 0; hareket < n-1; hareket++)} & $2n$ & $2n$\\
+\texttt{for (k = 0; k < n-1-hareket; k++)} & $n^2+n-2$ & $n^2+n-2$\\
+\texttt{if (D[k] > D[k+1])} & $n(n-1)/2$ & $n(n-1)/2$\\
+yer değiştirme (3 atama) & 0 & $3n(n-1)/2$\\
+\midrule $T(n)$ & $\mathbf{(3n^2+5n-4)/2}$ & $\mathbf{3n^2+n-2}$\\\bottomrule
+\end{tabular}\end{center}
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule Durum & Karmaşıklık & Ne zaman / not\\\midrule
+En iyi & $\Omega(n^2)$ & dizi küçükten büyüğe sıralı veya tüm elemanlar eşit: if içi hiç çalışmaz ama döngüler yine tam döner\\
+En kötü & $O(n^2)$ & dizi büyükten küçüğe sıralı: her karşılaştırmada yer değiştirme\\
+Ortalama & $\Theta(n^2)$ & en iyi ve en kötü aynı derecede\\
+Ek alan & $O(1)$ & sadece \texttt{gecici} değişkeni; dizi yerinde sıralanır\\\bottomrule
+\end{tabularx}\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{Kabarcık -- nihai özet}
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Özellik & En iyi durum & En kötü durum\\\midrule
+Eleman karşılaştırması (\texttt{D[k] > D[k+1]}) & $n(n-1)/2$ & $n(n-1)/2$\\
+Yer değiştirme & 0 & $n(n-1)/2$\\
+$T(n)$ & $(3n^2+5n-4)/2$ & $3n^2+n-2$\\
+Zaman karmaşıklığı & $\Omega(n^2)$ & $O(n^2)$ $\Rightarrow \Theta(n^2)$\\
+Ek alan & $O(1)$ & $O(1)$\\\bottomrule
+\end{tabular}\end{center}
+\begin{bilgi}[Başka kaynaklarda ``en iyi durum $O(n)$'' görürseniz]
+O kaynaklar, bir dalgada hiç yer değiştirme olmazsa döngüden çıkan bir \emph{bayrak} ekler. Hocanın kodunda bu bayrak yoktur; sıralı dizide de bütün dalgalar döner, bu yüzden en iyi durum $\Omega(n^2)$'dir. Bir öğrencinin WhatsApp'ta paylaştığı satır satır tablo da aynı sonuca varır (en iyi ve en kötü ikisi de $n^2$ dereceli).
+\end{bilgi}
+\akisbaslik{kabarcık sıralama}
+\begin{center}\sigdir{\akBubble}\end{center}
+
+%---------------------------------------------------------------
+\subsection{Birleşmeli sıralama (Merge sort)}
+\textbf{Mantık (böl ve fethet):} Dizi \textbf{pivot = (ilk indis + son indis)/2, aşağı yuvarlanır} ile ikiye bölünür (pivot ve solu sol parçada). Tek eleman kalana kadar bölünür. Sonra sıralı parçalar \emph{ilk elemanları karşılaştırılarak} birleştirilir.
+\viz{merge}{7,3,5,8,2,9,4,15,6}
+\frag{k_merge}
+\begin{itemize}
+\item Bölme $h = \log_2 n$ seviye; her seviyede $n$ eleman üzerinden geçilir $\Rightarrow$ \textbf{$O(n\log n)$} (en iyi ve en kötü aynı: $\Theta(n\log n)$).
+\item \vurg{En büyük dezavantajı alan karmaşıklığı}: özyinelemeli çalıştığı için her bölmede fonksiyon kendi kopyasını oluşturur, bellek hızlı dolar \zd{6 01:05:51}.
+\end{itemize}
+\textbf{Kod} (slaytta bu algoritmanın kodu yok, yalnızca kaba kod adımları var; aşağıdaki kod bölüm sonundaki akış diyagramlarıyla birebir aynıdır):
+\begin{lstlisting}
+BirlesmeliSirala(D, ilk, son)
+ 1  if (ilk < son)
+ 2     orta = (ilk + son) / 2               // asagi yuvarlanir
+ 3     BirlesmeliSirala(D, ilk, orta)       // sol parca (orta dahil)
+ 4     BirlesmeliSirala(D, orta+1, son)     // sag parca
+ 5     Birlestir(D, ilk, orta, son)
+
+Birlestir(D, ilk, orta, son)                // m = son - ilk + 1
+ 6  i = ilk;  j = orta+1;  t = 0
+ 7  while (i <= orta && j <= son)          // iki parcada da eleman var
+ 8     if (D[i] <= D[j])  G[t++] = D[i++]   // on elemanlar karsilastirilir
+ 9     else               G[t++] = D[j++]
+10  while (i <= orta)  G[t++] = D[i++]      // soldaki kalanlar aynen aktarilir
+11  while (j <= son)   G[t++] = D[j++]      // sagdaki kalanlar aynen aktarilir
+12  for (q = 0; q < t; q++)  D[ilk+q] = G[q]   // G'yi geri kopyala
+\end{lstlisting}
+\par\noindent\textbf{Çıkmış soru:} bir final sınavı, Soru 3 (akış diyagramı + kelime dizisini birleşmeli sıralama ile sıralama). Çözüm: \texttt{02\_Vize\_Cozumleri.pdf}.
+\par\needspace{12\baselineskip}\noindent\textbf{Satır satır yürütme zamanı} (değişken tanımları ihmal edilmiştir; \texttt{G[t++] = D[i++]} tek atama; 7. satırdaki iki kriterli koşulun her kontrolü 2 işlem; hocanın derste yaptığı gibi $n = 2^h$ kabul edilmiştir)\par
+Her bölmede parça yarıya iner: $2^h = n \Rightarrow h = \log_2 n$ seviye. Her seviyede parçaların eleman sayıları toplamı $n$; toplam $n-1$ birleştirme ve $2n-1$ çağrı (n yaprak + $n-1$ bölünen parça) yapılır.
+\begin{center}\small
+\begin{tabular}{c l c}\toprule \# & Ana fonksiyon & Kaç kez\\\midrule
+1 & \texttt{if (ilk < son)} & $2n-1$\\
+2 & \texttt{orta = (ilk + son) / 2} & $n-1$\\
+3, 4 & iki özyinelemeli çağrı & $2(n-1)$\\
+5 & \texttt{Birlestir(...)} çağrısı & $n-1$\\
+\midrule & Toplam & $\mathbf{6n-5}$\\\bottomrule
+\end{tabular}\end{center}
+Bir birleştirmede $m$ eleman, $k$ karşılaştırma (7. satırdaki döngünün tur sayısı) olsun. Her eleman G'ye bir kez yazıldığı için kalanlar $r_1 + r_2 = m - k$ olur:
+\begin{center}\small
+\begin{tabular}{c l c}\toprule \# & \texttt{Birlestir} ($m$ eleman) & Kaç kez\\\midrule
+6 & 3 atama & 3\\
+7 & \texttt{while (i <= orta \&\& j <= son)} ($2\times$) & $2(k+1)$\\
+8 & \texttt{if (D[i] <= D[j])} & $k$\\
+8--9 & \texttt{G[t++] = ...} & $k$\\
+10 & \texttt{while (i <= orta)} + gövdesi & $(r_1+1) + r_1$\\
+11 & \texttt{while (j <= son)} + gövdesi & $(r_2+1) + r_2$\\
+12 & \texttt{for} ($1 + (m+1) + m$) + gövdesi ($m$) & $3m+2$\\
+\midrule & Toplam & $\mathbf{2k + 5m + 9}$\\\bottomrule
+\end{tabular}\end{center}
+\textbf{En iyi} ($k = m/2$: bir parça diğerinden önce tamamen biter): $T_B(m) = 6m + 9$. \textbf{En kötü} ($k = m-1$: iki parça son elemana kadar dolu kalır): $T_B(m) = 7m + 7$. Bütün birleştirmeler toplanırken $m$'lerin toplamı $n\log_2 n$, sabitlerin toplamı $(n-1)$ kez alınır:
+\[T_{\text{en kötü}}(n) = 7n\log_2 n + 7(n-1) + (6n-5) = \mathbf{7n\log_2 n + 13n - 12}\]
+\[T_{\text{en iyi}}(n) = 6n\log_2 n + 9(n-1) + (6n-5) = \mathbf{6n\log_2 n + 15n - 14}\]
+Hoca derste yalnızca dereceyi çıkarıyor: $2^h = n$, her seviyede $n$ eleman $\Rightarrow n\log n$; katsayılar için \alinti{yürütme zamanı hesap ederken karşımıza çıkacak} diyor.
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule Durum & Karmaşıklık & Ne zaman / not\\\midrule
+En iyi & $\Omega(n\log n)$ & dizi sıralı, ters sıralı veya hepsi eşit: her birleştirmede bir parça önce biter ($k = m/2$)\\
+En kötü & $O(n\log n)$ & elemanlar iki parçadan dönüşümlü gelir (ör.\ 1, 5, 3, 7, 2, 6, 4, 8): $k = m-1$\\
+Ortalama & $\Theta(n\log n)$ & en iyi ve en kötü aynı derecede; bölme indise göre yapıldığı için seviye sayısı veriden bağımsız\\
+Ek alan & $O(n)$ & geçici dizi \texttt{G} + özyinelemeli çağrıların kopyaları; hocanın vurguladığı dezavantaj\\\bottomrule
+\end{tabularx}\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{Birleşmeli -- nihai özet}
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Özellik & En iyi durum & En kötü durum\\\midrule
+Eleman karşılaştırması (8. satır) & $\frac{n}{2}\log_2 n$ & $n\log_2 n - (n-1)$\\
+Kopyalama (\texttt{G}'ye ve geri) & $2n\log_2 n$ & $2n\log_2 n$\\
+$T(n)$ & $6n\log_2 n + 15n - 14$ & $7n\log_2 n + 13n - 12$\\
+Zaman karmaşıklığı & $\Omega(n\log n)$ & $O(n\log n)$ $\Rightarrow \Theta(n\log n)$\\
+Ek alan & $O(n)$ & $O(n)$\\\bottomrule
+\end{tabular}\end{center}
+\akisbaslik{birleşmeli sıralama (ana fonksiyon ve birleştirme)}
+\begin{center}\sigdir{\akMerge}\end{center}
+\begin{center}\sigdir{\akBirlestir}\end{center}
+
+%---------------------------------------------------------------
+\subsection{Kümeleme sıralama (Heap sort)}
+\begin{hoca}[{\zd{6 Sıralama 3 44:25, 57:40}}]
+\textbf{İki aşaması vardır: A) hip ağacının oluşturulması, B) sıralama (koparma).} \alinti{Soru sorulduğu zaman bir kısmınız ağacı oluşturuyor ve bırakıyor. Sıralama işlemini gerçekleştirmiyor. O doğru cevap değil. Cevap eksik.} Ayrıca \alinti{İkili arama ağacıyla karıştırmayın} -- hip ağacında küçükler sola, büyükler sağa kuralı yoktur.
+\end{hoca}
+\textbf{Hip özelliği (ders varsayımı):} her düğüm çocuklarına eşit veya onlardan \emph{büyüktür} (max-heap); tersi de olabilir ama bir kural seçilip sonuna kadar uygulanır.
+\begin{enumerate}
+\item \textbf{Ekleme:} Zigzak mantığı -- seviye seviye, soldan sağa (kök, sonra 2. kademe soldan sağa, sonra 3. kademe\dots). Her eklemeden sonra eklenen eleman ebeveyninden büyükse yer değiştirerek yukarı çıkar. \alinti{Hip özelliği sağlanmıyorsa veri eklemeye devam edemeyiz... sonuç doğru çıksa da algoritma o şekilde çalışmaz.}
+\item \textbf{Koparma:} Kök (en büyük) koparılır ve \emph{kenara yazılır} (\alinti{neyi nasıl sıraladığınızı göstermeniz gerekiyor}). Zigzak sırasına göre en son eleman köke gelir ve \emph{büyük olan çocukla} yer değiştirerek aşağı iner. Ağaç boşalana kadar devam edilir.
+\end{enumerate}
+\viz{heap}{7,3,5,8,2,9,4,15,6}
+\frag{k_heap}
+\par\noindent\textbf{Çıkmış sorular:} 2020 Güz Vize 1a (sıralama), \textbf{2020 Güz Bütünleme 1a--c} (sıralama + akış diyagramı + yürütme zamanı) ve 2021 Yaz Final 1a--b (sıralama + akış diyagramı), \textbf{2026--27 Güz Vize 1a--b} (akış diyagramı + en iyi/en kötü karmaşıklık). Vize, bütünleme ve final çözümleri: \texttt{02\_Vize\_Cozumleri.pdf}.
+\frag{q2026_1}
+\noindent\textbf{Cevap özeti (2026--27 vize Soru 1):} a) bu bölümün sonundaki üç diyagram birlikte çizilir (\texttt{Kumeleme} + \texttt{HipEkle} + \texttt{KokSil}); yalnızca ana diyagram eksik cevaptır. b) \textbf{En kötü durum} (kelimeler alfabetik sırada gelir: her eleman köke çıkar, her koparmada yaprağa iner): $T(n) = 17\,n\log_2 n + 16n + 4 \Rightarrow O(n\log n)$. \textbf{En iyi durum} (ters alfabetik sıra: oluşturmada hiç yukarı taşıma yok, $5n$; koparma girdiden bağımsız olarak yine $\approx\log_2 n$ seviye iner): $T(n) \approx 9\,n\log_2 n + 16n + 4 \Rightarrow \Omega(n\log n)$. Dereceler aynı $\Rightarrow \Theta(n\log n)$. Satır satır tablo: \texttt{02\_Vize\_Cozumleri.pdf}, 2026--27 vize Soru 1b.
+\textbf{Karmaşıklık:} ağaç yüksekliği $\log n$; her eleman için ekleme/koparma $O(\log n)$ $\Rightarrow$ \textbf{$O(n\log n)$}.
+\par\noindent\textbf{Kod (hocanın slayt stilinde, iki yardımcı fonksiyonla):} Hoca sınavda genelde \alinti{ya kaba kodu ya da akış diyagramı} istiyor; kod, bölüm sonundaki akış diyagramlarıyla (\texttt{Kumeleme}, \texttt{HipEkle}, \texttt{KokSil}) birebir aynıdır.
+\begin{lstlisting}
+Kumeleme ( int D[], int N)
+{
+    int H[N];                    // hip agaci, H[0] = kok
+    int i, k;
+
+    for (i=0; i<N; i++)          // A) AGAC OLUSTURMA
+        HipEkle(H, i, D[i]);     // teker teker ekle
+
+    for (k=N-1; k>=0; k--) {     // B) SIRALAMA
+        D[k] = H[0];             // koku kopar, kenara yaz
+        KokSil(H, k);            // sondakini koke koy
+    }
+}
+
+HipEkle ( int H[], int son, int x)
+{                                // x'i zigzag'a gore ekle
+    int c, ebeveyn, gecici;
+    H[son] = x;                  // ilk bos yer
+    c = son;
+    ebeveyn = (c-1)/2;
+    while (c>0 && H[c]>H[ebeveyn]) {
+        gecici = H[c];           // yukari tasi
+        H[c] = H[ebeveyn];
+        H[ebeveyn] = gecici;
+        c = ebeveyn;
+        ebeveyn = (c-1)/2;
+    }
+}
+
+KokSil ( int H[], int son)
+{                                // agac: H[0..son]
+    int c, buyuk, gecici;
+    H[0] = H[son];               // en sondaki koke
+    son = son-1;
+    c = 0;
+    while (2*c+1 <= son) {       // cocugu var
+        buyuk = 2*c+1;           // sol cocuk
+        if (2*c+2 <= son && H[2*c+2] > H[buyuk])
+            buyuk = 2*c+2;       // sag daha buyuk
+        if (H[c] >= H[buyuk])    // hip saglandi
+            break;
+        gecici = H[c];           // BUYUK cocukla
+        H[c] = H[buyuk];         // yer degistir
+        H[buyuk] = gecici;
+        c = buyuk;
+    }
+}
+\end{lstlisting}
+\begin{hoca}[{\zd{2 Akış Diyagramı 58:33}}]
+Kendi yazdığın fonksiyonu çağırıyorsan \alinti{o fonksiyonun detaylarını veya akış diyagramını vermemiz gerekecek.} Yani \texttt{HipEkle} ve \texttt{KokSil}'in içi de yazılmalı; yalnızca ana fonksiyonu yazmak eksik cevaptır. Kelime sorusunda \texttt{>} yerine ``alfabede sonra gelir'' karşılaştırması kullanılır (birleşik alfabe: \dots\ P Q R S Ş T U Ü V W X Y Z).
+\end{hoca}
+\textbf{Sık hatalar:} küçük çocukla yer değiştirmek; eklerken \texttt{>=} kullanmak (eşitler gereksiz yer değiştirir); 0'dan başlayan indislerde ebeveyni \texttt{c/2} almak (doğrusu \texttt{(c-1)/2}); ders kitabındaki \texttt{BuildMaxHeap} (\texttt{for i = n/2 downto 1}) yöntemini yazmak -- o yöntem ağacı hocanınkinden farklı kurar.
+Hip ağacında indisler (zigzag sırası): ebeveyn $(c-1)/2$, çocuklar $2c+1$ ve $2c+2$.
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule Durum & Karmaşıklık & Ne zaman / not\\\midrule
+En iyi & $\Omega(n\log n)$ & her eleman için yukarı taşıma/aşağı indirme en fazla ağaç yüksekliği ($\log_2 n$) kadar\\
+En kötü & $O(n\log n)$ & $n$ ekleme + $n$ koparma, her biri $O(\log n)$\\
+Ortalama & $\Theta(n\log n)$ & en iyi ve en kötü aynı derecede\\
+Ek alan & $O(n)$ & hocanın yönteminde hip ayrı bir dizide (\texttt{H}) tutulur\\\bottomrule
+\end{tabularx}\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{Kümeleme -- nihai özet}
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Özellik & En iyi durum & En kötü durum\\\midrule
+A) Ağaç oluşturma (\texttt{HipEkle}) & $n$ ekleme & $n$ ekleme $\times$ $\log_2 n$ yukarı taşıma\\
+B) Koparma (\texttt{KokSil}) & $n$ koparma & $n$ koparma $\times$ $\log_2 n$ aşağı indirme\\
+$T(n)$ & \multicolumn{2}{c}{$\approx c_1 n\log_2 n + c_2 n\log_2 n$}\\
+Zaman karmaşıklığı & $\Omega(n\log n)$ & $O(n\log n)$ $\Rightarrow \Theta(n\log n)$\\
+Ek alan & $O(n)$ & $O(n)$\\\bottomrule
+\end{tabular}\end{center}
+\akisbaslik{kümeleme sıralama (iki aşama + iki yardımcı fonksiyon)}
+\alinti{Ağacı oluşturup bırakmak eksik cevaptır}: akış diyagramında da \emph{iki döngü} (oluşturma ve koparma) görünmelidir.
+\begin{center}\sigdir{\akHeap}\end{center}
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\sigdir{\akHipEkle}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\sigdir{\akKokSil}\end{minipage}
+\end{center}
+
+%---------------------------------------------------------------
+\subsection{Hızlı sıralama (Quick sort)}
+\textbf{Mantık:} Bir \emph{pivot} seçilir; pivottan küçükler sola, büyükler sağa geçer ve pivot \emph{sıralamadaki yerini bulur}. Sonra sol ve sağ parçalara aynı işlem uygulanır. Birleşmeliden farkı: \alinti{birleştirme adımı yok, bölerken sıralıyor}.
+\begin{hoca}[{\zd{7 Sıralama 4 17:08, 35:41}}]
+\alinti{Pivotu belirleme serbestliği hızlı sıralamada bize ait} (en sondaki, en baştaki, (ilk+son)/2, ortanca\dots). Ama \alinti{bir sayıya odaklanmamak lazım}; \textbf{genel geçer bir kural belirleyip bütün adımlarda uygulamamız lazım}. Sınav sorusunda kural verilir: 2020 ``en sondaki kelimeyi pivot seçiniz'', 2024 ``en baştaki kelimeyi pivot olarak seçiniz''. Eşit elemanlar pivotun yanına (genelde küçükler grubuna) alınır.
+\end{hoca}
+\textbf{Tek dizi üzerinde yer değiştirme (hocanın yöntemi, pivot en sonda):} soldan her eleman pivotla karşılaştırılır. Küçükse yerinde kalır. Büyükse 3 adım: (1) eleman pivotun yerine yazılır, (2) pivotun hemen önündeki eleman boşalan yere yazılır, (3) pivot bir sola kayar. Yeni gelen eleman tekrar kontrol edilir. Pivot ortadaysa sağındaki küçükler aynı mantıkla soluna alınır.
+\textbf{Kod} (slayttaki kaba kodun \texttt{Partition} kısmı hocanın tek dizi yöntemiyle yazılmıştır; bölüm sonundaki akış diyagramlarıyla aynıdır):
+\begin{lstlisting}
+HizliSirala(D, ilk, son)
+ 1  if (ilk < son)
+ 2     p = Bolumle(D, ilk, son)
+ 3     HizliSirala(D, ilk, p-1)
+ 4     HizliSirala(D, p+1, son)
+
+Bolumle(D, ilk, son)                 // pivot: en sondaki, m = son-ilk+1
+ 5  pivot = D[son];  p = son;  i = ilk
+ 6  while (i < p)
+ 7     if (D[i] > pivot)             // buyukse pivotun sagina gecer
+ 8        D[p] = D[i];  D[i] = D[p-1];  D[p-1] = pivot;  p = p-1
+ 9     else
+10        i = i+1                    // kucuk/esit yerinde kalir
+11  return p                         // pivot yerini buldu
+\end{lstlisting}
+\viz{quick}{7,3,5,8,2,9,4,15,6}
+\frag{k_quick}
+\par\noindent\textbf{Çıkmış sorular:} 2020 Güz Vize 1b (pivot en sondaki), 2024--25 Güz Vize 2 (akış diyagramı, yürütme zamanı, pivot en baştaki), 2025--26 Güz Vize 1 (akış diyagramı, yürütme zamanı, pivot en sondaki), \textbf{2026--27 Güz Vize 3b} (kelimeleri sıralama, pivot kuralı verilmedi), yılı bilinmeyen vize 1. Çözümler: \texttt{02\_Vize\_Cozumleri.pdf}. Sıralama algoritmaları içinde en çok sorulan budur.
+\frag{q2026_3}
+\noindent Soru 3'ün a şıkkı (AVL silme akış diyagramı) Bölüm 7'dedir. b şıkkında pivot kuralı verilmediği için hocanın kodundaki kural (\textbf{en sondaki} eleman) seçilir ve cevapta yazılır. İlk pivot \textbf{öbek} dizinin en küçüğü olduğundan ilk bölümlemede dokuz kelimenin hepsi sağa geçer (en kötü durum bölümlemesi). Sıralı sonuç: öbek, öncü, peruk, qura, qurak, şal, üveyk, waaa, wak, xor. Tüm adımlar \texttt{02\_Vize\_Cozumleri.pdf}'tedir; aşağıdaki animasyonla adım adım izlenebilir:
+\viz{quick}{qura,qurak,öncü,wak,waaa,üveyk,xor,peruk,şal,öbek}
+\par\needspace{12\baselineskip}\noindent\textbf{Satır satır yürütme zamanı} (değişken tanımları ihmal edilmiştir; her ifade 1; çağrılan fonksiyonun maliyeti ayrıca eklenir)\par
+\textbf{Bölümleme} ($m$ eleman). Başta $p - i = m-1$'dir. Döngünün her turunda ya $i$ bir artar ya $p$ bir azalır; bu yüzden döngü veriden bağımsız olarak \textbf{tam $m-1$ tur} döner. Pivottan büyük eleman sayısı $s$ olsun: her biri tam bir kez sağa atılır (satır 8), kalan $m-1-s$ tur satır 10'a gider.
+\begin{center}\small
+\begin{tabular}{c l c}\toprule \# & \texttt{Bolumle} ($m$ eleman) & Kaç kez\\\midrule
+5 & 3 atama & 3\\
+6 & \texttt{while (i < p)}: $m-1$ kez doğru, 1 kez yanlış & $m$\\
+7 & \texttt{if (D[i] > pivot)} & $m-1$\\
+8 & 4 ifade (hocanın 3 adımı + \texttt{p = p-1}) & $4s$\\
+10 & \texttt{i = i+1} & $m-1-s$\\
+11 & \texttt{return p} & 1\\
+\midrule & Toplam & $\mathbf{3m + 2 + 3s}$\\\bottomrule
+\end{tabular}\end{center}
+$s = 0$ (pivot en büyük): $3m+2$;\quad $s = m-1$ (pivot en küçük): $6m-1$.\par
+\textbf{Ana fonksiyon.} Toplam $P$ bölümleme yapılsın. İlk çağrı hariç her çağrıyı bir bölümleme açar ve her bölümleme tam 2 çağrı açar (satır 3 ve 4); bu yüzden \textbf{$1 + 2P$ çağrı} olur. Pivot parçanın kenarına düşünce açılan boş çağrılar (\texttt{ilk > son}) da sayılır; onlarda yalnızca satır 1 çalışır.
+\begin{center}\small
+\begin{tabular}{c l c}\toprule \# & Ana fonksiyon & Kaç kez\\\midrule
+1 & \texttt{if (ilk < son)}: her çağrıda & $1+2P$\\
+2 & \texttt{p = Bolumle(...)} çağrısı & $P$\\
+3, 4 & iki özyinelemeli çağrı & $2P$\\
+\midrule & Toplam & $\mathbf{5P + 1}$\\\bottomrule
+\end{tabular}\end{center}
+Örnek: slayttaki 9 elemanlı dizide (3, 7, 8, 5, 2, 1, 9, 5, 4) $P = 5$ bölümleme ve 11 çağrı (2'si boş) yapılır; ana fonksiyon $5\cdot 5 + 1 = 26$ işlem tutar.\par
+\textbf{En kötü durum} (pivot hep en küçük): her bölümlemede bir parça boş kalır, parça boyları $n, n-1, \dots, 2$ $\Rightarrow P = n-1$; her bölümlemede $s = m-1$:
+\[T_{\text{en kötü}}(n) = \sum_{m=2}^{n}(6m-1) + 5(n-1) + 1 = (3n^2 + 2n - 5) + (5n - 4) = \mathbf{3n^2 + 7n - 9}\]
+Oluşturan dizi: sıralı dizinin en küçük elemanı sona alınmış hali, ör.\ 2, 3, 4, 5, \textbf{1}. Bölümlemeden sonra (1, 3, 4, 5, 2) sağ parçanın en küçüğü yine sonda kalır. Pivot hep en büyük çıkarsa (sıralı dizi ya da hepsi eşit) yer değiştirme olmaz ($s = 0$): $\frac{3n^2+17n}{2} - 9$, yine $n^2$ dereceli. Hoca: \alinti{En büyük sayıyı pivot seçince en kötü durum olur. Bir de en küçük sayıyı pivot seçersek o da en kötü durum olur.}\par
+\textbf{En iyi durum} (pivot hep ortanca; hesap kolaylığı için $n = 2^h - 1$): $P = \frac{n-1}{2}$, ana fonksiyon $\frac{5n-3}{2}$. Ortanca pivotta $s = \frac{m-1}{2}$ $\Rightarrow$ bir bölümleme $\frac{9m+1}{2}$. $d$.\ derinlikte $2^d$ parça vardır ve boyları toplamı $n + 1 - 2^d$'dir; bölümlemelerin toplamı $\frac{9(h-1)(n+1) - 4(n-1)}{2}$ çıkar:
+\[T_{\text{en iyi}}(n) = \mathbf{\frac{(n+1)\,\big(9\log_2(n+1) - 8\big)}{2}} \approx 4{,}5\,n\log_2 n\]
+Ör.\ $n = 7$: $\frac{8\cdot 19}{2} = 76$ (dizi: 1, 3, 2, 6, 5, 7, 4). İki formül de $n \le 8$ için bütün permütasyonlar çalıştırılarak doğrulanmıştır (en kötü = en büyük işlem sayısı, en iyi = en küçük).
+\begin{itemize}
+\item İyi pivot için öneriler: ortanca (ama bulmak için sıralama gerekir), ortalamaya en yakın değer, frekans/istatistik.
+\item Dezavantajlar: uygun pivot seçme zorluğu ve özyinelemeden dolayı yüksek alan maliyeti.
+\end{itemize}
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule Durum & Karmaşıklık & Ne zaman / not\\\midrule
+En iyi & $\Omega(n\log n)$ & pivot her seferinde ortanca çıkar, parça ortadan ikiye bölünür: $\log_2 n$ seviye $\times$ $n$\\
+En kötü & $O(n^2)$ & pivot hep en küçük (ör.\ 2, 3, 4, 5, 1) ya da hep en büyük (sıralı dizi, hepsi eşit): her seferinde $n-1$ eleman kalır\\
+Ortalama & -- & en iyi $n\log n$, en kötü $n^2$ dereceli $\Rightarrow$ $\Theta$ verilmez\\
+Ek alan & $O(\log n)$ -- $O(n)$ & dizi yerinde bölünür ama özyineleme derinliği kadar fonksiyon kopyası (en iyi $\log n$, en kötü $n$)\\\bottomrule
+\end{tabularx}\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{Hızlı -- nihai özet}
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Özellik & En iyi durum ($n = 2^h-1$) & En kötü durum\\\midrule
+Bölümleme $T_B(m) = 3m+2+3s$ & $\frac{9m+1}{2}$ & $6m-1$\\
+Bölümleme sayısı $P$ / çağrı sayısı & $\frac{n-1}{2}$ / $n$ & $n-1$ / $2n-1$\\
+Eleman karşılaştırması (7.\ satır) & $(n+1)(\log_2(n+1) - 2) + 2$ & $\frac{n(n-1)}{2}$\\
+$T(n)$ & $\frac{(n+1)(9\log_2(n+1)-8)}{2}$ & $3n^2 + 7n - 9$\\
+Zaman karmaşıklığı & $\Omega(n\log n)$ & $O(n^2)$\\
+Ek alan & $O(\log n)$ & $O(n)$\\\bottomrule
+\end{tabular}\end{center}
+\akisbaslik{hızlı sıralama (ana fonksiyon ve bölümleme)}
+Son iki vizede üst üste soruldu. ``Pivot en baştaki'' denirse pivotun sağındakiler soldan sağa taranır, küçükler sola alınır.
+\begin{center}
+\begin{minipage}[t]{0.38\linewidth}\vspace{0pt}\centering\sigdir{\akisQuick}\end{minipage}\hfill
+\begin{minipage}[t]{0.6\linewidth}\vspace{0pt}\centering\sigdir{\akisBolumle}\end{minipage}
+\end{center}
+
+%---------------------------------------------------------------
+\subsection{Radiks sıralama (Radix sort)}
+\textbf{Mantık:} Elemanlar \emph{hiç karşılaştırılmaz}. En önemsiz haneden (sayıda birler basamağı, kelimede \emph{son harf}) başlanır; elemanlar o hanedeki değere göre \emph{kovalara} (sayılarda 0--9 = 10 kova; Türkçe kelimelerde 29, Türkçe + İngilizce karışıkta 32 kova) \emph{geliş sırasıyla} dağıtılır, kovalar sırayla toplanır. Geçiş sayısı = en uzun elemanın hane sayısı ($d$). Hoca: 275'te 2'yi 3 yapmak 100 değiştirir, 5'i 6 yapmak 1 değiştirir; 5 en önemsiz hanedir.
+\begin{itemize}
+\item \textbf{Kovalar kuyruktur (FIFO):} aynı kovaya düşen elemanlar önceki geçişin sırasını korumalıdır. Ör.\ 1.\ geçişten sonra 503, 509'dan önce gelir; 2.\ geçişte ikisi de 0 kovasına düşer. Kuyrukta sıra korunur; yığın olsaydı 509 öne geçer ve son geçişte (ikisi de 5 kovası) yanlış sıra sonuca taşınırdı.
+\item \textbf{Hane eşitleme:} eklenen şey \alinti{etkisiz eleman gibi} davranmalıdır. Sayılarda \emph{başa 0} eklenir (87 $\to$ 087). Kelimelerde \emph{sona} A eklenir (ALİ $\to$ ALİAAA); A alfabenin ilk harfi olduğundan boşluk gibi davranır, kısa kelime aynı başlayan uzun kelimeden önce gelir.
+\item \textbf{Slayttaki kelime örneği yanlış:} slaytta ve derste A kelimelerin \emph{başına} eklenmiş (AAHMET, AAAALİ, AAAYŞE, AAVELİ). Bu sözlük sırasını bozar: sonuç ALİ, AYŞE, AHMET, VELİ, MEHMET, SERKAN çıkar. Sona eklenince doğru sonuç (AHMET, ALİ, AYŞE, MEHMET, SERKAN, VELİ) çıkar. 2021 sınavının çözümlü PDF'i de sona ekliyor; öğrenciler: \alinti{pdfteki yanlıştı}, \alinti{Mantiken A yı başa koyarsak sözlük sırası tamamen değişir}. \textbf{Sınavda sona ekleyin.} (Kelime zaten A ile bitiyorsa, ör.\ KAR ile KARA, eşitlemeden sonra ikisi aynı görünür ve giriş sırası korunur.)
+\item \textbf{Kova sayısı:} hoca: \alinti{bazı harfler bu kelimelerin hiçbirinde yoksa kova sayısını azaltabilirsiniz}. Sınavda yalnızca dolu kovaları yazmak yeterlidir. Ç, Ğ, Ö, Ü harflerini Z'den sonraya koymak yanlıştır (\alinti{kullandığınız program demek ki İngilizce bir program}).
+\item \textbf{Sayı örneği (ders):} 275, 087, 426, 061, 509, 170, 677, 503\\
+1.\ geçiş (birler): 170, 061, 503, 275, 426, 087, 677, 509\\
+2.\ geçiş (onlar): 503, 509, 426, 061, 170, 275, 677, 087\\
+3.\ geçiş (yüzler): \textbf{061, 087, 170, 275, 426, 503, 509, 677}
+\end{itemize}
+\textbf{Kelime örneği (ders: Ahmet, Ali, Ayşe, Veli, Mehmet, Serkan):}\par
+\frag{k_radix_kelime}
+\par\noindent\textbf{Çıkmış sorular:} 2021 Yaz Vize 1b (kelimeleri radiks ile sıralama; çözüm \texttt{02\_Vize\_Cozumleri.pdf}), 2024--25 Bütünleme Soru 1 (öğrenci aktarımı: radiks ile sıralama + \alinti{radixin kodunu da istemişti}).
+\par\noindent\textbf{Kod} (bölüm sonundaki akış diyagramındaki ``kovaları sırayla topla'' kutusu burada açık yazılmıştır; kovalar kuyruktur):
+\begin{lstlisting}
+RadiksSirala(D, n, d)                 // d: en uzun elemanin hane sayisi
+ 1  for (i = 0; i < n; i++)
+ 2     D[i] = HaneEsitle(D[i], d)     // sayida basa 0, kelimede sona A
+ 3  for (h = d; h >= 1; h--)          // en sagdaki (onemsiz) haneden basla
+ 4     for (i = 0; i < n; i++)        // DAGIT
+ 5        kova[ D[i]'nin h. hanesi ].enqueue(D[i])
+ 6     j = 0
+ 7     for (c = 0; c < k; c++)        // TOPLA: kovalar alfabe/rakam sirasiyla
+ 8        while (kova[c].isEmpty() == false)
+ 9           D[j] = kova[c].dequeue()
+10           j = j + 1
+\end{lstlisting}
+Sonuçta eklenen 0/A karakterleri kâğıt üzerinde atılır.
+\par\needspace{12\baselineskip}\noindent\textbf{Satır satır yürütme zamanı} ($n$ eleman, $d$ hane = geçiş sayısı, $k$ kova; kuyruk işlemleri ve \texttt{HaneEsitle} birer ifade sayılmıştır)
+\begin{center}\small
+\begin{tabular}{c l c}\toprule \# & Satır & Kaç kez\\\midrule
+1 & \texttt{for i}: $1 + (n+1) + n$ & $2n+2$\\
+2 & hane eşitleme & $n$\\
+3 & \texttt{for h}: $1 + (d+1) + d$ & $2d+2$\\
+4 & \texttt{for i} (her geçişte $2n+2$) & $d(2n+2)$\\
+5 & \texttt{enqueue}: her geçişte her eleman bir kez & $dn$\\
+6 & \texttt{j = 0} & $d$\\
+7 & \texttt{for c} (her geçişte $2k+2$) & $d(2k+2)$\\
+8 & \texttt{while}: kova başına (eleman + 1) kontrol & $d(n+k)$\\
+9 & \texttt{dequeue} & $dn$\\
+10 & \texttt{j = j + 1} & $dn$\\
+\midrule & Toplam: $(3n + 2d + 4) + d(6n + 3k + 5)$ & $\mathbf{6dn + 3dk + 7d + 3n + 4}$\\\bottomrule
+\end{tabular}\end{center}
+8.\ satır: $c$ numaralı kovada $e_c$ eleman varsa \texttt{while} $e_c$ kez doğru, 1 kez yanlış çıkar. Bütün kovalarda $\sum (e_c + 1) = n + k$; elemanların kovalara nasıl dağıldığı fark etmez. Formülde verinin sırasına bağlı hiçbir terim olmadığı için \textbf{en iyi durum = en kötü durum}. Sağlama: sayı örneğinde ($n=8$, $d=3$, $k=10$) 283; 2021 kelimelerinde ($n=10$, $d=4$, $k=32$) 686 işlem (simülasyonla sayıldı).
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule Durum & Karmaşıklık & Ne zaman / not\\\midrule
+En iyi & $\Omega(d(n+k))$ & karşılaştırma yapılmaz; her geçişte $n$ eleman dağıtılır, $k$ kova toplanır\\
+En kötü & $O(d(n+k))$ & verinin sırası iş miktarını değiştirmez; $d$ = en uzun elemanın hane sayısı\\
+Ortalama & $\Theta(d(n+k))$ & en iyi ve en kötü aynı; $d$ ve $k$ sabitse doğrusal: $\Theta(n)$. Karşılaştırma yapmadığı için $n\log n$ sınırına tabi değildir\\
+Ek alan & $O(n+k)$ & kovalar (kuyruklar) bütün elemanları geçici olarak tutar\\\bottomrule
+\end{tabularx}\end{center}
+\par\needspace{9\baselineskip}\noindent\textbf{Radiks -- nihai özet}
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Özellik & En iyi durum & En kötü durum\\\midrule
+Eleman karşılaştırması & 0 & 0\\
+Kovaya dağıtma (\texttt{enqueue}) & $d\cdot n$ & $d\cdot n$\\
+Kovadan toplama (\texttt{dequeue}) & $d\cdot n$ & $d\cdot n$\\
+$T(n)$ & \multicolumn{2}{c}{$6dn + 3dk + 7d + 3n + 4$}\\
+Zaman karmaşıklığı & \multicolumn{2}{c}{$\Theta(d(n+k))$}\\
+Ek alan & $O(n+k)$ & $O(n+k)$\\\bottomrule
+\end{tabular}\end{center}
+\akisbaslik{radiks sıralama}
+\begin{center}\sigdir{\akRadix}\end{center}
+\viz{radix}{275,087,426,061,509,170,677,503}
+
+%---------------------------------------------------------------
+\subsection{Özet tablo}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c c X}\toprule Algoritma & En iyi & En kötü & $\Theta$ & Ek alan & Not\\\midrule
+Araya sokma & $\Omega(n)$ & $O(n^2)$ & -- & $O(1)$ & en iyi: sıralı; en kötü: ters sıralı veya hepsi eşit\\
+Seçmeli & $\Omega(n^2)$ & $O(n^2)$ & $\Theta(n^2)$ & $O(1)$ & hoca kodu: en iyi ters sıralı/hepsi eşit\\
+Kabarcık & $\Omega(n^2)$ & $O(n^2)$ & $\Theta(n^2)$ & $O(1)$ & en iyi: sıralı/hepsi eşit\\
+Birleşmeli & $\Omega(n\log n)$ & $O(n\log n)$ & $\Theta(n\log n)$ & $O(n)$ & alan maliyeti yüksek\\
+Kümeleme & $\Omega(n\log n)$ & $O(n\log n)$ & $\Theta(n\log n)$ & $O(n)$ & iki aşama!\\
+Hızlı & $\Omega(n\log n)$ & $O(n^2)$ & -- & $O(\log n)$--$O(n)$ & pivot seçimi belirleyici\\
+Radiks & \multicolumn{2}{c}{$O(d(n+k))$} & $\Theta(d(n+k))$ & $O(n+k)$ & karşılaştırmasız, kovalar\\\bottomrule
+\end{tabularx}\end{center}

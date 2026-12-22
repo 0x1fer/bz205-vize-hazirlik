@@ -1,0 +1,37 @@
+\textbf{Pivot kuralı:} dizinin (alt dizinin) EN SONUNDAKİ eleman pivot seçilir; bu kural \emph{her adımda} aynen uygulanır. Pivottan büyükler sağa, küçükler sola geçer. Yer değiştirme hocanın tek dizi yöntemiyle yapılır: eleman pivotun yerine yazılır, pivotun yanındaki eleman boşalan yere yazılır, pivot bir birim kayar.\par
+Başlangıç: ARI, DAL, KAR, PİR, XOR, GÜL, YOL, ZİL, NAR, JET\par
+\medskip\noindent\textbf{Alt dizi [0..9]}, pivot = \vurg{JET}\par
+\quad KAR > JET olduğundan pivotun sağına: \; ARI, DAL, NAR, PİR, XOR, GÜL, YOL, ZİL, \textbf{\color{vurgu}JET}, KAR\par
+\quad NAR > JET olduğundan pivotun sağına: \; ARI, DAL, ZİL, PİR, XOR, GÜL, YOL, \textbf{\color{vurgu}JET}, NAR, KAR\par
+\quad ZİL > JET olduğundan pivotun sağına: \; ARI, DAL, YOL, PİR, XOR, GÜL, \textbf{\color{vurgu}JET}, ZİL, NAR, KAR\par
+\quad YOL > JET olduğundan pivotun sağına: \; ARI, DAL, GÜL, PİR, XOR, \textbf{\color{vurgu}JET}, YOL, ZİL, NAR, KAR\par
+\quad PİR > JET olduğundan pivotun sağına: \; ARI, DAL, GÜL, XOR, \textbf{\color{vurgu}JET}, PİR, YOL, ZİL, NAR, KAR\par
+\quad XOR > JET olduğundan pivotun sağına: \; ARI, DAL, GÜL, \textbf{\color{vurgu}JET}, XOR, PİR, YOL, ZİL, NAR, KAR\par
+\quad Sonuç: [ARI, DAL, GÜL] \; \vurg{JET} \; [XOR, PİR, YOL, ZİL, NAR, KAR] \;$\Rightarrow$ JET sıralamadaki yerini buldu (indis 3).\par
+\medskip\noindent\textbf{Alt dizi [0..2]}, pivot = \vurg{GÜL}\par
+Hiçbir eleman yer değiştirmedi (tüm elemanlar zaten doğru tarafta).\par
+\quad Sonuç: [ARI, DAL] \; \vurg{GÜL} \; [] \;$\Rightarrow$ GÜL sıralamadaki yerini buldu (indis 2).\par
+\medskip\noindent\textbf{Alt dizi [0..1]}, pivot = \vurg{DAL}\par
+Hiçbir eleman yer değiştirmedi (tüm elemanlar zaten doğru tarafta).\par
+\quad Sonuç: [ARI] \; \vurg{DAL} \; [] \;$\Rightarrow$ DAL sıralamadaki yerini buldu (indis 1).\par
+\noindent$\triangleright$ [0..0] alt dizisinde tek eleman (ARI) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\noindent\textbf{Alt dizi [4..9]}, pivot = \vurg{KAR}\par
+\quad XOR > KAR olduğundan pivotun sağına: \; NAR, PİR, YOL, ZİL, \textbf{\color{vurgu}KAR}, XOR\par
+\quad NAR > KAR olduğundan pivotun sağına: \; ZİL, PİR, YOL, \textbf{\color{vurgu}KAR}, NAR, XOR\par
+\quad ZİL > KAR olduğundan pivotun sağına: \; YOL, PİR, \textbf{\color{vurgu}KAR}, ZİL, NAR, XOR\par
+\quad YOL > KAR olduğundan pivotun sağına: \; PİR, \textbf{\color{vurgu}KAR}, YOL, ZİL, NAR, XOR\par
+\quad PİR > KAR olduğundan pivotun sağına: \; \textbf{\color{vurgu}KAR}, PİR, YOL, ZİL, NAR, XOR\par
+\quad Sonuç: [] \; \vurg{KAR} \; [PİR, YOL, ZİL, NAR, XOR] \;$\Rightarrow$ KAR sıralamadaki yerini buldu (indis 4).\par
+\medskip\noindent\textbf{Alt dizi [5..9]}, pivot = \vurg{XOR}\par
+\quad YOL > XOR olduğundan pivotun sağına: \; PİR, NAR, ZİL, \textbf{\color{vurgu}XOR}, YOL\par
+\quad ZİL > XOR olduğundan pivotun sağına: \; PİR, NAR, \textbf{\color{vurgu}XOR}, ZİL, YOL\par
+\quad Sonuç: [PİR, NAR] \; \vurg{XOR} \; [ZİL, YOL] \;$\Rightarrow$ XOR sıralamadaki yerini buldu (indis 7).\par
+\medskip\noindent\textbf{Alt dizi [5..6]}, pivot = \vurg{NAR}\par
+\quad PİR > NAR olduğundan pivotun sağına: \; \textbf{\color{vurgu}NAR}, PİR\par
+\quad Sonuç: [] \; \vurg{NAR} \; [PİR] \;$\Rightarrow$ NAR sıralamadaki yerini buldu (indis 5).\par
+\noindent$\triangleright$ [6..6] alt dizisinde tek eleman (PİR) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\noindent\textbf{Alt dizi [8..9]}, pivot = \vurg{YOL}\par
+\quad ZİL > YOL olduğundan pivotun sağına: \; \textbf{\color{vurgu}YOL}, ZİL\par
+\quad Sonuç: [] \; \vurg{YOL} \; [ZİL] \;$\Rightarrow$ YOL sıralamadaki yerini buldu (indis 8).\par
+\noindent$\triangleright$ [9..9] alt dizisinde tek eleman (ZİL) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\textbf{Sıralı dizi:} ARI, DAL, GÜL, JET, KAR, NAR, PİR, XOR, YOL, ZİL

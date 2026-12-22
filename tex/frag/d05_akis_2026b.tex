@@ -1,0 +1,14 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {2. bölüm: Müzik};
+\node[karar,below=of b] (k) {muzik.isEmpty() == false ?};
+\node[islem,below=9mm of k] (c) {o = muzik.pop()\\ G.push(o)};
+\node[karar,below=of c,aspect=2.8] (a) {fizik.Ara(o.no) == NULL ?};
+\node[karar,below=9mm of a,aspect=2.8] (q) {KuyruktaVarMi(mat, o.no)\\ == true ?};
+\node[ekran,below=9mm of q] (y) {Yaz(o)};
+\node[islem,right=12mm of k,text width=36mm] (g) {G boşalana kadar\\ muzik.push(G.pop())};
+\node[dur,below=8mm of g] (d) {Bitir};
+\coordinate (J) at ($(y.south)+(0,-5mm)$); \coordinate (L) at ($(q.west)+(-6mm,0)$); \coordinate (R) at ($(q.east)+(12mm,0)$);
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Evet}(c); \draw[ok] (c)--(a); \draw[ok] (a)--node[right]{Evet}(q); \draw[ok] (q)--node[right]{Evet}(y);
+\draw[thick] (y)--(J); \draw[thick] (q.east)--node[above]{Hayır}(R); \draw[thick] (a.east)--node[above]{Hayır}(a.east -| R)|-(J); \draw[ok] (J)-|(L |- k.west)--(k.west);
+\draw[ok] (k)--node[above]{Hayır}(g); \draw[ok] (g)--(d);
+\end{tikzpicture}

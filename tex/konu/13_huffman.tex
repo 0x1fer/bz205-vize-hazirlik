@@ -1,0 +1,757 @@
+% Tablolar ve şekiller: python3 frag/uret_huffman.py  (frag/d13_*.tex)
+\section{Huffman Kodlama}
+
+Bilgisayarda her karakter 0 ve 1'lerden oluşan bir kodla saklanır. Genelde her karakterin kodu aynı uzunluktadır. Huffman kodlama bunu değiştirir: \emph{çok geçen karaktere kısa kod, az geçene uzun kod verir}. Dosya aynı kalır, tuttuğu yer küçülür.
+
+Bölümün tamamı iki işten oluşur: \emph{Kodları bulmak için ağacı kurmak} ve \emph{o ağaçla kodlanmış diziyi geri okumak}.
+
+\textbf{Bu konunun ders videosu yok.} Anlatım 16 numaralı slaytın tamamına ve derste çekilmiş tahta fotoğraflarına dayanıyor.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Slayt & Ne anlatılıyor?\\\midrule
+2--5 & Kullanım alanları, ASCII, sabit uzunluklu kod, sıkıştırma fikri\\
+6--8 & Kodların ağaçla gösterilmesi, maliyet, kod çözme, önek kuralı, en iyi ağaç\\
+9 & Yedi adımlık Huffman algoritması\\
+10--18 & 58 karakterlik örneğin çözümü\\
+19 & İkinci örnek: ``veri yapıları ve algoritmalar'' (yalnız frekanslar)\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Sabit uzunluklu kod}
+
+\textbf{Bit}, 0 ya da 1 olabilen tek bir hanedir. 1 bitle 2 ayrı şey gösterilir: 0 ve 1. 2 bitle 4 şey: 00, 01, 10, 11. Her yeni bit sayıyı ikiye katlar, yani $b$ bitle $2^b$ karakter gösterilir.
+
+ASCII'de 100 civarında yazılabilir karakter vardır. $2^6=64$ yetmez, $2^7=128$ yeter. Bu yüzden her karaktere \textbf{7 bit} gerekir (slayt 3). Slayttaki ``log100'', 2 tabanındaki logaritmadır. 8. bit, hata kontrolü (parity) için kullanılabilir.
+
+\subsubsection*{Slayttaki dosya: 58 karakter}
+
+Slayt 4'teki dosyada yalnız 7 farklı karakter geçiyor: a, e, i, s, t, boşluk (\textbf{sp}) ve yeni satır (\textbf{nl}). Bir karakterin metinde kaç kez geçtiğine \textbf{frekans} denir.
+
+7 karakter için kaç bit gerekir? $2^2=4$ yetmez, $2^3=8$ yeter. Her karaktere \textbf{3 bit}:
+
+\begin{center}\small
+\frag{d13_sabit}
+\end{center}
+
+a 10 kez geçiyor, her seferinde 3 bit tutuyor: $10\cdot3=30$ bit. Hepsi aynı uzunlukta olduğu için kısa yoldan da bulunur: $58\cdot3=\mathbf{174}$ bit.
+
+% =====================================================================
+\subsection{Fikir: sık geçene kısa kod}
+
+Tabloda e 15 kez, nl yalnız 1 kez geçiyor ama ikisi de 3 bit. e'nin kodunu 2 bite indirsek $15\cdot3=45$ yerine $15\cdot2=30$ bit tutar, 15 bit kazanırız. nl'nin kodu 5 bite çıksa yalnız 2 bit kaybederiz.
+
+Slayt 5'in söylediği budur: karakterlerin kod uzunluklarını \textbf{değişken} yaparsak dosya küçülebilir. Karakterler eşit sayıda geçmediği için yerden kazanılır.
+
+Geriye iki soru kalıyor. Farklı uzunlukta kodlar birbirine karışmaz mı? En az biti veren kodları nasıl buluruz? İkisinin de cevabı ağaçta.
+
+% =====================================================================
+\subsection{Kodları ağaçla göstermek: trie}
+
+Kodları bir ikili ağaca yerleştirebiliriz (slayt 6). \textbf{Sola gitmek 0, sağa gitmek 1} demektir. Bu ağaca \textbf{trie} denir. Bir karakterin kodunu bulmak için kökten o karaktere inerken geçtiğimiz 0 ve 1'leri yazarız.
+
+Slayt 4'teki 3 bitlik kodların ağacı aşağıda. s'ye inelim: sol, sağ, sağ. Kodu \texttt{011}.
+
+\begin{center}
+\frag{d13_s6_yol}
+\end{center}
+
+\subsubsection*{Maliyet hesabı}
+
+Bir karakterin ağaçtaki \textbf{derinliği}, kökten oraya kaç adımda inildiğidir. Her adım bir bit yazdığı için \vurg{kod uzunluğu = derinlik}. Karakter $d$ derinliğindeyse ve $f$ kez geçiyorsa metinde $d\cdot f$ bit tutar. Hepsini toplarız:
+
+\[\text{Maliyet}=\sum d\cdot f\]
+
+Slayt 6'da bu formül ``$\sum$ d xs'' diye basılmış. Kastedilen, derinlik çarpı frekanstır. Yukarıdaki ağaçta bütün derinlikler 3, maliyet 174.
+
+\subsubsection*{nl'yi bir seviye yukarı almak: 173 bit}
+
+Ağacın sağ ucuna bakın. nl'nin üstündeki düğümün \textbf{tek çocuğu} var. O düğüm hiçbir şeyi ayırmıyor, boşuna bir bit yazdırıyor. nl'yi onun yerine koyalım (slayt 6--7):
+
+\begin{center}
+\frag{d13_s7}
+\end{center}
+
+nl'nin kodu \texttt{110} yerine \texttt{11} oldu. nl bir kez geçtiği için kazanç 1 bit: $174-1=\mathbf{173}$. Slayt 7 bu ağacın da en iyisi olmadığını söylüyor.
+
+\begin{bilgi}[Tam ağaç (slayt 7)]
+Yaprak olmayan her düğümünün \textbf{iki çocuğu} olan ağaca \textbf{tam ağaç} denir. İlk ağaç tam değildi, bu ikinci ağaç tamdır. En iyi ağaç hep tamdır, çünkü tek çocuklu düğüm kaldıysa az önceki gibi atıp bit kazanabiliriz.
+\end{bilgi}
+
+% =====================================================================
+\subsection{Önek kuralı: karakterler neden yaprakta?}
+
+Kodlar dosyaya aralıksız yazılır. Okuyan, bir kodun nerede bittiğini nasıl anlar? Kodlar 3 bit olduğunda üçer üçer sayıyorduk. Uzunluklar değişince sayamayız.
+
+Kötü bir örnek: x = \texttt{0}, y = \texttt{01}, z = \texttt{1} olsun. \texttt{01} gelince bu y mi, yoksa x ve arkasından z mi? Bilemeyiz. Sorun, x'in kodunun y'nin kodunun \emph{başlangıcı} olması.
+
+\begin{bilgi}[Önek kuralı (slayt 7)]
+Bir kodun başındaki parçaya \textbf{önek} denir. \textbf{Hiçbir karakterin kodu, başka bir karakterin kodunun öneki değilse} kodların farklı uzunlukta olması sorun çıkarmaz.
+\end{bilgi}
+
+Ağaçta bunu sağlamak kolaydır: \vurg{karakterleri yalnız yapraklara koy} (slayt 8). Yaprağın altında düğüm yoktur, o yüzden hiçbir kod başka bir karakterin üstünden geçip devam etmez.
+
+Karakteri yaprak olmayan bir düğüme koysaydık ne olurdu? Yukarıdaki ağaçta \texttt{01} düğümüne x yazalım. i'nin kodu \texttt{010}. Okurken \texttt{01} görünce x yazıp köke mi dönelim, yoksa i'ye doğru devam mı edelim? Slayt 7'deki ``kod çözme işlemi belirsiz olabilir'' cümlesi bunu anlatıyor.
+
+% =====================================================================
+\subsection{Kod çözme: bitlerden metne}
+
+\textbf{Kod çözme}, kodlanmış diziden karakterleri geri bulmaktır. Elimizde ağaç olmalı. Kural üç satır:
+
+\begin{enumerate}
+\item Kökten başla.
+\item Her bitte bir adım in: \textbf{0 ise sola, 1 ise sağa}.
+\item Yaprağa gelince oradaki karakteri yaz ve \textbf{köke dön}.
+\end{enumerate}
+
+Slayt 7 şu 25 bitlik diziyi veriyor: \texttt{0100111100010110001000111}. nl'nin \texttt{11} olduğu 173 bitlik ağaçla çözelim.
+
+\begin{itemize}
+\item İlk bit 0, sola in. İkinci bit 1, sağa in. Geldiğimiz düğüm yaprak değil. Yani \texttt{01} bir karakter kodu \textbf{değildir}, okumaya devam.
+\item Üçüncü bit 0, sola in. Yapraktayız: \textbf{i}. Yaz ve köke dön.
+\end{itemize}
+
+\begin{center}
+\frag{d13_coz7_yol}
+\end{center}
+
+Kalan bitlerde de aynısını yaparız. Üçüncü karakterde \texttt{11} iki adımda yaprağa ulaşır, üçüncü bit beklenmez:
+
+\begin{center}\small
+\frag{d13_coz7}
+\end{center}
+
+Dizinin parçalanmış hali: \frag{d13_coz7_parca}. Sonuç slayttakiyle aynı: \textbf{i, s, nl, a, sp, t, i, e, nl}.
+
+\begin{dikkat}[Dizi hangi ağaçla yazıldıysa onunla okunur]
+Bu dizi, nl kodunun \texttt{11} olduğu slayt 7 ağacına aittir. Slayt 8'deki en iyi ağaçla okursanız e, a, sp diye başlayan anlamsız bir metin çıkar. Bu yüzden dosyanın yanında kod tablosu ya da ağaç da saklanmalıdır.
+\end{dikkat}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+KodCoz(kok, bitler)
+ 1  d = kok
+ 2  for each b in bitler
+ 3      if b == 0
+ 4          d = d.sol
+ 5      else
+ 6          d = d.sag
+ 7      if d yaprak
+ 8          print d.karakter
+ 9          d = kok
+\end{lstlisting}
+
+\akisbaslik{ağacı okuyarak kod çözme}
+\begin{center}\sigdir{\frag{d13_akis_coz}}\end{center}
+
+Bu diyagramı iyi öğrenin. Öğrencilerin hatırladığına göre 2025-26 finalinde ağaçta arama ya da okuma yapan bir akış diyagramı istendi.
+
+\viz{huffman}{kod:a=000,e=001,i=010,s=011,t=100,sp=101,nl=11;coz:0100111100010110001000111}
+
+% =====================================================================
+\subsection{En iyi ağaç: 146 bit}
+
+Aynı 58 karakter için slayt 8 şu ağacı veriyor. Sık geçen e, i ve sp köke yakın. Seyrek geçen s ve nl en dipte.
+
+\begin{center}
+\frag{d13_s8}
+\end{center}
+
+Sabit 3 bitlik kodla karşılaştıralım. Fark sütunu kazanılan bittir, eksi işareti kaybı gösterir:
+
+\begin{center}\small
+\frag{d13_s8_tablo}
+\end{center}
+
+e, i ve sp toplam $15+12+13=40$ bit kazandırıyor. s, t ve nl toplam $6+4+2=12$ bit kaybettiriyor. Net kazanç $40-12=28$ bit, $174-28=\mathbf{146}$. Bu 7 karakter için daha azı mümkün değildir.
+
+Asıl soru bu ağacın nasıl bulunacağıdır. Huffman 1952'de bunun için bir algoritma önerdi. Kodlamaya onun adı verildi (slayt 8).
+
+% =====================================================================
+\subsection{Huffman algoritması}
+
+Fikir şu: \vurg{en az geçenleri en önce birleştir.} Erken birleşen karakterler ağacın dibinde kalır ve uzun kod alır. Sık geçenler sona kalır, köke yakın durur ve kısa kod alır.
+
+\begin{bilgi}[Slayt 9'daki yedi adım]
+\begin{enumerate}
+\item Metni tara, bütün karakterlerin frekansını bul.
+\item Karakterleri frekanslarına göre sırala veya önceliklendir.
+\item Her karakter için ayrı bir ağaç (düğüm) oluştur.
+\item Ağaçların ağırlığını hesapla. \textbf{Ağırlık}, yapraklarındaki frekansların toplamıdır.
+\item \textbf{Tek ağaç kalana kadar} tekrar et: en küçük ağırlıklı iki ağacı birleştir, yeni ağacın ağırlığını hesapla.
+\item Ağaçta gezerek kodları belirle.
+\item Metni yeniden tara, kodları kullanarak yeni dosyayı oluştur.
+\end{enumerate}
+\end{bilgi}
+
+Bekleyen ağaçları ağırlığa göre \textbf{sıralı bir listede} tutacağız. En küçük hep başta durur. Buna \textbf{öncelikli kuyruk} denir: kuyruktan ilk gelen değil, \emph{en küçük olan} önce çıkar.
+
+\subsubsection*{Kaba kod}
+
+Slayt kod vermiyor, yedi adımı koda biz çevirdik. İlk fonksiyon 1--5. adımları yapar. \texttt{FrekansBul}, metni bir kez gezip her karakterin sayacını artırır.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+HuffmanAgaci(metin)
+ 1  f = FrekansBul(metin)
+ 2  Q = bos oncelikli kuyruk
+ 3  for each farkli karakter c
+ 4      Q.ekle(tek dugumlu agac: karakter c, agirlik f[c])
+ 5  while (Q'da birden fazla agac var)
+ 6      A = Q.enKucuguCikar()
+ 7      B = Q.enKucuguCikar()
+ 8      T = new Node;  T.sol = A;  T.sag = B
+ 9      T.agirlik = A.agirlik + B.agirlik
+10      Q.ekle(T)
+11  return Q'da kalan agac
+\end{lstlisting}
+
+\akisbaslik{Huffman ağacını kurma}
+\begin{center}\sigdir{\frag{d13_akis_kur}}\end{center}
+
+6. adım, ağacı önce kök, sonra sol, sonra sağ diye gezer (önkök gezme). Sola inerken yola 0, sağa inerken 1 eklenir. Yaprağa gelince yol, o karakterin kodudur.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+KodYaz(d, yol)
+ 1  if d yaprak
+ 2      kod[d.karakter] = yol
+ 3      return
+ 4  KodYaz(d.sol, yol + "0")
+ 5  KodYaz(d.sag, yol + "1")
+\end{lstlisting}
+
+\akisbaslik{ağaçtan kodları çıkarma}
+\begin{center}\sigdir{\frag{d13_akis_kod}}\end{center}
+
+7. adım metni kodlar ve yukarıdaki iki fonksiyonu çağırır:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Kodla(metin)
+ 1  kok = HuffmanAgaci(metin)
+ 2  KodYaz(kok, "")
+ 3  for each c in metin
+ 4      print kod[c]
+\end{lstlisting}
+
+\akisbaslik{metni kodlama}
+\begin{center}\sigdir{\frag{d13_akis_yaz}}\end{center}
+
+% =====================================================================
+\subsection{Ağırlıklar eşitse ne yapacağız?}
+
+İki yerde seçim yapmak zorunda kalırız: ağırlığı eşit olan ağaçlardan \emph{hangisi önce} çıkacak ve çıkan iki ağaçtan \emph{hangisi sola} konacak?
+
+Slayt genel bir kural vermiyor. Slayt 12 yalnız ``s ağacı keyfi olarak sol alt ağaç olmuştur'' diyor. Yani seçim serbest. Ama bir çözümün içinde aynı kuralı sürdürmek gerekir. Biz bütün örneklerde şunu uygulayacağız:
+
+\begin{dikkat}[Bu bölümün eşitlik kuralı]
+\begin{enumerate}
+\item Eşit frekanslı karakterler \textbf{frekans tablosundaki sırayla} durur. Tabloyu biz yapıyorsak alfabetik yazarız, boşluğu sona koyarız.
+\item Yeni ağaç, ağırlığı kendisine eşit olanların \textbf{arkasına} girer. Kısacası önce oluşan önce çıkar.
+\item \textbf{İlk çıkan sola (0), ikinci çıkan sağa (1)} konur.
+\end{enumerate}
+\end{dikkat}
+
+Kuralı rastgele seçmedik. Derste çekilmiş tahta fotoğraflarında ikinci örneğin çözümü var, bu kuralla çıkan kodlar oradakilerle aynı. Öğrencilerin hatırladığı da buna uyuyor: eşitlikte tek karakter önde, oluşturulan ağaç arkada.
+
+\subsubsection*{Başka seçim yapsaydık?}
+
+\texttt{masası} kelimesine bakalım. Frekanslar: a:2, ı:1, m:1, s:2. İlk adımda ı ile m birleşir, $T_1=2$ olur. Şimdi a, s ve $T_1$ üçü de 2 ağırlığında.
+
+\textbf{Kuralımızla} $T_1$ arkaya girer. Sıra a, s, $T_1$ olur, a ile s birleşir:
+
+\begin{center}
+\frag{d13_es_kural}
+\end{center}
+
+\textbf{$T_1$'i öne koysaydık} $T_1$ ile a birleşirdi:
+
+\begin{center}
+\frag{d13_es_oteki}
+\end{center}
+
+\begin{center}\small
+\frag{d13_es_tablo}
+\end{center}
+
+Kodlar değişti, hatta uzunlukları bile değişti. \vurg{Toplam ikisinde de 12 bit.} Bu hep böyledir: her adımda en küçük iki ağırlığı seçtiğiniz sürece eşitliği nasıl bozarsanız bozun toplam aynı çıkar.
+
+\begin{bilgi}[Sınavda yazılacak cümle]
+``Ağırlıkları eşit olan ağaçlardan önce oluşanı önce çıkardım. İlk çıkan ağacı sola (0), ikinci çıkanı sağa (1) koydum. Farklı seçim kodları değiştirir, toplam bit sayısını değiştirmez.''
+\end{bilgi}
+
+\viz{huffman}{metin:masası;secenek:one}
+
+% =====================================================================
+\subsection{Adım adım çözüm: 58 karakterlik örnek}
+
+\begin{soru}[Slayttaki örnek (slayt 10--18)]
+a:10, e:15, i:12, s:3, t:4, sp:13, nl:1 frekansları için Huffman ağacını kurunuz, kodları ve toplam bit sayısını bulunuz.
+\end{soru}
+
+Adım 1 slaytta hazır, frekanslar verilmiş. Adım 2--4: karakterleri küçükten büyüğe sırala, her birini tek düğümlü ağaç yap. Kırmızı sayı ağırlıktır:
+
+\begin{center}
+\frag{d13_o1_ilk}
+\end{center}
+
+Şimdi adım 5'i tekrarlayacağız. Şekillerde \textbf{yeşil} yeni oluşan ağaçtır. Ağaçlar soldan sağa bekleme sırasındadır. Listelerde kalın yazılan ilk ikisi seçilenlerdir.
+
+\begin{dikkat}[Slayttaki şekillerle sol/sağ farkı]
+Slayt aynı ağaçları birleştiriyor ama hangisinin sola gideceğini keyfi seçiyor. Biz hep ilk çıkanı sola koyuyoruz. Bu yüzden bazı dallar slayttakinin aynadaki hali gibi duracak. $T_1$'den $T_6$'ya ağırlıklar ve 146 bit aynı.
+\end{dikkat}
+
+\subsubsection*{1. birleştirme: nl ve s}
+
+Sıra: \frag{d13_o1_sira1}. En küçük iki ağırlık 1 ve 3.
+
+\begin{center}
+\frag{d13_o1_adim1}
+\end{center}
+
+$T_1=1+3=4$. t'nin ağırlığı da 4. Kuralımıza göre $T_1$, t'nin arkasına girer. 6 ağaç kaldı (slayt 12).
+
+\par\needspace{12\baselineskip}
+\subsubsection*{2. birleştirme: t ve $T_1$}
+
+Sıra: \frag{d13_o1_sira2}. En küçük ikisi 4 ve 4.
+
+\begin{center}
+\frag{d13_o1_adim2}
+\end{center}
+
+$T_2=4+4=8$. a'nın 10'undan küçük olduğu için yine en öne geçti.
+
+\par\needspace{14\baselineskip}
+\subsubsection*{3. birleştirme: $T_2$ ve a}
+
+Sıra: \frag{d13_o1_sira3}. En küçük ikisi 8 ve 10.
+
+\begin{center}
+\frag{d13_o1_adim3}
+\end{center}
+
+$T_3=8+10=18$. Bu kez en büyük o oldu, sıranın \textbf{sonuna} girdi.
+
+\par\needspace{14\baselineskip}
+\subsubsection*{4. birleştirme: i ve sp}
+
+Sıra: \frag{d13_o1_sira4}. En küçük ikisi 12 ve 13.
+
+\begin{center}
+\frag{d13_o1_adim4}
+\end{center}
+
+$T_4=12+13=25$. \textbf{$T_3$ burada beklemede kaldı.} Yeni ağaç her adımda kullanılmak zorunda değildir, yalnız ağırlığa bakılır.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{5. birleştirme: e ve $T_3$}
+
+Sıra: \frag{d13_o1_sira5}. En küçük ikisi 15 ve 18.
+
+\begin{center}
+\frag{d13_o1_adim5}
+\end{center}
+
+$T_5=15+18=33$.
+
+\par\needspace{18\baselineskip}
+\subsubsection*{6. birleştirme: $T_4$ ve $T_5$}
+
+Sıra: \frag{d13_o1_sira6}. Yalnız iki ağaç kaldı, birleşince iş biter.
+
+\begin{center}
+\frag{d13_o1_adim6}
+\end{center}
+
+$T_6=25+33=58$. Kökün ağırlığı metindeki karakter sayısına eşit çıkmalı. 58 karakterimiz vardı, tuttu.
+
+\subsubsection*{Bütün adımlar tek tabloda}
+
+Kâğıda şekillerin yanına bunu da yazın:
+
+\begin{center}\small
+\frag{d13_o1_tablo}
+\end{center}
+
+\subsubsection*{Kod tablosu}
+
+Adım 6: kökten her yaprağa in, sola 0, sağa 1 yaz. s için sağ, sağ, sol, sağ, sağ: \texttt{11011}.
+
+\begin{center}\small
+\frag{d13_o1_kod}
+\end{center}
+
+Toplam \textbf{146 bit}, slayt 18 ile aynı. Son sütunla karşılaştırın: kodlar farklı ama \emph{uzunluklar} karakter karakter aynı. Slayttaki yerleşimle ağaç şöyledir:
+
+\begin{center}
+\frag{d13_o1_slayt}
+\end{center}
+
+\begin{bilgi}[Hızlı kontrol: $T$'leri topla]
+Bir ağaç birleştiğinde içindeki bütün karakterler bir seviye aşağı iner, yani kodlarına birer bit eklenir. Bu yüzden bütün $T$ ağırlıklarının toplamı, toplam bite eşittir: $4+8+18+25+33+58=\mathbf{146}$. İki hesap tutmuyorsa bir yerde hata vardır. Bu kısa yol slaytta yok, sonucu denetlemek için kullanın.
+\end{bilgi}
+
+\viz{huffman}{frekans:a=10,e=15,i=12,s=3,t=4,sp=13,nl=1;mesaj:i s nl a sp t i e nl;secenek:slayt}
+
+% =====================================================================
+\subsection{İkinci örnek: veri yapıları ve algoritmalar}
+
+\begin{soru}[Slayttaki örnek (slayt 19)]
+``veri yapıları ve algoritmalar'' ifadesini Huffman kodlama ile kodlayınız.
+\end{soru}
+
+Slayt yalnız frekans tablosunu veriyor. Ağacı ve kodları biz kuruyoruz:
+
+\begin{center}\small
+\frag{d13_o2_frekans}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Boşluk da karakterdir.} Dört kelimenin arasında 3 boşluk var.
+\item \textbf{i ile ı ayrı karakterlerdir}, ayrı sayılır.
+\item Toplam $29$ karakter, 14 farklı karakter. Önce toplamı kontrol edin, eksik sayım bütün ağacı bozar.
+\end{itemize}
+
+Eşit frekanslılar slayttaki tablo sırasında duracak: önce g, m, o, p, t, y.
+
+\begin{center}
+\frag{d13_o2_ilk}
+\end{center}
+
+\subsubsection*{$T_1$, $T_2$, $T_3$: 1'leri bitir}
+
+Altı tane 1 var, ikişer ikişer birleşirler: g ile m, o ile p, t ile y. Üç yeni ağacın da ağırlığı 2. Ağırlığı 2 olan e, i, ı, v önceden beklediği için yeniler onların arkasına dizilir.
+
+\begin{center}
+\frag{d13_o2_orman1}
+\end{center}
+
+\subsubsection*{$T_4$, $T_5$, $T_6$: 2'leri bitir}
+
+Sıradaki 2'ler: e, i, ı, v, $T_1$, $T_2$, $T_3$. e ile i, ı ile v, $T_1$ ile $T_2$ birleşir. Üçü de 4 eder ve r:4'ün arkasına girer. $T_3$ eşsiz kaldı, en başta bekliyor.
+
+\begin{center}
+\frag{d13_o2_orman2}
+\end{center}
+
+\subsubsection*{$T_7$ ve $T_8$}
+
+$T_3$ (2) ile l (3) birleşir, 5 eder. a'nın ağırlığı da 5, $T_7$ onun arkasına girer. Sonra sp (3) ile r (4) birleşir, 7 eder.
+
+\begin{center}
+\frag{d13_o2_orman3}
+\end{center}
+
+\subsubsection*{$T_9$ ve $T_{10}$}
+
+$T_4$ ile $T_5$ (4 ve 4) 8 eder. $T_6$ ile a (4 ve 5) 9 eder.
+
+\begin{center}
+\frag{d13_o2_orman4}
+\end{center}
+
+\subsubsection*{$T_{11}$, $T_{12}$ ve $T_{13}$}
+
+$T_7$ ile $T_8$ (5 ve 7) 12 eder. $T_9$ ile $T_{10}$ (8 ve 9) 17 eder:
+
+\begin{center}
+\frag{d13_o2_orman5}
+\end{center}
+
+Son ikisi birleşir: $12+17=29$, metnin uzunluğu.
+
+\begin{center}
+\frag{d13_o2_son}
+\end{center}
+
+\subsubsection*{Bütün adımlar ve kodlar}
+
+\begin{center}\small
+\frag{d13_o2_tablo}
+\end{center}
+
+\begin{center}\small
+\frag{d13_o2_kod}
+\end{center}
+
+\textbf{Karşılaştırma.} 14 farklı karakter için $2^3=8$ yetmez, $2^4=16$ yeter. Sabit kod $29\cdot4=\mathbf{116}$ bit. Huffman \textbf{105} bit. Kazanç 11 bit. $T$'lerin toplamı da tutuyor: $2+2+2+4+4+4+5+7+8+9+12+17+29=105$.
+
+Farkı şöyle de bulabiliriz. l, sp, r ve a 4 yerine 3 bit alıyor, her geçişte 1 bit kazandırıyor: $3+3+4+5=15$. g, m, o ve p 5 bit alıyor, her biri 1 bit kaybettiriyor: 4. $15-4=11$.
+
+\begin{bilgi}[Derste tahtada çözülen hali]
+Bu örneğin derste çözülmüş hali fotoğraflarda var. Bir fotoğrafta okunan kodlar bizimkilerle aynı: g = \texttt{11000}, t = \texttt{0000}, y = \texttt{0001}, e = \texttt{1000}, l = \texttt{001}, sp = \texttt{010}, r = \texttt{011}, a = \texttt{111}. Başka bir fotoğrafta aynı ağacın yalnız kökü ters çizilmiş: 17 solda, 12 sağda. O durumda bütün kodların ilk biti değişir. Orada da 116 ve 105 yazıyor. Kaynağımız öğrencilerin çektiği fotoğraflar, slaytta bu çözüm yok.
+\end{bilgi}
+
+\textbf{Adım 7, metni kodla.} Her karakterin yerine kodunu yaz. Aralıkları okunsun diye bıraktık, dosyada boşluk yoktur:
+
+\frag{d13_o2_bit}
+
+İlk dört grup v, e, r, i. Baştan okuyarak kontrol edin: \texttt{1011} v yaprağına, \texttt{1000} e yaprağına götürür.
+
+\viz{huffman}{metin:veri yapıları ve algoritmalar;sira:g m o p t y e i ı v l sp r a}
+
+% =====================================================================
+\subsection{Zaman ve alan karmaşıklığı}
+
+Slaytta karmaşıklık yok. Öğrencilerin hatırladığına göre finalde sorulmuş, o yüzden kaba koddan çıkaralım. Metinde \textbf{$n$ karakter}, bunların içinde \textbf{$k$ farklı karakter} olsun. Bölüm 2'deki kurallar geçerli: \texttt{for} satırında atama, kontrol ve artırma ayrı sayılır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X c}
+\toprule Satır & Kaç kez?\\\midrule
+\texttt{FrekansBul}: döngü $2n+2$, sayaç artırma $n$ & $3n+2$\\
+Boş $Q$ oluşturma & $1$\\
+Her farklı karakter için döngü & $2k+2$\\
+Karakteri $Q$'ya ekleme & $k$\\
+\texttt{while} kontrolü ($k-1$ kez Evet, 1 kez Hayır) & $k$\\
+\texttt{while} içindeki beş satır (6--10) & $5(k-1)$\\
+\texttt{return} & $1$\\
+\texttt{KodYaz}: her düğüme bir kez uğrar & $2k-1$\\
+\texttt{Kodla}: döngü $2n+2$, kodu yazma $n$ & $3n+2$\\\midrule
+\textbf{Toplam} & $\mathbf{6n+11k+2}$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Neden $k-1$ tur?} Başta $k$ ağaç var. Her birleştirme iki ağacı alıp bir ağaç koyar, sayı 1 azalır. 1 ağaç kalana kadar $k-1$ birleştirme yapılır. İlk örnekte 7 karakter, 6 birleştirme. Ağaçta $k$ yaprak ve $k-1$ iç düğüm, toplam $2k-1$ düğüm olur.
+
+Bu tablo $Q$ işlemlerini tek işlem saydı. Oysa ekleme bedava değildir, maliyeti $Q$'yu neyle kurduğumuza bağlıdır:
+
+\begin{itemize}
+\item \textbf{Sıralı bağlantılı liste.} En küçüğü almak kolay, hep baştadır: $O(1)$. Eklerken doğru yeri bulmak için listede yürürüz: en çok $k$ adım. Toplam $2k-1$ ekleme var, en kötü $O(k^2)$. Bütün frekanslar eşitse bu olur, her yeni ağaç sona kadar yürür.
+\item \textbf{Heap.} Kümeleme sıralamasındaki yapının en küçüğü kökte tutan hali. Ekleme de çıkarma da ağacın yüksekliği kadar sürer: $O(\log k)$. Toplam $O(k\log k)$.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X c c}
+\toprule İş & Sıralı liste & Heap\\\midrule
+Frekans sayma & $O(n)$ & $O(n)$\\
+Ağacı kurma & $O(k^2)$ & $O(k\log k)$\\
+Kodları çıkarma & $O(k)$ & $O(k)$\\
+Metni kodlama & $O(n)$ & $O(n)$\\\midrule
+\textbf{Toplam} & $\mathbf{O(n+k^2)}$ & $\mathbf{O(n+k\log k)}$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Listede en iyi durum, her ağacın hemen başa girmesidir. O zaman her ekleme 1 bakış sürer ve toplam $\Omega(n+k)$ olur.
+
+$k$ alfabeyle sınırlıdır, metin uzasa da büyümez. Büyük dosyada süreyi belirleyen $n$'dir.
+
+\textbf{Kod çözme:} her bit için ağaçta bir adım inilir. $B$ bitlik dizi $O(B)$ sürer. İlk örnekte $B=146$.
+
+\textbf{Alan:} ağaç $2k-1$ düğüm, kod tablosu $k$ satır. Ek alan $O(k)$, düğüm ve satırları birer birim sayarak.
+
+% =====================================================================
+\subsection{Sık yapılan hatalar}
+
+\begin{itemize}
+\item \textbf{Yeni ağacı hep sıradakiyle birleştirmek.} $T_1$ oluştu diye $T_2$'de onu kullanmak şart değil. Her adımda \emph{bütün} bekleyenlere bakıp en küçük ikisini seçin. İkinci örnekte g ile m'den sonra $T_1$'e sırayla o, p, t, y eklenerek gidilirse toplam 105 yerine 142 bit çıkar.
+\item \textbf{Yeni ağacı sıraya koymamak.} Ağırlığını hesaplayıp yerine yerleştirin.
+\item \textbf{Boşluğu saymamak.} Boşluk da bir karakterdir, frekansı ve kodu vardır.
+\item \textbf{i ile ı'yı karıştırmak.} İki ayrı karakterdir.
+\item \textbf{Karakteri iç düğüme yazmak.} Karakterler yalnız yapraktadır. İç düğümde $T$ adı ve ağırlık durur.
+\item \textbf{0 ve 1'i ters yazmak.} Sol 0, sağ 1. Kod kökten yaprağa okunur, yapraktan köke değil.
+\item \textbf{Toplam biti kod uzunluklarını toplayarak bulmak.} Her uzunluk \emph{frekansla çarpılır}, sonra toplanır.
+\item \textbf{Kod çözerken köke dönmemek.} Her karakterden sonra yeniden kökten başlanır.
+\item \textbf{Yanlış ağaçla çözmek.} Dizi hangi ağaçla kodlandıysa onunla okunur.
+\item \textbf{Yalnız son ağacı çizmek.} Her adımda bekleyen listeyi yazmazsanız hangi ikisini neden seçtiğiniz görünmez.
+\end{itemize}
+
+% =====================================================================
+\subsection{Sınavda nasıl çözeriz?}
+
+\begin{enumerate}
+\item \textbf{Frekans tablosunu yapın.} Alfabetik yazın, boşluğu sona koyun. Frekansların toplamı metnin uzunluğuna eşit mi?
+\item \textbf{Kuralı yazın.} Eşitlikte kim önce, kim sola? Bölümdeki cümleyi kullanın.
+\item \textbf{Karakterleri küçükten büyüğe dizin.}
+\item \textbf{Birleştirme tablosu tutun:} bekleyenler, seçilen iki ağaç, yeni ağırlık. $k$ karakter için $k-1$ satır olmalı.
+\item \textbf{Ağacı çizin.} Bütün sol dallara 0, sağ dallara 1 yazın.
+\item \textbf{Kod tablosunu yazın:} karakter, frekans, kod, uzunluk, toplam bit.
+\item \textbf{Kontrol edin.} Kökün ağırlığı metnin uzunluğu mu? $T$'lerin toplamı toplam bite eşit mi?
+\item \textbf{Sabit kodla karşılaştırın.} Kaç bit kazandınız?
+\end{enumerate}
+
+``Akış diyagramını çiziniz'' denirse hangi işin istendiğine bakın. Ağacı kurmak için \texttt{HuffmanAgaci}, kodlanmış diziyi ağaçtan okumak için \texttt{KodCoz} diyagramını çizin.
+
+\subsubsection*{Çıkmış soru: 2025-26 finali}
+
+\begin{dikkat}[Elimizde sorunun metni yok]
+Sınav kâğıdının fotoğrafı da PDF'i de yok. Aşağıdaki soruyu iki not dosyasından ve öğrencilerin sınavdan sonra yazdıklarından \textbf{yeniden kurduk}. Kesin bilgi değildir, bazı kayıtlar birbirini tutmuyor.
+\end{dikkat}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Kayıt & Ne diyor?\\\midrule
+Final notu 1 & ``Hızlı Arabalarımız'' kelime grubunun Huffman kodu. Ek olarak oluşan ağaçta arama ya da okuma yapan bir akış diyagramı\\
+Final notu 2 & ``hızlı arabalar'', yanında ``kuyruk + ikili ağaç'' notu\\
+Öğrencilerin hatırladığı, 6 Ocak 2026 & Huffman kodu ve bir akış diyagramı. Biri ``ağaçta arama'', biri ``ağacı ve kodu verilince okuyabilen sistem'' diye hatırlıyor, ikisi de emin değil. Boşluğun frekansı 1\\
+Öğrencilerin hatırladığı, 18 Ocak 2026 & Çözüm, karmaşıklık ve bir akış diyagramı. Bu kez diyagram ``ağaca ekleme'' diye hatırlanıyor, yazan emin olmadığını belirtiyor\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Uzun yazılış daha çok kayıtta geçtiği için onu çözüyoruz. 20 Ocak 2026 tarihli mesajlarda ise kelime verilmeyen, genel kaba kod ve akış diyagramı isteyen bir Huffman sorusu anlatılıyor. Yanında sayılan öbür sorular bu finalinkilerden farklı, büyük olasılıkla bütünlemeye ait. Yani kodu ve diyagramı kelimeden bağımsız olarak da bilin.
+
+\begin{soru}[Kayıtlardan yeniden kurulan soru]
+``Hızlı Arabalarımız'' kelime grubunun Huffman kodunu bulunuz. Kodlanmış diziyi ağaçtan okuyan sistemin akış diyagramını çiziniz. Karmaşıklığını hesaplayınız.
+\end{soru}
+
+\begin{cevap}
+\textbf{Varsayım.} Kayıtlarda büyük ve küçük harfin ayrı sayılıp sayılmayacağı yazmıyor. Biz \textbf{ayrı saydık}: A ile a bilgisayarda iki ayrı karakterdir. Öteki varsayımın sonucu aşağıda. Kâğıda hangisini seçtiğinizi yazın.
+
+\textbf{1. Frekanslar.} Boşlukla birlikte 18 karakter, 10 farklı karakter:
+
+\begin{center}\small
+\frag{d13_c1_frekans}
+\end{center}
+
+Kontrol: $1+3+1+1+4+2+1+2+2+1=18$.
+
+\textbf{2. Birleştirmeler.} Küçükten büyüğe sıra:
+
+\begin{center}
+\frag{d13_c1_ilk}
+\end{center}
+
+\begin{center}\small
+\frag{d13_c1_tablo}
+\end{center}
+
+$T_1$, $T_2$ ve $T_3$ oluştuktan sonra. 2 ağırlıklı $T_1$ ve $T_2$, l, r ve z'nin arkasına girmişti:
+
+\begin{center}
+\frag{d13_c1_orman1}
+\end{center}
+
+$T_4$ ve $T_5$ oluştuktan sonra. İkisi de 4, ı'nın arkasındalar:
+
+\begin{center}
+\frag{d13_c1_orman2}
+\end{center}
+
+$T_6$ ve $T_7$ oluştuktan sonra:
+
+\begin{center}
+\frag{d13_c1_orman3}
+\end{center}
+
+$T_5$ (4) ile $T_6$ (6) birleşir, $T_8=10$. Son olarak $T_7$ (8) ile $T_8$ (10):
+
+\begin{center}
+\frag{d13_c1_son}
+\end{center}
+
+\textbf{3. Kodlar.}
+
+\begin{center}\small
+\frag{d13_c1_kod}
+\end{center}
+
+Kontrol: $2+2+3+4+4+6+8+10+18=57$. Sabit kodda 10 karakter için 4 bit gerekir, $18\cdot4=72$ bit. Kazanç 15 bit.
+
+\textbf{4. Kodlanmış metin.}
+
+\frag{d13_c1_bit}
+
+\textbf{5. Akış diyagramı.} Ağacı okuyan sistem için ``Kod çözme'' başlığındaki \texttt{KodCoz} diyagramı çizilir. Soru ``ağacı oluşturma'' ya da ``ağaca ekleme'' diyorsa \texttt{HuffmanAgaci} diyagramı çizilir.
+
+\textbf{6. Karmaşıklık.} $n$ metnin uzunluğu, $k$ farklı karakter sayısı. Ağacı kurup metni kodlamak sıralı listeyle $O(n+k^2)$, heap ile $O(n+k\log k)$. $B$ bitlik diziyi okumak $O(B)$. Bu soruda $n=18$, $k=10$, $B=57$.
+\end{cevap}
+
+\viz{huffman}{metin:Hızlı Arabalarımız;secenek:harf}
+
+\subsubsection*{Büyük ve küçük harf aynı sayılırsa}
+
+H ile h, A ile a tek karakter olur. A'nın 1'i a'ya eklenir, a 4 olur. Farklı karakter 9'a iner:
+
+\begin{center}\small
+\frag{d13_c2_frekans}
+\end{center}
+
+Yöntem aynı, bir birleştirme eksilir:
+
+\begin{center}\small
+\frag{d13_c2_tablo}
+\end{center}
+
+\begin{center}
+\frag{d13_c2_son}
+\end{center}
+
+\begin{center}\small
+\frag{d13_c2_kod}
+\end{center}
+
+Üç yazılışın özeti:
+
+\begin{center}\small
+\frag{d13_c_karsi}
+\end{center}
+
+\subsubsection*{Kendiniz deneyin}
+
+Bunlar çıkmış soru değildir, slayttaki örneklere benzetilerek hazırlandı.
+
+\begin{soru}[Kendiniz deneyin 1. Frekanslar verilmiş]
+A:5, B:9, C:12, D:13, E:16, F:45 frekansları için Huffman ağacını kurunuz. Toplam kaç bit gerekir? Sabit uzunluklu koda göre kazanç nedir?
+\end{soru}
+
+\begin{cevap}
+\begin{center}\small
+\frag{d13_al1_tablo}
+\end{center}
+
+\begin{center}
+\frag{d13_al1_son}
+\end{center}
+
+\begin{center}\small
+\frag{d13_al1_kod}
+\end{center}
+
+Sabit kod: 6 karakter için 3 bit, $100\cdot3=300$ bit. Huffman \textbf{224} bit, kazanç 76 bit. F metnin neredeyse yarısı olduğu için tek bit aldı.
+\end{cevap}
+
+\begin{soru}[Kendiniz deneyin 2. Kelimeden başlayarak]
+``kara kartal'' ifadesinin Huffman kodlarını ve kodlanmış halini bulunuz.
+\end{soru}
+
+\begin{cevap}
+Boşlukla birlikte 11 karakter:
+
+\begin{center}\small
+\frag{d13_al2_frekans}
+\end{center}
+
+\begin{center}\small
+\frag{d13_al2_tablo}
+\end{center}
+
+\begin{center}
+\frag{d13_al2_son}
+\end{center}
+
+\begin{center}\small
+\frag{d13_al2_kod}
+\end{center}
+
+Kodlanmış hali: \frag{d13_al2_bit}. Toplam \textbf{27 bit}. Sabit kod $11\cdot3=33$ bit tutardı.
+\end{cevap}
+
+\viz{huffman}{metin:kara kartal}
+
+\begin{soru}[Kendiniz deneyin 3. Kod çözme]
+Aşağıdaki ağaçla kodlanmış \frag{d13_al3_bit} dizisini çözünüz.
+
+\begin{center}
+\frag{d13_al3_agac}
+\end{center}
+\end{soru}
+
+\begin{cevap}
+\texttt{110} K, \texttt{0} A, \texttt{111} R, \texttt{10} L, \texttt{0} A. Metin: \textbf{KARLA}.
+\end{cevap}
+
+\begin{soru}[Kendiniz deneyin 4. Önek kuralı]
+Hangi kod tablosu önek kuralına uyar? (a) x = \texttt{1}, y = \texttt{10}, z = \texttt{0} \quad (b) x = \texttt{00}, y = \texttt{01}, z = \texttt{1}
+\end{soru}
+
+\begin{cevap}
+\textbf{(b).} Hiçbir kod başka bir kodun başında geçmiyor, üçü de yaprakta. (a)'da x'in kodu \texttt{1}, y'nin kodu \texttt{10}'ın önekidir. x yaprak değil, y'nin üstündeki düğümdür. \texttt{10} dizisi y de olabilir, x ve arkasından z de.
+\end{cevap}

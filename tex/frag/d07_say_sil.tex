@@ -1,0 +1,15 @@
+\begin{tabular}{c l r}
+\toprule Satır & İşlem & Kaç kez?\\\midrule
+1 & t boş mu? & $k$\\
+3 & x küçük mü? & $k$\\
+4 & sola çağrı, bağla & $k-2$\\
+5 & x büyük mü? & 2\\
+7 & yaprak mı? (iki koşul) & 4\\
+8, 9 & yaprağı sil, NULL döndür & 2\\
+10, 14 & tek çocuk mu? & 2\\
+19, 20, 21 & en küçüğü bul, yaz, sil & 3\\
+ & findMin içi: düğüm başına 3 & $3(k-1)$\\
+22 & balance çağrısı & $k-1$\\
+ & balance içi: düğüm başına 5 & $5(k-1)$\\\midrule
+ & \textbf{Toplam} & $12k+2$\\\bottomrule
+\end{tabular}

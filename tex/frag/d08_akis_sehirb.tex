@@ -1,0 +1,18 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {3. kısım: S listesi};
+\node[islem,below=of b,text width=40mm] (i) {d = S.head};\draw[ok] (b)--(i);
+\node[karar,below=of i] (k) {d != NULL ?};\draw[ok] (i)--(k);
+\node[islem,below=8mm of k,text width=40mm] (g) {bulundu = false\\ e = S.head};\draw[ok] (k)--node[right]{Evet}(g);
+\node[karar,below=7mm of g] (m) {e != NULL ?};\draw[ok] (g)--(m);
+\node[karar,below=9mm of m,aspect=2.8] (s) {e != d ve\\ e$\to$ogr.sehir == d$\to$ogr.sehir ?};\draw[ok] (m)--node[right]{Evet}(s);
+\node[islem,below=9mm of s,text width=40mm] (y) {bulundu = true};\draw[ok] (s)--node[right]{Evet}(y);
+\node[islem,below=6mm of y,text width=40mm] (n) {e = e$\to$next};\draw[ok] (y)--(n);
+\coordinate (R) at ($(s.east)+(6mm,0)$);\draw[ok] (s.east)--node[above]{Hayır}(R)|-(n.east);
+\coordinate (S) at ($(s.west)+(-6mm,0)$);\draw[ok] (n.west)-|(S |- m.west)--(m.west);
+\node[karar,right=30mm of m] (q) {bulundu == true ?};\draw[ok] (m)--node[above]{Hayır}(q);
+\node[ekran,below=9mm of q] (z) {Yaz(d$\to$ogr)};\draw[ok] (q)--node[right]{Evet}(z);
+\node[islem,below=8mm of z] (v) {d = d$\to$next};\draw[ok] (z)--(v);
+\coordinate (P) at ($(q.east)+(5mm,0)$);\draw[ok] (q.east)--node[above]{Hayır}(P)|-(v.east);
+\coordinate (W) at ($(S |- n.south)+(-6mm,-4mm)$);\draw[ok] (v.south)|-(W)--(W |- k.west)--(k.west);
+\node[dur,right=16mm of k] (d) {Bitir};\draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\draw[very thick,ana] (-6,17.8)|-(0,0)-|(6,17.8);
+\node[draw,fill=acik,minimum width=10.4mm,minimum height=5.1mm] at (0,3.1) {\texttt{\{}};
+\node[draw,fill=yesil!18,minimum width=10.4mm,minimum height=5.1mm] at (0,8.7) {\texttt{\{}};
+\node[draw=turuncu,fill=yellow!30,rounded corners=1.5pt,minimum width=8mm,minimum height=5.4mm,font=\small\ttfamily] at (0,23.3) {\{};
+\node[align=center,anchor=north] at (0,-2.2) {push};
+\draw[very thick,ana] (16,17.8)|-(22,0)-|(28,17.8);
+\node[draw,fill=acik,minimum width=10.4mm,minimum height=5.1mm] at (22,3.1) {\texttt{\{}};
+\node[draw=turuncu,fill=yellow!30,rounded corners=1.5pt,minimum width=8mm,minimum height=5.4mm,font=\small\ttfamily] at (22,23.3) {\}};
+\node[align=center,anchor=north] at (22,-2.2) {pop \texttt{\{}\\\textcolor{yesil}{eşi}};
+\draw[very thick,ana] (38,17.8)|-(44,0)-|(50,17.8);
+\node[draw=turuncu,fill=yellow!30,rounded corners=1.5pt,minimum width=8mm,minimum height=5.4mm,font=\small\ttfamily] at (44,23.3) {\}};
+\node[align=center,anchor=north] at (44,-2.2) {pop \texttt{\{}\\\textcolor{yesil}{eşi}};
+\end{tikzpicture}

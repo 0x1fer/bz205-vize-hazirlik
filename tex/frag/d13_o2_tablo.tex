@@ -1,0 +1,18 @@
+\begin{tabularx}{\linewidth}{c X c c l}
+\toprule Adım & Bekleyen ağaçlar & Sol & Sağ & Yeni\\\midrule
+1 & \textbf{g:1}, \textbf{m:1}, o:1, p:1, t:1, y:1, e:2, i:2, ı:2, v:2, l:3, sp:3, r:4, a:5 & g & m & ${T_{1}=2}$\\
+2 & \textbf{o:1}, \textbf{p:1}, t:1, y:1, e:2, i:2, ı:2, v:2, T1:2, l:3, sp:3, r:4, a:5 & o & p & ${T_{2}=2}$\\
+3 & \textbf{t:1}, \textbf{y:1}, e:2, i:2, ı:2, v:2, T1:2, T2:2, l:3, sp:3, r:4, a:5 & t & y & ${T_{3}=2}$\\
+4 & \textbf{e:2}, \textbf{i:2}, ı:2, v:2, T1:2, T2:2, T3:2, l:3, sp:3, r:4, a:5 & e & i & ${T_{4}=4}$\\
+5 & \textbf{ı:2}, \textbf{v:2}, T1:2, T2:2, T3:2, l:3, sp:3, r:4, T4:4, a:5 & ı & v & ${T_{5}=4}$\\
+6 & \textbf{T1:2}, \textbf{T2:2}, T3:2, l:3, sp:3, r:4, T4:4, T5:4, a:5 & T1 & T2 & ${T_{6}=4}$\\
+7 & \textbf{T3:2}, \textbf{l:3}, sp:3, r:4, T4:4, T5:4, T6:4, a:5 & T3 & l & ${T_{7}=5}$\\
+8 & \textbf{sp:3}, \textbf{r:4}, T4:4, T5:4, T6:4, a:5, T7:5 & sp & r & ${T_{8}=7}$\\
+9 & \textbf{T4:4}, \textbf{T5:4}, T6:4, a:5, T7:5, T8:7 & T4 & T5 & ${T_{9}=8}$\\
+10 & \textbf{T6:4}, \textbf{a:5}, T7:5, T8:7, T9:8 & T6 & a & ${T_{10}=9}$\\
+11 & \textbf{T7:5}, \textbf{T8:7}, T9:8, T10:9 & T7 & T8 & ${T_{11}=12}$\\
+12 & \textbf{T9:8}, \textbf{T10:9}, T11:12 & T9 & T10 & ${T_{12}=17}$\\
+13 & \textbf{T11:12}, \textbf{T12:17} & T11 & T12 & ${T_{13}=29}$\\
+son & T13:29 & & & bitti\\
+\bottomrule
+\end{tabularx}

@@ -1,0 +1,12 @@
+\begin{tabular}{c l l l}
+\toprule Okunan & Yapılan & Hesap & Yığın (alt$\to$tepe)\\\midrule
+8 & sayı, push & & 8\\
+2 & sayı, push & & 8, 2\\
+3 & sayı, push & & 8, 2, 3\\
+$\times$ & pop 3, pop 2 & $2\times 3=6$ & 8, 6\\
+$-$ & pop 6, pop 8 & $8-6=2$ & 2\\
+4 & sayı, push & & 2, 4\\
+2 & sayı, push & & 2, 4, 2\\
+/ & pop 2, pop 4 & $4/2=2$ & 2, 2\\
++ & pop 2, pop 2 & $2+2=4$ & \textbf{4}\\
+\bottomrule\end{tabular}

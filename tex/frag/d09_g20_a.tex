@@ -1,0 +1,38 @@
+\par\needspace{9\baselineskip}
+\textbf{WS ekle.} [QR, ROL, ÜYE, VA, WS]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [QR, ROL], sağda 3 [ÜYE, VA, WS]. ÜYE yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{GÜN\bpa PEN\bpa \textcolor{yesil}{\textbf{ÜYE}}},icdugum[{AST\\AZ\\CEK},yaprak,dikey][{HUN\\KOR\\LA\\ÖZ},yaprak,dikey][{QR\\ROL},yaprak,dikey,yeni][{ÜYE\\VA\\WS},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ER ekle.} [AST, AZ, CEK, ER]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{GÜN\bpa PEN\bpa ÜYE},icdugum[{AST\\AZ\\CEK\\\textcolor{yesil}{\textbf{ER}}},yaprak,dikey][{HUN\\KOR\\LA\\ÖZ},yaprak,dikey][{QR\\ROL},yaprak,dikey][{ÜYE\\VA\\WS},yaprak,dikey]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{Nİ ekle.} [HUN, KOR, LA, Nİ, ÖZ]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [HUN, KOR], sağda 3 [LA, Nİ, ÖZ]. LA yukarı \emph{kopyalanır}. Üstteki iç düğüm [GÜN, LA, PEN, ÜYE]: 4 anahtar, en çok 3 olabilir. \textbf{İç düğüm bölünür:} solda [GÜN], sağda [PEN, ÜYE], LA yukarı \emph{taşınır}. Bölünen kök olduğu için [LA] \textbf{yeni kök} olur.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{LA}}},yeni[{GÜN},yeni[{AST\\AZ\\CEK\\ER},yaprak,dikey][{HUN\\KOR},yaprak,dikey]][{PEN\bpa ÜYE},yeni[{LA\\Nİ\\ÖZ},yaprak,dikey][{QR\\ROL},yaprak,dikey][{ÜYE\\VA\\WS},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{AÖ ekle.} [AÖ, AST, AZ, CEK, ER]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [AÖ, AST], sağda 3 [AZ, CEK, ER]. AZ yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{LA},icdugum[{\textcolor{yesil}{\textbf{AZ}}\bpa GÜN},icdugum[{AÖ\\AST},yaprak,dikey,yeni][{AZ\\CEK\\ER},yaprak,dikey,yeni][{HUN\\KOR},yaprak,dikey]][{PEN\bpa ÜYE},icdugum[{LA\\Nİ\\ÖZ},yaprak,dikey][{QR\\ROL},yaprak,dikey][{ÜYE\\VA\\WS},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ÜT ekle.} [QR, ROL, ÜT]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{AJ ekle.} [AJ, AÖ, AST]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{ŞK ekle.} [QR, ROL, ŞK, ÜT]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{LA},icdugum[{AZ\bpa GÜN},icdugum[{\textcolor{yesil}{\textbf{AJ}}\\AÖ\\AST},yaprak,dikey][{AZ\\CEK\\ER},yaprak,dikey][{HUN\\KOR},yaprak,dikey]][{PEN\bpa ÜYE},icdugum[{LA\\Nİ\\ÖZ},yaprak,dikey][{QR\\ROL\\\textcolor{yesil}{\textbf{ŞK}}\\\textcolor{yesil}{\textbf{ÜT}}},yaprak,dikey][{ÜYE\\VA\\WS},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ÜY ekle.} [QR, ROL, ŞK, ÜT, ÜY]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [QR, ROL], sağda 3 [ŞK, ÜT, ÜY]. ŞK yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{LA},icdugum[{AZ\bpa GÜN},icdugum[{AJ\\AÖ\\AST},yaprak,dikey][{AZ\\CEK\\ER},yaprak,dikey][{HUN\\KOR},yaprak,dikey]][{PEN\bpa \textcolor{yesil}{\textbf{ŞK}}\bpa ÜYE},icdugum[{LA\\Nİ\\ÖZ},yaprak,dikey][{QR\\ROL},yaprak,dikey,yeni][{ŞK\\ÜT\\ÜY},yaprak,dikey,yeni][{ÜYE\\VA\\WS},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{XH ekle.} [ÜYE, VA, WS, XH]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{IT ekle.} [HUN, IT, KOR]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{LA},icdugum[{AZ\bpa GÜN},icdugum[{AJ\\AÖ\\AST},yaprak,dikey][{AZ\\CEK\\ER},yaprak,dikey][{HUN\\\textcolor{yesil}{\textbf{IT}}\\KOR},yaprak,dikey]][{PEN\bpa ŞK\bpa ÜYE},icdugum[{LA\\Nİ\\ÖZ},yaprak,dikey][{QR\\ROL},yaprak,dikey][{ŞK\\ÜT\\ÜY},yaprak,dikey][{ÜYE\\VA\\WS\\\textcolor{yesil}{\textbf{XH}}},yaprak,dikey]]]
+\end{forest}}\end{center}

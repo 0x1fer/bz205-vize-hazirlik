@@ -1,0 +1,11 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {ZincirEkle(K)};
+\node[islem,below=of b,text width=46mm] (h) {b = K mod m\\ newNode$\to$data = K};
+\node[karar,below=7mm of h] (k) {T[b] = NULL mi?};
+\node[islem,below=9mm of k,text width=46mm] (e) {newNode$\to$next = NULL};
+\node[islem,right=16mm of k,text width=46mm] (n) {newNode$\to$next = T[b]};
+\node[islem,below=9mm of e,text width=46mm] (t) {T[b] = newNode};
+\node[dur,below=of t] (d) {Bitir};
+\draw[ok] (b)--(h); \draw[ok] (h)--(k); \draw[ok] (k)--node[right]{Evet}(e); \draw[ok] (e)--(t); \draw[ok] (t)--(d);
+\draw[ok] (k)--node[above]{Hayır}(n); \draw[ok] (n.south)|-(t.east);
+\end{tikzpicture}

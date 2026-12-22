@@ -1,0 +1,45 @@
+\textbf{Pivot kuralı:} soruda pivot belirtilmediği için hocanın kodundaki ve 2025--26 vizesindeki kural kullanılmıştır: dizinin (alt dizinin) \textbf{EN SONUNDAKİ} eleman pivot seçilir ve bu kural \emph{her adımda} aynen uygulanır (cevapta bu varsayım yazılmalıdır). Pivottan büyükler sağa, küçükler sola geçer. Yer değiştirme hocanın tek dizi yöntemiyle yapılır: eleman pivotun yerine yazılır, pivotun yanındaki eleman boşalan yere yazılır, pivot bir birim kayar.\par
+Başlangıç: qura, qurak, öncü, wak, waaa, üveyk, xor, peruk, şal, öbek\par
+\medskip\noindent\textbf{Alt dizi [0..9]}, pivot = \vurg{öbek}\par
+\quad qura > öbek olduğundan pivotun sağına: \; şal, qurak, öncü, wak, waaa, üveyk, xor, peruk, \textbf{\color{vurgu}öbek}, qura\par
+\quad şal > öbek olduğundan pivotun sağına: \; peruk, qurak, öncü, wak, waaa, üveyk, xor, \textbf{\color{vurgu}öbek}, şal, qura\par
+\quad peruk > öbek olduğundan pivotun sağına: \; xor, qurak, öncü, wak, waaa, üveyk, \textbf{\color{vurgu}öbek}, peruk, şal, qura\par
+\quad xor > öbek olduğundan pivotun sağına: \; üveyk, qurak, öncü, wak, waaa, \textbf{\color{vurgu}öbek}, xor, peruk, şal, qura\par
+\quad üveyk > öbek olduğundan pivotun sağına: \; waaa, qurak, öncü, wak, \textbf{\color{vurgu}öbek}, üveyk, xor, peruk, şal, qura\par
+\quad waaa > öbek olduğundan pivotun sağına: \; wak, qurak, öncü, \textbf{\color{vurgu}öbek}, waaa, üveyk, xor, peruk, şal, qura\par
+\quad wak > öbek olduğundan pivotun sağına: \; öncü, qurak, \textbf{\color{vurgu}öbek}, wak, waaa, üveyk, xor, peruk, şal, qura\par
+\quad öncü > öbek olduğundan pivotun sağına: \; qurak, \textbf{\color{vurgu}öbek}, öncü, wak, waaa, üveyk, xor, peruk, şal, qura\par
+\quad qurak > öbek olduğundan pivotun sağına: \; \textbf{\color{vurgu}öbek}, qurak, öncü, wak, waaa, üveyk, xor, peruk, şal, qura\par
+\quad Sonuç: [] \; \vurg{öbek} \; [qurak, öncü, wak, waaa, üveyk, xor, peruk, şal, qura] \;$\Rightarrow$ öbek sıralamadaki yerini buldu (indis 0).\par
+\medskip\noindent\textbf{Alt dizi [1..9]}, pivot = \vurg{qura}\par
+\quad qurak > qura olduğundan pivotun sağına: \; şal, öncü, wak, waaa, üveyk, xor, peruk, \textbf{\color{vurgu}qura}, qurak\par
+\quad şal > qura olduğundan pivotun sağına: \; peruk, öncü, wak, waaa, üveyk, xor, \textbf{\color{vurgu}qura}, şal, qurak\par
+\quad wak > qura olduğundan pivotun sağına: \; peruk, öncü, xor, waaa, üveyk, \textbf{\color{vurgu}qura}, wak, şal, qurak\par
+\quad xor > qura olduğundan pivotun sağına: \; peruk, öncü, üveyk, waaa, \textbf{\color{vurgu}qura}, xor, wak, şal, qurak\par
+\quad üveyk > qura olduğundan pivotun sağına: \; peruk, öncü, waaa, \textbf{\color{vurgu}qura}, üveyk, xor, wak, şal, qurak\par
+\quad waaa > qura olduğundan pivotun sağına: \; peruk, öncü, \textbf{\color{vurgu}qura}, waaa, üveyk, xor, wak, şal, qurak\par
+\quad Sonuç: [peruk, öncü] \; \vurg{qura} \; [waaa, üveyk, xor, wak, şal, qurak] \;$\Rightarrow$ qura sıralamadaki yerini buldu (indis 3).\par
+\medskip\noindent\textbf{Alt dizi [1..2]}, pivot = \vurg{öncü}\par
+\quad peruk > öncü olduğundan pivotun sağına: \; \textbf{\color{vurgu}öncü}, peruk\par
+\quad Sonuç: [] \; \vurg{öncü} \; [peruk] \;$\Rightarrow$ öncü sıralamadaki yerini buldu (indis 1).\par
+\noindent$\triangleright$ [2..2] alt dizisinde tek eleman (peruk) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\noindent\textbf{Alt dizi [4..9]}, pivot = \vurg{qurak}\par
+\quad waaa > qurak olduğundan pivotun sağına: \; şal, üveyk, xor, wak, \textbf{\color{vurgu}qurak}, waaa\par
+\quad şal > qurak olduğundan pivotun sağına: \; wak, üveyk, xor, \textbf{\color{vurgu}qurak}, şal, waaa\par
+\quad wak > qurak olduğundan pivotun sağına: \; xor, üveyk, \textbf{\color{vurgu}qurak}, wak, şal, waaa\par
+\quad xor > qurak olduğundan pivotun sağına: \; üveyk, \textbf{\color{vurgu}qurak}, xor, wak, şal, waaa\par
+\quad üveyk > qurak olduğundan pivotun sağına: \; \textbf{\color{vurgu}qurak}, üveyk, xor, wak, şal, waaa\par
+\quad Sonuç: [] \; \vurg{qurak} \; [üveyk, xor, wak, şal, waaa] \;$\Rightarrow$ qurak sıralamadaki yerini buldu (indis 4).\par
+\medskip\noindent\textbf{Alt dizi [5..9]}, pivot = \vurg{waaa}\par
+\quad xor > waaa olduğundan pivotun sağına: \; üveyk, şal, wak, \textbf{\color{vurgu}waaa}, xor\par
+\quad wak > waaa olduğundan pivotun sağına: \; üveyk, şal, \textbf{\color{vurgu}waaa}, wak, xor\par
+\quad Sonuç: [üveyk, şal] \; \vurg{waaa} \; [wak, xor] \;$\Rightarrow$ waaa sıralamadaki yerini buldu (indis 7).\par
+\medskip\noindent\textbf{Alt dizi [5..6]}, pivot = \vurg{şal}\par
+\quad üveyk > şal olduğundan pivotun sağına: \; \textbf{\color{vurgu}şal}, üveyk\par
+\quad Sonuç: [] \; \vurg{şal} \; [üveyk] \;$\Rightarrow$ şal sıralamadaki yerini buldu (indis 5).\par
+\noindent$\triangleright$ [6..6] alt dizisinde tek eleman (üveyk) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\noindent\textbf{Alt dizi [8..9]}, pivot = \vurg{xor}\par
+Hiçbir eleman yer değiştirmedi (tüm elemanlar zaten doğru tarafta).\par
+\quad Sonuç: [wak] \; \vurg{xor} \; [] \;$\Rightarrow$ xor sıralamadaki yerini buldu (indis 9).\par
+\noindent$\triangleright$ [8..8] alt dizisinde tek eleman (wak) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\textbf{Sıralı dizi:} öbek, öncü, peruk, qura, qurak, şal, üveyk, waaa, wak, xor

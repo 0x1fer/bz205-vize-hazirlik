@@ -1,0 +1,33 @@
+\textbf{Ekleme adımları} (her eklemeden sonra eklenen düğümden köke doğru denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{OWS} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [OWS] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TER} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [OWS [,phantom] [TER]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{NİL} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [OWS [NİL] [TER]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÖRA} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [OWS [NİL] [TER [ÖRA] [,phantom]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÜTE} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [OWS [NİL] [TER [ÖRA] [ÜTE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{QAE} eklendi\\ \scriptsize OWS düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce TER'den sağa, sonra OWS'den sola.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÖRA [OWS [NİL] [,phantom]] [TER [QAE] [ÜTE]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ŞLK} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÖRA [OWS [NİL] [,phantom]] [TER [QAE [,phantom] [ŞLK]] [ÜTE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{IRY} eklendi\\ \scriptsize OWS düğümünde denge bozuldu: SOL-SOL problemi $\Rightarrow$ OWS'den sağa tek dönüş.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÖRA [NİL [IRY] [OWS]] [TER [QAE [,phantom] [ŞLK]] [ÜTE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{XHZ} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÖRA [NİL [IRY] [OWS]] [TER [QAE [,phantom] [ŞLK]] [ÜTE [,phantom] [XHZ]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TEM} eklendi\\ \scriptsize QAE düğümünde denge bozuldu: SAĞ-SAĞ problemi $\Rightarrow$ QAE'den sola tek dönüş.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÖRA [NİL [IRY] [OWS]] [TER [ŞLK [QAE] [TEM]] [ÜTE [,phantom] [XHZ]]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\textbf{Ağacın son hali} (kontrol: içkök gezme sıralı verir: IRY, NİL, OWS, ÖRA, QAE, ŞLK, TEM, TER, ÜTE, XHZ):
+\begin{center}\sigdir{\scalebox{0.95}{\begin{forest} ag [ÖRA [NİL [IRY] [OWS]] [TER [ŞLK [QAE] [TEM]] [ÜTE [,phantom] [XHZ]]]] \end{forest}}}\end{center}
+\textbf{Silme adımları} (iki çocuklu düğüm silinirken \emph{sağ alt ağacın en küçüğü} yerine geçer; ardından denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\small 1. kök silme: \textbf{ÖRA}\\ \scriptsize ÖRA iki çocuklu: sağ alt ağacın en küçüğü QAE köke/yerine geçer. Ardından QAE sağ alt ağaçtaki eski yerinden silinir: QAE yaprak, doğrudan silinir. Denge bozulmadı.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [QAE [NİL [IRY] [OWS]] [TER [ŞLK [,phantom] [TEM]] [ÜTE [,phantom] [XHZ]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\small 2. kök silme: \textbf{QAE}\\ \scriptsize QAE iki çocuklu: sağ alt ağacın en küçüğü ŞLK köke/yerine geçer. Ardından ŞLK sağ alt ağaçtaki eski yerinden silinir: ŞLK tek çocuklu, çocuğu TEM yukarı bağlanır. Denge bozulmadı.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [ŞLK [NİL [IRY] [OWS]] [TER [TEM] [ÜTE [,phantom] [XHZ]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}
+\textbf{Sonrakök (postorder: sol--sağ--kök)} gezme (ekleme sonrası oluşan ağaç üzerinde): \vurg{IRY, OWS, NİL, QAE, TEM, ŞLK, XHZ, ÜTE, TER, ÖRA}

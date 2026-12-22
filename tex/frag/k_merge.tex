@@ -1,0 +1,19 @@
+\textbf{Bölme aşaması} (pivot = (ilk+son)/2 aşağı yuvarlanır, pivot ve solu sol parçaya):\par
+\quad[7, 3, 5, 8, 2] | [9, 4, 15, 6]\par
+\quad$\cdot$ [7, 3, 5] | [8, 2]\par
+\quad$\cdot$ $\cdot$ [7, 3] | [5]\par
+\quad$\cdot$ $\cdot$ $\cdot$ [7] | [3]\par
+\quad$\cdot$ $\cdot$ [8] | [2]\par
+\quad$\cdot$ [9, 4] | [15, 6]\par
+\quad$\cdot$ $\cdot$ [9] | [4]\par
+\quad$\cdot$ $\cdot$ [15] | [6]\par
+\textbf{Birleştirme aşaması} (sıralı parçaların ilk elemanları karşılaştırılır):\par
+\quad[7] + [3] $\Rightarrow$ [3, 7]\par
+\quad[3, 7] + [5] $\Rightarrow$ [3, 5, 7]\par
+\quad[8] + [2] $\Rightarrow$ [2, 8]\par
+\quad[3, 5, 7] + [2, 8] $\Rightarrow$ [2, 3, 5, 7, 8]\par
+\quad[9] + [4] $\Rightarrow$ [4, 9]\par
+\quad[15] + [6] $\Rightarrow$ [6, 15]\par
+\quad[4, 9] + [6, 15] $\Rightarrow$ [4, 6, 9, 15]\par
+\quad[2, 3, 5, 7, 8] + [4, 6, 9, 15] $\Rightarrow$ [2, 3, 4, 5, 6, 7, 8, 9, 15]\par
+\textbf{Sonuç:} 2, 3, 4, 5, 6, 7, 8, 9, 15

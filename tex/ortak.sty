@@ -1,0 +1,124 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ortak}[2026/10/27 BZ205 vize hazirlik ortak stil]
+\RequirePackage{fontspec}
+\RequirePackage[shorthands=off,turkish]{babel}
+\setmainfont{lmroman10}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{lmsans10}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-oblique,BoldItalicFont=*-boldoblique]
+\setmonofont{lmmono10}[Extension=.otf,UprightFont=*-regular,BoldFont=lmmonolt10-bold,ItalicFont=*-italic,BoldItalicFont=lmmonolt10-boldoblique,Scale=0.95]
+\RequirePackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{adjustbox}
+\RequirePackage{needspace}
+\RequirePackage{booktabs,longtable,array,tabularx,multirow}
+\RequirePackage{enumitem}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.symbols,shapes.misc,arrows.meta,positioning,calc,fit,backgrounds}
+\RequirePackage{forest}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\RequirePackage{listings}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{bookmark}
+
+\definecolor{ana}{HTML}{1F4E79}
+\definecolor{vurgu}{HTML}{C00000}
+\definecolor{yesil}{HTML}{2E7D32}
+\definecolor{turuncu}{HTML}{E65100}
+\definecolor{gri}{HTML}{555555}
+\definecolor{acik}{HTML}{EEF3F8}
+
+\titleformat{\section}{\Large\bfseries\color{ana}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ana}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{ana}}{\thesubsubsection}{0.6em}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gri}BZ205 Veri Yapıları ve Algoritmalar}
+\fancyhead[R]{\small\color{gri}\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% ---- kutular
+\newtcolorbox{hoca}[1][]{enhanced,breakable,colback=red!3,colframe=vurgu,
+  title={\faHoca{} Hoca derste vurguladı #1},fonttitle=\bfseries\small,
+  left=4pt,right=4pt,top=3pt,bottom=3pt}
+\newcommand{\faHoca}{\textbf{!}}
+\newtcolorbox{dikkat}[1][Dikkat]{enhanced,breakable,colback=orange!5,colframe=turuncu,
+  title={#1},fonttitle=\bfseries\small,left=4pt,right=4pt,top=3pt,bottom=3pt}
+\newtcolorbox{bilgi}[1][Bilgi]{enhanced,breakable,colback=acik,colframe=ana,
+  title={#1},fonttitle=\bfseries\small,left=4pt,right=4pt,top=3pt,bottom=3pt}
+\newtcolorbox{soru}[1][]{enhanced,breakable,colback=white,colframe=ana!70,
+  title={#1},fonttitle=\bfseries,left=5pt,right=5pt,top=4pt,bottom=4pt}
+\newtcolorbox{cevap}[1][Çözüm]{enhanced,breakable,colback=green!3,colframe=yesil,
+  title={#1},fonttitle=\bfseries\small,left=5pt,right=5pt,top=4pt,bottom=4pt}
+\newcommand{\zd}[1]{{\small[video #1]}}
+\newcommand{\alinti}[1]{\textit{``#1''}}
+\newcommand{\vurg}[1]{\textbf{\color{vurgu}#1}}
+
+% ---- kod
+\lstdefinestyle{kod}{basicstyle=\ttfamily\small,keywordstyle=\color{ana}\bfseries,
+  commentstyle=\color{yesil}\itshape,stringstyle=\color{turuncu},
+  numbers=none,frame=single,rulecolor=\color{gri!50},
+  backgroundcolor=\color{acik!50},breaklines=true,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,tabsize=2,xleftmargin=0.5em,
+  morekeywords={while,for,if,else,return,int,double,bool,void,class,struct,public,private,new,delete,NULL,true,false},
+  literate={ı}{{\i}}1}
+\lstset{style=kod}
+
+% ---- agaclar
+\forestset{
+  ag/.style={for tree={fit=band,circle,draw,minimum size=1.7em,inner sep=1pt,font=\small,
+     s sep=6pt,l sep=8pt,edge={thick}}},
+  kag/.style={for tree={draw,rounded corners=2pt,inner sep=2pt,font=\small,
+     s sep=4pt,l sep=8pt}},
+  icdugum/.style={fill=ana!12,draw=ana},
+  yaprak/.style={fill=yellow!15,draw=turuncu,rectangle},
+  bp/.style={for tree={fit=band,font=\scriptsize,inner sep=2pt,s sep=3pt,l sep=10pt,edge={thick}}},
+  yol/.style={fill=yellow!35,draw=turuncu,very thick},
+  sec/.style={fill=red!15,draw=vurgu,very thick},
+  yeni/.style={fill=green!18,draw=yesil,very thick},
+  adim/.style={label={[font=\scriptsize\bfseries,text=vurgu,inner sep=1pt]right:#1}},
+  % AVL: soyut alt ağaç üçgeni (ucgen=yükseklik etiketi; ucgenb daha uzun alt ağaç)
+  ucgen/.style={regular polygon,regular polygon sides=3,draw,thick,fill=ana!10,inner sep=0pt,minimum size=2.6em,font=\scriptsize\bfseries,
+     label={[font=\scriptsize,text=turuncu,inner sep=1pt]below:$#1$}},
+  ucgenb/.style={ucgen=#1,minimum size=3.4em},
+  tamam/.style={fill=green!12,draw=yesil},
+  kesik/.style={dashed,draw=vurgu,edge={dashed,draw=vurgu}},
+  hy/.style={label={[font=\tiny,text=gri,inner sep=0.5pt]right:#1}},
+  % B+: dikey yaprak (veriler alt alta, slayttaki gibi)
+  dikey/.style={align=center,inner sep=1.5pt},
+  bpb/.style={for tree={fit=band,font=\footnotesize,inner sep=2.5pt,s sep=5pt,l sep=14pt,edge={thick}}},
+}
+\newcommand{\bpa}{\,$\mid$\,}
+
+% ---- akis diyagrami sekilleri (hocanin anlattigi standartlar)
+\tikzset{
+  ak/.style={>={Stealth[length=2.2mm]},node distance=6mm and 10mm,every node/.style={font=\small}},
+  basla/.style={ellipse,draw,thick,fill=green!10,minimum width=16mm,minimum height=7mm},
+  dur/.style={ellipse,draw,thick,fill=red!10,minimum width=16mm,minimum height=7mm},
+  islem/.style={rectangle,draw,thick,fill=ana!8,minimum height=7mm,align=center,text width=34mm},
+  fonk/.style={rectangle,draw,thick,double,double distance=1.2pt,fill=ana!8,minimum height=7mm,align=center,text width=34mm},
+  giris/.style={trapezium,trapezium left angle=72,trapezium right angle=108,draw,thick,fill=yellow!12,minimum height=7mm,align=center},
+  ekran/.style={signal,signal to=west,signal pointer angle=110,draw,thick,fill=orange!10,minimum height=8mm,align=center,rounded corners=0pt},
+  karar/.style={diamond,draw,thick,aspect=2.4,fill=red!5,inner sep=1pt,align=center,font=\footnotesize},
+  dongu/.style={chamfered rectangle,chamfered rectangle xsep=2cm,draw,thick,fill=violet!8,minimum height=7mm,align=center},
+  etiket/.style={circle,draw,thick,minimum size=6mm,inner sep=0pt},
+  ok/.style={->,thick},
+}
+\newsavebox{\sigbox}
+\newcommand{\sigdir}[1]{\sbox{\sigbox}{#1}\ifdim\wd\sigbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\sigbox}}\else\usebox{\sigbox}\fi}
+\newcommand{\kart}[1]{\par\needspace{14\baselineskip}\bigskip\noindent{\large\bfseries\color{ana}#1}\par\nopagebreak\smallskip\noindent}
+% \viz{tur}{veri}: HTML sürümünde etkileşimli animasyon; PDF'te yalnızca kısa bir not basar
+\newcommand{\viz}[2]{\par\smallskip\noindent{\small\color{gri}$\triangleright$ Bu bölümün adım adım oynatılabilen etkileşimli animasyonu HTML sürümündedir.}\par\smallskip}
+% \akisbaslik{başlık}: konunun içindeki akış diyagramı başlığı
+\newcommand{\akisbaslik}[1]{\par\needspace{8\baselineskip}\medskip\noindent{\bfseries\color{ana}Akış diyagramı: #1}\par\nopagebreak\smallskip}
+\endinput

@@ -1,0 +1,16 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=7mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},w/.style={fill=white,inner sep=1.2pt,font=\footnotesize},>=Stealth,semithick]
+\node[c] (1) at (0,1.7) {1};
+\node[g] (4) at (3.2,3.4) {4};
+\node[g] (2) at (1.4,0) {2};
+\node[g] (3) at (5,0) {3};
+\node[g] (5) at (7.2,1.7) {5};
+\draw[->] (1) to node[w]{10} (4);
+\draw[->] (1) to node[pos=.3,w]{30} (3);
+\draw[->] (1) to node[w]{20} (2);
+\draw[->] (2) to node[pos=.3,w]{30} (5);
+\draw[->] (2) to node[w]{40} (3);
+\draw[->] (4) to[bend left=24] node[w]{5} (3);
+\draw[->] (3) to[bend left=24] node[w]{10} (4);
+\draw[->] (4) to node[w]{20} (5);
+\draw[->] (3) to node[w]{20} (5);
+\end{tikzpicture}}

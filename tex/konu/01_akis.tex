@@ -1,0 +1,73 @@
+\section{Akış Diyagramları}
+\subsection{Algoritmanın üç gösterimi}
+Hoca derse menemen tarifi örneğiyle başlar: bir algoritma üç şekilde yazılabilir.
+\begin{enumerate}
+\item \textbf{Kaba kod (sözde kod):} Bildiğimiz dilde (Türkçe/İngilizce), yarı konuşma dili yarı programlama dili ile detaya girmeden yazılan adımlar. \emph{``Tavayı koy, yağı ısıt, soğanı doğra\dots''}
+\item \textbf{Akış diyagramı:} Algoritmanın \emph{şekilsel} gösterimi. Elektronik devre şeması gibi standart sembolleri vardır; \alinti{bu standartları bilen herhangi bir programcı akış diyagramını gördüğü zaman kodu yazabiliyor olması lazım}.
+\item \textbf{Gerçek kod:} Bir programlama diliyle (C, C++, Java\dots) yazılmış kod.
+\end{enumerate}
+\begin{hoca}[{\zd{1 Giriş 03:03}}]
+\alinti{Sınavlarda program kodu sormuyorum genelde... Ya kaba kodu ya da akış diyagramı şeklinde olacak.} Öğrenci aktarımı: \alinti{Hangi dilde yazdığınız fark etmez, kaba kodunu da yazsanız mantığını anlayıp anlamadığınıza bakıyorum.}
+\end{hoca}
+
+\subsection{Standart semboller (derste kullanılan)}
+\begin{center}
+\begin{tikzpicture}[ak,node distance=4mm and 6mm]
+\node[basla] (a) {Başla}; \node[right=40mm of a,anchor=west,text width=70mm] {\textbf{Başla / Dur:} yuvarlatılmış dikdörtgen veya elips. Çıkışı varsa başlangıç, girişi varsa bitiş.};
+\node[giris,below=8mm of a] (b) {A, B}; \node[right=40mm of b,anchor=west,text width=70mm] {\textbf{Klavyeden giriş:} paralelkenar.};
+\node[ekran,below=8mm of b] (c) {Ortalama}; \node[right=40mm of c,anchor=west,text width=70mm] {\textbf{Ekrana çıktı (``göz'' sembolü):} \alinti{Biz yine göz sembolüne sadık kalacağız}.};
+\node[islem,below=8mm of c,text width=24mm] (d) {T = A + B}; \node[right=40mm of d,anchor=west,text width=70mm] {\textbf{İşlem:} dikdörtgen; birden fazla işlem tek kutuda olabilir.};
+\node[fonk,below=8mm of d,text width=24mm] (e) {AVRG(A,B,C,S)}; \node[right=40mm of e,anchor=west,text width=70mm] {\textbf{Fonksiyon çağırma:} çift kenarlı dikdörtgen. Kendi yazdığınız fonksiyonun akışını ayrı sayfada verin.};
+\node[karar,below=8mm of e] (f) {A $<$ 5 ?}; \node[right=40mm of f,anchor=west,text width=70mm] {\textbf{Koşul (if / switch):} eşkenar dörtgen (baklava dilimi); çıkışlar Evet/Hayır (veya +/--).};
+\node[dongu,below=8mm of f] (g) {i=1;\; i$<$n;\; i++}; \node[right=40mm of g,anchor=west,text width=70mm] {\textbf{for (kompakt gösterim):} \alinti{sıra önemli: 1. başlangıç, 2. koşul, 3. artım}.};
+\node[etiket,below=8mm of g] (h) {1}; \node[right=40mm of h,anchor=west,text width=70mm] {\textbf{Etiket (bağlayıcı):} diyagram sayfaya sığmazsa aynı numaralı etiketten devam edilir.};
+\end{tikzpicture}
+\end{center}
+\begin{hoca}[{\zd{2 Akış Diyagramı 08:46}}]
+\alinti{Ok işareti önemli arkadaşlar. Ok algoritmanın akış yönünü gösteriyor.} Döngünün yukarı mı aşağı mı döndüğü, nereden çıkıldığı oklarla belli olmalıdır.
+\end{hoca}
+
+\subsection{Kontrol yapıları}
+\begin{itemize}
+\item \textbf{if--else:} Koşul sağlanırsa bir dal, sağlanmazsa diğer dal; ikisi aşağıda birleşip devam eder. \texttt{else} yoksa ``Hayır'' dalı doğrudan birleşme noktasına gider.
+\item \textbf{İç içe if / switch--case:} Her koşul ayrı karar kutusu; switch'te sırayla kontrol edilir, sonunda \textbf{default} olmalıdır (menü örneği: tanımsız tuşa basılırsa uyarı).
+\item \textbf{while:} Önce koşula bakılır; koşul doğruysa döngüye girilir, yanlışsa döngü atlanır (sıfır kez çalışabilir).
+\item \textbf{do--while:} Gövde \emph{en az bir kez} çalışır, sonra koşula bakılır.
+\item \textbf{for:} Başlangıç (bir kez), koşul (her turda), artım (her tur sonunda); akış diyagramında üçü tek \textbf{altıgen döngü sembolüne} yazılır, gövdeden altıgene geri ok döner, ``Hayır'' çıkışı döngünün sonrasına gider. Örnek: \texttt{for(i=1; i<n; i++)} n=1 ise hiç girmez; n=10 ise 9 kez girer.
+\item \textbf{İç içe döngüler:} İç döngü bittikten sonra yapılacak bir işlem (X), dış döngüye \emph{dönüş yolunun üzerine} çizilir; while bittikten sonra yapılacak işlem (Y) dıştaki for'a dönüş yoluna konur.
+\end{itemize}
+
+\subsection{Derste çözülen örnekler}
+\subsubsection*{Faktöriyel (döngü ile)}
+\begin{center}
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Başla};
+\node[islem,below=of b] (f) {f = 1};
+\node[ekran,below=of f] (m) {``Sayı giriniz''};
+\node[giris,below=of m] (n) {n};
+\node[dongu,below=of n] (d) {sayaç = 2;\; sayaç $\le$ n;\; sayaç++};
+\node[islem,below=9mm of d] (c) {f = f $\times$ sayaç};
+\node[ekran,right=22mm of d] (y) {n! = f};
+\node[dur,below=of y] (s) {Dur};
+\draw[ok] (b)--(f); \draw[ok] (f)--(m); \draw[ok] (m)--(n); \draw[ok] (n)--(d);
+\draw[ok] (d)--node[right]{Evet}(c); \draw[ok] (c.west)--++(-6mm,0)|-(d.west);
+\draw[ok] (d)--node[above]{Hayır}(y); \draw[ok] (y)--(s);
+\end{tikzpicture}
+\end{center}
+\begin{hoca}[{\zd{2 Akış Diyagramı 42:49}}]
+Hoca bu diyagramı test ettirdi: \alinti{0 faktöriyeli bulur mu? 1 faktöriyeli bulabilir miyim?} Sayaç 2'den başladığı ve f=1 olduğu için n=0 ve n=1'de döngüye girmeden 1 yazılır, yani doğru. \textbf{Kendi diyagramınızı uç değerlerle test edin.} Ayrıca koddaki ``Sayı giriniz'' mesajı için ekran sembolü eklenmesi gerektiğini hatırlattı.
+\end{hoca}
+Diğer derste çözülen örnekler: iki sayının aritmetik ortalaması (iki ayrı ya da tek giriş kutusu olabilir), $ax^2+bx+c$ köklerinin bulunması (delta $>0$, $=0$, $<0$ dalları ve sayfa sığmayınca etiket kullanımı), iki matrisin toplamı (iç içe iki for: satır ve sütun).
+\begin{bilgi}[Hocanın verdiği ödev / olası sınav soruları]
+\alinti{Bağlantılı listeye verilen bir veriyi ekleyen fonksiyonun akış diyagramı} ve \alinti{bir ikili ağaca verilen bir sayıyı arayan fonksiyonun akış diyagramı} \zd{2 Akış Diyagramı 55:51}. Sınavlarda: hızlı sıralama (2024, 2025, bilinmeyen yıl), kümeleme sıralama (2020 büt, 2021 final, 2026 vize), birleşmeli sıralama (final), İAA silme (2025), AVL silme (2026 vize), bağlantılı listeye ekleme (bilinmeyen yıl), B+ ekleme ve BFS (2025 final), her farz edin ki sorusu.
+\end{bilgi}
+
+\subsection{Akış diyagramı çizerken kurallar}
+\begin{enumerate}
+\item Her diyagramın bir \textbf{başla} ve en az bir \textbf{dur} sembolü olmalı (küçük bir fonksiyon bile olsa).
+\item Akış diyagramı \emph{koddan önce} tasarlanır. \alinti{Kodu bir web sitesine döküp akış diyagramını çıkarttırıyorsunuz ki bu tamamen yanlış} \zd{2 07:43}.
+\item \alinti{Tek doğru akış diyagramı budur diye bir kural yok. Mantık doğru olduğu sürece şekilsel olarak farklı olabilir} \zd{2 14:32}.
+\item Fonksiyon çağrıları çift kenarlı kutu; çağrılan fonksiyon (ör.\ \texttt{Bolumle}, \texttt{Ara}) ayrıca çizilir.
+\item Döngünün dönüş oku koşul kutusuna geri gitmeli; çıkış dalı açıkça belirtilmeli.
+\item Sıralama algoritmalarının slaytlarda akış diyagramı yoktur ama \emph{sınavda sorulur}: \alinti{hiçbir sort'un akış diyagramı yok ama soruyor} (öğrenci). Kaba koddan akış diyagramına çevirme pratiği yapın.
+\end{enumerate}

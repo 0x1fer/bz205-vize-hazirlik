@@ -1,0 +1,29 @@
+\begin{soru}[Soru 1 -- Yürütme zamanı ve zaman karmaşıklığı]
+Aşağıdaki fonksiyonların i) yürütme zamanlarını ve ii) zaman karmaşıklıklarını hesaplayınız.
+\begin{minipage}[t]{0.48\linewidth}
+\begin{lstlisting}
+void fonk2(int n) {
+  j = 0;
+  while (j < n) {
+    for (int i = 0; i < n; ++i) {
+      System.out.println("i = " + i);
+      for (int k = 0; k < i; ++k)
+        System.out.println("k = " + k);
+    }
+    j = j + 1;
+  }
+}
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\begin{lstlisting}
+void fonk3(int n) {
+  for (int i = 0; i < n * n; ++i)
+    for (int k = 0; k < i; ++k)
+      System.out.println("k = " + k);
+  for (int j = n; j > 0; j--)
+    System.out.println("j = " + j);
+}
+\end{lstlisting}
+\end{minipage}
+\end{soru}

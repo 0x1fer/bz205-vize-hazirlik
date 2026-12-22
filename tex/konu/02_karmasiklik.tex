@@ -1,0 +1,189 @@
+\section{Karmaşıklık Analizi}
+\subsection{Tanım ve amaç}
+\textbf{Karmaşıklık analizi}, bir algoritmanın \emph{kodlanmadan önce} davranışının teorik olarak ortaya konmasıdır; genelde kaba koddan veya akış diyagramından yapılır. Aynı işi yapan algoritmaları karşılaştırmak (hız veya bellek açısından) için kullanılır. Kodlayıp ölçmek hem zaman alır hem de yanıltıcıdır: farklı makine, RAM, programlama dili ve programcı tecrübesi sonucu etkiler (\alinti{fizikteki eşit koşullarda deney gibi}).
+
+\subsection{Dört terim}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule
+\textbf{Yürütme zamanı} $T(n)$ & Algoritmanın işini yapması için temel kabul edilen işlemlerden (atama, karşılaştırma, toplama, artırma, return, yazdırma\dots) \emph{kaç tane} yapılması gerektiğini veren bağıntı. Girdi birden fazla ise $T(n,m)$. \\
+\textbf{Zaman karmaşıklığı} & Asimptotik notasyona göre karmaşıklık \emph{mertebesi} (davranışı): $O(n)$, $O(n^2)$, $O(\log n)$\dots \\
+\textbf{Alan maliyeti} & Algoritmanın çalışması için gereken bellek miktarı. \\
+\textbf{Alan karmaşıklığı} & Eleman sayısı büyüdükçe bellek gereksiniminin artış mertebesi. \\\bottomrule
+\end{tabularx}\end{center}
+\begin{hoca}[{\zd{3 Karmaşıklık 06:09}}]
+\alinti{Sınavlarda vesaire en çok karıştırdığımız şey bu. Yürütme zamanı dediğimiz zaman neyi istiyoruz? Zaman karmaşıklığı dediğimiz zaman neyi istiyoruz? Verilen cevaplar arasındaki en büyük karmaşa bu. \textbf{Eğer karıştırılırsa bu konuyu bilmiyorsunuz demektir.}} \\
+Yürütme zamanı bir \emph{fonksiyondur} ($T(n)=3n+4$); zaman karmaşıklığı bir \emph{mertebedir} ($O(n)$).
+\end{hoca}
+
+\subsection{Asimptotik notasyonlar}
+\begin{itemize}
+\item $O$ (``order of'') -- \textbf{en kötü durum}, üst sınır: algoritma bundan daha kötü çalışamaz. \emph{Genelde hesaplanan budur.}
+\item $\Omega$ -- \textbf{en iyi durum}, alt sınır: bundan daha iyi çalışamaz.
+\item $\Theta$ -- \textbf{ortalama durum}. Ders kapsamında: \alinti{en iyi ve en kötü durum zaman karmaşıklıklarının derecesi aynıysa ortalama durumdan söz edebiliriz} (ör.\ $3n+1$ ve $4n$ $\Rightarrow \Theta(n)$). Dereceler farklıysa ($n$ ve $n^2$) $\Theta$ verilmez.
+\end{itemize}
+\begin{hoca}[{\zd{3 Karmaşıklık 22:52 ve 41:28}}]
+\alinti{Soruda verilen algoritmanın karmaşıklık analizini yapın derse burada en kötü durumu soruyor demektir. İllaki en kötü durum nedir diye sormasına gerek yok.} \\
+\alinti{Bir kısmınız şöyle yazıyor: O = O(n²). Öyle bir şey olmaz.} Doğrusu: $T(n)=3n^2+\dots$, zaman karmaşıklığı $O(n^2)$.
+\end{hoca}
+
+\subsection{Bilinen büyüme fonksiyonları}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.62\linewidth,height=5.2cm,xmin=1,xmax=10,ymin=0,ymax=40,xlabel={$n$ (giriş sayısı)},ylabel={zaman},
+  legend pos=outer north east,legend style={font=\scriptsize},samples=60,domain=1:10]
+\addplot[thick,gri] {2}; \addlegendentry{$O(1)$}
+\addplot[thick,yesil] {ln(x)/ln(2)}; \addlegendentry{$O(\log n)$}
+\addplot[thick,ana] {x}; \addlegendentry{$O(n)$}
+\addplot[thick,turuncu] {x*ln(x)/ln(2)}; \addlegendentry{$O(n\log n)$}
+\addplot[thick,vurgu] {x^2}; \addlegendentry{$O(n^2)$}
+\addplot[thick,violet,dashed] {2^x}; \addlegendentry{$O(2^n)$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabular}{l l}\toprule Mertebe & Nerede karşımıza çıkar\\\midrule
+$O(1)$ sabit & ekrana tek değer yazma, dizide $k$. elemana erişim (findKth), yığına push/pop, bağlantılı listede başa ekleme\\
+$O(\log n)$ & ikili arama ($n=2^h \Rightarrow h=\log_2 n$), her turda indisi yarıya bölen döngü, dengeli ağaçta arama\\
+$O(n)$ & tek döngü (1'den $n$'e), doğrusal arama, listeyi yazdırma\\
+$O(n\log n)$ & birleşmeli, kümeleme, (iyi durumda) hızlı sıralama\\
+$O(n^2)$ & iç içe iki döngü; kabarcık, seçmeli, araya sokma; hızlı sıralama en kötü\\
+$O(n^3)$ & üç iç içe döngü; \texttt{for i=1..n²} içinde \texttt{for j=1..n}\\
+$O(2^n)$, $O(n!)$ & bazı özyinelemeli (recursive) fonksiyonlar\\\bottomrule
+\end{tabular}\end{center}
+\begin{dikkat}
+\alinti{For görünce direkt doğrusalı veya kareseli yapıştırmamak lazım} -- döngünün kaçtan kaça gittiğine bakın: \texttt{for(i=1;i<=n*n;i++) for(j=1;j<=n;j++)} $\Rightarrow n^3$; iç döngü \texttt{j=1..1} ise doğrusal; indis her turda ikiye bölünüyorsa logaritmik.
+\end{dikkat}
+
+\subsection{Sayma kuralları}
+\begin{enumerate}
+\item \textbf{Değişken tanımları/ilk atamalar ihmal edilir} ve bu yazılır: ``değişken tanımlamaları ihmal edilmiştir''. İhmal edilmezse sadece sabit terim değişir.
+\item \textbf{for(k=0; k<n; k++):} atama 1 kez, kontrol $n+1$ kez ($k=0..n$), artırma $n$ kez $\Rightarrow 2n+2$. Gövdeye $n$ kez girilir.
+\item \textbf{for(k=1; k<n; k++):} atama 1, kontrol $n$, artırma $n-1$ $\Rightarrow 2n$. Gövdeye $n-1$ kez girilir.
+\item İç döngü maliyeti, dış döngünün kaç kez çalıştırdığıyla \emph{çarpılır}. İç döngünün sınırı dış indise bağlıysa ($k<i$) toplam alınır: $\sum_{i=1}^{n-1} i = \frac{n(n-1)}{2}$.
+\item Koşulda \texttt{\&\&} ile bağlanmış \textbf{iki kriter} varsa her kontrol \textbf{2 işlem} sayılır: \alinti{Burada iki tane kriter var\dots ben buradaki maliyet ne bulursam 2 ile çarpmam lazım} \zd{5 Sıralama 2 33:49} (araya sokmanın iç döngüsü).
+\item if kontrolü her zaman sayılır; if'in \emph{içi} en kötü durumda her seferinde, en iyi durumda hiç çalışmayabilir.
+\item Fonksiyon içinden başka fonksiyon çağrılıyorsa onun maliyeti ayrıca eklenir; return 1 işlemdir.
+\end{enumerate}
+
+\subsection{Derste çözülen örnekler}
+\subsubsection*{1) Dizinin ortalaması}
+\begin{minipage}[t]{0.5\linewidth}
+\begin{lstlisting}
+float ortalama(int A[], int n) {
+  float ort, toplam = 0;   // ihmal
+  int k;                   // ihmal
+  for (k = 0; k < n; k++)
+     toplam += A[k];
+  ort = toplam / n;
+  return ort;
+}
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\small
+\begin{tabular}{l c}\toprule Satır & Tekrar\\\midrule
+for (1 + ($n$+1) + $n$) & $2n+2$\\ \texttt{toplam += A[k]} & $n$\\ \texttt{ort = toplam/n} & 1\\ \texttt{return} & 1\\\midrule
+$T(n)$ & $\mathbf{3n+4}$\\\bottomrule\end{tabular}\\[3pt]
+En iyi = en kötü $\Rightarrow O(n)$, $\Omega(n)$, $\Theta(n)$. Grafikte: $n=0$'da 4 birimden başlayan eğimi 3 olan doğru.
+\end{minipage}
+
+\subsubsection*{2) Dizideki en küçük eleman}
+\begin{minipage}[t]{0.5\linewidth}
+\begin{lstlisting}
+int enkucuk(int A[], int n) {
+  int enk, k;               // ihmal
+  enk = A[0];
+  for (k = 1; k < n; k++)
+     if (A[k] < enk)
+        enk = A[k];
+  return enk;
+}
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\small
+\begin{tabular}{l c c}\toprule Satır & En kötü & En iyi\\\midrule
+\texttt{enk=A[0]} & 1 & 1\\ for & $2n$ & $2n$\\ if & $n-1$ & $n-1$\\ \texttt{enk=A[k]} & $n-1$ & 0\\ return & 1 & 1\\\midrule $T(n)$ & $\mathbf{4n}$ & $\mathbf{3n+1}$\\\bottomrule\end{tabular}\\[3pt]
+En kötü: dizi \emph{büyükten küçüğe} sıralı (if içine her seferinde girer). En iyi: dizi \emph{küçükten büyüğe} sıralı veya tüm elemanlar eşit. $O(n)$, $\Omega(n)$, $\Theta(n)$.
+\end{minipage}
+\akisbaslik{en küçük eleman}
+\begin{center}\sigdir{\akEnKucuk}\end{center}
+En büyük eleman için \texttt{<} yerine \texttt{>} yazılır.
+
+\subsubsection*{3) İki matrisin toplamı ($n\times m$)}
+\begin{lstlisting}
+for (i = 0; i < n; i++)          // 2n + 2
+   for (j = 0; j < m; j++)       // n(2m + 2)
+      C[i][j] = A[i][j] + B[i][j];   // n*m
+\end{lstlisting}
+$T(n,m) = 2n+2 + 2nm+2n + nm = \mathbf{3nm + 4n + 2}$. En kötü durum kare matris ($n=m$): $O(n^2)$ (karesel). En iyi durum \emph{sütun vektörü} ($m=1$): $T=7n+2 \Rightarrow \Omega(n)$. Dereceler farklı $\Rightarrow \Theta$ yok.
+\begin{hoca}[{\zd{4 Sıralama 1 34:21}}]
+\alinti{İllaki sadece koşullu durumlarda en iyi durum oluşacak diye bir şey yok. Verinin geliş şekli farklı olursa da sonuç farklı olur.}
+\end{hoca}
+\begin{hoca}[{Toplama + atama tek işlem mi? \zd{4 Sıralama 1 25:32}}]
+\alinti{Dışarıdan giriyorum. Buradan n kez çalışır. Dıştaki fordan. İçerideki for da m kez girer. O zaman şuradaki C'nin maliyeti n·m.}\\[2pt]
+\texttt{C[i][j] = A[i][j] + B[i][j]} satırında toplama \emph{ve} atama olmasına rağmen hoca satırı \textbf{tek işlem} sayar ($nm$, $2nm$ değil); sonuç bu yüzden $3nm+4n+2$'dir. Aritmetik ortalamadaki \texttt{toplam += A[k]} de aynı şekilde $n$ sayılır. Kural: \textbf{basit ifade satırı = 1 birim} $\times$ çalışma sayısı; yalnızca \texttt{for} başlığı 3 parçaya ayrılır (atama 1, kontrol $n+1$, artırma $n$). Ayrı sayılsa bile yalnız katsayı değişir ($4nm$), derece ve $O(nm)$ aynı kalır.
+\end{hoca}
+
+\subsubsection*{4) Özyinelemeli (recursive) faktöriyel}
+\begin{lstlisting}
+int fakt(int n) {
+   if (n <= 1)            // n kez kontrol
+      return 1;           // 1 kez
+   else
+      return n * fakt(n-1);   // n-1 kez
+}
+\end{lstlisting}
+$T(n) = n + 1 + (n-1) = \mathbf{2n} \Rightarrow O(n)$. Döngülü sürümle aynı zaman karmaşıklığı; fakat \textbf{alan maliyeti yüksek}: her çağrı fonksiyonun yeni bir kopyasını oluşturur (5! için 4--5 kopya). Aynı durum birleşmeli ve hızlı sıralama için de geçerlidir.
+
+\subsubsection*{5) Doğrusal (sıralı) arama}
+\begin{minipage}[t]{0.42\linewidth}\vspace{0pt}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+DogrusalAra(D, n, x)
+  for (i = 0; i < n; i++)
+     if (D[i] == x)
+        return i
+  return -1        // bulunamadi
+\end{lstlisting}
+Sırasız dizide baştan sona bakılır. En kötü durum (aranan sonda veya dizide yok): for $2n+2$, if $n$, return 1 $\Rightarrow T(n)=3n+3 \Rightarrow O(n)$. En iyi durum (aranan ilk elemanda): sabit sayıda işlem $\Rightarrow \Omega(1)$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}\centering\textbf{Akış diyagramı}\\[2pt]\sigdir{\akDogrusal}\end{minipage}
+
+\subsubsection*{6) İkili arama neden $\log n$?}
+Sıralı dizide ortadaki eleman ile karşılaştırılır, yarısı elenir. $h$ karşılaştırma sonunda tek eleman kalırsa $n = 2^h \Rightarrow \log_2 n = h$. Dolayısıyla $O(\log n)$. (Verinin sıralanma maliyeti ayrıdır.)
+
+\noindent\begin{minipage}[t]{0.42\linewidth}\vspace{0pt}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+IkiliAra(D, n, x)
+  ilk = 0;  son = n - 1
+  while (ilk <= son)
+     orta = (ilk + son) / 2
+     if (D[orta] == x) return orta
+     if (x < D[orta]) son = orta - 1
+     else             ilk = orta + 1
+  return -1
+\end{lstlisting}
+Her adımda dizinin yarısı elenir (hoca, video 3: 24:34). Dizinin sıralı olması gerekir; sıralama maliyeti ayrıdır.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}\centering\textbf{Akış diyagramı}\\[2pt]\sigdir{\akIkili}\end{minipage}
+\viz{arama}{3,8,12,17,21,25,30,34,41,47,52,58,63,70,77}
+
+\subsubsection*{Arama algoritmaları: zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l l X}\toprule Durum & Doğrusal arama & İkili arama & Not\\\midrule
+En iyi ($\Omega$) & $\Omega(1)$ & $\Omega(1)$ & aranan ilk bakılan yerde (ilk eleman / ortadaki)\\
+En kötü ($O$) & $O(n)$ & $O(\log n)$ & aranan sonda veya yok / tek eleman kalana kadar yarılama\\
+Ortalama ($\Theta$) & -- & -- & en iyi ve en kötü derecesi farklı $\Rightarrow \Theta$ verilmez\\
+Ek alan & $O(1)$ & $O(1)$ & sadece birkaç indis değişkeni (iteratif sürüm)\\
+Ön koşul & yok & dizi sıralı olmalı & sıralama maliyeti ayrıca eklenir\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Sınavda yürütme zamanı nasıl yazılır? (şablon)}
+\begin{enumerate}
+\item Kodu/kaba kodu satır numaralarıyla yazın; tanımlamalar için ``ihmal'' notu düşün.
+\item Her satırın yanına kaç kez çalıştığını yazın (tablo). Döngüler için atama/kontrol/artırma ayrı ayrı; gövdedeki basit satırlar (ör.\ \texttt{C[i][j] = A[i][j] + B[i][j]}) tek işlem.
+\item İç içe döngülerde çarpın veya ardışık toplam formülünü ($\frac{n(n+1)}{2}$) kullanın.
+\item En kötü durum girdisini (ör.\ ters sıralı dizi) ve en iyi durum girdisini söyleyin; if içini buna göre sayın.
+\item Toplayıp $T(n)$'i polinom olarak yazın; en büyük dereceli terim $\Rightarrow O(\cdot)$ / $\Omega(\cdot)$; dereceler eşitse $\Theta(\cdot)$.
+\end{enumerate}
+\begin{bilgi}[Mazeret sınavında sorulan kod tipi]
+2024--25 mazeret sınavında ``aşağıdaki fonksiyonların yürütme zamanlarını ve zaman karmaşıklıklarını hesaplayınız'' diye \texttt{while} içinde iç içe \texttt{for} (\texttt{k<i}) ve \texttt{i<n*n} döngüleri verildi. Çözümü: \texttt{02\_Vize\_Cozumleri.pdf}, $T(n)=\frac32 n^3+\frac72 n^2+4n+2$ ve $T(n)=\frac32 n^4+\frac52 n^2+3n+4$.
+\end{bilgi}

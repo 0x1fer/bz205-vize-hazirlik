@@ -1,0 +1,33 @@
+\par\needspace{9\baselineskip}
+\textbf{94 sil.} Yaprakta [95, 96, 97] kaldı. En az 2 veri şartı sağlanıyor, \textbf{direkt silindi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{10\bpa 20\bpa 30\bpa 80},icdugum[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt][{35\bpa 42\bpa 50\bpa 65},icdugum[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey][{51\\52\\56\\60},yaprak,dikey][{68\\69\\70\\79},yaprak,dikey]][{90\bpa 98},icdugum[{81\\82},yaprak,dikey][{95\\96\\97},yaprak,dikey,yeni][{98\\99\\100\\105},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{95 sil.} Yaprakta [96, 97] kaldı. En az 2 veri şartı sağlanıyor, \textbf{direkt silindi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{10\bpa 20\bpa 30\bpa 80},icdugum[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt][{35\bpa 42\bpa 50\bpa 65},icdugum[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey][{51\\52\\56\\60},yaprak,dikey][{68\\69\\70\\79},yaprak,dikey]][{90\bpa 98},icdugum[{81\\82},yaprak,dikey][{96\\97},yaprak,dikey,yeni][{98\\99\\100\\105},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{96 sil.} Yaprakta [97] kaldı. En az 2 olmalı, eksik. Sağ kardeş [98, 99, 100, 105]. \textbf{Birleştir-böl:} [97, 98] ve [99, 100, 105], aradaki anahtar 99.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{10\bpa 20\bpa 30\bpa 80},icdugum[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt][{35\bpa 42\bpa 50\bpa 65},icdugum[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey][{51\\52\\56\\60},yaprak,dikey][{68\\69\\70\\79},yaprak,dikey]][{90\bpa \textcolor{yesil}{\textbf{99}}},icdugum[{81\\82},yaprak,dikey][{97\\98},yaprak,dikey,yeni][{99\\100\\105},yaprak,dikey,yeni]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{97 sil.} Yaprakta [98] kaldı. En az 2 olmalı, eksik. Sağ kardeş [99, 100, 105]. \textbf{Birleştir-böl:} [98, 99] ve [100, 105], aradaki anahtar 100.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{10\bpa 20\bpa 30\bpa 80},icdugum[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt][{35\bpa 42\bpa 50\bpa 65},icdugum[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey][{51\\52\\56\\60},yaprak,dikey][{68\\69\\70\\79},yaprak,dikey]][{90\bpa \textcolor{yesil}{\textbf{100}}},icdugum[{81\\82},yaprak,dikey][{98\\99},yaprak,dikey,yeni][{100\\105},yaprak,dikey,yeni]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{98 sil.} Yaprakta [99] kaldı. En az 2 olmalı, eksik. Sağ kardeş [100, 105]. Kardeşte fazla yok. \textbf{Yapraklar birleşir:} [99, 100, 105], aradaki 100 anahtarı silinir. Üstteki iç düğümde 1 anahtar kaldı, en az 2 olmalı. Sol aile [35, 42, 50, 65], fazlası var. \textbf{Bir çocuk alınır:} üstteki 80 aşağı iner, 65 yukarı çıkar.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{10\bpa 20\bpa 30\bpa 80},icdugum[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt][{35\bpa 42\bpa 50\bpa 65},icdugum[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey][{51\\52\\56\\60},yaprak,dikey][{68\\69\\70\\79},yaprak,dikey]][{90},sec[{81\\82},yaprak,dikey][{99\\100\\105},yaprak,dikey,yeni]]]
+\end{forest}}\end{center}
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{10\bpa 20\bpa 30\bpa \textcolor{yesil}{\textbf{65}}},icdugum[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt][{35\bpa 42\bpa 50},yeni[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey][{51\\52\\56\\60},yaprak,dikey]][{80\bpa 90},yeni[{68\\69\\70\\79},yaprak,dikey][{81\\82},yaprak,dikey][{99\\100\\105},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{99 sil.} Yaprakta [100, 105] kaldı. En az 2 veri şartı sağlanıyor, \textbf{direkt silindi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{10\bpa 20\bpa 30\bpa 65},icdugum[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt][{35\bpa 42\bpa 50},icdugum[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey][{51\\52\\56\\60},yaprak,dikey]][{80\bpa 90},icdugum[{68\\69\\70\\79},yaprak,dikey][{81\\82},yaprak,dikey][{100\\105},yaprak,dikey,yeni]]]
+\end{forest}}\end{center}

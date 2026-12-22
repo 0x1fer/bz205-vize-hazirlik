@@ -1,0 +1,592 @@
+\section{İkili Ağaçlar ve İkili Arama Ağaçları}
+Konu tek derste anlatıldı: \textbf{12 İkili Ağaçlar-Postorder Preorder} videosunun ilk 50 dakikası (sonrasında deneme sınavı yapıldı). \textbf{13 avl ağaçları 1} videosunun ilk 9 dakikasında hoca konuyu tekrar özetledi; oradan alınan cümleler ``13'' ile işaretlidir. Diğer bütün dakikalar 12. videoya aittir. Slayt: \texttt{5-bst\_tr.pdf} (35 sayfa).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule Video ve dakika & Hocanın sırasıyla anlatılanlar\\\midrule
+12, 00:00--01:38 & Neden ağaç? Doğrusal maliyeti logaritmiğe indirmek\\
+12, 01:38--04:36 & Temel tanımlar: kök, ebeveyn, çocuk, kardeş, yaprak, dede/torun, yol, yükseklik; UNIX ve Windows dizinleri\\
+12, 04:36--05:38 & İkili ağaç: en fazla iki çocuk; ``ip gibi'' istenmeyen ağaç\\
+12, 05:38--08:21 & İfade ağaçları ve sınav için üç uyarı\\
+12, 08:21--12:51 & İfade ağacından eşitlik çıkarma\\
+12, 12:51--15:32 & Eşitlikten ifade ağacı oluşturma\\
+12, 15:32--24:31 & Ağaç gezme: öncekök (13 adımlık izleme), sonrakök, içkök\\
+12, 24:31--26:19 & Sonek ifadesinden ağaç oluşturma\\
+12, 26:19--28:24 & UNIX dizininde gezme, gezme kodları, düğüm yapısı\\
+12, 28:24--32:27 & İkili arama ağacı kuralı, hangisi İAA, aynı elemanlarla iki İAA\\
+12, 32:27--35:37 & İAA'da arama ve \texttt{find} kodu\\
+12, 35:37--38:38 & İçkök gezme ile sıralı liste\\
+12, 38:38--40:35 & En küçük ve en büyük eleman (\texttt{findMin})\\
+12, 40:35--41:33 & Ekleme\\
+12, 41:33--45:43 & Silme: üç senaryo; sağ alt ağacın en küçüğü kuralı\\
+12, 45:43--50:25 & Harflerle İAA; örnek \texttt{3, 2, 1, 4, 5, 6, 7, 16, 15, 14}\\
+13, 00:00--08:55 & Konunun tekrarı; ikili ağaç ile İAA farkı, sınav uyarıları\\\bottomrule
+\end{tabularx}\end{center}
+
+% =====================================================================
+\subsection{Neden ağaç?}
+Hoca konuya önceki veri yapılarının zayıf yanıyla giriyor \zd{12 00:02}: bağlantılı liste, yığın ve kuyrukta ekleme, silme ve arama yerine göre \textbf{$O(n)$}, yani doğrusal sürüyor. Listenin sonundaki elemanı aramak $n$ adım ister.
+\begin{itemize}
+\item Hocanın sorusu: \alinti{Acaba biz bunu doğrusaldan logaritmiğe çekebilir miyiz?}
+\item $\log n$'i daha önce ikili aramada, hızlı sıralamada ve birleşmeli sıralamada gördük. Hedef, ekleme, arama ve silmeyi \textbf{$O(\log n)$}'e indiren bir yapı kurmak. \alinti{İkili ağaçlar bize bunu sağlamak yolundaki ilk veri yapılarından bir tanesi} \zd{12 01:22}.
+\item İsimler: ikili ağaç, ikili arama ağacı, \emph{binary tree}, \emph{binary search tree}.
+\end{itemize}
+Slayttaki tanım: ağaç, düğümlerden oluşan bir koleksiyondur. Koleksiyon boş olabilir. Boş değilse bir \textbf{kök} ($r$) ve köke yönlü kenarlarla bağlı sıfır ya da daha fazla boş olmayan \textbf{alt ağaç} ($T_1, T_2, \dots, T_k$) içerir.
+
+% =====================================================================
+\subsection{Temel tanımlar}
+Hoca tanımları slayttaki şu ağaç üzerinden anlatıyor \zd{12 01:38}:
+\begin{center}
+\sigdir{\begin{forest} ag, for tree={s sep=10pt}
+[A [B] [C] [D [H]] [E [I] [J [P] [Q]]] [F [K] [L] [M]] [G [N]]]
+\end{forest}}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}\toprule Kavram & Tanım & Bu ağaçta\\\midrule
+\textbf{Kök} (root) & Başlangıç noktası. \alinti{Bağlantılı listede head gibi kullanıyorduk, burada artık kök veya root olarak geçecek} & A\\
+\textbf{Ebeveyn} (parent) & Hemen üstteki düğüm. \textbf{Kökün ebeveyni yoktur}; kök hariç her düğümün bir ebeveyni vardır & B'nin ebeveyni A, H'nin ebeveyni D\\
+\textbf{Çocuk} (child) & Her dal bir çocuğa denk gelir; çocuk sayısı düğümden düğüme değişir & A'nın 6 çocuğu var; D'nin 1, E'nin 2, F'nin 3\\
+\textbf{Kardeş} (sibling) & Ebeveyni aynı olan düğümler & B, C, D, E, F, G kardeştir; K, L, M kardeştir\\
+\textbf{Yaprak} (leaf) & Çocuğu olmayan düğüm & B, C, H, I, P, Q, K, L, M, N\\
+\textbf{Dede (ata) / torun} & Ebeveynin ebeveyni & H'nin dedesi A; A'nın torunları H, I, J, K, L, M, N\\
+\textbf{Yol uzunluğu} & Bir yoldaki \textbf{kenar} sayısı & A--E--J--P yolunun uzunluğu 3\\
+\textbf{Düğümün derinliği} & Kökten o düğüme giden tek yolun uzunluğu & A: 0, E: 1, P: 3\\
+\textbf{Ağacın derinliği} & En derindeki yaprağın derinliği & 3\\
+\textbf{Düğümün yüksekliği} & Düğümden bir yaprağa giden \textbf{en uzun} yol; \textbf{bütün yapraklar 0 yüksekliktedir} & E: 2, D: 1, B: 0\\
+\textbf{Ağacın yüksekliği} & Kökün yüksekliği; hoca: \alinti{ağacın maksimum uzunluğunu veriyor} & 3\\\bottomrule
+\end{tabularx}\end{center}
+\begin{dikkat}[Derinlik ve yükseklik karıştırılmasın]
+Derinlik \textbf{yukarıdan} (kökten aşağı), yükseklik \textbf{aşağıdan} (en uzak yaprağa) ölçülür. Yükseklik, AVL'deki denge farkının temelidir.
+\end{dikkat}
+\textbf{Günlük örnek} \zd{12 03:38}: UNIX dizini ve Windows gezgini birer ağaçtır. \texttt{/usr} altında \texttt{mark}, \texttt{alex}, \texttt{bill} klasörleri vardır. \texttt{grades} dosyasına gitmek için tek bir yol izlenir: \texttt{bill $\to$ course $\to$ cop3212 $\to$ fall98 $\to$ grades}. Hoca ağacı şöyle hatırlatıyor: \alinti{bir yerden bir yere gitmenin tek bir yolu varsa orada kullandığımız veri yapısına ağaç diyorduk.}
+\begin{center}
+\sigdir{\begin{forest} kag, for tree={font=\scriptsize\ttfamily,s sep=3pt}
+[/usr [mark [book [ch1.r] [ch2.r] [ch3.r]] [course [cop3530 [fall98 [syl.r]] [spr99 [syl.r]] [sum99 [syl.r]]]] [junk]]
+      [alex [junk]]
+      [bill [work] [course [cop3212 [fall98 [grades] [prog1.r] [prog2.r]] [fall99 [prog2.r] [prog1.r] [grades]]]]]]
+\end{forest}}
+\end{center}
+
+% =====================================================================
+\subsection{İkili ağaç}
+\textbf{Kural} \zd{12 04:36}: \alinti{İki kelimesi, bir düğümün en fazla iki çocuğu olabilir'den gelir. İkiden fazla çocuk olmaz.} Çocuklar \textbf{sol} ($T_L$, left) ve \textbf{sağ} ($T_R$, right) diye ayrılır.
+\begin{center}
+\begin{minipage}[t]{0.45\linewidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[circle,draw,thick,font=\small] (r) at (0,0) {kök};
+\draw[thick] (r) -- (-14,-10); \draw[thick] (r) -- (14,-10);
+\draw[thick,fill=acik] (-14,-10) -- (-22,-24) -- (-6,-24) -- cycle; \node at (-14,-19) {$T_L$};
+\draw[thick,fill=acik] (14,-10) -- (6,-24) -- (22,-24) -- cycle; \node at (14,-19) {$T_R$};
+\end{tikzpicture}\\ \small Genel ikili ağaç
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\scalebox{0.8}{\begin{forest} ag [A [,phantom] [B [,phantom] [C [,phantom] [D [,phantom] [E]]]]] \end{forest}}}\\ \small Bu da ikili ağaç ama \textbf{istenmez}
+\end{minipage}
+\end{center}
+Sağdaki ağaçta herkesin tek çocuğu var; bu da bir ikili ağaçtır. Ama \alinti{bağlantılı listeye benzediği için istenmez} \zd{12 05:05}: ağacın avantajı kullanılmaz. \alinti{Burada ip gibi dizilirlerse} işlemler $O(\log n)$ yerine $O(n)$ olur.\footnote{Transkriptte bu cümle ``o log n olmuş olacak'' diye geçiyor; bağlamdan kastedilenin $O(n)$ olduğu anlaşılıyor.}
+
+Slayttaki not: ortalama bir ikili ağacın derinliği $N$'den çok küçüktür, ama \textbf{en kötü durumda derinlik $N-1$} olabilir (ip gibi ağaç).
+
+\textbf{Kodda düğüm} \zd{12 28:04}: \alinti{Bir düğümümüz, eleman veri tuttuğu kısım olacaktı. Sol pointer olacaktı ve sağ pointer olacaktı.}
+\begin{lstlisting}
+struct BinaryNode {
+    Object      element;   // dugumdeki veri
+    BinaryNode *left;      // sol cocuk
+    BinaryNode *right;     // sag cocuk
+};
+\end{lstlisting}
+Slaytta bir de \emph{genel ağaç} gösterimi var: çocuk sayısı belli olmadığı için her düğüm \emph{ilk çocuk} ve \emph{sonraki kardeş} işaretçilerini tutar. Hoca bunun üzerinde durmadı.
+
+% =====================================================================
+\subsection{İfade ağaçları}
+Hoca \zd{12 05:58}: \alinti{Bir matematiksel eşitlik varsa bu eşitliği biz bir ağaca koyabiliriz.} Slayttaki örnek $(a + b*c) + ((d*e + f) * g)$:
+\begin{center}
+\sigdir{\begin{forest} ag [+ [+ [a] [* [b] [c]]] [* [+ [* [d] [e]] [f]] [g]]] \end{forest}}
+\end{center}
+$b*c$ alt seviyededir, çünkü çarpmanın önceliği var. \alinti{Buradaki şu parantezin içerisine denk geldi. Yani aslında parantezi ben seviyeye dökmüş oluyorum} \zd{12 06:14}. Sağ tarafta da önce $d*e$, sonra $+f$, sonra $*g$ yapılır; en sonda iki taraf kökte toplanır.
+
+\begin{hoca}[\zd{12 07:06--08:21}]
+\begin{enumerate}
+\item \textbf{Her işlem ikilidir.} \alinti{Toplama veya çarpma işlemi ikili işlemdir. Yani iki sayıyı toplarsınız veya iki sayıyı çarparsınız... buraya üçüncü sayı, dördüncü sayı koymamanız gerekiyor. Eğer yapmanız gerekirse seviye vereceksiniz.}
+\item \textbf{Sayılar kesinlikle yaprakta olur, işlemler arada.} Bir işlemin altına sayı koyup onun altına tekrar işlem bağlamanın \alinti{manası yok}. \alinti{Sayılar her zaman yaprakta olacak. İşlemler arada olacak. Bunu lütfen dikkat edin.} 13. videoda da tekrarladı: \alinti{Burada önemli husus nedir? Sayılar kesinlikle yaprakta olacak} \zd{13 01:00}.
+\item \textbf{Parantez verilmese bile işlem önceliği gösterilmeli.} $a + b*c$ ifadesinde parantez yoktur, ama $b*c$ yine de alt seviyeye konur.
+\end{enumerate}
+\end{hoca}
+Slayttaki ek not: yapraklar terimdir (sabit veya değişken), diğer düğümler işlemdir; \emph{binary olmayan işlemler ikili ağaçta gösterilemeyebilir.}
+
+\subsubsection*{İfade ağacından eşitlik çıkarma}
+Soru \zd{12 08:21}: \alinti{Bu ifade ağacından matematiksel eşitliğini çıkarın.}
+\begin{center}
+\sigdir{\begin{forest} ag [+ [$-$ [+ [4] [* [3] [7]]] [/ [5] [+ [3] [4]]]] [6]] \end{forest}}
+\end{center}
+\textbf{Kural} \zd{12 08:45}: \alinti{Mümkün olduğu kadar alttan yukarıya doğru gidiyoruz. Her bir alt ağaç bir parantez içidir.} Önce sol, sonra sağ yapılır.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}\toprule Adım & Yapılan & Sonuç\\\midrule
+Ara işlem 1 (eksinin solu) & En altta $3*7$; bu çarpım 4 ile toplanır & $4+(3*7)$\\
+Ara işlem 2 (eksinin sağı) & Önce $3+4$, sonra bölme. \textbf{5 solda olduğu için} ``5 bölü'' olur & $5/(3+4)$\\
+Ara işlem 3 (kökün solu) & İki tarafın arasına eksi konur & $(4+(3*7)) - (5/(3+4))$\\
+Ara işlem 4 (kökün sağı) & Sağda sayı var: 6 & $((4+(3*7)) - (5/(3+4))) + 6$\\\bottomrule
+\end{tabularx}\end{center}
+\begin{dikkat}[Sağ--sol neden önemli?]
+\begin{itemize}
+\item \alinti{5 bu taraftaysa 5 bölü olur. Eğer 5 bu tarafta [sağda] olsaydı o zaman bölü 5 olacaktı} \zd{12 09:30}, yani $(3+4)/5$.
+\item \alinti{Toplamada yer değiştirme özelliği var. İster sağda olsun ister solda olsun, fark etmez. Ama çarpma, özellikle bölmede önemli. 7 bölü 5 mi yapacaksın, yoksa 5 bölü 7 mi?} \zd{12 11:01}. \textbf{Çıkarma ve bölmede sıra önemlidir.}
+\item Öğrenci sorusu \zd{12 09:51}: ``artı yerine çarpı olsaydı?'' Hoca: fark etmez, çünkü önce yapılacak işlem zaten alt seviyeye konmuş. Ağaçta \textbf{önce aşağıdaki yapılır}: \alinti{bölüyü aşağıya verip çarpıyı yukarıya verseydi, o zaman önce bölme işlemini yapıp daha sonra çarpmam gerekirdi.}
+\end{itemize}
+\end{dikkat}
+\textbf{Sadeleştirme} \zd{12 12:31}: \alinti{Sonuç değişmeyecekse sonradan sadeleştirebiliriz.} Aşağıdakilerin üçü de doğru kabul edilir (\alinti{Buradaki bu üç ifade de doğru ifade}):
+\[ ((4+(3*7)) - (5/(3+4))) + 6 \;=\; (4+3*7) - (5/(3+4)) + 6 \;=\; 4+3*7 - (5/(3+4)) + 6 \]
+
+\subsubsection*{Eşitlikten ifade ağacı oluşturma}
+Örnek \zd{12 12:51}: $((a+b) + c*(d+e) + f) * (g+h)$. Yöntem: (1) parantez önceliğine, (2) işlem önceliğine dikkat edilir, (3) işlemlerle alt eşitlikler birbirine bağlanır. Hoca: \alinti{bir iki farklı çözüm olabilir}. İlk adımlarda parçaları kâğıda dağınık yazıyormuş gibi düşünüyor: \alinti{Henüz daha seviyelendirmedim. Sadece bu ağaç üzerinde gösteriyorum} \zd{12 13:35}.
+\begin{center}
+\begin{minipage}{0.47\linewidth}\small
+\begin{tabular}{l l l}\toprule Adım & Parça & Neden\\\midrule
+1 & $(a+b)$ & parantez\\
+2 & $(d+e)$ & parantez\\
+3 & $(g+h)$ & parantez\\
+4 & $c*(d+e)$ & işlem önceliği\\
+5.1 & $(a+b) + c*(d+e)$ & dış parantez\\
+5.2 & $(a+b) + c*(d+e) + f$ & $+f$\\
+6 & $(\dots) * (g+h)$ & kök\\\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.5\linewidth}\centering
+\sigdir{\begin{forest} ag [*,adim=6 [+,adim=5.2 [+,adim=5.1 [+,adim=1 [a] [b]] [*,adim=4 [c] [+,adim=2 [d] [e]]]] [f]] [+,adim=3 [g] [h]]] \end{forest}}
+\end{minipage}
+\end{center}
+4. adım için hoca \zd{12 14:07}: \alinti{Sıradaki işlem çarpma işlemi. Yani aslında çarpımın önceliği var.} 5.2'de $f$ eklenir: \alinti{toplamada yer değiştirme özelliği var... bir sıra sıkıntısı yok} \zd{12 15:01}. En sonda dış parantez $(g+h)$ ile çarpılır.
+
+% =====================================================================
+\subsection{Ağaç gezme algoritmaları}
+Hocanın benzetmesi \zd{12 15:32}: \alinti{Bir ürün aldık. Ürünün kullanma kılavuzunun olduğu gibi, bir ağaç verildiyse o ağacın da kullanma kılavuzu var.} Slayt: ağaç gezme, bir ağaçtaki verileri belli bir düzende yazmak için kullanılır. Üç gezme vardır ve \textbf{fark yalnızca kökün yazıldığı yerdedir}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l l X}\toprule Gezme & Sıra & Kök & Örnek ağaçtan çıkan ifade\\\midrule
+\textbf{Öncekök} (preorder) & kök, sol, sağ & başta & \textbf{önek:} \texttt{+ + a * b c * + * d e f g}\\
+\textbf{Sonrakök} (postorder) & sol, sağ, kök & sonda & \textbf{sonek:} \texttt{a b c * + d e * f + g * +}\\
+\textbf{İçkök} (inorder) & sol, kök, sağ & ortada & \textbf{içek:} \texttt{a + b * c + d * e + f * g}\\\bottomrule
+\end{tabularx}\end{center}
+\begin{hoca}
+\alinti{Sol, sağ, kök. Solun sağa her zaman önceliği var} \zd{12 20:19}. Değişen tek şey kökün yeri.
+
+13. videodaki özet \zd{13 02:09}: öncekök gezmede \alinti{işlemler öne geliyor}; sonrakök gezmede \alinti{işlemler mümkün olduğu kadar sona gelecek}; içkök gezmede \alinti{işlemleri biz içeriye alacağız, sayıların arasına.}
+\end{hoca}
+\begin{dikkat}[Dil sürçmesi]
+13. videonun girişinde \zd{13 01:53} hoca ``önce kök gezme... sol, kök, sağ'' diyor. Bu bir sürçme; öncekökün doğrusu \textbf{kök, sol, sağ}.
+\end{dikkat}
+
+\subsubsection*{Öncekök: hocanın 13 adımlık izlemesi}
+Kural: \textbf{bir düğüme gelince önce onu yaz}, sonra soluna in; sol bitince sağına geç. Hoca adımları ağacın üzerine numaralıyor \zd{12 17:25}:
+\begin{center}
+\begin{minipage}{0.48\linewidth}\centering
+\sigdir{\begin{forest} ag, for tree={s sep=12pt} [+,adim=1 [+,adim=2 [a,adim=3] [*,adim=4 [b,adim=5] [c,adim=6]]] [*,adim=7 [+,adim=8 [*,adim=9 [d,adim=10] [e,adim=11]] [f,adim=12]] [g,adim=13]]] \end{forest}}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\small
+\begin{tabular}{r l l}\toprule Adım & Nerede & Yazılan\\\midrule
+1 & kök & \texttt{+}\\
+2 & sol; kendi alt ağacının kökü & \texttt{+}\\
+3 & sol; altında bir şey yok & \texttt{a}\\
+4 & sağ; alt ağacın kökü & \texttt{*}\\
+5--6 & sol, sağ & \texttt{b}, \texttt{c}\\
+7 & kökün sağı & \texttt{*}\\
+8 & sola indim & \texttt{+}\\
+9 & sola indim & \texttt{*}\\
+10--11 & sol, sağ & \texttt{d}, \texttt{e}\\
+12 & \texttt{+}'nın sağı & \texttt{f}\\
+13 & \texttt{*}'nın sağı & \texttt{g}\\\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+6. adımdan sonra hoca \zd{12 18:38}: \alinti{Geri yukarı çıkar. Başka okunmayan var mı diye algoritma buraya gelir.} Kökün sol tarafı bitmiştir, sağa geçilir. \textbf{Sonuç:} \texttt{+ + a * b c * + * d e f g}
+
+\subsubsection*{Sonrakök}
+Kural \zd{12 20:39}: \textbf{bir düğümü yazmadan önce solunu, sonra sağını bitir.} \alinti{Solu var mı? Var. O zaman direkt buraya zıpladım... çünkü önce solu bitirmem lazım.}
+\begin{itemize}
+\item Kökün solu, sonra \texttt{+}'nın solu: \texttt{a} yazılır. Sağa geçilir: \texttt{b}, \texttt{c}, ardından onların kökü \texttt{*}. Sol alt ağaç bitince \texttt{+} yazılır: \texttt{a b c * +}
+\item Kökün sağı: en sola in, \texttt{d}, \texttt{e}, \texttt{*}; sonra \texttt{f}, \texttt{+}; sonra \texttt{g}, \texttt{*}: \texttt{d e * f + g *}
+\item En son kök: \texttt{+}
+\end{itemize}
+\textbf{Sonuç:} \texttt{a b c * + d e * f + g * +}
+
+\textbf{Yığınla bağlantısı} \zd{12 22:24}: bu ifade, yığın konusunda hesapladığımız sonek ifadesinin ta kendisi. \alinti{Burada sayı görünce yığına ekliyorduk. İşlem görünce son iki sayıyı çıkarıp işlemi yapıp tekrar yığına yazıyorduk.} Yani sonek ifadesi, ifade ağacının sonrakök gezmesinden elde edilir.
+
+\subsubsection*{İçkök}
+Kural \zd{12 22:38}: \alinti{İç kök dediğimizde kökü ortaya alıyoruz. Sol, kök, sağ.} En sola in, \texttt{a} yaz, kök \texttt{+}, sağa geç: \texttt{b * c}. Sol bitti, kök \texttt{+}. Sağ tarafta en sola in: \texttt{d * e}, sonra \texttt{+ f}, sonra \texttt{* g}.
+\textbf{Sonuç:} \texttt{a + b * c + d * e + f * g} (parantezsiz içek ifadesi)
+
+\subsubsection*{Sonek ifadesinden ağaç oluşturma}
+Soru \zd{12 24:31}: \texttt{a b c * + d e * f + g * +} verilmiş, ağacı oluşturun. Soldan sağa okunur. Bir \textbf{işlem} görüldüğünde, ondan önceki \textbf{son iki} parça onun sol ve sağ çocuğu olur (yığın mantığı). Hoca: \alinti{Sonek olduğunu belirtmeye gerek yok. Sol, sağ, kök... işlemleri takip ediyoruz.}
+\begin{center}
+\begin{minipage}{0.5\linewidth}\small
+\begin{tabular}{r l l}\toprule Adım & Görülen & Oluşan alt ağaç\\\midrule
+1 & \texttt{b c *} & $b*c$\\
+2 & \texttt{a (b*c) +} & $a+(b*c)$\\
+3 & \texttt{d e *} & $d*e$\\
+4 & \texttt{(d*e) f +} & $(d*e)+f$\\
+5 & \texttt{(\dots) g *} & $((d*e)+f)*g$\\
+6 & son \texttt{+} & iki kanat kökte toplanır\\\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.46\linewidth}\centering
+\sigdir{\begin{forest} ag [+,adim=6 [+,adim=2 [a] [*,adim=1 [b] [c]]] [*,adim=5 [+,adim=4 [*,adim=3 [d] [e]] [f]] [g]]] \end{forest}}
+\end{minipage}
+\end{center}
+3. adımda hoca \alinti{Şu an bunu rastgele çizdim} diyor \zd{12 25:24}: $d*e$ önce ayrı bir yere çizilir, 4. adımda $f$ ile birleşir. Sonuç: $(a+(b*c)) + (((d*e)+f)*g)$.
+\viz{gezme}{a b c * + d e * f + g * +}
+
+\subsubsection*{UNIX dizininde gezme}
+\begin{itemize}
+\item \textbf{Öncekök} \zd{12 27:00}: dizin ağacı öncekökle gezildiğinde Windows gezgininde gördüğümüz girintili liste çıkar (önce klasör, sonra içindekiler): \texttt{/usr, mark, book, ch1.r, ch2.r, ch3.r, course, \dots}
+\item \textbf{Sonrakök}: hoca \alinti{şu an bizim için bir ifadesi yok} diyor. Slaytta bu gezmeyle her klasörün toplam boyutu hesaplanıyor: önce çocukların boyutu bulunur, sonra klasöre yazılır (\texttt{/usr} $=72$). ``Önce çocuklar, sonra kök'' mantığının tipik kullanımı budur.
+\end{itemize}
+
+\subsubsection*{Gezme kodları (slayt, özyinelemeli)}
+Hoca \zd{12 27:34}: \alinti{Önce kökü yazdı. Solu çağırıyor. Sağı çağırıyor... Sonrakökte kökü en son atmış. Yazma işlemini en son atıyor... İç kökte de ortaya çekmiş oluyor.}
+\begin{lstlisting}
+Preorder(x):              Postorder(x):             Inorder(x):
+  if x != NULL              if x != NULL              if x != NULL
+    output key(x)             Postorder(left(x))        Inorder(left(x))
+    Preorder(left(x))         Postorder(right(x))       output key(x)
+    Preorder(right(x))        output key(x)             Inorder(right(x))
+\end{lstlisting}
+Üç kod aynıdır; sadece \textbf{yazma satırının yeri} değişir (başta, sonda, ortada). Her düğüm bir kez ziyaret edildiği için her gezme \textbf{$\Theta(n)$} zaman alır. Slaytta ``sol altağaçtaki verileri \emph{iteratif} olarak yaz'' yazıyor, ama kodun kendisi \textbf{özyinelemelidir}.
+\akisbaslik{öncekök, içkök, sonrakök}
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\vspace{0pt}\centering\sigdir{\akOncekok}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\vspace{0pt}\centering\sigdir{\akIckok}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\vspace{0pt}\centering\sigdir{\akSonrakok}\end{minipage}
+\end{center}
+Üç diyagram aynıdır; sadece ``Yaz'' kutusunun yeri değişir. 2025 vizesinde sorulan ``sol taraf $\to$ sağ taraf $\to$ düğüm'' gezmesi \textbf{sonrakök}tür.
+
+% =====================================================================
+\subsection{İkili arama ağacı (İAA)}
+\begin{hoca}[\zd{12 28:24--29:16}]
+\alinti{Bir düğümün solundakiler o düğümden küçük, sağındakiler o düğümden büyük olmalı.} \alinti{Bu ikili ağacın her aşamasında olacak... her kademede bu kural geçerli olacak.}
+\end{hoca}
+Kural yalnızca doğrudan çocuklar için değil, \textbf{bütün sol alt ağaç} ve \textbf{bütün sağ alt ağaç} için geçerlidir. Slayt: her X düğümü için solundaki alt ağaçtaki anahtarlar X'ten küçük, sağındaki alt ağaçtakiler X'ten büyüktür. Böylece arama, ekleme ve silme etkili yapılabilir.
+
+\textbf{Eşitlik durumu} \zd{12 28:43}: \alinti{Genelde öğrenci numarası gibi tekrar etmeyen verilerde kullanılır ikili ağaçlar.} Bir değerden birden fazla varsa \alinti{ya sağa ya da sola atacağız. Onu belirtmek lazım.} 13. videoda: \alinti{Bir kural belirleyip ona sadık kalacağız} \zd{13 06:17}. Bu notlarda eşit değer \textbf{sağa} konur.
+
+\begin{bilgi}[İkili ağaç ile ikili arama ağacının farkı \zd{13 03:30}]
+\begin{itemize}
+\item \textbf{İkili ağaç:} yalnızca ``en fazla iki çocuk'' kuralı vardır. \alinti{Küçükler sağda, solda olacak meselesi yok.}
+\item \textbf{İkili arama ağacı:} buna ek olarak ``solda küçükler, sağda büyükler'' kuralı gelir. \alinti{Özellikle arama kelimesini oraya koymuş.}
+\end{itemize}
+\end{bilgi}
+\begin{dikkat}[Sınav uyarısı \zd{13 04:15}]
+\alinti{Bazen sorularda sayılar veriliyor, deniliyor: bunları ikili ağaca yerleştiriniz... Genelde ikili ağaçla kastedilen ikili arama ağacıdır.} \alinti{Bundan sonra genelde ikili ağaç dendiği zaman ikili arama ağacının özelliği belirtilecek, eğer ekstra belirtilmediyse.}
+\end{dikkat}
+
+\subsubsection*{Hangisi İAA?}
+\begin{center}
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [6 [2 [1] [4 [3] [,phantom]]] [8]] \end{forest}}\\ \small Bir ikili arama ağacı
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [6 [2 [1] [4 [3] [7,sec]]] [8]] \end{forest}}\\ \small İkili arama ağacı \textbf{değil}
+\end{minipage}
+\end{center}
+Hocanın kontrolü \zd{12 29:16}:
+\begin{itemize}
+\item \textbf{Soldaki:} \alinti{4'ün solu 4'ten küçük, 3, sıkıntı yok.} 2'nin solu 2'den küçük; sağındaki 4 ve 3, 2'den büyük. \alinti{6'nın sol tarafındaki herhangi bir şey hep 6'dan küçük. Sağ tarafında da 6'dan büyük.} Bu bir İAA.
+\item \textbf{Sağdaki:} 4 ve 2 açısından sorun yok; 7 ikisinden de büyük. Ama \textbf{6'ya göre} 7 sol alt ağaçta kalıyor ve 6'dan büyük. \alinti{7'nin konumu yanlış... 7'nin 6'nın sağında olması gerekiyordu. Bu ikili arama ağacı değil} \zd{12 30:10}.
+\item Öğrenci sorusu \zd{12 30:37}: 6 yerine 3 olsaydı? Hoca: \alinti{Aynı problem karşımıza çıkardı}: 4, kökün solunda kalamazdı.
+\end{itemize}
+Neden bu kadar katı? \alinti{Biz bu özelliği garanti etmemiz lazım ki bizim geliştirdiğimiz ikili arama ağacı algoritmaları bu ağaç üzerinde etkili bir şekilde çalışmış olsun} \zd{12 30:10}.
+
+\subsubsection*{Aynı elemanlarla iki İAA}
+\begin{center}
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [5 [3 [2] [4]] [7 [,phantom] [8]]] \end{forest}}\\ \small Tercih edilen
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [2 [,phantom] [3 [,phantom] [7 [5 [4] [,phantom]] [8]]]] \end{forest}}}\\ \small $\sim$ İstenmeyen
+\end{minipage}
+\end{center}
+İkisi de kurala uyar, ama hoca sağdakinin başına ``tilde'' koyuyor \zd{12 31:34}: \alinti{Sanki bağlantılı liste gibi uç uça eklenmiş gibi görünüyor... Ben şuradaki elemanı aramak istesem neredeyse n tane işlem yapacağım.} Soldaki gibi dengeli dağılmış ağacın yüksekliği $\log n$ civarındadır: \alinti{Böyle bir dengeli ağaç veya güzel bir şekilde dağılmış bir ağaç daha çok tercih edilir.} Slayt: bir düğümün \textbf{ortalama derinliği $O(\log N)$}, \textbf{maksimum derinliği $O(N)$}.
+
+% =====================================================================
+\subsection{İAA'da arama}
+Slayttaki ağaçta 9 aranıyor \zd{12 32:27}:
+\begin{center}
+\sigdir{\begin{forest} ag [15,yol [6,yol [3 [2] [4]] [7,yol [,phantom] [13,yol [9,yol] [14]]]] [18 [17] [20]]] \end{forest}}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{r l X}\toprule Adım & Karşılaştırma & Hocanın açıklaması\\\midrule
+1 & 9 ile 15 & 9 $<$ 15: \alinti{şu büyük olan tarafa hiç bakmama gerek yok. Burası devre dışı.} Sola git.\\
+2 & 9 ile 6 & 9 $>$ 6: \alinti{6'dan küçük olanların hiçbirine bakmama gerek yok.} Sağa git.\\
+3 & 9 ile 7 & 9 $>$ 7: sağa git.\\
+4 & 9 ile 13 & 9 $<$ 13: \alinti{14'e bakmama gerek yok.} Sola git.\\
+5 & 9 ile 9 & \alinti{Aradığımı bulmuşum demektir. Eğer 9 değil ise o zaman 9 bu ağaçta yoktur.}\\\bottomrule
+\end{tabularx}\end{center}
+\alinti{Arama işlemi çok kolay oldu. Yani bütün elemanları gezmeme gerek kalmadı. Bazıları elendi} \zd{12 33:40}. Maliyet \textbf{ağaç yüksekliği kadardır}; dengeli ağaçta \textbf{$O(\log n)$}.
+
+\textbf{Kod (slayt)} ve hocanın satır satır açıklaması \zd{12 34:13}:
+\begin{lstlisting}
+BinaryNode* find(const Comparable& x, BinaryNode* t) const
+{
+    if (t == NULL)               // (1) agac bos VEYA aranan yok
+        return NULL;
+    else if (x < t->element)     // (2) kucukse: sol alt agacla tekrar cagir
+        return find(x, t->left);
+    else if (t->element < x)     // (3) buyukse: sag alt agacla tekrar cagir
+        return find(x, t->right);
+    else
+        return t;                // (4) Match: bulundu
+}
+\end{lstlisting}
+\begin{hoca}[\zd{12 35:12}]
+(1) satırı iki işi birden yapar: \alinti{Burası hem ağacın boş mu kontrolü var, hem de aradığımız eleman yoksa eğer buraya düşer. Diğer durumda aradığımız eleman varsa eğer bu satıra [(4)] düşer ve bize cevabı verir.} (4)'e düşülmesinin anlamı: \alinti{artık sola yönlendiremiyorum, sağa yönlendiremiyorum ve ağaç boş değil.}
+\end{hoca}
+\akisbaslik{ikili arama ağacında arama (hocanın ödevi)}
+Hocanın derste verdiği soru: \alinti{ikili ağaçta verilen bir sayıyı arayan fonksiyonun akış diyagramı}.
+\begin{center}\sigdir{\akIAAAra}\end{center}
+
+% =====================================================================
+\subsection{İçkök gezme ile sıralı liste}
+\alinti{İç kök gezme yaparsak ağaçtaki elemanları sıralı bir şekilde alırız. Yani herhangi bir sıralama algoritması kullanmama gerek kalmıyor} \zd{12 35:37}. Slayttaki ağaç (13'ün yalnızca sol çocuğu var):
+\begin{center}
+\sigdir{\begin{forest} ag [15 [6 [3 [2] [4]] [7 [,phantom] [13 [9] [,phantom]]]] [18 [17] [20]]] \end{forest}}
+\end{center}
+Hocanın izlemesi \zd{12 36:04}: \alinti{Solu var mı? Var. Sola geldim...} 15 $\to$ 6 $\to$ 3 $\to$ 2: \textbf{2}, kök \textbf{3}, sağ \textbf{4}. Yukarı çıkınca \textbf{6}. Sağa geç: \alinti{Şurada aslında sol yok ama sol kök sağ gibi düşünün. Dolayısıyla 7 aslında burada bir kök}: \textbf{7}. 7'nin sağında 13, onun solunda 9: \textbf{9}, \textbf{13}. Sol taraf bitti, kök \textbf{15}. Sağ: \textbf{17, 18, 20}.
+
+\textbf{Sonuç:} \texttt{2, 3, 4, 6, 7, 9, 13, 15, 17, 18, 20} (sıralı)
+
+\textbf{Öğrenci sorusu} \zd{12 37:56}: ``9, 13'ten önce mi geliyor?'' Hoca: \alinti{Burada kök nedir? 13. 9 da sol oluyor. Dolayısıyla sol kök sağ mantığından gidersek önce 9'u okumam lazım. Sonra kök, 13... 13'ün sağında bir şey olmadığı için okuyamıyorum.}
+\begin{dikkat}[Karmaşıklık notu]
+Hoca burada \zd{12 37:19} \alinti{bunun karmaşıklığı da n log n diyebiliriz} diyor. Doğru yorum: $n$ elemanı tek tek ağaca eklemek (her biri $\log n$) ve ardından içkök gezmek, toplamda \textbf{$n\log n$}'lik bir sıralama eder. \textbf{Gezmenin kendisi} her düğümü bir kez ziyaret ettiği için \textbf{$\Theta(n)$}'dir. Sınavda ``içkök gezmenin karmaşıklığı'' sorulursa $\Theta(n)$, ``İAA ile sıralamanın karmaşıklığı'' sorulursa $n\log n$ yazmak en güvenlisidir.
+\end{dikkat}
+
+% =====================================================================
+\subsection{En küçük ve en büyük eleman}
+\begin{itemize}
+\item \textbf{En küçük:} sürekli \textbf{en sola} git \zd{12 38:56}. \alinti{Ne zamana kadar? Null değerini görene kadar... Null gördüğüm yerdeki bir önceki eleman en küçük elemandır.} Yukarıdaki ağaçta 15 $\to$ 6 $\to$ 3 $\to$ \textbf{2}.
+\item \textbf{En büyük:} sürekli \textbf{en sağa} git: 15 $\to$ 18 $\to$ \textbf{20}.
+\end{itemize}
+\begin{lstlisting}
+BinaryNode* findMin(BinaryNode* t) const
+{
+    if (t == NULL)            // agac bossa
+        return NULL;
+    if (t->left == NULL)      // solu bossa en soldayim: en kucuk bu
+        return t;
+    return findMin(t->left);  // degilse sol ile tekrar cagir
+}
+\end{lstlisting}
+Hoca \zd{12 39:49}: \alinti{Eğer soldaki eleman null değilse o zaman soluyla beraber tekrar fonksiyonu çağırıyorum ve... recursive olarak adım adım devam etmiş oluyor.} \texttt{findMax} aynı mantıkla \texttt{right} üzerinden yazılır. Karmaşıklık: \textbf{$O$(ağaç yüksekliği)}.
+
+% =====================================================================
+\subsection{İAA'ya ekleme}
+\alinti{Eklemede de arkadaşlar önce arama yapıyoruz. Yani aslında ağaç yüksekliği kadar işlem yapıyoruz} \zd{12 40:35}. Arama gibi inilir; NULL bulunan yere yeni düğüm \textbf{yaprak olarak} bağlanır. Slayttaki örnek: 13'ü ekle.
+\begin{center}
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [12 [5 [2] [9]] [18 [15 [,phantom] [17]] [19]]] \end{forest}}\\ \small önce
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [12,yol [5 [2] [9]] [18,yol [15,yol [13,yeni] [17]] [19]]] \end{forest}}\\ \small 13 eklendikten sonra
+\end{minipage}
+\end{center}
+\begin{itemize}
+\item 13 $>$ 12: \alinti{Eklenecekse bu tarafa bir yere eklenecek.} Sağa.
+\item 13 $<$ 18: sola.
+\item 13 $<$ 15: sola. \alinti{Eğer burası boş ise yeni bir düğümü oluştururum. Bu düğümün adresini 15'e bağlarım. 15'in sol tarafına bağlarım} \zd{12 41:01}.
+\item \alinti{Eğer burası da dolu olsaydı o zaman ya sağa ya da sola yine dallanacaktım.}
+\end{itemize}
+Slayt ve 13. video: \textbf{X ağaçta zaten varsa bir şey yapılmaz} (veya güncellenir). \alinti{Genelde ikili arama ağacında bir elemandan en fazla bir tane olduğu varsayılır} \zd{13 06:00}. Karmaşıklık: \textbf{$O$(ağaç yüksekliği)}.
+
+Ekleme kodu slaytta yok; hocanın kurallarına uygun hâli (eşit değer sağa):
+\begin{lstlisting}
+Node* Ekle(Node* d, int x) {
+    if (d == NULL) return new Node(x);          // bos yere yaprak olarak ekle
+    if (x < d->veri) d->sol = Ekle(d->sol, x);
+    else             d->sag = Ekle(d->sag, x);  // esitlik kurali: saga
+    return d;
+}
+\end{lstlisting}
+\akisbaslik{ikili arama ağacına ekleme}
+Eşit değerler için seçilen kural (burada: sağa) sonuna kadar uygulanır.
+\begin{center}\sigdir{\akIAAEkle}\end{center}
+
+% =====================================================================
+\subsection{İAA'dan silme: üç senaryo}
+Slayt: bir düğüm silindiğinde, silinen düğümün çocuklarının nereye yerleşeceği düşünülmelidir; bu, \textbf{arama ağacı özelliğinin korunması} için gereklidir. Hoca \zd{12 41:47}: \alinti{Silmede şu an 3 tane senaryomuz olacak.} Silmeden önce silinecek düğüm her zaman \textbf{aranarak} bulunur.
+
+\subsubsection*{Senaryo 1: silinecek düğüm yaprak $\Rightarrow$ doğrudan sil}
+\begin{center}
+\sigdir{\begin{forest} ag [6 [2 [1,sec] [4 [3,sec] [,phantom]]] [8,sec]] \end{forest}}
+\end{center}
+\begin{itemize}
+\item \textbf{1'i sil:} \alinti{1'i bulacağım önce. 1 nedir? 6'dan küçük, 2'den küçük ve burada baktım ki 1 var. Direkt siliyorum} \zd{12 42:03}.
+\item \textbf{8'i sil:} \alinti{Yaprak dediğim, çocuğu olmayan düğüm. 6'dan büyük, burada bakıyorum 8 var. Direkt sil.}
+\item \textbf{3'ü sil:} 6'dan küçük, 2'den büyük, 4'ten küçük; yaprak, direkt sil.
+\item \textbf{9'u sil:} \alinti{9 olmadığı için silinecek bir şey yok diye mesaj verir.}
+\end{itemize}
+
+\subsubsection*{Senaryo 2: tek çocuğu var $\Rightarrow$ çocuğu ebeveyne bağla}
+\begin{center}
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [6 [2 [1] [4,sec [3] [,phantom]]] [8]] \end{forest}}\\ \small 4 silinecek (tek çocuğu 3)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [6 [2 [1] [3,yeni]] [8]] \end{forest}}\\ \small 4 silindikten sonra
+\end{minipage}
+\end{center}
+\begin{hoca}[\zd{12 43:16} ve \zd{13 07:01}]
+\alinti{4'ün çocuğunu 4'ün ebeveynine bağlarız. Kural bu... Yani bağlantılı listede olduğu gibi 4'ten sonrakini 4'ten öncekine bağlayacağım.} 13. videoda: \alinti{Torunu dedeye bağlıyorum. Öyle düşünebilirsiniz. Veya ataya bağlıyorum.}
+\end{hoca}
+Kontrol \zd{12 43:50}: \alinti{İkili ağaç özelliği bozulmadı. Yani 2'den küçükler solda, büyükler sağda. 6'dan küçükler solda, büyükler sağda.} 3'ün altında bir alt ağaç olsaydı (13. videodaki örnek: 3'ün altında 3.5), 3 o alt ağaçla birlikte 2'ye bağlanırdı \zd{13 07:15}.
+
+\subsubsection*{Senaryo 3: iki çocuğu var $\Rightarrow$ sağ alt ağacın en küçüğü yerine geçer}
+\begin{center}
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [6 [2,sec [1] [5 [3,yol [,phantom] [4]] [,phantom]]] [8]] \end{forest}}\\ \small 2 silinecek; sağ alt ağacının en küçüğü 3
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [6 [3,yeni [1] [5 [4] [,phantom]]] [8]] \end{forest}}\\ \small 2 silindikten sonra
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item Silinecek düğüm 2; iki çocuğu var (1 ve 5) \zd{12 44:06}.
+\item \alinti{Sağ taraftaki minimum eleman silinecek düğümün yerine geçer.} 2'nin sağ alt ağacı \{5, 3, 4\}; en küçüğü bulmak için sağa bir kez gidilir, sonra sürekli sola: \textbf{3}.
+\item \alinti{3'ü 2'nin yerine yazacağım.}
+\item 3 eski yerinden silinir: \alinti{3'ün ya hiç çocuğu yoktur ya da tek çocuğu vardır. Hiç çocuğu yoksa direkt sileriz. Tek çocuğu varsa ikinci kural devreye girer. 4'ü 5'e bağlarız} \zd{12 44:32}.
+\end{enumerate}
+Sağ alt ağacın en küçüğünün \textbf{sol çocuğu olamaz} (olsaydı en küçük o olurdu). Bu yüzden 4. adımda her zaman Senaryo 1 veya Senaryo 2 uygulanır.
+\begin{hoca}[\zd{12 45:13}]
+\alinti{Soldakinin maksimumu da yapılıyor bazı kaynaklarda, o da doğru bir çözüm, ama biz bu derste \textbf{sağdakinin minimumunu} atacağız, haberiniz olsun. Çalışırken bunu göz önüne alarak çalışın.}
+
+WhatsApp aktarımı: \alinti{AVL'de kök sildikten sonra yeni kökü nasıl seçiyorduk? -- Sağ alt ağacın minimumu.} \alinti{İkisi de mantıken doğru ama biz sağın en küçüğünü alarak işleyeceğiz dedi hoca.}
+\end{hoca}
+Silmenin karmaşıklığı da \textbf{$O$(ağaç yüksekliği)}: arama + sağdaki minimumu bulma.
+
+\akisbaslik{ikili arama ağacından silme (2025--26 vize sorusu)}
+Silme kodu slaytta yok, ama İAA silme 2025--26 vizesinde soruldu. Hocanın kurallarına uygun hâli:
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Node* Sil(Node* d, int x) {
+    if (d == NULL) return NULL;                  // bulunamadi
+    if (x < d->veri)      d->sol = Sil(d->sol, x);
+    else if (x > d->veri) d->sag = Sil(d->sag, x);
+    else if (d->sol != NULL && d->sag != NULL) { // Senaryo 3: iki cocuk
+        Node* m = d->sag;
+        while (m->sol != NULL) m = m->sol;       // sag alt agacin en kucugu
+        d->veri = m->veri;
+        d->sag = Sil(d->sag, m->veri);           // eski yerinden sil (Sen. 1/2)
+    } else {                                     // Senaryo 1 ve 2
+        Node* t = (d->sol != NULL) ? d->sol : d->sag;  // yapraksa t = NULL
+        delete d;
+        return t;                                // cocuk dedeye baglanir
+    }
+    return d;
+}
+\end{lstlisting}
+Satır satır yürütme zamanı çözümler dosyasındadır (2025--26 vize).
+\begin{center}\sigdir{\akisBSTSil}\end{center}
+
+% =====================================================================
+\subsection{Sayı yerine harf ve kelime}
+Hoca \zd{12 45:43}: \alinti{Farz edin ki harflerle işlem yapmak istedik.} Kural aynıdır: \alinti{K'dan alfabetik olarak önde olanlar solda, alfabetik olarak büyük olanlar sağda.} Kelimeler de böyle yerleştirilir: \alinti{Ahmet, Mehmet, Hamza vesaire gibi kelimeleri koydunuz diyelim. Dolayısıyla kelimeleri de sizin bu şekilde ikili ağaca yerleştiriyor olabilmeniz lazım} \zd{12 49:41}.
+
+Alfabe Türkçe ve İngilizce harflerin birleşimidir: \texttt{A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z}.
+
+Örnek (hocanın tahtaya yazdığına benzer bir dizi): \texttt{K, Z, Q, Ü, A, R, Ğ, X, Y, W} sırayla eklenirse:
+\begin{center}
+\sigdir{\begin{forest} ag [K [A [,phantom] [Ğ]] [Z [Q [,phantom] [Ü [R] [X [W] [Y]]]] [,phantom]]] \end{forest}}
+\end{center}
+İçkök: \texttt{A Ğ K Q R Ü W X Y Z} (alfabetik sıra).
+
+% =====================================================================
+\subsection{Ders sonu örneği: 3, 2, 1, 4, 5, 6, 7, 16, 15, 14}
+Soru \zd{12 47:28}: \alinti{Verilen sayıları verildiği sırada ikili ağaca ekleyin.}
+\begin{center}
+\begin{minipage}{0.55\linewidth}\small
+\begin{tabular}{r l l}\toprule Eklenen & Yolculuk & Yeri\\\midrule
+3 & ağaç boş & kök\\
+2 & 2 $<$ 3 & 3'ün solu\\
+1 & 1 $<$ 3, 1 $<$ 2 & 2'nin solu\\
+4 & 4 $>$ 3 & 3'ün sağı\\
+5 & $>$ 3, $>$ 4 & 4'ün sağı\\
+6 & $>$ 3, 4, 5 & 5'in sağı\\
+7 & $>$ \dots, 6 & 6'nın sağı\\
+16 & $>$ \dots, 7 & 7'nin sağı\\
+15 & hepsinden büyük, 16'dan küçük & 16'nın solu\\
+14 & \dots, 16'dan ve 15'ten küçük & 15'in solu\\\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.42\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [3 [2 [1] [,phantom]] [4 [,phantom] [5 [,phantom] [6 [,phantom] [7 [,phantom] [16 [15 [14] [,phantom]] [,phantom]]]]]]] \end{forest}}}
+\end{minipage}
+\end{center}
+Hocanın yorumu \zd{12 49:17}: \alinti{Her ne kadar biz bunu istemesek de böyle bir ağacı kurala uygun bir şekilde eklediğimiz zaman... ekleme işlemimiz bu şekilde olacak.} Veri neredeyse sıralı geldiği için ağaç ip gibi uzadı. Bu sorunu AVL ağaçları çözecek: \alinti{Eğer veri sıralı bir şekilde gelirse... ip gibi bir şey çıkacak ki bu istenmeyen bir şey. Şimdi biz bugünkü göreceğimiz AVL ağaçlarında bu problemi çözeceğiz} \zd{13 05:05}.
+\viz{iaa}{3,2,1,4,5,6,7,16,15,14}
+
+% =====================================================================
+\subsection{Slayttaki ödev: 18, 5, 15, 3, 12, 9, 6, 8, 4, 13}
+\begin{soru}[İkili ağaç ödevi (slayt 35)]
+\texttt{18, 5, 15, 3, 12, 9, 6, 8, 4, 13} sayılarını verildiği sırayla ikili arama ağacına ekleyin. Öncekök, içkök ve sonrakök gezmelerini yazın; ağacın yüksekliğini bulun. Sonra sırasıyla 5'i ve 18'i silin.
+\end{soru}
+\begin{cevap}
+\textbf{Ekleme:} 18 kök. 5 ($<$18) sola. 15 ($<$18, $>$5) 5'in sağına. 3 ($<$18, $<$5) 5'in soluna. 12 ($<$18, $>$5, $<$15) 15'in soluna. 9 ($<$12) 12'nin soluna. 6 ($<$9) 9'un soluna. 8 ($<$9, $>$6) 6'nın sağına. 4 ($<$5, $>$3) 3'ün sağına. 13 ($<$15, $>$12) 12'nin sağına.
+\begin{center}
+\sigdir{\begin{forest} ag [18 [5 [3 [,phantom] [4]] [15 [12 [9 [6 [,phantom] [8]] [,phantom]] [13]] [,phantom]]] [,phantom]] \end{forest}}
+\end{center}
+\begin{itemize}
+\item \textbf{İçkök:} 3 4 5 6 8 9 12 13 15 18 (sıralı)
+\item \textbf{Öncekök:} 18 5 3 4 15 12 9 6 8 13
+\item \textbf{Sonrakök:} 4 3 8 6 9 13 12 15 5 18
+\item \textbf{Yükseklik:} 6 (18 $\to$ 5 $\to$ 15 $\to$ 12 $\to$ 9 $\to$ 6 $\to$ 8)
+\end{itemize}
+\textbf{5'i sil} (iki çocuklu, Senaryo 3): sağ alt ağacın en küçüğü 15 $\to$ 12 $\to$ 9 $\to$ \textbf{6}. 6, 5'in yerine yazılır. 6'nın tek çocuğu 8, 9'un soluna bağlanır (Senaryo 2).
+\textbf{18'i sil} (tek çocuklu, Senaryo 2): çocuğu 6 kök olur.
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [18 [6,yeni [3 [,phantom] [4]] [15 [12 [9 [8,yeni] [,phantom]] [13]] [,phantom]]] [,phantom]] \end{forest}}}\\ \small 5 silindikten sonra
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [6,yeni [3 [,phantom] [4]] [15 [12 [9 [8] [,phantom]] [13]] [,phantom]]] \end{forest}}}\\ \small 18 silindikten sonra
+\end{minipage}
+\end{center}
+\end{cevap}
+\viz{iaa}{18,5,15,3,12,9,6,8,4,13}
+
+% =====================================================================
+\subsection{Örnek: KAR, MOR, BAL, ŞEN, ÜZÜM, TEK, CAN, ÖZ ekle; kökü sil; DAL ekle}
+\begin{hoca}[WhatsApp aktarımı]
+\alinti{Listeyi ikili arama ağacına yerleştirirken... yine de tüm adımları tek tek gösterin dedi.}
+\end{hoca}
+\viz{iaa}{KAR,MOR,BAL,ŞEN,ÜZÜM,TEK,CAN,ÖZ}
+\frag{k_bst}
+
+% =====================================================================
+\subsection{İndekslenmemiş alana göre arama}
+\begin{bilgi}[Genel (arama olmayan) ikili ağaçta arama -- hocanın tahtada yazdığı]
+Ağaç aranan alana göre indekslenmemişse (ör.\ AVL numaraya göre, biz ada göre arıyoruz) hem sol hem sağ alt ağaca bakılır: \texttt{if (d==NULL) return NULL; if (d->ad==x) return d; a = Ara(d->sol,x); if (a!=NULL) return a; return Ara(d->sag,x);} -- $O(n)$.
+\end{bilgi}
+\akisbaslik{indekslenmemiş alana göre ağaçta arama}
+\begin{center}\sigdir{\akGenelAra}\end{center}
+
+% =====================================================================
+\subsection{Zaman ve alan karmaşıklığı}
+$h$: ağacın yüksekliği. Dengeli ağaçta $h \approx \log_2 n$, ip gibi dizilmiş (sıralı veriyle oluşmuş) ağaçta $h = n-1$. Slayt her işlem için aynı cevabı veriyor: \textbf{$O$(ağaç yüksekliği)}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Arama & $\Omega(1)$ & $O(n)$ & $O(1)$ / $O(h)$ & en iyi kökte; $O(h)$, dengeli ise $O(\log n)$; özyinelemeli sürüm $h$ kadar çağrı\\
+Ekleme & $\Omega(1)$ & $O(n)$ & $O(h)$ & NULL bulunana kadar inilir: $O(h)$\\
+Silme & $\Omega(1)$ & $O(n)$ & $O(h)$ & arama + (iki çocukluda) sağ alt ağacın en küçüğünü bulma: $O(h)$\\
+En küçük / en büyük & $\Omega(1)$ & $O(n)$ & $O(1)$ & sürekli sola / sağa: $O(h)$\\
+Gezmeler (öncekök, içkök, sonrakök) & $\Theta(n)$ & $\Theta(n)$ & $O(h)$ & her düğüm bir kez ziyaret edilir\\
+$n$ eleman ekleyip içkökle sıralama & $O(n\log n)$ & $O(n^2)$ & $O(n)$ & dengeli ağaçta her ekleme $\log n$; ip gibi ağaçta $n$\\
+İndekslenmemiş alanda arama & $\Omega(1)$ & $O(n)$ & $O(h)$ & sol/sağ seçimi yapılamaz, iki alt ağaca da bakılır\\\bottomrule
+\end{tabularx}\end{center}
+
+% =====================================================================
+\subsection{Sınav için özet}
+\begin{enumerate}
+\item \textbf{İfade ağacı:} sayılar \textbf{yaprakta}, işlemler içeride, her işlem \textbf{ikili}; parantez yoksa bile öncelik seviyeyle gösterilir. Çıkarma ve bölmede \textbf{sol ve sağ yer değiştirmez}.
+\item \textbf{Gezmeler:} sol her zaman sağdan önce; kök başta (öncekök, önek), sonda (sonrakök, sonek), ortada (içkök, içek).
+\item \textbf{İAA kuralı her kademede geçerlidir.} Yalnız doğrudan çocuğa bakmak yetmez; bir düğüm \textbf{bütün atalarına} göre doğru tarafta olmalıdır (7 örneği).
+\item Soruda yalnızca ``ikili ağaca yerleştirin'' denirse genelde \textbf{ikili arama ağacı} kastedilir.
+\item Sayılar \textbf{verildiği sırayla} eklenir; ağaç ip gibi uzasa bile doğru cevap odur. Bütün adımlar tek tek gösterilir.
+\item \textbf{Silme:} yaprak $\Rightarrow$ sil; tek çocuk $\Rightarrow$ torunu dedeye bağla; iki çocuk $\Rightarrow$ \vurg{sağ alt ağacın en küçüğü} yerine geçer, sonra o düğüm Senaryo 1 veya 2 ile eski yerinden silinir. Soldakinin en büyüğü kullanılmaz.
+\item Harflerde Türkçe ve İngilizce alfabe birleşiktir: Ğ, G'den sonra; Q, P ile R arasında; W ve X, V'den sonra gelir.
+\end{enumerate}
+\begin{bilgi}[Hocanın ders sonu notu \zd{12 58:29--59:28}]
+O dönemin vizesine \alinti{ikili ağaçlara kadar} olan konular dahildi; AVL ve B+ dahil değildi. 2025 vizesine AVL de girdi. Hoca geçmiş vize sorusunu paylaşıp \alinti{buradaki sınav formatına nasıl sorulduğuna bir bakın} dedi; fotoğraf çekip yüklemeyi son dakikaya bırakmamayı da tembihledi: \alinti{Son 15 dakikada bir soru daha kurtarmaya çalışayım derken bütün soruları kaybediyorsunuz.}
+\end{bilgi}

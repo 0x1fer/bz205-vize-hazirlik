@@ -1,0 +1,33 @@
+\textbf{a) Ekleme adımları} (her eklemeden sonra eklenen düğümden köke doğru denge kontrolü; yükseklik düğüm sayısıyla: yaprak 1, boş 0):
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{qura} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qura] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{qurak} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qura [,phantom] [qurak]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{öncü} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qura [öncü] [qurak]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{wak} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qura [öncü] [qurak [,phantom] [wak]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{waaa} eklendi\\ \scriptsize qurak düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce wak'tan sağa, sonra qurak'tan sola.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qura [öncü] [waaa [qurak] [wak]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{üveyk} eklendi\\ \scriptsize qura düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce waaa'dan sağa, sonra qura'dan sola.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qurak [qura [öncü] [,phantom]] [waaa [üveyk] [wak]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{xor} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qurak [qura [öncü] [,phantom]] [waaa [üveyk] [wak [,phantom] [xor]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{peruk} eklendi\\ \scriptsize qura düğümünde denge bozuldu: SOL-SAĞ problemi $\Rightarrow$ çift dönüş: önce öncü'den sola, sonra qura'dan sağa.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qurak [peruk [öncü] [qura]] [waaa [üveyk] [wak [,phantom] [xor]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{şal} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qurak [peruk [öncü] [qura]] [waaa [üveyk [şal] [,phantom]] [wak [,phantom] [xor]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{öbek} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [qurak [peruk [öncü [öbek] [,phantom]] [qura]] [waaa [üveyk [şal] [,phantom]] [wak [,phantom] [xor]]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\textbf{Ağacın son hali} (kontrol: içkök gezme sıralı verir: öbek, öncü, peruk, qura, qurak, şal, üveyk, waaa, wak, xor):
+\begin{center}\sigdir{\scalebox{0.95}{\begin{forest} ag [qurak [peruk [öncü [öbek] [,phantom]] [qura]] [waaa [üveyk [şal] [,phantom]] [wak [,phantom] [xor]]]] \end{forest}}}\end{center}
+\textbf{b) Sonrakök (postorder: sol--sağ--kök) ile yazdırma:} \vurg{öbek, öncü, qura, peruk, şal, üveyk, xor, wak, waaa, qurak}\par
+\textbf{c) Kökü iki kez silme} (iki çocuklu düğüm silinirken \emph{sağ alt ağacın en küçüğü} yerine geçer; ardından fiziksel olarak silinen yerden köke doğru denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\small 1. kök silme: \textbf{qurak}\\ \scriptsize qurak iki çocuklu: sağ alt ağacın en küçüğü \textbf{şal} yerine geçer; ardından şal sağ alt ağaçtaki eski yerinden silinir. şal yaprak, doğrudan silinir. Denge bozulmadı.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [şal [peruk [öncü [öbek] [,phantom]] [qura]] [waaa [üveyk] [wak [,phantom] [xor]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\small 2. kök silme: \textbf{şal}\\ \scriptsize şal iki çocuklu: sağ alt ağacın en küçüğü \textbf{üveyk} yerine geçer; ardından üveyk sağ alt ağaçtaki eski yerinden silinir. üveyk yaprak, doğrudan silinir. waaa düğümünde denge bozuldu (sol 0, sağ 2): SAĞ-SAĞ problemi $\Rightarrow$ waaa'dan sola tek dönüş.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [üveyk [peruk [öncü [öbek] [,phantom]] [qura]] [wak [waaa] [xor]]] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}

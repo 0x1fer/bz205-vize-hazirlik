@@ -1,0 +1,16 @@
+\begin{tabular}{c l l l}
+\toprule Okunan & Yapılan & Hesap & Yığın (alt$\to$tepe)\\\midrule
+5 & sayı, push & & 5\\
+6 & sayı, push & & 5, 6\\
+8 & sayı, push & & 5, 6, 8\\
+$\times$ & pop 8, pop 6 & $6\times 8=48$ & 5, 48\\
++ & pop 48, pop 5 & $5+48=53$ & 53\\
+7 & sayı, push & & 53, 7\\
+6 & sayı, push & & 53, 7, 6\\
+2 & sayı, push & & 53, 7, 6, 2\\
+/ & pop 2, pop 6 & $6/2=3$ & 53, 7, 3\\
+$-$ & pop 3, pop 7 & $7-3=4$ & 53, 4\\
+3 & sayı, push & & 53, 4, 3\\
+$\times$ & pop 3, pop 4 & $4\times 3=12$ & 53, 12\\
+$-$ & pop 12, pop 53 & $53-12=41$ & \textbf{41}\\
+\bottomrule\end{tabular}

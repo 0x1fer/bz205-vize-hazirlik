@@ -1,0 +1,15 @@
+\begin{tabularx}{\linewidth}{l X l}
+\toprule Satır & Ne olur? & Liste\\\midrule
+\texttt{List list;} & yapıcı: \texttt{head = NULL} & (boş)\\
+\texttt{InsertNode(0, 7.0)} & boş listeye & 7\\
+\texttt{InsertNode(1, 5.0)} & 1. düğümden sonra, sona & 7, 5\\
+\texttt{InsertNode(-1, 5.0)} & \vurg{eklenemez}, index $<0$ & 7, 5\\
+\texttt{InsertNode(0, 6.0)} & başa & 6, 7, 5\\
+\texttt{InsertNode(8, 4.0)} & \vurg{eklenemez}, 8. düğüm yok & 6, 7, 5\\
+\texttt{DisplayList()} & ekrana 6, 7, 5 ve düğüm sayısı 3 & 6, 7, 5\\
+\texttt{FindNode(5.0)} & 3 döner, ``5.0 found'' & 6, 7, 5\\
+\texttt{FindNode(4.5)} & 0 döner, ``4.5 not found'' & 6, 7, 5\\
+\texttt{DeleteNode(7.0)} & 2 döner, 7 çıkar & 6, 5\\
+\texttt{DisplayList()} & ekrana 6, 5 ve düğüm sayısı 2 & 6, 5\\
+\texttt{return 0;} & kapsam biter, yıkıcı çalışır & (boş)\\
+\bottomrule\end{tabularx}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[draw,semithick,fill=yellow!30,minimum width=20mm,minimum height=9mm] (v) at (0,0) {7};
+\node[draw,semithick,fill=ana!12,minimum width=20mm,minimum height=9mm] (p) at (20,0) {\ttfamily A2};
+\node[above=1.2mm of v] {\ttfamily data};
+\node[above=1.2mm of p] {\ttfamily next};
+\node[text=ana,anchor=east] at (-13,0) {adresi \ttfamily\bfseries A1};
+\draw[->,thick] (p.east)--++(10,0) node[right=1mm,align=left] {adresi \ttfamily A2\\ olan düğüm};
+\node[below=1.5mm of v,text=gri] {veri};
+\node[below=1.5mm of p,text=gri] {işaretçi};
+\end{tikzpicture}

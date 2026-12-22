@@ -1,0 +1,30 @@
+\par\needspace{9\baselineskip}
+\textbf{ĞWS ekle.} [ĞWS]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{TER ekle.} [ĞWS, TER]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{NİL ekle.} [ĞWS, NİL, TER]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{HRA ekle.} [ĞWS, HRA, NİL, TER]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{ĞWS}}\\\textcolor{yesil}{\textbf{HRA}}\\\textcolor{yesil}{\textbf{NİL}}\\\textcolor{yesil}{\textbf{TER}}},yaprak,dikey]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ÜĞTE ekle.} [ĞWS, HRA, NİL, TER, ÜĞTE]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [ĞWS, HRA], sağda 3 [NİL, TER, ÜĞTE]. NİL yukarı \emph{kopyalanır}. Bölünen kök olduğu için [NİL] \textbf{yeni kök} olur.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{NİL}}},yeni[{ĞWS\\HRA},yaprak,dikey,yeni][{NİL\\TER\\ÜĞTE},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{QAE ekle.} [NİL, QAE, TER, ÜĞTE]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{NİL},icdugum[{ĞWS\\HRA},yaprak,dikey][{NİL\\\textcolor{yesil}{\textbf{QAE}}\\TER\\ÜĞTE},yaprak,dikey]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{Ş ekle.} [NİL, QAE, Ş, TER, ÜĞTE]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [NİL, QAE], sağda 3 [Ş, TER, ÜĞTE]. Ş yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{NİL\bpa \textcolor{yesil}{\textbf{Ş}}},icdugum[{ĞWS\\HRA},yaprak,dikey][{NİL\\QAE},yaprak,dikey,yeni][{Ş\\TER\\ÜĞTE},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{IRY ekle.} [ĞWS, HRA, IRY]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{XHZ ekle.} [Ş, TER, ÜĞTE, XHZ]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{HTEM ekle.} [ĞWS, HRA, HTEM, IRY]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{NİL\bpa Ş},icdugum[{ĞWS\\HRA\\\textcolor{yesil}{\textbf{HTEM}}\\\textcolor{yesil}{\textbf{IRY}}},yaprak,dikey][{NİL\\QAE},yaprak,dikey][{Ş\\TER\\ÜĞTE\\\textcolor{yesil}{\textbf{XHZ}}},yaprak,dikey]]
+\end{forest}}\end{center}

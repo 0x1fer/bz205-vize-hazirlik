@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\draw[rounded corners=2mm,gri,semithick] (-3,-29) rectangle (103,9);
+\node[text=gri,anchor=east] at (101,5.5) {hafıza};
+\node[draw,semithick,fill=acik,minimum width=8mm,minimum height=6.4mm] (h) at (6,-20) {\ttfamily A1};
+\node[below=1mm of h,font=\footnotesize\bfseries] {head};
+\node[draw,semithick,fill=white,minimum width=8mm,minimum height=6.4mm] (dA1) at (14,-2) {7};
+\node[draw,semithick,fill=white,minimum width=8mm,minimum height=6.4mm] (pA1) at (22,-2) {\ttfamily A2};
+\node[text=ana,font=\footnotesize\ttfamily\bfseries] at (18,3.2) {A1};
+\node[draw,semithick,fill=white,minimum width=8mm,minimum height=6.4mm] (dA2) at (64,-20) {4};
+\node[draw,semithick,fill=white,minimum width=8mm,minimum height=6.4mm] (pA2) at (72,-20) {\ttfamily A3};
+\node[text=ana,font=\footnotesize\ttfamily\bfseries] at (68,-25.4) {A2};
+\node[draw,semithick,fill=white,minimum width=8mm,minimum height=6.4mm] (dA3) at (40,-3) {52};
+\node[draw,semithick,fill=white,minimum width=8mm,minimum height=6.4mm] (pA3) at (48,-3) {\ttfamily A4};
+\node[text=ana,font=\footnotesize\ttfamily\bfseries] at (44,2.2) {A3};
+\node[draw,semithick,fill=white,minimum width=8mm,minimum height=6.4mm] (dA4) at (80,-5) {5};
+\node[draw,semithick,fill=white,minimum width=8mm,minimum height=6.4mm] (pA4) at (88,-5) {\ttfamily \O};
+\node[text=ana,font=\footnotesize\ttfamily\bfseries] at (84,0.20000000000000018) {A4};
+\draw[->,ana,thick] (h.north) to[bend left=10] (dA1.south);
+\draw[->,ana,thick] (pA1.south) to[bend right=18] (dA2.west);
+\draw[->,ana,thick] (pA2.north) to[bend right=20] (pA3.south east);
+\draw[->,ana,thick] (pA3.east) to[bend left=12] (dA4.west);
+\end{tikzpicture}

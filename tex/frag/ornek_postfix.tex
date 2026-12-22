@@ -1,0 +1,17 @@
+\textbf{a) İfade ağacı:}\begin{center}\begin{forest} ag [- [+ [5] [$\times$ [6] [8]]] [$\times$ [- [7] [/ [6] [2]]] [3]]] \end{forest}\end{center}
+\textbf{b) Yığınla hesaplama:}\par{\footnotesize\begin{longtable}{c p{6.5cm} p{5cm}}\toprule Adım & İşlem & Yığın (alt $\rightarrow$ tepe)\\\midrule
+1 & 5 ekle (push) & 5\\
+2 & 6 ekle (push) & 5, 6\\
+3 & 8 ekle (push) & 5, 6, 8\\
+4 & 8 ve 6 çıkar (pop), $6 \times 8 = 48$ ekle & 5, 48\\
+5 & 48 ve 5 çıkar (pop), $5 + 48 = 53$ ekle & 53\\
+6 & 7 ekle (push) & 53, 7\\
+7 & 6 ekle (push) & 53, 7, 6\\
+8 & 2 ekle (push) & 53, 7, 6, 2\\
+9 & 2 ve 6 çıkar (pop), $6 / 2 = 3$ ekle & 53, 7, 3\\
+10 & 3 ve 7 çıkar (pop), $7 - 3 = 4$ ekle & 53, 4\\
+11 & 3 ekle (push) & 53, 4, 3\\
+12 & 3 ve 4 çıkar (pop), $4 \times 3 = 12$ ekle & 53, 12\\
+13 & 12 ve 53 çıkar (pop), $53 - 12 = 41$ ekle & 41\\
+\bottomrule\end{longtable}}
+\textbf{Sonuç:} 41\par\textbf{c) İçkök (infix):} \texttt{((5 + (6 × 8)) - ((7 - (6 / 2)) × 3))}

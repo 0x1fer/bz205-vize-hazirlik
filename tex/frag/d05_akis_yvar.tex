@@ -1,0 +1,16 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {YigindaVarMi(Y, no)};
+\node[islem,below=of b] (i) {G = boş yığın\\ var = false};
+\node[karar,below=of i] (k) {Y.isEmpty() == false ?};
+\node[islem,below=9mm of k] (c) {o = Y.pop()\\ G.push(o)};
+\node[karar,below=of c] (a) {o.no == no ?};
+\node[islem,below=9mm of a,text width=24mm] (v) {var = true};
+\node[karar,right=16mm of k] (g) {G.isEmpty() == false ?};
+\node[islem,below=9mm of g] (p) {Y.push(G.pop())};
+\node[dur,above=9mm of g] (d) {return var};
+\coordinate (L) at ($(k.west)+(-5mm,0)$); \coordinate (J) at ($(v.south)+(0,-5mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k); \draw[ok] (k)--node[right]{Evet}(c); \draw[ok] (c)--(a); \draw[ok] (a)--node[right]{Evet}(v);
+\draw[thick] (v)--(J); \draw[thick] (a.east)--node[above]{Hayır}++(9mm,0)|-(J); \draw[ok] (J)-|(L)--(k.west);
+\draw[ok] (k)--node[above]{Hayır}(g); \draw[ok] (g)--node[right]{Evet}(p); \draw[ok] (g)--node[right]{Hayır}(d);
+\draw[ok] (p.south)--++(0,-4mm)-|($(g.east)+(5mm,0)$)--(g.east);
+\end{tikzpicture}

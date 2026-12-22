@@ -1,0 +1,14 @@
+\begin{tabular}{c l l l}
+\toprule Okunan & Yapılan & Hesap & Yığın (alt$\to$tepe)\\\midrule
+6 & sayı, push & & 6\\
+5 & sayı, push & & 6, 5\\
+2 & sayı, push & & 6, 5, 2\\
+3 & sayı, push & & 6, 5, 2, 3\\
++ & pop 3, pop 2 & $2+3=5$ & 6, 5, 5\\
+8 & sayı, push & & 6, 5, 5, 8\\
+$\times$ & pop 8, pop 5 & $5\times 8=40$ & 6, 5, 40\\
++ & pop 40, pop 5 & $5+40=45$ & 6, 45\\
+3 & sayı, push & & 6, 45, 3\\
++ & pop 3, pop 45 & $45+3=48$ & 6, 48\\
+$\times$ & pop 48, pop 6 & $6\times 48=288$ & \textbf{288}\\
+\bottomrule\end{tabular}

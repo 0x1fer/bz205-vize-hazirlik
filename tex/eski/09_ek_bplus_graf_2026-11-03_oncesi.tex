@@ -1,0 +1,68 @@
+\section{Ek: B+ Ağaçları ve Graf Arama (bazı yıllarda vizeye girdi)}
+2020 ve 2024 vizelerinde B+, 2024 vizesinde ve 2024--25 mazeret sınavında graf (BFS/sonrakök) soruldu. Hoca konuları hızlı işlerse vizeye girer.
+\subsection{B+ ağacı}
+\begin{itemize}
+\item Çocuk sayısı 3 ve daha fazla olan çok yollu dengeli ağaç (\emph{M-ary}); çocuk sayısı arttıkça yükseklik $\log_M n$'e düşer, disk erişimi azalır.
+\item \textbf{Bütün veriler yapraklardadır}, yapraklar aynı seviyededir; iç düğümler sadece yol gösteren \emph{anahtarları} tutar. Bir iç düğümdeki $i$. anahtar, $i+1$. alt ağacın en küçük verisidir (\alinti{sağdakinin minimumu yukarı anahtar olarak kopyalanır}).
+\item \textbf{Hocanın formülleri} ($M$: iç düğüm çocuk sayısı, $L$: yaprak parametresi; aksi söylenmezse $L=M$):
+\begin{center}\begin{tabular}{l c c}\toprule & En fazla & En az\\\midrule İç düğüm anahtar & $M-1$ & $\lceil M/2\rceil - 1$\\ Yaprak veri & $L-1$ & $\lceil L/2\rceil - 1$\\ Kök & $M-1$ & 1 (kökün ``süperliği'')\\\bottomrule\end{tabular}\end{center}
+Soru dilinden çeviri: ``iç düğüm çocuk sayısı 4'' $\Rightarrow M=4$; ``iç düğüm anahtar sayısı 3'' $\Rightarrow M=4$; ``yapraklarda tutulan maksimum veri 4'' $\Rightarrow L=5$ (2025 final için WhatsApp'ta da M=4, L=5 sonucuna varılmış).
+\item \textbf{Ekleme:} yaprağa sıralı eklenir. Yaprak taşarsa ($L$ veri): sola $\lfloor L/2\rfloor$ en küçük, sağa kalanlar; \emph{sağdakinin en küçüğü yukarı kopyalanır}. İç düğüm taşarsa ($M$ anahtar): sola $\lceil M/2\rceil-1$ anahtar, $\lceil M/2\rceil$. anahtar yukarı \emph{taşınır}, kalanlar sağa. Kök bölünürse yeni kök oluşur.
+\item \textbf{Silme:} veri yapraktan silinir. Yaprak minimumun altına düşerse \emph{sağ kardeşiyle} (en sağdaki yaprak ise sol kardeşiyle) \textbf{birleştir--böl} (veriler iki yaprağa yeniden paylaştırılır); bu da minimumu sağlayamıyorsa iki yaprak \textbf{birleştirilir} ve üstteki anahtar silinir (iç düğüm de aynı mantıkla düzeltilir). Anahtarlar her zaman ``sağ alt ağacın en küçüğü'' olacak şekilde güncellenir. \alinti{B şıkkını yanlış yaparsanız C şıkkı da otomatikman yanlış olacak.}
+\end{itemize}
+\subsubsection*{Örnek: $M=L=4$ ile K, L, M, N, O, P, Q, R, S, T ekle; N ve O sil}
+\viz{bplus}{K,L,M,N,O,P,Q,R,S,T}
+\frag{k_bplus}
+
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Arama & $\Omega(\log_M n)$ & $O(\log_M n)$ & $O(1)$ & kökten yaprağa bütün yollar eşit uzunlukta (yapraklar aynı seviyede)\\
+Ekleme & $\Omega(\log_M n)$ & $O(\log_M n)$ & $O(1)$ & bölünme köke kadar yayılabilir; her seviyede sabit iş\\
+Silme & $\Omega(\log_M n)$ & $O(\log_M n)$ & $O(1)$ & birleştir--böl / birleştirme köke kadar yayılabilir\\
+Sıralı gezme & $\Theta(n)$ & $\Theta(n)$ & $O(1)$ & yapraklar soldan sağa okunur\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Graflar: BFS, DFS ve sonrakök}
+\begin{itemize}
+\item Gösterim: komşuluk matrisi ($n^2$ yer) veya komşuluk listesi (seyrek graflarda tercih edilir).
+\item \textbf{Genişlik öncelikli arama (BFS):} başlangıç kuyruğa konur; kuyruktan çıkan düğümün ziyaret edilmemiş komşuları (soruda verilen alfabetik önceliğe göre) kuyruğa eklenir. Ağırlıksız grafta en kısa yolları (kenar sayısı) verir. $O(V+E)$.
+\item \textbf{Derinlik öncelikli arama (DFS):} yığın / özyineleme; bir komşuya gidip olabildiğince derine inilir. Öncekök sırası = ilk ziyaret sırası; \textbf{sonrakök sırası = bir düğümün bütün komşuları bitince yazılması}.
+\item \textbf{Öncelik notuna dikkat:} ``alfabetik olarak önde olanı önce'' veya ``sonda olanı önce'' (2024 vize, mazeret, 2020 büt) -- komşuluk listesini buna göre sıralayın.
+\end{itemize}
+\akisbaslik{genişlik öncelikli arama (BFS) -- kuyruk ile}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BFS(G, s)
+  her u icin u.ziyaret = false
+  s.ziyaret = true;  Q.enqueue(s)
+  while (!Q.isEmpty())
+     u = Q.dequeue();  Yaz(u)
+     for (her komsu v, oncelik sirasiyla)
+        if (v.ziyaret == false)
+           v.ziyaret = true
+           Q.enqueue(v)
+\end{lstlisting}
+Komşu önceliği soruda verilir (alfabetik önde/sonda). 2025--26 finalinde BFS akış diyagramı ve karmaşıklığı soruldu.
+\begin{center}\sigdir{\akBFS}\end{center}
+\akisbaslik{derinlik öncelikli arama (DFS) ve sonrakök sırası}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+DFS(u)
+  u.ziyaret = true
+  Yaz(u)            // oncekok sirasi
+  for (her komsu v, oncelik sirasiyla)
+     if (v.ziyaret == false)
+        DFS(v)
+  Yaz(u)            // sonrakok sirasi
+\end{lstlisting}
+Özyineleme arka planda yığın kullanır. ``Düğümleri sonrakök mantığına göre sıralayınız'' sorusunun cevabı ikinci \texttt{Yaz} satırının ürettiği sıradır.
+\begin{center}\sigdir{\akDFS}\end{center}
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+BFS (komşuluk listesi) & $\Theta(V+E)$ & $\Theta(V+E)$ & $O(V)$ & her düğüm bir kez kuyruğa girer, her kenara bir kez bakılır\\
+DFS / sonrakök & $\Theta(V+E)$ & $\Theta(V+E)$ & $O(V)$ & özyineleme (yığın) derinliği en fazla $V$\\
+Komşuluk matrisiyle & $\Theta(V^2)$ & $\Theta(V^2)$ & $O(V^2)$ & her düğüm için bütün satır taranır\\\bottomrule
+\end{tabularx}\end{center}
+\subsubsection*{Örnek (ders slaytındaki graf, A'dan, alfabetik önde öncelikli)}
+\viz{graf}{A-C,A-D,A-E,C-E,D-E,B}
+\frag{k_graf}

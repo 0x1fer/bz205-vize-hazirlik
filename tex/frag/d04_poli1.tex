@@ -1,0 +1,20 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[draw,semithick,fill=acik,minimum width=8mm,minimum height=6.4mm] (h) at (4,0) {};\fill (h) circle (.6);
+\node[below=1mm of h] {$P_1$};
+\node[draw,semithick,fill=yellow!25,minimum width=8mm,minimum height=6.4mm] (k0) at (17,0) {$10$};
+\node[draw,semithick,fill=ana!10,minimum width=10mm,minimum height=6.4mm] (u0) at (26,0) {1000};
+\node[draw,semithick,minimum width=6mm,minimum height=6.4mm] (p0) at (34,0) {};\fill (p0) circle (.6);
+\draw[->,semithick] (h.center)--(k0.west);
+\node[draw,semithick,fill=yellow!25,minimum width=8mm,minimum height=6.4mm] (k1) at (46,0) {$5$};
+\node[draw,semithick,fill=ana!10,minimum width=10mm,minimum height=6.4mm] (u1) at (55,0) {14};
+\node[draw,semithick,minimum width=6mm,minimum height=6.4mm] (p1) at (63,0) {};\fill (p1) circle (.6);
+\draw[->,semithick] (p0.center)--(k1.west);
+\node[draw,semithick,fill=yellow!25,minimum width=8mm,minimum height=6.4mm] (k2) at (75,0) {$1$};
+\node[draw,semithick,fill=ana!10,minimum width=10mm,minimum height=6.4mm] (u2) at (84,0) {0};
+\node[draw,semithick,minimum width=6mm,minimum height=6.4mm] (p2) at (92,0) {};\fill (p2) circle (.6);
+\draw[->,semithick] (p1.center)--(k2.west);
+\node[draw=gri,dashed,minimum width=11mm,minimum height=6.4mm,font=\footnotesize\ttfamily] (N) at (105.5,0) {NULL};
+\draw[->,semithick] (p2.center)--(N.west);
+\node[text=gri,anchor=base] at (17,5) {katsayı};
+\node[text=gri,anchor=base] at (27,5) {üs};
+\end{tikzpicture}

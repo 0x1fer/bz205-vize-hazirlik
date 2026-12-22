@@ -1,0 +1,14 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {1. kısım: Coğrafya};
+\node[islem,below=of b,text width=44mm] (i) {d = cog.head};\draw[ok] (b)--(i);
+\node[karar,below=of i] (k) {d != NULL ?};\draw[ok] (i)--(k);
+\node[islem,below=8mm of k,text width=44mm] (g) {s = 1};\draw[ok] (k)--node[right]{Evet}(g);
+\node[karar,below=5mm of g,aspect=2.8] (s) {YigindaVarMi(tarih, d$\to$ogr.no)\\ == true ?};\draw[ok] (g)--(s);
+\node[islem,right=14mm of s] (s1) {s = s + 1};\draw[ok] (s)--node[above]{Evet}(s1);
+\node[karar,below=9mm of s,aspect=2.8] (u) {alm.Ara(d$\to$ogr.no)\\ != NULL ?};\draw[ok] (s)--node[right,pos=.4]{Hayır}(u);\draw[ok] (s1.south)|-($(u.north)+(0,3mm)$);
+\node[islem] (u1) at (s1 |- u) {s = s + 1};\draw[ok] (u)--node[above]{Evet}(u1);
+\node[fonk,below=9mm of u,text width=44mm] (y) {Kaydet(d$\to$ogr, s)};\draw[ok] (u)--node[right,pos=.4]{Hayır}(y);\draw[ok] (u1.south)|-($(y.north)+(0,3mm)$);
+\node[islem,below=5mm of y,text width=44mm] (n) {d = d$\to$next};\draw[ok] (y)--(n);
+\coordinate (S) at ($(s.west)+(-6mm,0)$);\draw[ok] (n.west)-|(S |- k.west)--(k.west);
+\node[dur,right=16mm of k] (d) {Bitir};\draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}

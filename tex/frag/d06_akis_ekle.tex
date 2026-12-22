@@ -1,0 +1,12 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {insert(x, t)};
+\node[karar,below=of b] (k1) {t == NULL ?};
+\node[karar,below=8mm of k1] (k2) {x $<$ t$\to$element ?};
+\node[fonk,below=8mm of k2,text width=42mm] (a) {t$\to$left = insert(x, t$\to$left)};
+\node[fonk,right=10mm of k2,text width=40mm] (c) {t$\to$right =\\ insert(x, t$\to$right)};
+\node[dur,below=8mm of a] (d) {return t};
+\node[dur,right=12mm of k1] (n) {return new BinaryNode(x)};
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[above]{Evet}(n); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[right]{Evet}(a); \draw[ok] (k2)--node[above]{Hayır}(c);
+\draw[ok] (a)--(d); \draw[ok] (c.south)|-(d.east);
+\end{tikzpicture}

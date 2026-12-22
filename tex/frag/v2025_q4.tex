@@ -1,0 +1,33 @@
+\textbf{Ekleme adımları} (her eklemeden sonra eklenen düğümden köke doğru denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ARI} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ARI] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{DAL} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ARI [,phantom] [DAL]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{KAR} eklendi\\ \scriptsize ARI düğümünde denge bozuldu: SAĞ-SAĞ problemi $\Rightarrow$ ARI'den sola tek dönüş.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [DAL [ARI] [KAR]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{PİR} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [DAL [ARI] [KAR [,phantom] [PİR]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{XOR} eklendi\\ \scriptsize KAR düğümünde denge bozuldu: SAĞ-SAĞ problemi $\Rightarrow$ KAR'den sola tek dönüş.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [DAL [ARI] [PİR [KAR] [XOR]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{GÜL} eklendi\\ \scriptsize DAL düğümünde denge bozuldu: SAĞ-SOL problemi $\Rightarrow$ çift dönüş: önce PİR'den sağa, sonra DAL'den sola.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [KAR [DAL [ARI] [GÜL]] [PİR [,phantom] [XOR]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{YOL} eklendi\\ \scriptsize PİR düğümünde denge bozuldu: SAĞ-SAĞ problemi $\Rightarrow$ PİR'den sola tek dönüş.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [KAR [DAL [ARI] [GÜL]] [XOR [PİR] [YOL]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ZİL} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [KAR [DAL [ARI] [GÜL]] [XOR [PİR] [YOL [,phantom] [ZİL]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{NAR} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [KAR [DAL [ARI] [GÜL]] [XOR [PİR [NAR] [,phantom]] [YOL [,phantom] [ZİL]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{JET} eklendi\\ \scriptsize denge var\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [KAR [DAL [ARI] [GÜL [,phantom] [JET]]] [XOR [PİR [NAR] [,phantom]] [YOL [,phantom] [ZİL]]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\textbf{Ağacın son hali} (kontrol: içkök gezme sıralı verir: ARI, DAL, GÜL, JET, KAR, NAR, PİR, XOR, YOL, ZİL):
+\begin{center}\sigdir{\scalebox{0.95}{\begin{forest} ag [KAR [DAL [ARI] [GÜL [,phantom] [JET]]] [XOR [PİR [NAR] [,phantom]] [YOL [,phantom] [ZİL]]]] \end{forest}}}\end{center}
+\textbf{Silme adımları} (iki çocuklu düğüm silinirken \emph{sağ alt ağacın en küçüğü} yerine geçer; ardından denge kontrolü):
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\small 1. kök silme: \textbf{KAR}\\ \scriptsize KAR iki çocuklu: sağ alt ağacın en küçüğü NAR köke/yerine geçer. Ardından NAR sağ alt ağaçtaki eski yerinden silinir: NAR yaprak, doğrudan silinir. Denge bozulmadı.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [NAR [DAL [ARI] [GÜL [,phantom] [JET]]] [XOR [PİR] [YOL [,phantom] [ZİL]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\small 2. kök silme: \textbf{NAR}\\ \scriptsize NAR iki çocuklu: sağ alt ağacın en küçüğü PİR köke/yerine geçer. Ardından PİR sağ alt ağaçtaki eski yerinden silinir: PİR yaprak, doğrudan silinir. XOR düğümünde denge bozuldu: SAĞ-SAĞ problemi $\Rightarrow$ XOR'den sola tek dönüş.\\[2pt]\sigdir{\scalebox{0.75}{\begin{forest} ag [PİR [DAL [ARI] [GÜL [,phantom] [JET]]] [YOL [XOR] [ZİL]]] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}
+\textbf{Sonrakök (postorder: sol--sağ--kök)} gezme (son ağaç üzerinde): \vurg{ARI, JET, GÜL, DAL, XOR, ZİL, YOL, PİR}

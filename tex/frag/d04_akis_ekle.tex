@@ -1,0 +1,24 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {InsertNode(index, x)};
+\node[karar,below=of b] (k1) {index $<$ 0 ?};
+\node[islem,below=9mm of k1,text width=42mm] (i) {currIndex = 1\\ currNode = head};
+\node[karar,below=of i,aspect=2.6] (w) {currNode != NULL ve\\ index $>$ currIndex ?};
+\node[islem,right=12mm of w,text width=52mm] (g) {currNode = currNode$\to$next\\ currIndex++};
+\node[karar,below=9mm of w,aspect=2.6] (k2) {index $>$ 0 ve\\ currNode == NULL ?};
+\node[islem,below=9mm of k2,text width=42mm] (n) {newNode = new Node\\ newNode$\to$data = x};
+\node[karar,below=of n] (k3) {index == 0 ?};
+\coordinate (O) at ($(k3.south)+(0,-14mm)$);
+\node[islem,left=3mm of O,text width=44mm] (e) {newNode$\to$next = head\\ head = newNode};
+\node[islem,right=3mm of O,text width=58mm] (h) {newNode$\to$next = currNode$\to$next\\ currNode$\to$next = newNode};
+\node[dur,below=30mm of k3] (z) {return newNode};
+\node[dur] (r1) at (g |- k1) {return NULL};
+\node[dur] (r2) at (g |- k2) {return NULL};
+\coordinate (J) at ($(w.north)+(0,4mm)$);
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[right]{Hayır}(i); \draw[ok] (i)--(w);
+\draw[ok] (k1)--node[above]{Evet}(r1);
+\draw[ok] (w)--node[above]{Evet}(g); \draw[ok] (g.north)|-(J);
+\draw[ok] (w)--node[right]{Hayır}(k2); \draw[ok] (k2)--node[above]{Evet}(r2);
+\draw[ok] (k2)--node[right]{Hayır}(n); \draw[ok] (n)--(k3);
+\draw[ok] (k3)-|node[above,pos=.25]{Evet}(e); \draw[ok] (k3)-|node[above,pos=.25]{Hayır}(h);
+\draw[ok] (e)|-(z); \draw[ok] (h)|-(z);
+\end{tikzpicture}

@@ -1,0 +1,1172 @@
+% Tablolar ve şekiller: python3 frag/uret_avl.py (frag/d07_*.tex); akış diyagramları (d07_akis_*.tex) elle yazıldı
+\section{AVL Ağaçları}
+
+İkili arama ağacı hızlıdır, ama yalnız dağılmışsa. Sayılar sıralı gelirse ağaç ip gibi uzar ve bütün kazanç kaybolur. AVL ağacı aynı ağaçtır, üstüne tek bir kural ekler: \textbf{hiçbir düğümün bir yanı ötekinden 2 uzun olamaz}. Kural bozulduğu anda ağaç düzeltilir.
+
+Bölümün tamamı iki soruya cevap arar: \emph{Denge hangi düğümde bozuldu?} ve \emph{Hangi dönüş onu düzeltir?} Bu ikisini doğru cevaplayan, AVL sorusunu çözer.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Video ve dakika & Ne anlatılıyor?\\\midrule
+13, 09:43--16:42 & AVL bir ikili arama ağacıdır, sıralı veri sorunu, dengeli ağaç fikri\\
+13, 16:42--28:15 & Yükseklik, denge kuralı, iki ağaçtan hangisi AVL?\\
+13, 28:15--45:04 & Tek dönüş: sol-sol ve sağ-sağ\\
+13, 45:04--50:59 & Örnek: 0.8 ekle\\
+13, 51:17--63:00 & Çift dönüş: sol-sağ, sağ-sol'a giriş\\
+14, 00:02--05:31 & Sağ-sol\\
+14, 05:50--09:49 & Örnek: 3.5 ekle\\
+14, 10:20--25:06 & Örnek: 3, 2, 1, 4, 5, 6, 7, 16, 15, 14\\
+14, 25:06--48:30 & Silme ve üç silme örneği\\
+14, 48:30--69:37 & Harfli örnek: R, W, Ü, T, Q, G, X, Ğ, Ş, Ç, Ö, M, S\\
+14, 69:45--85:18 & İki harfli kelimeler, öğrenci soruları, sınav için uyarılar\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Slaytlar: \texttt{7-avl-tree\_tr.pdf} (24 sayfa, ekleme ve dönüşler) ve \texttt{8-avl-tree2\_tr.pdf} (8 sayfa, silme ve harf listesi). 13.\ videonun ilk 9 dakikası ikili arama ağacının tekrarıdır, o kısım bir önceki bölümde.
+
+% =====================================================================
+\subsection{Fikir: ağaç uzamadan düzelt}
+
+\begin{hoca}
+\zd{13 09:43–10:52} \alinti{Dolayısıyla ikili ağaçta geçerli olan bütün kurallar burada da geçerli.} Sonra ekliyor: \alinti{Sadece AVL ağaçları kendi üzerine bir kural daha koyuyor.}
+\end{hoca}
+
+Yani önceki bölümde öğrendiğiniz her şey aynen geçerli: küçük sola, büyük sağa, yeni düğüm yaprak olarak girer, silmede üç durum var, içkök gezme sıralı liste verir.
+
+\textbf{Ek kurala neden ihtiyaç var?} Hoca tahtada 3, 5, 7, 8, 9, 10 sayılarını sırayla ekliyor \zd{13 11:38–12:50}. Her sayı bir öncekinden büyük, hepsi sağa gider. Soldaki ağaç budur. Aynı sayılar AVL kuralıyla eklenirse sağdaki çıkar:
+
+\frag{d07_ip}
+
+Soldaki ağaç aslında bir bağlantılı listedir. 10'u bulmak için altı düğümün hepsine bakarsınız: $O(n)$. Sağdakinde üç düğüm yeter.
+
+\begin{hoca}[(amaç)]
+\zd{13 14:19–15:08} Soldaki ağaçta 3'ün, 5'in, 7'nin solu hep boş. \alinti{Onun için AVL ağaçları diyor ki seviyeleri önce doldur.} Bir seviye dolmadan ağaç uzamasın.
+
+\zd{13 15:08–15:40} \alinti{Terazinin iki kefesi gibi dengeli olmasına çalışıyor.}
+
+\zd{13 16:05–16:42} \alinti{Bizim buradaki bütün hedefimiz ikili arama ağacının yüksekliğini} $\log n$ seviyesinde tutmak.
+\end{hoca}
+
+Dengeli ağaçların başka türleri de var (kırmızı-siyah, 2-3-4). Hoca adlarını anıp geçiyor: \alinti{Biz bu derste sadece AVL ağaçlarını göreceğiz} \zd{13 13:20–14:10}. AVL adı da bulanların soyadlarının baş harfleridir, başka anlamı yok \zd{13 11:05–11:21}.
+
+% =====================================================================
+\subsection{Yükseklik ve denge kuralı}
+
+\subsubsection*{Yükseklik nasıl hesaplanır?}
+
+\begin{bilgi}[Yükseklik]
+Boş yer: \textbf{0}. Yaprak: \textbf{1}. Diğerleri: \textbf{çocuklarının büyük olanı + 1}.
+\end{bilgi}
+
+Yani yükseklik, düğümden en dibe inen \textbf{en uzun yoldaki düğüm sayısıdır}. Kırmızı sayılar düğümlerin yüksekliği:
+
+\begin{center}
+\frag{d07_yuk}
+\end{center}
+
+3 yaprak: 1. 4'ün tek çocuğu var: $1+1=2$. 2'nin çocukları 1 ve 2 yüksekliğinde, büyüğü 2: $2+1=3$. Kök 5'in çocukları 3 ve 2: $3+1=4$.
+
+\begin{hoca}
+\zd{13 17:00–18:25} \alinti{Bir düğümün yüksekliği çocuklarının maksimum yüksekliğinin bir fazlasıdır.} Örneği: bir yanı $h$, öteki yanı $h-1$ olan düğümün yüksekliği $h+1$'dir.
+\end{hoca}
+
+\begin{dikkat}[Önceki bölümde yaprak 0'dı]
+Slaytın 3.\ sayfası da söylüyor: \alinti{Burada yapılan yükseklik tanımı daha önce yapılandan farklıdır.} Önceki bölümde kenar sayıyorduk (yaprak 0), burada düğüm sayıyoruz (yaprak 1, NULL 0). Dengeyi etkilemez, çünkü iki yan da aynı şekilde sayılınca \textbf{fark değişmez}. Sınavda \emph{yaprak = 1, boş = 0} diye yazın ve sonuna kadar öyle sayın.
+\end{dikkat}
+
+\subsubsection*{Denge kuralı}
+
+\begin{bilgi}[Denge kuralı]
+\textbf{Her düğümde} sol yanın yüksekliği ile sağ yanın yüksekliği arasındaki fark en çok \textbf{1} olabilir.
+\end{bilgi}
+
+Bu bölümdeki ağaçlarda düğümün yanındaki \textbf{$3|1$} şu demek: solu 3, sağı 1. Hoca da tahtada düğümlerin yanına bu iki sayıyı yazıyor. Siz de yazın, sorunun yarısı budur.
+
+\begin{center}\small
+\begin{tabular}{c c l}
+\toprule Yazdığınız & Fark & Karar\\\midrule
+$2|2$ & 0 & Denge var, bir üste geç\\
+$1|2$ veya $2|1$ & 1 & Denge var, bir üste geç\\
+$3|1$ veya $0|2$ & \textbf{2} & \textbf{Denge bozuldu. Dur ve hemen düzelt}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Hangisi AVL ağacı?}
+
+Slaytın 4.\ sayfasındaki iki ağaç:
+
+\frag{d07_iki}
+
+İkisi de ikili arama ağacıdır. Şimdi en alttan başlayıp her düğüme bakalım.
+
+\begin{center}\small
+\begin{minipage}[t]{.48\linewidth}\centering \textbf{1.\ ağaç}\\[3pt]
+\sigdir{\frag{d07_iki_tab1}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering \textbf{2.\ ağaç}\\[3pt]
+\sigdir{\frag{d07_iki_tab2}}
+\end{minipage}
+\end{center}
+
+\begin{hoca}
+\zd{13 21:55–22:20} \alinti{Solla sağa bakarken en uzun yola bakacağız.} 5'in solunda 1'e giden kısa bir yol da var, ama sayılan 2, 4, 3 yoludur.
+
+\zd{13 24:18–24:48} İkinci ağaçta 7'nin solu 3, sağı 1. Fark 2, AVL değil.
+
+\zd{13 26:07–27:28} Önce küçük solda mı, büyük sağda mı diye bakın. \alinti{Eğer ikili arama ağacı özelliğini sağlamıyorsa zaten AVL ağaç özelliğine bakamam.}
+\end{hoca}
+
+\subsubsection*{Kontrol neden aşağıdan yukarı?}
+
+Eklediğiniz ya da sildiğiniz yerden başlayıp köke doğru çıkarsınız. Farkın 2 olduğu \textbf{ilk düğümde} durursunuz.
+
+\begin{hoca}[(sülale ve bellek)]
+\zd{13 19:09–19:48} Ağacı bir sülale gibi düşünün: \alinti{Bir problem çıktığı zaman önce aile içerisinde çözmeye çalışırız.} Çözülmezse dedeye, o da çözemezse büyük dedeye gider.
+
+\zd{13 19:48–20:39} Ağaç bellekte durur. Altta çözülen sorun az düğümü yerinden oynatır: \alinti{Onun için mümkün olduğu kadar en aşağıda çözeceğiz}.
+\end{hoca}
+
+\subsubsection*{Bu kural yüksekliği gerçekten düşük tutar mı?}
+
+Evet. Slaytın 5.\ sayfası şunu sorar: yüksekliği $h$ olan en seyrek AVL ağacında kaç düğüm vardır? Kökün bir yanı $h-1$, öteki yanı en az $h-2$ olmak zorunda:
+
+\[ N_h = N_{h-1} + N_{h-2} + 1, \qquad N_1=1,\; N_2=2 \]
+
+\begin{center}\small
+\frag{d07_nh}
+\end{center}
+
+$N_{h-1}\ge N_{h-2}$ olduğundan $N_h \ge 2N_{h-2}$. Her iki seviyede düğüm sayısı en az ikiye katlanıyor: $N_h\ge 2^{h/2}$. Tersinden okuyun: $h \le 2\log_2 n$. Demek ki yükseklik $O(\log n)$. Hoca bu sayfayı derste atlıyor \zd{13 25:18}, sonucu yeter.
+
+% =====================================================================
+\subsection{Dört problem, dört çözüm}
+
+\begin{hoca}
+\zd{13 28:15–28:30} Denge bozulursa iki çözüm var: \alinti{bir, tek dönüş; iki, çift dönüş.}
+\end{hoca}
+
+Farkın 2 olduğu ilk düğüme \textbf{X} diyelim. X'ten \textbf{uzun yana doğru iki adım} inin. Birinci adımın yönü ile ikinci adımın yönü problemin adıdır.
+
+\frag{d07_desen}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule X'te uzun yan & O çocukta uzun yan & Problem & Yapılacak iş\\\midrule
+sol & sol & \textbf{sol-sol} & \textbf{Tek dönüş:} X'ten \vurg{sağa}\\
+sağ & sağ & \textbf{sağ-sağ} & \textbf{Tek dönüş:} X'ten \vurg{sola}\\\midrule
+sol & sağ & \textbf{sol-sağ} & \textbf{Çift dönüş:} önce alttaki Y'den \vurg{sola}, sonra X'ten \vurg{sağa}\\
+sağ & sol & \textbf{sağ-sol} & \textbf{Çift dönüş:} önce alttaki Y'den \vurg{sağa}, sonra X'ten \vurg{sola}\\\midrule
+sol & ikisi eşit & yalnız silmede & \textbf{Hoca: çift dönüş}, sol-sağ gibi\\
+sağ & ikisi eşit & yalnız silmede & \textbf{Hoca: çift dönüş}, sağ-sol gibi\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Akılda kalsın.} Yol düzse (sol-sol, sağ-sağ) tek dönüş, adının \emph{tersi} yöne. Yol kırıksa (sol-sağ, sağ-sol) çift dönüş, adıyla \emph{aynı} sırada: sol-sağ önce sola, sonra sağa.
+
+\begin{bilgi}[Şekillerdeki renkler]
+\textbf{Kırmızı X:} dengesi bozulan düğüm. \textbf{Turuncu Y:} X'in uzun yandaki çocuğu. \textbf{Mor Z:} çift dönüşte Y'nin altındaki düğüm. \textbf{Mavi A, kahverengi B, yeşilimsi B$_2$, gri C:} bunlara asılı alt ağaçlar. \textbf{Kalın yeşil çerçeve:} yeni eklenen düğüm. Renkler dönüşten sonra da aynı kalır, kimin nereye gittiğini renginden izleyin.
+\end{bilgi}
+
+\begin{hoca}[(dönüş ne demek?)]
+\zd{13 28:30–29:22} Ağacı bir ip gibi düşünün, parmağınızla 7'den tutuyorsunuz ve sol yan ağır basıyor. \alinti{Yediden değil de ikiden tutsam} iki yan dengelenir. Dönüş budur: ağacı başka bir düğümden tutup asmak.
+\end{hoca}
+
+% =====================================================================
+\subsection{Tek dönüş}
+
+\subsubsection*{Sol-sol: X'ten sağa}
+
+Üçgenler birer alt ağaç, içlerindeki yazı yükseklikleri. A uzun olduğu için X'te denge bozuk.
+
+\frag{d07_soyut_ss}
+
+\begin{enumerate}
+\item \textbf{Sorunu bulun.} Y'de $h+1|h$, fark 1, denge var. X'te $h+2|h$, \textbf{fark 2}. X'in solunun solu uzun: sol-sol.
+\item \textbf{Y yukarı çıkar, X aşağı iner.} A, Y ile yukarı gelir. C, X ile aşağı iner.
+\item \textbf{Ortada kalan B'yi yerleştirin.} Y'nin üç çocuğu oldu: A, B, X. Bir düğümün en çok iki çocuğu olur. B'dekiler Y'den büyük, X'ten küçük. Böyle değerlerin yeri \textbf{X'in soludur}.
+\item \textbf{Yeniden bakın.} X'te $h|h$. Y'de $h+1|h+1$. Denge var.
+\end{enumerate}
+
+\begin{hoca}
+\zd{13 34:38–36:30} Üç çocuk olunca: \alinti{O zaman bu ortadakini biz uygun yere koyarız.} Uygun yeri bulmak için hep aynı soruyu soruyor: \alinti{Ağaçta Y'den büyük ve X'ten küçük olan bölgeyi bulacağım.}
+
+\zd{13 38:35–39:10} Dönüşten sonra bir daha kontrol edin: \alinti{Sağlamıyorsa o zaman problem neyse onu tespit edip bir daha çözmem gerekir.}
+\end{hoca}
+
+Koda dökünce yalnız iki ok değişir. Bu yüzden dönüş, ağaç ne kadar büyük olursa olsun $O(1)$'dir (slayt 11).
+
+\par\needspace{12\baselineskip}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AvlNode* rotateRight(x)            // sol-sol: x'ten saga
+ 1  y = x->left
+ 2  x->left = y->right             // ortadaki B, x'in soluna
+ 3  y->right = x                   // x, y'nin sagina iner
+ 4  x->height = max(height(x->left), height(x->right)) + 1
+ 5  y->height = max(height(y->left), height(y->right)) + 1
+ 6  return y                       // y buranin yeni koku
+\end{lstlisting}
+
+Önce \texttt{x}'in, sonra \texttt{y}'nin yüksekliği hesaplanır, çünkü \texttt{x} artık aşağıda.
+
+\par\needspace{14\baselineskip}
+\subsubsection*{Örnek: 0.8 ekle (slayt 12)}
+
+Başlangıçta ağaç dengeli:
+
+\begin{center}
+\frag{d07_s08_once}
+\end{center}
+
+0.8 her düğümden küçük, 1'in soluna gelir. Şimdi 0.8'den köke doğru:
+
+\begin{center}\small
+\frag{d07_s08_tab}
+\end{center}
+
+5'te fark 2. X = 5, Y = 3. 3'ün solu uzun: \textbf{sol-sol}, 5'ten sağa.
+
+\frag{d07_s08}
+
+4, 3'ün sağındaydı, yani B oydu. 3'ten büyük, 5'ten küçük: 5'in soluna geçti.
+
+\begin{hoca}[(puan kuralı)]
+\zd{13 45:57–46:46} \alinti{Aradaki fark asla ikiden fazla olmaz.} 3 ya da 4 yazdıysanız daha önce bir düzeltmeyi atlamışsınız demektir. O ağaç yanlıştır, geri kalan adımlar doğru olsa da puan gelmez.
+
+\zd{13 50:50–50:59} \alinti{Denge bozulduktan sonra hiçbir işlem yapamam.} Düzeltmeden bir sonraki sayıyı eklemek yok.
+\end{hoca}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Sağ-sağ: X'ten sola}
+
+Aynı işin aynadaki hali. Bu kez C uzun.
+
+\frag{d07_soyut_gg}
+
+X'te $h|h+2$, uzun yol X, Y, C: sağ-sağ. X'ten sola dönülür. Y yukarı çıkar, C onunla gelir. X iner, A onunla iner. Ortadaki B, X'ten büyük ve Y'den küçük: \textbf{X'in sağına} geçer.
+
+\begin{hoca}
+\zd{13 41:09–44:18} \alinti{Sadece B problemi var.} Geri kalanlar kendiliğinden doğru yere gidiyor. Tek düşüneceğiniz ortada kalan alt ağaç.
+\end{hoca}
+
+\par\needspace{12\baselineskip}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AvlNode* rotateLeft(x)             // sag-sag: x'ten sola
+ 1  y = x->right
+ 2  x->right = y->left             // ortadaki B, x'in sagina
+ 3  y->left = x                    // x, y'nin soluna iner
+ 4  x->height = max(height(x->left), height(x->right)) + 1
+ 5  y->height = max(height(y->left), height(y->right)) + 1
+ 6  return y
+\end{lstlisting}
+
+% =====================================================================
+\subsection{Çift dönüş}
+
+\subsubsection*{Tek dönüş neden yetmiyor?}
+
+Aynı ağaca bu kez 3.5 ekleyelim. 5'te yine $3|1$ olur. Ama uzun yol artık düz değil: 5'ten sola 3, 3'ten \emph{sağa} 4. Yalnız 5'ten sağa dönersek:
+
+\frag{d07_yanlis}
+
+Uzun parça ortadaydı. Dönüşte ortadaki parça yalnız taraf değiştirir, yukarı çıkmaz. Bozukluk öbür yana geçti. Önce kırık yolu düzeltmek, sonra döndürmek gerekir.
+
+\begin{hoca}
+\zd{14 08:07–08:30} \alinti{Buna zigzag problemleri de denir.}
+\end{hoca}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Sol-sağ: önce Y'den sola, sonra X'ten sağa}
+
+\frag{d07_soyut_sg}
+
+\begin{enumerate}
+\item \textbf{Sorunu bulun.} Y'de $h|h+1$, denge var. X'te $h+2|h$, \textbf{fark 2}. X'in solunun sağı uzun: sol-sağ.
+\item \textbf{1.\ dönüş, Y'den sola.} Z yukarı çıkar, Y iner. Ortada kalan B$_1$, Y'den büyük ve Z'den küçük: Y'nin sağına. X ile C yerinde durur. Yol artık düz: X, Z, Y.
+\item \textbf{2.\ dönüş, X'ten sağa.} Z köke çıkar, X iner. Ortada kalan B$_2$, Z'den büyük ve X'ten küçük: X'in soluna.
+\item \textbf{Şimdi bakın.} Y'de $h|h$, X'te $h|h$, Z'de $h+1|h+1$. Denge var.
+\end{enumerate}
+
+\begin{hoca}[(iki dönüş bitmeden kontrol yok)]
+\zd{13 55:43–56:28} Birinci dönüş \alinti{problem olan düğümün altındaki düğümden}, ikincisi problem olan düğümün kendisinden yapılır.
+
+\zd{13 58:24–58:50} Birinci dönüşten sonra ağaç daha da bozuk görünür. Telaşlanmayın: \alinti{iki dönüşü bitirmeden denge kontrolü yapmamam gerekiyor}.
+\end{hoca}
+
+\begin{bilgi}[Sonucu önceden bilmek]
+Çift dönüşün sonunda \textbf{her zaman Z köke çıkar}, X ile Y onun iki çocuğu olur: küçük olan solda, büyük olan sağda. Sonucu buradan sağlayın. Kâğıda yine de ara ağacı çizin, slaytta olmadığı halde hoca onu tahtada ayrıca çiziyor \zd{13 57:10–58:24}.
+\end{bilgi}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Örnek: 3.5 ekle (slayt 15)}
+
+3.5, 5'ten küçük, 3'ten büyük, 4'ten küçük: 4'ün solu \zd{14 05:50–09:49}.
+
+\begin{center}\small
+\frag{d07_s35_tab}
+\end{center}
+
+X = 5, Y = 3, Z = 4. Yol 5, 3, 4: sola, sonra sağa. \textbf{Sol-sağ.} Önce 3'ten sola, sonra 5'ten sağa.
+
+\frag{d07_s35}
+
+Birinci dönüşte 3.5, 3'ün sağına geçti (3'ten büyük, 4'ten küçük). İkinci dönüşte 4'ün sağı boştu, o yüzden 5'in solu boş kaldı.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Sağ-sol: önce Y'den sağa, sonra X'ten sola}
+
+Sol-sağın aynadaki hali.
+
+\frag{d07_soyut_gs}
+
+Birinci dönüşte ortada kalan B$_2$, Z'den büyük ve Y'den küçük: Y'nin soluna. İkincide ortada kalan B$_1$, X'ten büyük ve Z'den küçük: X'in sağına \zd{14 00:02–05:31}.
+
+% =====================================================================
+\subsection{Ekleme}
+
+\begin{enumerate}
+\item \textbf{İkili arama ağacındaki gibi ekleyin.} Yeni düğüm yaprak olur, eşit değer sağa gider.
+\item \textbf{Yeni yapraktan köke çıkın.} Her düğümün yanına sol$|$sağ yazın.
+\item \textbf{Fark 2 olursa durun.} O düğüm X. Karar tablosundan dönüşü seçin, uygulayın.
+\item \textbf{Yeniden kontrol edin,} sonra sıradaki değere geçin.
+\end{enumerate}
+
+\begin{bilgi}[Eklemede en çok bir düzeltme]
+Slayt 8: X'te dönüş yapıldıktan sonra X'in üstündekilerde başka dönüş gerekmez. Neden? Dönüş, o parçanın yüksekliğini \emph{eklemeden önceki} haline getirir. Yukarıdakiler hiçbir şey olmamış gibi kalır. Silmede bu geçerli değil.
+\end{bilgi}
+
+\subsubsection*{Kod}
+
+Slaytlarda ve derste AVL kodu yok, yalnız adımlar var. Önceki bölümdeki \texttt{insert}'i alıyoruz, \textbf{tek satırı değişiyor}: sonuncusu.
+
+\par\needspace{14\baselineskip}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AvlNode* insert(x, t)
+ 1  if (t == NULL)
+ 2      return new AvlNode(x)               // yeni yaprak, height = 1
+ 3  if (x < t->element)
+ 4      t->left = insert(x, t->left)
+ 5  else
+ 6      t->right = insert(x, t->right)      // esit olan da saga
+ 7  return balance(t)                       // yeni olan satir
+\end{lstlisting}
+
+\textbf{Aşağıdan yukarı kontrol nerede?} 7.\ satırda. Özyineleme önce yaprağa kadar iner, sonra çağrılar alttan başlayarak biter. Her biri biterken kendi düğümünü denetler. Aşağıdan yukarı sıra kendiliğinden oluşur.
+
+\texttt{balance}, karar tablosunun koda dökülmüş halidir. \texttt{height(t)}, \texttt{t} NULL ise 0, değilse \texttt{t->height} döndürür.
+
+\par\needspace{20\baselineskip}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AvlNode* balance(t)
+ 1  t->height = max(height(t->left), height(t->right)) + 1
+ 2  fark = height(t->left) - height(t->right)
+ 3  if (fark == 2)                                         // sol uzun
+ 4      if (height(t->left->left) > height(t->left->right))
+ 5          t = rotateRight(t)                             // sol-sol
+ 6      else
+ 7          t->left = rotateLeft(t->left)                  // sol-sag
+ 8          t = rotateRight(t)
+ 9  else if (fark == -2)                                   // sag uzun
+10      if (height(t->right->right) > height(t->right->left))
+11          t = rotateLeft(t)                              // sag-sag
+12      else
+13          t->right = rotateRight(t->right)               // sag-sol
+14          t = rotateLeft(t)
+15  return t
+\end{lstlisting}
+
+4.\ ve 10.\ satırda \texttt{>} var, \texttt{>=} yok. İki yan eşitse \texttt{else}'e düşülür, yani çift dönüş yapılır. Hocanın silme kuralı bu.
+
+\akisbaslik{AVL ağacına ekleme}
+\begin{center}
+\sigdir{\frag{d07_akis_ekle}}
+\end{center}
+
+\akisbaslik{denge kontrolü ve dönüş seçimi (balance)}
+\begin{center}
+\sigdir{\frag{d07_akis_donus}}
+\end{center}
+
+% =====================================================================
+\subsection{Slayt örneği: 3, 2, 1, 4, 5, 6, 7, 16, 15, 14}
+
+Önceki bölümde aynı sayılar ip gibi bir ağaç vermişti. Şimdi AVL kuralıyla ekliyoruz (slayt 16--19, \zd{14 11:25–24:15}). Parantezdeki şekil numaraları slayttakilerdir.
+
+\textbf{3 ve 2.} Denge var.
+
+\frag{d07_gen_1}
+
+\par\needspace{14\baselineskip}
+\textbf{1.} 3'te $2|0$. Yol 3, 2, 1: sol-sol. 3'ten sağa.
+
+\frag{d07_gen_3}
+
+\par\needspace{14\baselineskip}
+\textbf{4 ve 5.} 4 bir şey bozmaz. 5 eklenince 3'te $0|2$, sağ-sağ. 3'ten sola.
+
+\frag{d07_gen_5}
+
+\begin{hoca}[(iki düğüm birden bozuksa alttaki)]
+\zd{14 14:27–15:56} 5 eklenince 2'de de fark 2 oluyor: solu 1, sağı 3. Yine de 3 düzeltilir. Aşağıdan yukarı gelirken \alinti{problemi gördüğüm yerde çözmem lazım}.
+
+\zd{14 17:01–17:13} \alinti{Üçteki problemi çözdüğüm için ikideki problem de otomatikman gitti.}
+\end{hoca}
+
+\par\needspace{14\baselineskip}
+\textbf{6.} 5'te $0|1$, 4'te $1|2$, 2'de $1|3$. X = 2, sağ-sağ. 2'den sola. Ortada kalan 3, 2'den büyük ve 4'ten küçük: 2'nin sağına.
+
+\frag{d07_gen_6}
+
+\par\needspace{14\baselineskip}
+\textbf{7.} 5'te $0|2$, sağ-sağ. 5'ten sola.
+
+\frag{d07_gen_7}
+
+\begin{hoca}
+\zd{14 18:46–19:20} Yedi düğüm tam üç seviyeye sığdı. \alinti{Yani dolu dolu olana kadar ağacı yükseltmiyorum ki benim ekleme, silme karmaşıklığım artmasın.}
+\end{hoca}
+
+\par\needspace{14\baselineskip}
+\textbf{16.} Denge var.
+
+\frag{d07_gen_16}
+
+\par\needspace{16\baselineskip}
+\textbf{15.} 7'de $0|2$. Yol 7, 16, 15: sağa, sonra sola. \textbf{Sağ-sol.} Önce 16'dan sağa, sonra 7'den sola \zd{14 20:52–22:50}.
+
+\frag{d07_gen_15}
+
+\par\needspace{16\baselineskip}
+\textbf{14.} 7'nin sağına gelir. Köke doğru çıkalım:
+
+\begin{center}\small
+\frag{d07_gen_tab14}
+\end{center}
+
+X = 6, Y = 15, Z = 7: sağ-sol. Önce 15'ten sağa: 14, 7'den büyük ve 15'ten küçük, 15'in soluna geçer. Sonra 6'dan sola \zd{14 22:59–24:15}.
+
+\frag{d07_gen_14}
+
+\subsubsection*{Tam çözüm tablosu}
+
+\begin{center}\small
+\frag{d07_gen_tablo}
+\end{center}
+
+10 düğüm 4 seviyeye sığdı. Sağlaması: içkök 1, 2, 3, 4, 5, 6, 7, 14, 15, 16.
+
+\par\needspace{16\baselineskip}
+\textbf{Kökü silersek?} Slaytta yok, sınavda çok soruluyor. 4'ün yerine sağın en küçüğü 5 geçer, denge bozulmaz.
+
+\frag{d07_gen_sil}
+
+\viz{avl}{3,2,1,4,5,6,7,16,15,14;silkok}
+
+% =====================================================================
+\subsection{Silme}
+
+\begin{enumerate}
+\item \textbf{İkili arama ağacındaki gibi silin.} Yaprak: doğrudan. Tek çocuk: çocuğu dedeye bağlayın. İki çocuk: sağın en küçüğü yerine geçer.
+\item \textbf{Düğümün gerçekten eksildiği yerden köke çıkın.} İki çocuklu silmede bu, sağın en küçüğünün \emph{eski yeridir}.
+\item \textbf{Fark 2 olan ilk düğümü düzeltin.} Karar tablosu aynı.
+\item \textbf{Durmayın, köke kadar devam edin.} Yukarıda bir düzeltme daha gerekebilir.
+\end{enumerate}
+
+\begin{hoca}
+\zd{14 25:26–25:45} \alinti{Dengeyi sağlamadan bir sonraki işleme geçmiyoruz.}
+
+\zd{14 27:33–28:16} İki çocukluda \alinti{sağdakinin minimumu} alınır, sonra bir soru daha: \alinti{acaba AVL dengesi bozuldu mu?}
+\end{hoca}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule & Ekleme & Silme\\\midrule
+Kontrol nereden başlar? & Yeni yapraktan & Düğümün eksildiği yerden\\
+Ne değişir? & Bir yan \emph{uzar} & Bir yan \emph{kısalır}\\
+İki yan eşit uzun olabilir mi? & Hayır & Evet: hoca çift dönüş yapar\\
+Kaç düzeltme? & En çok bir & Köke kadar birden fazla olabilir\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Örnek 1: 12'yi sil, tek dönüş}
+
+12'nin tek çocuğu 11, 9'a bağlanır. 9'da $3|1$. 5'in solu 2, sağı 1: \textbf{sol-sol}. 9'dan sağa \zd{14 28:16–33:07}.
+
+\frag{d07_sil1}
+
+Ortada kalan 8, 5'ten büyük ve 9'dan küçük: 9'un soluna.
+
+\viz{avl}{agac:9(5(3(1,4),8),12(11,-));sil:12}
+
+\par\needspace{18\baselineskip}
+\subsubsection*{Örnek 2: iki yan eşit, çift dönüş}
+
+Ağaç neredeyse aynı, yalnız 5'in iki çocuğunun da altında birer düğüm var. Yine 12 silinir, yine 9'da $3|1$. Ama 5'te \textbf{$2|2$}: 3, 1 yolu da uzun, 8, 6 yolu da.
+
+\frag{d07_sil2}
+
+\begin{hoca}[(eşitlikte çift dönüş)]
+\zd{14 37:09–38:50} \alinti{Eğer iki problem de varsa çift dönüşlü olanı tercih ediyoruz.}
+
+\zd{14 39:39–40:50} \alinti{Aynı şey sağ sağ için de geçerli.} Sağın sağı ile sağın solu eşitse yine çift dönüş: önce sağa, sonra sola.
+\end{hoca}
+
+\textbf{Tek dönüş yapsaydık?} O da dengeli bir ağaç verirdi, ama başka bir ağaç:
+
+\frag{d07_esit}
+
+Slaytlar burada kendi içinde ayrılıyor. İlk slaytın 22.\ ve 23.\ sayfası eşitlikte tek dönüşün yettiğini söylüyor. İkinci slaytın 2.\ sayfası aynı durumda çift dönüş yapıyor, hoca da onu anlatıyor. \textbf{Sınavda çift dönüşü yapın}, yanına ``eşitlikte çift dönüş'' yazın.
+
+\par\needspace{18\baselineskip}
+\begin{dikkat}[Seyrek bir durum: çift dönüş dengeyi kurmuyorsa]
+Eşitlikte çift dönüşün işe yaramadığı ağaçlar var. Hoca bu durumu göstermiyor. Z'nin iç tarafı kısaysa Y açıkta kalır:
+
+\frag{d07_esit_kisa}
+
+Böyle olursa \textbf{tek dönüşü yapın} ve nedenini kâğıda yazın. Çift dönüşten sonra kontrol etmek bu yüzden şart. Aşağıda 2024--2025 bütünlemesinin ikinci kök silmesinde karşınıza çıkacak.
+\end{dikkat}
+
+\viz{avl}{agac:9(5(3(1,-),8(6,-)),12(11,-));sil:12}
+
+\par\needspace{20\baselineskip}
+\subsubsection*{Örnek 3: 5'i sil, iki düzeltme}
+
+\begin{center}
+\sigdir{\frag{d07_sil3_once}}
+\end{center}
+
+5 yaprak, doğrudan silinir \zd{14 40:50–48:15}. \textbf{İlk düzeltme:} 10'da $0|2$, sağ-sağ. 10'dan sola.
+
+\frag{d07_sil3a}
+
+Burada eklemede olmayan bir şey oldu. 20'nin sol yanı 3'tü, düzeltmeden sonra \textbf{2'ye indi}. Slayt da ``yükseklik azaldı'' diye not düşmüş. Kısalan yan yukarıyı bozabilir, devam ediyoruz.
+
+\par\needspace{16\baselineskip}
+\textbf{İkinci düzeltme:} 20'de $2|4$. 35'te $2|3$, yani sağ-sağ. 20'den sola.
+
+\frag{d07_sil3b}
+
+Bu kez ortada kalan tek düğüm değil, 25 ile 30'dan oluşan bir \emph{alt ağaç}. 20'den büyük, 35'ten küçük: olduğu gibi 20'nin sağına taşınır.
+
+\begin{hoca}[(silmede birden fazla dönüş)]
+\zd{14 40:50–41:26} Sorun bir düzeltmeyle bitmeyebilir: \alinti{problemler bitene kadar bütün dönüşleri yapmam gerek}.
+
+\zd{14 48:11–48:30} \alinti{Yani bir eleman silindiği zaman belki de birden fazla düzeltme yapmam gerekecek.}
+\end{hoca}
+
+\viz{avl}{agac:20(10(5,15(-,18)),35(25(-,30),40(38,45(-,50))));sil:5}
+
+\subsubsection*{Kod}
+
+2026 vizesinde AVL'den silmenin akış diyagramı soruldu. Önceki bölümdeki \texttt{remove}'un yine \textbf{yalnız son satırı değişiyor}:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AvlNode* remove(x, t)
+ 1  if (t == NULL)
+ 2      return NULL                                 // x agacta yok
+ 3  if (x < t->element)
+ 4      t->left = remove(x, t->left)
+ 5  else if (x > t->element)
+ 6      t->right = remove(x, t->right)
+ 7  else if (t->left == NULL && t->right == NULL)   // Durum 1: yaprak
+ 8      delete t
+ 9      return NULL
+10  else if (t->left == NULL)                       // Durum 2: yalniz sag cocuk
+11      c = t->right
+12      delete t
+13      return c
+14  else if (t->right == NULL)                      // Durum 2: yalniz sol cocuk
+15      c = t->left
+16      delete t
+17      return c
+18  else                                            // Durum 3: iki cocuk
+19      m = findMin(t->right)
+20      t->element = m->element
+21      t->right = remove(m->element, t->right)
+22  return balance(t)                               // yeni olan satir
+\end{lstlisting}
+
+Köke kadar devam etmek için ayrıca bir şey yazmaya gerek yok. Geri dönen her çağrı 22.\ satırdan geçer, yol üstündeki her düğüm denetlenir.
+
+\akisbaslik{AVL ağacından silme (2026 vizesi, soru 3a)}
+\begin{center}
+\sigdir{\scalebox{0.8}{\frag{d07_akis_sil}}}
+\end{center}
+
+Sınavda bunun yanına \texttt{balance} diyagramını da çizin. AVL'yi ikili arama ağacından ayıran kısım orasıdır, eksik kalırsa soru ``ikili arama ağacından silme'' olur.
+
+\begin{bilgi}[Kodu her ağaçta doğru yapmak]
+Yukarıdaki seyrek durumu da kod çözsün isterseniz \texttt{balance}'ın 4.\ satırına bir koşul ekleyin:
+
+\texttt{if (height(t->left->left) > height(t->left->right) || height(t->left->right->left) < height(t->left->left) - 1)}
+
+10.\ satır bunun sol ile sağın yer değiştirmiş halidir. Rastgele binlerce ağaçta denedik, her silmeden sonra ağaç dengeli kaldı. Sınavda kısa hali yeter.
+\end{bilgi}
+
+% =====================================================================
+\subsection{Harflerle örnek: R, W, Ü, T, Q, G, X, Ğ, Ş, Ç, Ö, M, S}
+
+Slaytta yalnız harf listesi var, çözümü yok. Hoca tahtada baştan sona çözüyor \zd{14 49:16–69:37}.
+
+\begin{bilgi}[Alfabe]
+\texttt{A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z}
+
+Bu örnekteki sıra: Ç, G, Ğ, M, Ö, Q, R, S, Ş, T, Ü, W, X.
+\end{bilgi}
+
+\begin{hoca}[(ağacın üstüne ne yaptığınızı yazın)]
+\zd{14 53:06–53:36} Her ağacın üstüne ``ekle T'', ``ekle Q'' yazıyor. \alinti{Bunu alışkanlık edelim.} Dönüş varsa onu da yazın: ``R'de sağ-sol, W'den sağa, R'den sola''.
+\end{hoca}
+
+\textbf{R ve W.} W, R'den sonra gelir: sağına.
+
+\frag{d07_harf_1}
+
+\par\needspace{14\baselineskip}
+\textbf{Ü.} R'den sonra, W'den önce: W'nin solu. R'de $0|2$, yol sağa sonra sola: \textbf{sağ-sol} \zd{14 50:39–52:43}.
+
+\frag{d07_harf_2}
+
+\par\needspace{14\baselineskip}
+\textbf{T ve Q.} İkisi de R'nin altına, denge var.
+
+\frag{d07_harf_3}
+
+\par\needspace{16\baselineskip}
+\textbf{G.} Üç adım sola: Q'nun solu. Ü'de $3|1$, \textbf{sol-sol}. Ü'den sağa. Ortada kalan T, R'den büyük ve Ü'den küçük: Ü'nün soluna \zd{14 54:42–56:33}.
+
+\frag{d07_harf_4}
+
+\par\needspace{14\baselineskip}
+\textbf{X.} En sağa gider, denge var.
+
+\frag{d07_harf_5}
+
+\par\needspace{16\baselineskip}
+\textbf{Ğ.} G'den hemen sonra gelir: G'nin sağı. Q'da $2|0$, yol sola sonra sağa: \textbf{sol-sağ} \zd{14 57:34–59:45}.
+
+\frag{d07_harf_6}
+
+\par\needspace{16\baselineskip}
+\textbf{Ş, Ç, Ö.} Üçü de denge bozmaz. Hoca üçünü tek ağaç üstünde ekliyor \zd{14 59:45–63:02}.
+
+\frag{d07_harf_7}
+
+\par\needspace{16\baselineskip}
+\textbf{M.} R'den küçük, Ğ'den büyük, Q'dan küçük, Ö'den küçük: Ö'nün solu. Q'da $2|0$, \textbf{sol-sol}. Q'dan sağa \zd{14 63:02–67:00}.
+
+\frag{d07_harf_8}
+
+\par\needspace{16\baselineskip}
+\textbf{S.} R'den büyük, Ü'den, T'den ve Ş'den küçük: Ş'nin solu. T'de $2|0$, \textbf{sol-sol}. T'den sağa \zd{14 67:11–68:31}.
+
+\frag{d07_harf_9}
+
+\par\needspace{18\baselineskip}
+\subsubsection*{Tam çözüm tablosu}
+
+\begin{center}\small
+\frag{d07_harf_tablo}
+\end{center}
+
+Sağlama: içkök \frag{d07_harf_ic}. Alfabetik, ağaç doğru.
+
+\viz{avl}{R,W,Ü,T,Q,G,X,Ğ,Ş,Ç,Ö,M,S}
+
+\par\needspace{18\baselineskip}
+\subsubsection*{Zaman kazandıran kısayol}
+
+Son adımda R'nin sol yanı hiç değişmedi. Hoca o parçayı daire içine alıp ``1'' diyor, sonraki ağaçta yalnız 1 yazıyor. Yanına yüksekliğini (3) not edin:
+
+\frag{d07_harf_kisa}
+
+\begin{hoca}
+\zd{14 68:31–69:37} Harfli soruda parçaya sayı, sayılı soruda harf verin, karışmasın.
+
+\zd{14 84:36–85:18} \alinti{En sonda son halini görmeyi beklerim, haberiniz olsun.} Son ağaç eksiksiz çizilir. Bir de uyarı: \alinti{Yalnız bu kısa yol yapanların çoğu hata yapıyor.}
+\end{hoca}
+
+% =====================================================================
+\subsection{Kelimelerle}
+
+Önce ilk harfe bakılır, eşitse ikinciye, o da eşitse üçüncüye. Kısa kelime uzun olanın başıyla aynıysa kısa olan önce gelir: \emph{H}, \emph{HB}'den önce.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{KL, KM, KA, RA, RM, KZ}
+
+Hoca aynı harfle başlayanları bilerek seçmiş \zd{14 70:17–75:54}.
+
+\frag{d07_iki_adim}
+
+KZ'nin yolu: KL'den büyük (Z, L'den sonra), RA'dan küçük (K, R'den önce), KM'den büyük. KM'nin sağına.
+
+\begin{center}\small
+\frag{d07_iki_tablo}
+\end{center}
+
+\viz{avl}{KL,KM,KA,RA,RM,KZ}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{KL, LKM, H, MLK, HB, Z}
+
+Bir öğrencinin sorusu \zd{14 76:44–79:44}. Harf sayıları farklı, kural aynı.
+
+\frag{d07_lkm_adim}
+
+\subsubsection*{Kelimeleri sayıya çevirsem?}
+
+Öğrenciler derste soruyor \zd{14 79:44–82:04}. Yukarıdaki altı kelime sıralanıp 1'den 6'ya numaralanırsa ekleme sırası 3, 4, 1, 5, 2, 6 olur. Hoca derste \alinti{onu da kabul ediyoruz} diyor, ama harflerle çözmeyi öneriyor: \alinti{Harfleri öğrenip çözmek daha kolay.}
+
+\begin{dikkat}[Sınavda harflerle çözün]
+Fotoğrafı elimizde olan bir final kâğıdının en üstünde şu not var: \alinti{Sorulardaki kelimeler sayılara dönüştürülmeden sorular çözülecektir.} 2025 vizesinden sonra öğrenciler de sayıyla çözenlerin puan alamadığını aktarıyor. Derste söylenen ne olursa olsun \textbf{kâğıda kelimeyi yazın}. Sıralı listeyi kenara not etmek serbest, ağacın içinde sayı olmasın.
+\end{dikkat}
+
+% =====================================================================
+\subsection{Hoca ile slayt nerede ayrılıyor?}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X X X X}
+\toprule Konu & Sınavda & Slayt & Hoca\\\midrule
+Silmede iki yan eşitse & \textbf{Çift dönüş} & İlk slayt s.\ 22--23: tek dönüş yeter. İkinci slayt s.\ 2: çift dönüş & Çift dönüş \zd{14 38:23}\\
+Çift dönüşte ara ağaç & \textbf{Çizin} & Yalnız önce ve sonra & İki dönüşü ayrı ayrı çiziyor \zd{13 57:10}\\
+Yükseklik & \textbf{Yaprak 1, boş 0} & Yaprak 1, NULL 0 & Kenar da sayılır düğüm de, fark aynı \zd{13 21:43}. Örneklerde düğüm sayıyor\\
+Eklemede dönüşten sonra & \textbf{Kontrol edip yazın} & Üstte başka dönüş gerekmez & Yine de köke kadar bakıyor \zd{14 16:57}\\
+Çift dönüşte alt ağaçlar & \textbf{Gerçek yüksekliği yazın} & B$_1$ ile B$_2$'den biri $h-1$ olabilir & İkisini de $h$ alıyor \zd{13 60:58}\\
+İki çocuklu silme & \textbf{Sağın en küçüğü} & ``İkili arama ağacındaki gibi'' & Sağın en küçüğü \zd{14 27:33}\\
+Harfli örnek & \textbf{Her adımı çizin} & Çözüm yok & Tahtada çözüyor \zd{14 49:16}\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{dikkat}[Hocanın tahtadaki düzeltmeleri]
+\zd{14 52:14–52:43} Ü eklenirken W yerine X yazıyor, öğrenciler uyarınca düzeltiyor.
+
+\zd{13 49:41–49:56} 4 için ``üçten küçük, beşten büyük'' diyor. Doğrusu üçten büyük, beşten küçük.
+
+\zd{13 52:44–53:21} Çift dönüşte Z'nin çocuklarına önce $h+1$ diyor, sonra $h$ diye düzeltiyor.
+\end{dikkat}
+
+% =====================================================================
+\subsection{Zaman karmaşıklığı}
+
+Arama, ekleme ve silme yine tek bir yol izler. Farkı kural yaratır: yol artık en kötü durumda bile $O(\log n)$ uzunluğunda.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l l l X}
+\toprule İşlem & En iyi & En kötü & İkili arama ağacında en kötü & Neden?\\\midrule
+Arama & $O(1)$ & $O(\log n)$ & $O(n)$ & En iyi: aranan kökte\\
+Ekleme & $O(\log n)$ & $O(\log n)$ & $O(n)$ & Hep boş bir yere kadar inilir\\
+Silme & $O(\log n)$ & $O(\log n)$ & $O(n)$ & İnilir, sonra köke kadar denetlenir\\
+Tek ya da çift dönüş & $O(1)$ & $O(1)$ & & Birkaç ok değişir\\
+Gezmeler & $\Theta(n)$ & $\Theta(n)$ & $\Theta(n)$ & Her düğüm bir kez\\
+$n$ değerden ağaç kurmak & $O(n\log n)$ & $O(n\log n)$ & $O(n^2)$ & $n$ ekleme\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Eklemenin en iyisi neden $O(1)$ değil?} İkili arama ağacında kökün bir yanı boş kalabiliyordu, yeni düğüm hemen oraya girerdi. AVL'de iki düğümden büyük ağaçta kökün iki yanı da doludur. En kısa yol bile yüksekliğin yarısı kadardır, o da $\log n$ ile büyür.
+
+\textbf{Ek alan.} Özyineleme yol boyunca bekler: $O(\log n)$. Ayrıca her düğüm bir \texttt{height} tutar.
+
+\subsubsection*{Satır satır sayalım}
+
+Derste bu kodların sayımı yok. Karmaşıklık bölümündeki kuralla saydık: her işlem ve her çağrı 1, \texttt{\&\&} ile bağlı iki koşul 2, \texttt{else} sayılmaz. \texttt{height} ve \texttt{max}, bulundukları satırın içinde sayıldı. $k$, inilen yoldaki düğüm sayısı.
+
+\textbf{Dönüş:} 6 satır, 6 işlem. Döngü yok, $n$ yok: $O(1)$.
+
+\textbf{balance:} dönüş yoksa 1, 2, 3, 9 ve 15.\ satır çalışır: 5 işlem. En kötüsü sağ-sol: iki dönüş (12) ve 8 satır, toplam 20.
+
+\par\needspace{16\baselineskip}
+\textbf{Ekleme:}
+
+\begin{center}\small
+\frag{d07_say_ekle}
+\end{center}
+
+Eklemede en çok bir düzeltme olduğu için 15 yalnız bir kez eklenir.
+
+\par\needspace{18\baselineskip}
+\textbf{Silme.} Kök siliniyor, iki çocuğu var, sağın en küçüğü en dipte, dönüş gerekmiyor:
+
+\begin{center}\small
+\frag{d07_say_sil}
+\end{center}
+
+Silmede her düğümde çift dönüş gerekse bile düğüm başına en çok 15 işlem eklenir. Toplam yine $k$ ile doğru orantılıdır. $k \le h \le 2\log_2 n$ olduğundan \textbf{ekleme de silme de $O(\log n)$}.
+
+% =====================================================================
+\subsection{Sık yapılan hatalar}
+
+\begin{itemize}
+\item \textbf{Düzeltmeden devam etmek.} Fark 2 görüldüğü anda durulur. Hocanın puan kuralı bunun üstüne kurulu.
+\item \textbf{Üstteki düğümü düzeltmek.} İki düğüm birden bozuksa X \emph{alttakidir}.
+\item \textbf{X'i kökle karıştırmak.} Dönüş kökte değil, X'te yapılır. Geri kalan ağaç yerinden oynamaz.
+\item \textbf{Kırık yola tek dönüş yapmak.} Sol-sağda yalnız sağa dönmek bozukluğu öbür yana taşır.
+\item \textbf{İki dönüşün sırasını şaşırmak.} Önce alttaki Y, sonra X.
+\item \textbf{Ortada kalan alt ağacı unutmak.} ``Hangisinden büyük, hangisinden küçük?'' diye sorun, yerini bulursunuz.
+\item \textbf{En kısa yola bakmak.} Yükseklik hep en uzun yoldur.
+\item \textbf{Silmede ilk düzeltmeden sonra durmak.} Köke kadar bakılır.
+\item \textbf{Silmede kontrole silinen düğümden başlamak.} Kök silindiyse değişen yer kök değil, sağın en küçüğünün eski yeridir.
+\item \textbf{``Kökü iki kez sil''de eski kökü aramak.} İkincide \emph{yeni} kök silinir.
+\item \textbf{Gezmeyi yanlış ağaçta yapmak.} ``a şıkkındaki ağaç'' diyorsa silmeden önceki ağaç gezilir.
+\item \textbf{Kelimeleri sayıya çevirmek.}
+\end{itemize}
+
+% =====================================================================
+\subsection{Sınavda nasıl çözeriz?}
+
+\textbf{Ekleme ve silme sorusu}
+\begin{enumerate}
+\item \textbf{Kuralları yazın:} küçük sola, büyük sağa. Yaprak 1, boş 0. Silmede sağın en küçüğü, eşitlikte çift dönüş.
+\item \textbf{Alfabeyi kenara yazın.} Q, W, X ve Türkçe harflerin yerini oradan bakın.
+\item \textbf{Verilen sırayla ekleyin.} Ağacın üstüne ``ekle \dots'' yazın.
+\item \textbf{Değişen yerden köke çıkın,} her düğümün yanına sol$|$sağ yazın.
+\item \textbf{Fark 2 ise} o düğümü yuvarlağa alın. Uzun yana iki adım inip problemin adını yazın.
+\item \textbf{Düz yol tek dönüş, kırık yol çift dönüş.} Çift dönüşte ara ağacı da çizin.
+\item \textbf{Ortada kalanı yerleştirin,} sonra yeniden kontrol edin.
+\item \textbf{Silmede köke kadar devam edin.}
+\item \textbf{Son ağacı eksiksiz çizin} ve içkök gezip sıralı mı diye bakın.
+\end{enumerate}
+
+\textbf{Akış diyagramı ve kod sorusu}
+\begin{enumerate}
+\item \textbf{İkili arama ağacının diyagramını çizin.} Ekleme ya da silme, ezberinizde olan.
+\item \textbf{Sonuna \texttt{balance} kutusunu koyun.}
+\item \textbf{\texttt{balance}'ı ayrı çizin:} önce fark 2 mi, $-2$ mi, sonra dört problem.
+\item \textbf{Silmede üç durumun yanına 1, 2, 3 yazın.}
+\item \textbf{Karmaşıklık sorulursa:} yol $O(\log n)$, dönüş $O(1)$, toplam $O(\log n)$.
+\end{enumerate}
+
+% =====================================================================
+\subsection{Çıkmış sorular}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule Sınav & Ne soruldu? & Elimizde\\\midrule
+2020 Güz vize, soru 2 & Kelimeleri ekle, kökü iki kez sil, sonrakök & Aslı\\
+2026 vize, soru 3a ve 4 & Silme akış diyagramı; ekle, sonrakök, kökü iki kez sil & Aslı\\
+Final, yılı yazmıyor, soru 2 & Kelimeleri ekle, kökü iki kez sil & Fotoğraf\\
+Hocanın örnek soruları 1, 2, 4 & Hazır ağaca ekle ve sil; sayıları ekle, kökü sil & Aslı\\
+2024--2025 bütünleme, soru 2 & Kelimeleri ekle, kökü iki kez sil & Öğrenci notu\\
+Ocak 2026 finali & Kelimeleri ekle, kökü iki kez sil, sonrakök & Öğrenci notu\\
+2025 vize, soru 4 & Aynı kalıp & Kelimeler yok\\
+2024--2025 final & Ekle, kökü iki kez sil & Kelimeler yok\\
+Yılı bilinmeyen vize & Ekle, kökü iki kez sil, öncekök & Kelimeler yok\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Kalıp hiç değişmiyor: \textbf{10 kadar kelimeyi ekle, kökü iki kez sil, bir gezme yap.}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{2020 Güz vize, soru 2}
+
+\begin{soru}
+Kelimeler: OWS, TER, NİL, ÖRA, ÜTE, QAE, ŞLK, IRY, XHZ, TEM.\\
+a) Kelime dizisini sırası ile bir AVL ağacına yerleştiriniz. Her işlem adımını gösteriniz.\\
+b) a şıkkında oluşan AVL ağacından kök ard arda iki kez silinirse ağacın son hali ne olur?\\
+c) a şıkkında oluşan AVL ağacında sonrakök gezme yapınız.
+\end{soru}
+
+Bu kâğıtta kelimeleri her öğrenci kendi adından üretiyordu. Buradakiler kalıbın örnek harflerle doldurulmuş halidir. Önceki bölümde aynı soruyu ikili arama ağacı olarak çözmüştük, iki sonucu karşılaştırın.
+
+\begin{cevap}
+\textbf{a)}
+\frag{d07_g20_adim}
+
+\begin{center}\small
+\frag{d07_g20_tablo}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{b) Birinci silme.} \frag{d07_g20_sil1_ac}
+
+\frag{d07_g20_sil1}
+
+\par\needspace{16\baselineskip}
+\textbf{İkinci silme.} \frag{d07_g20_sil2_ac}
+
+\frag{d07_g20_sil2}
+
+\par\needspace{16\baselineskip}
+\textbf{c)} a şıkkındaki ağaç, kırmızı sayılar yazma sırası:
+
+\begin{center}
+\sigdir{\frag{d07_g20_sonra}}
+\end{center}
+
+\textbf{\frag{d07_g20_sonra_dizi}}
+\end{cevap}
+
+\viz{avl}{OWS,TER,NİL,ÖRA,ÜTE,QAE,ŞLK,IRY,XHZ,TEM;sonra;silkok;silkok}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{2026 vize, soru 4}
+
+\begin{soru}[7.11.2026, soru 4 (25 puan)]
+a) qura, qurak, öncü, wak, waaa, üveyk, xor, peruk, şal, öbek kelimelerini sırasıyla AVL ağacına ekleyiniz.\\
+b) Bu AVL ağacını son kök ile yazdırınız.\\
+c) Kök 2 kez silinirse ağaçta ne olur? Adım adım sırayla gösteriniz.
+\end{soru}
+
+\begin{cevap}
+Sıra: öbek, öncü, peruk, qura, qurak, şal, üveyk, waaa, wak, xor. Karışanlar: \emph{qura} kısa, \emph{qurak}'tan önce. \emph{waaa}'nın üçüncü harfi A, \emph{wak}'tan önce. \emph{öbek}'te B, \emph{öncü}'de N.
+
+\textbf{a)}
+\frag{d07_v26_adim}
+
+\begin{center}\small
+\frag{d07_v26_tablo}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{b)} Son kök, sonrakök demektir: sol, sağ, sonra kendisi.
+
+\begin{center}
+\sigdir{\frag{d07_v26_sonra}}
+\end{center}
+
+\textbf{\frag{d07_v26_sonra_dizi}}
+
+\par\needspace{16\baselineskip}
+\textbf{c) Birinci silme.} \frag{d07_v26_sil1_ac}
+
+\frag{d07_v26_sil1}
+
+\par\needspace{16\baselineskip}
+\textbf{İkinci silme.} \frag{d07_v26_sil2_ac}
+
+\frag{d07_v26_sil2}
+\end{cevap}
+
+Aynı sınavın 3a sorusu silmenin akış diyagramıydı. Cevabı yukarıda, \emph{Silme} başlığında. 3b aynı kelimeleri hızlı sıralamayla sıralamaktı, o Sıralama bölümünde.
+
+\viz{avl}{qura,qurak,öncü,wak,waaa,üveyk,xor,peruk,şal,öbek;sonra;silkok;silkok}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Final, yılı yazmıyor, soru 2}
+
+\begin{soru}[Fotoğraftan]
+Boş bir AVL ağacına sırası ile aşağıdaki kelimeler yerleştirilirse: wan, kar, nam, hut, ilk, kör, ırk, üst, que, can\\
+a) ağacın son hali ne olur? İşlemleri adım adım gösteriniz.\\
+b) a şıkkındaki ağaçtan kök silinirse ağacın son hali ne olur?\\
+c) b şıkkındaki ağaçtan kök silinirse ağacın son hali ne olur?
+\end{soru}
+
+\begin{cevap}
+Sıra: can, hut, ırk, ilk, kar, kör, nam, que, üst, wan. Dikkat: \emph{ırk}, \emph{ilk}'ten önce, çünkü I, İ'den önce gelir.
+
+\textbf{a)} Bu soruda beş düzeltme var, dördü sol-sağ.
+\frag{d07_fin_adim}
+
+\begin{center}\small
+\frag{d07_fin_tablo}
+\end{center}
+
+\par\needspace{18\baselineskip}
+\textbf{b)} \frag{d07_fin_sil1_ac} Hocanın eşitlik kuralı tam burada sorulmuş oluyor.
+
+\frag{d07_fin_sil1}
+
+\par\needspace{18\baselineskip}
+\textbf{c)} \frag{d07_fin_sil2_ac}
+
+\frag{d07_fin_sil2}
+\end{cevap}
+
+\viz{avl}{wan,kar,nam,hut,ilk,kör,ırk,üst,que,can;silkok;silkok}
+
+\par\needspace{20\baselineskip}
+\subsubsection*{Hocanın örnek soruları, soru 1}
+
+\begin{soru}
+Şekil 1'de verilen AVL ağacı kullanılacaktır.\\
+a) Ağaca 8 eklenirse son hali ne olur?\\
+b) a şıkkında oluşan ağaca 2 eklenirse son hali ne olur?\\
+c) b şıkkında oluşan ağaçtan 9 silinirse son hali ne olur?
+
+\begin{center}
+\sigdir{\frag{d07_o1_once}}
+\end{center}
+\end{soru}
+
+\begin{cevap}
+\textbf{a)} 8, 7'nin sağına gelir. 5'te $2|4$, sağ-sol: önce 13'ten sağa, sonra 5'ten sola. Alt ağaçlar büyük ama kural aynı: 7 ile 8 (kahverengi) 5'in sağına, 11 (yeşilimsi) 13'ün soluna geçer.
+
+\frag{d07_o1a}
+
+\par\needspace{18\baselineskip}
+\textbf{b)} 2, 3'ün soluna gelir. 1'de $0|2$, sağ-sol.
+
+\frag{d07_o1b}
+
+\par\needspace{18\baselineskip}
+\textbf{c)} \frag{d07_o1c_ac}
+
+\frag{d07_o1c}
+\end{cevap}
+
+\viz{avl}{agac:19(5(1(-,3),13(9(7,11),17(15,-))),31(25(21(-,23),27(-,29)),33(-,35)));ekle:8,2;sil:9}
+
+\par\needspace{20\baselineskip}
+\subsubsection*{Hocanın örnek soruları, soru 2}
+
+\begin{soru}
+Şekil 2'de verilen AVL ağacı kullanılacaktır.\\
+a) Verilen ağaçtan 4 silinirse son hali ne olur?\\
+b) Verilen ağaçtan kök silinirse son hali ne olur?
+
+\begin{center}
+\sigdir{\frag{d07_o2_once}}
+\end{center}
+\end{soru}
+
+İki şık da \emph{verilen} ağaçtan başlar, b şıkkı a'nın devamı değildir.
+
+\begin{cevap}
+\textbf{a)} \frag{d07_o2a_ac} Tek bir yaprak silindi, \textbf{üç düzeltme} gerekti. ``Köke kadar devam edin'' kuralının en iyi örneği.
+
+\frag{d07_o2a}
+
+\par\needspace{18\baselineskip}
+\textbf{b)} \frag{d07_o2b_ac} İki düzeltme.
+
+\frag{d07_o2b}
+\end{cevap}
+
+\viz{avl}{agac:15(5(3(2(1,-),4),10(8(6(-,7),9),12(11,14))),23(18(16(-,17),20(19,22(21,-))),28(26(24(-,25),27),33(30(29,32(31,-)),34(-,35)))));sil:4}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Hocanın örnek soruları, soru 4}
+
+\begin{soru}
+Boş bir AVL ağacına sırası ile 10, 30, 25, 20, 70, 50, 40, 35, 30, 60, 45 sayıları yerleştirilirse:\\
+a) ağacın son hali ne olur? İşlemleri adım adım gösteriniz.\\
+b) a şıkkındaki ağaçtan kök silinirse ağacın son hali ne olur?\\
+c) b şıkkındaki ağaçtan 25 silinirse ağacın son hali ne olur?
+\end{soru}
+
+30 iki kez geliyor. Eşit değeri sağa ekledik, kâğıda da öyle yazın.
+
+\begin{cevap}
+\textbf{a)}
+\frag{d07_o4_adim}
+
+\begin{center}\small
+\frag{d07_o4_tablo}
+\end{center}
+
+\par\needspace{18\baselineskip}
+\textbf{b)} \frag{d07_o4b_ac}
+
+\frag{d07_o4b}
+
+\par\needspace{18\baselineskip}
+\textbf{c)} \frag{d07_o4c_ac}
+
+\frag{d07_o4c}
+\end{cevap}
+
+\viz{avl}{10,30,25,20,70,50,40,35,30,60,45;silkok;sil:25}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{2024--2025 bütünleme, soru 2}
+
+\begin{soru}[Öğrenci notundan]
+a) qürk, ünlem, xor, wan, wana, qork, ötel, özel, pak, şık kelimelerini sırayla AVL ağacına yerleştiriniz.\\
+b) 2 kere kök silinirse son durum ne olur?
+\end{soru}
+
+\begin{dikkat}[Liste tam olmayabilir]
+Not bir öğrencinin hatırladığıdır. Sonunda okunmayan bir kelime (\emph{qark} gibi) ve soru işareti var, onu almadık. Sonucu asıl sınavın cevabı değil, alıştırma sayın.
+\end{dikkat}
+
+\begin{cevap}
+\textbf{a)}
+\frag{d07_but_adim}
+
+\begin{center}\small
+\frag{d07_but_tablo}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{b) Birinci silme.} \frag{d07_but_sil1_ac}
+
+\frag{d07_but_sil1}
+
+\par\needspace{16\baselineskip}
+\textbf{İkinci silme.} wan'ın iki çocuğu var, sağın en küçüğü wana yerine geçer. wana'da $3|1$, qork'ta $2|2$: eşitlik. Kurala göre çift dönüş denenir. O zaman qürk köke çıkar, qork'un sağı boş kalır ve qork'ta $2|0$ olur: \emph{denge kurulmaz}. Bu yüzden wana'dan sağa tek dönüş yapılır.
+
+\frag{d07_but_sil2}
+\end{cevap}
+
+\viz{avl}{qürk,ünlem,xor,wan,wana,qork,ötel,özel,pak,şık;silkok;silkok}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Ocak 2026 finali}
+
+\begin{soru}[Öğrenci notundan]
+tür, tüfek, üveyk, urfa, xasa, yaka, van, sel, kete kelimelerini AVL ağacına ekleyiniz. Kökü iki kez siliniz. Ağacı sonrakök yazdırınız.
+\end{soru}
+
+\begin{dikkat}[Sıra kesin değil]
+Kelimeleri sınavdan sonra öğrenciler grupta birlikte hatırlamış, sırası da son kelime de kesin değil. Aynı mesajlarda \alinti{ilkinde bozulmadı ikincisinde bozuldu} yazıyor. Bu sırayla bizde de öyle çıkıyor.
+\end{dikkat}
+
+\begin{cevap}
+\frag{d07_f26_adim}
+
+\begin{center}\small
+\frag{d07_f26_tablo}
+\end{center}
+
+\par\needspace{16\baselineskip}
+\textbf{Birinci silme.} \frag{d07_f26_sil1_ac}
+
+\frag{d07_f26_sil1}
+
+\par\needspace{16\baselineskip}
+\textbf{İkinci silme.} \frag{d07_f26_sil2_ac}
+
+\frag{d07_f26_sil2}
+
+\textbf{Sonrakök,} silmeden önceki ağaçta: \textbf{\frag{d07_f26_sonra_dizi}}
+\end{cevap}
+
+\viz{avl}{tür,tüfek,üveyk,urfa,xasa,yaka,van,sel,kete;sonra;silkok;silkok}
+
+\subsubsection*{Aslı elimizde olmayan sorular}
+
+\begin{itemize}
+\item \textbf{2025 vize, soru 4.} Kalıp aynı: ekle, kökü iki kez sil, sonrakök. Kelimeleri kimse yazmamış. Öğrencilerin hatırladığı: \alinti{en sagda xor vardi}, \alinti{sola dondurmen lazimdi}. Yani silmeden sonra sağ yanda bir sağ-sağ düzeltmesi varmış. \emph{Vize Çözümleri} dosyasında örnek kelimelerle çözülmüş hali var, oradaki kelimeler sınavdakiler değil.
+\item \textbf{2024--2025 final.} AVL ağacı ve iki kök silme sorulmuş, kelimeler yok.
+\item \textbf{Yılı bilinmeyen vize.} AVL oluşturma, iki kök silme, \textbf{öncekök} gezme. Kelimeler yok.
+\item \textbf{Fotoğraftaki bir başka final.} AVL, yığın ve bağlantılı listeli bir ``farz edin ki'' sorusu. O kalıp \emph{Farz Edin ki} bölümünde.
+\end{itemize}
+
+% =====================================================================
+\subsection{Kendiniz deneyin}
+
+Çıkmış soru değil. Öğrenci defterlerinden birinde çözülmüş bir alıştırma: \textbf{can, cin, c, ak, an, önder, win, wan, xak, tiner, urfa} kelimelerini sırayla AVL ağacına ekleyin. Sonra kökü iki kez silin.
+
+\begin{cevap}[Cevap]
+\begin{center}\small
+\frag{d07_al_tablo}
+\end{center}
+
+\par\needspace{14\baselineskip}
+Son ağaç:
+
+\begin{center}
+\sigdir{\frag{d07_al_son}}
+\end{center}
+
+\textbf{Birinci silme.} \frag{d07_al_sil1_ac}
+
+\frag{d07_al_sil1}
+
+\par\needspace{14\baselineskip}
+\textbf{İkinci silme.} \frag{d07_al_sil2_ac}
+
+\frag{d07_al_sil2}
+\end{cevap}
+
+\viz{avl}{can,cin,c,ak,an,önder,win,wan,xak,tiner,urfa;silkok;silkok}

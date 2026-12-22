@@ -1,0 +1,11 @@
+\begin{tabularx}{\linewidth}{c l l X l l}
+\toprule Adım & $i$ & $J$ & $J$ için yeni etiketler & Bekleyen diğer geçiciler & Seçilen\\\midrule
+1 & Q & $\{\text{O},\,\text{W},\,\text{X}\}$ & $\text{O}\,(1,t),\,\text{Q};$ $\text{W}\,(1,t),\,\text{Q};$ $\text{X}\,(1,t),\,\text{Q}$ & -- & \textbf{X}~(1)\\
+2 & X & $\{\text{P}\}$ & $\text{P}\,(2,t),\,\text{X}$ & O~(1), W~(1) & \textbf{P}~(2)\\
+3 & P & $\{\text{S}\}$ & $\text{S}\,(3,t),\,\text{P}$ & O~(1), W~(1) & \textbf{S}~(3)\\
+4 & S & $\{\text{W}\}$ & $\text{W}\,(1,t),\,\text{Q}$ (aynı) & O~(1) & \textbf{W}~(1)\\
+5 & W & $\{\text{R}\}$ & $\text{R}\,(2,t),\,\text{W}$ & O~(1) & \textbf{R}~(2)\\
+6 & R & $\{\text{O}\}$ & $\text{O}\,(1,t),\,\text{Q}$ (aynı) & -- & \textbf{O}~(1)\\
+7 & O & $\varnothing$ & -- & -- & bitti\\
+\bottomrule
+\end{tabularx}

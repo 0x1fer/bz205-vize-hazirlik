@@ -1,0 +1,11 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Enqueue(x)};
+\node[karar,below=of b] (k) {IsFull() ?};
+\node[ekran,below=9mm of k] (h) {``kuyruk dolu''};
+\node[dur,below=8mm of h] (d) {return false};
+\node[islem,right=10mm of k,text width=50mm] (a) {rear = (rear + 1) \% maxSize};
+\node[islem,text width=50mm] (y) at (a |- h) {values[rear] = x\\ counter++};
+\node[dur] (e) at (a |- d) {return true};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Evet}(h); \draw[ok] (k)--node[above]{Hayır}(a);
+\draw[ok] (a)--(y); \draw[ok] (h)--(d); \draw[ok] (y)--(e);
+\end{tikzpicture}

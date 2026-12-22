@@ -1,0 +1,591 @@
+% Tablolar ve şekiller: python3 frag/uret_dijkstra.py  (frag/d11_*.tex)
+\section{En Kısa Yol Problemi ve Dijkstra Algoritması}
+
+Graflar bölümünde BFS ile en kısa yolu bulduk ama orada kenarların üstünde sayı yoktu. En kısa yol, en az kenarlı yol demekti. Gerçek haritada ise iki kavşak arası 1 km de olabilir 40 km de. Kenarlara ağırlık yazınca BFS yetmez. Bu bölümde ağırlıklı grafta en kısa yolu bulan \textbf{Dijkstra} algoritmasını öğreneceğiz. Adı ``daykstra'' diye okunur.
+
+Algoritma tek bir işi tekrar eder: \emph{en yakın düğümü kesinleştir, onun üzerinden komşulara daha kısa yol var mı diye bak.} Bölümün geri kalanı bu cümlenin ayrıntısıdır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Video & Dakika & Ne anlatılıyor?\\\midrule
+21 & 00:02--02:46 & Ağırlıklı graf, $c_{ij}$, başlangıç düğümü\\
+21 & 02:54--06:34 & Üç en kısa yol algoritması ve hangisi ne zaman kullanılır\\
+21 & 06:46--08:58 & Dijkstra'nın fikri, Kayseri--Ankara örneği\\
+21 & 09:00--11:36 & Mesafe değeri, kalıcı ve geçici etiket\\
+21 & 11:52--17:52 & Algoritmanın üç adımı\\
+21 & 17:53--33:23 & Slayttaki örneğin çözümü\\
+21 & 33:31--35:25 & Durma, ulaşılamayan düğüm, yolların yazılması\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Anlatım ayrıca 14 numaralı slayta ve aynı örneğin sınıfta tahtada çözülmüş halinin fotoğrafına dayanıyor.
+
+% =====================================================================
+\subsection{Problem: ağırlıklı grafta en kısa yol}
+
+Ağırlıklı graf $G=(V,E,C)$ diye yazılır. $V$ düğümler, $E$ kenarlar, yeni gelen $C$ ise \textbf{ağırlıklar} kümesidir. Ağırlığa \textbf{maliyet} (cost) de denir, $C$ harfi oradan gelir.
+
+$c_{ij}$, $i$ düğümünden $j$ düğümüne giden kenarın maliyetidir. Slayttaki ilk grafta okuyalım \zd{21 01:24–02:12}:
+
+\begin{center}
+\frag{d11_slayt2}
+\end{center}
+
+\begin{itemize}
+\item $c_{14}=10$. 1'den 4'e ok var, üstünde 10 yazıyor.
+\item $c_{41}$ \textbf{yok}. 4'ten 1'e ok çıkmıyor.
+\item $c_{43}=5$ ama $c_{34}=10$. İki düğüm arasında iki ayrı ok var ve maliyetleri farklı.
+\end{itemize}
+
+\textbf{Yolun maliyeti}, üzerindeki ağırlıkların toplamıdır. Aynı grafta 1'den 3'e gidelim:
+
+\begin{itemize}
+\item Doğrudan $1\to3$: \textbf{1 kenar}, maliyet 30.
+\item 4 üzerinden $1\to4\to3$: \textbf{2 kenar}, maliyet $10+5=\mathbf{15}$.
+\end{itemize}
+
+BFS en az kenarlı olanı, yani 30'luk yolu verirdi. Bizim istediğimiz 15'lik yol. Kenar sayısı artık önemli değil, \vurg{toplam önemli}.
+
+\begin{hoca}
+\zd{21 02:28–02:46} \textbf{Başlangıç düğümü verilmelidir.} Buna kaynak (source) denir ve $s$ ile gösterilir. Hedef verilmediyse başlangıçtan \textbf{bütün düğümlere} en kısa yollar bulunur. Hedef verildiyse yalnız o ikisi arasındaki yol istenir.
+\end{hoca}
+
+\subsubsection*{Hangi algoritma ne zaman?}
+
+Hoca üç algoritmanın adını veriyor, yalnız Dijkstra'yı çözüyor \zd{21 02:54–06:11}. Diğer ikisinin farkını bilmek yeter.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Algoritma & Ağırlıklar & Ne bulur, hocanın örneği\\\midrule
+\textbf{Dijkstra} & $c_{ij}\ge 0$ & Bir düğümden bütün düğümlere. Yol ağı: iki kavşak arası eksi kilometre olamaz.\\
+Bellman--Ford & eksi de olabilir & Bir düğümden bütün düğümlere. Oyun: doğru yere gidince $+10$ puan, yanlış yere gidince $-10$ ceza.\\
+Floyd--Warshall & eksi de olabilir & \textbf{Hepsinden hepsine} (all-to-all). Devre kartı: her elemandan her elemana en kısa yol.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{21 06:18–06:34} Bu algoritmalar graf çalışma sırasında değişmiyorsa kullanılır. \alinti{Eğer bir değişiklik olursa grafta algoritmayı bir daha sıfırdan çalıştırmamız lazım.}
+\end{hoca}
+
+% =====================================================================
+\subsection{Dijkstra'nın fikri}
+
+Kayseri'den Ankara'ya gidiyorsunuz ve en kısa yol Kırşehir'den geçiyor olsun. O zaman Kayseri--Kırşehir parçası da kendi içinde en kısa olmak zorundadır. Daha kısası olsaydı onu kullanır, bütün yolu kısaltırdık. Demek ki uzun bir en kısa yol, kısa en kısa yolların birleşimidir.
+
+\begin{hoca}
+\zd{21 08:14} \alinti{Bir graftaki en kısa yolları birleştirerek toplamda en kısa yolu bulmaya çalışır.}
+\end{hoca}
+
+Algoritma bunu yakından uzağa doğru yapar. Her düğümün yanına ``buraya şu kadara gelinir'' diye bir sayı yazdığınızı düşünün.
+
+\begin{itemize}
+\item Sayı önce \textbf{kurşun kalemle} yazılır. Daha kısa bir yol bulursak silip küçüğünü yazarız. Bu düğüm \textbf{geçicidir}.
+\item Daha kısasının çıkamayacağından emin olunca \textbf{tükenmez kalemle} üstünden geçeriz. Bu düğüm \textbf{kalıcıdır}, bir daha değişmez.
+\end{itemize}
+
+Bütün düğümler tükenmez kalemle yazılınca iş biter.
+
+% =====================================================================
+\subsection{Her düğümün yanına ne yazıyoruz?}
+
+Slayt her düğüme bir \textbf{durum} veriyor. Durum iki bilgiden oluşur \zd{21 09:12–10:31}: mesafe değeri ve durum etiketi. Hoca yanına bir de düğüme \emph{nereden gelindiğini} yazıyor.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},>=Stealth,semithick]
+\node[font=\Large] (e) at (0,0) {$(\,9\,,\;t\,)\,,\;1$};
+\node[align=center,text=ana] (a) at (-4.2,-1.6) {\textbf{mesafe değeri}\\ başlangıçtan buraya\\ bulunan en kısa yol};
+\node[align=center,text=vurgu] (b) at (0,-1.6) {\textbf{durum etiketi}\\ t: geçici\\ p: kalıcı};
+\node[align=center,text=yesil] (c) at (4.2,-1.6) {\textbf{önceki}\\ bu mesafeyi veren yolda\\ bir önceki düğüm};
+\draw[->,ana] (a.north) to[bend left=15] (-.95,-.3);
+\draw[->,vurgu] (b.north) -- (-.12,-.3);
+\draw[->,yesil] (c.north) to[bend right=15] (1.05,-.3);
+\end{tikzpicture}}
+\end{center}
+
+\begin{itemize}
+\item \textbf{p} (permanent, kalıcı): en kısa yol bulundu, bir daha değişmez.
+\item \textbf{t} (temporary, geçici): henüz emin değiliz, küçülebilir.
+\item $\infty$: bu düğüme giden bir yolu daha görmedik.
+\end{itemize}
+
+\begin{hoca}
+\zd{21 23:19–23:34} Üçüncü bilgi slaytta yok. Hoca bazı kaynaklarda \texttt{(7,p),1} biçiminde yazıldığını söylüyor ve BFS'deki önceki tablosuna benzetiyor: \alinti{1'den geldiğin zamanki mesafedir.} Videoda da tahtada da etiketlerin yanına yazıyor. \textbf{Siz de yazın}, yoksa sonunda yolu bulamazsınız.
+\end{hoca}
+
+Kullanacağımız harfler:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Gösterim & Anlamı\\\midrule
+$i$ & \textbf{Şu anki} (current) düğüm. O adımda komşularına baktığımız düğüm.\\
+$J$ & $i$'den tek okla gidilen ve etiketi \textbf{t} olan düğümler kümesi\\
+$d_j$ & $j$'nin mesafe değeri (d, distance)\\
+$c_{ij}$ & $i$'den $j$'ye giden kenarın ağırlığı\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Algoritmanın kalbi: mesafe güncelleme}
+
+Şu anki düğüm $i$ olsun, komşusu $j$'ye bakıyoruz. $j$'nin yanında zaten bir sayı yazıyor. Tek soru var: \textbf{$i$ üzerinden gelirsem daha mı kısa?}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=7mm,inner sep=1pt},>=Stealth,semithick]
+\node[g] (s) at (0,0) {s}; \node[g,fill=turuncu!50,very thick] (i) at (3.6,.9) {i}; \node[g,fill=yesil!30] (j) at (7.2,0) {j};
+\draw[->,ultra thick,vurgu,densely dashed] (s)--node[above,sloped]{$d_i$}(i);
+\draw[->,ultra thick,vurgu] (i)--node[above,sloped]{$c_{ij}$}(j);
+\draw[->,thick,ana,densely dashed] (s) to[bend right=22] node[below]{$d_j$ (eldeki değer)} (j);
+\node[text=vurgu] at (3.6,2) {$i$ üzerinden: $d_i+c_{ij}$};
+\end{tikzpicture}}
+\end{center}
+
+\[\text{yeni } d_j=\min\{\,d_j,\ d_i+c_{ij}\,\}\]
+
+\begin{hoca}
+\zd{21 15:39} \alinti{Elimizdeki mesafeden daha kısa bir değer çıkarsa o zaman onunla güncellemiş oluyorum.}
+\end{hoca}
+
+İki durum olabilir. Birazdan çözeceğimiz örnekten alalım:
+
+\begin{itemize}
+\item \textbf{Kısaldı.} 6'nın yanında 14 yazıyor. 3 üzerinden $9+2=11$. $\min\{14,11\}=11$, sayıyı \textbf{değiştir}, öncekiyi de 3 yap.
+\item \textbf{Kısalmadı.} 3'ün yanında 9 yazıyor. 2 üzerinden $7+10=17$. $\min\{9,17\}=9$, \textbf{hiçbir şeye dokunma}. Önceki de eski halinde kalır.
+\end{itemize}
+
+% =====================================================================
+\subsection{Slayttaki üç adım ve kaba kod}
+
+Slayt algoritmayı kod olarak değil, üç adım halinde veriyor \zd{21 11:52–17:52}. Tahtada da aynı üç başlık var. Sınavda ``algoritmayı yazınız'' denirse bu üç adımı yazabilirsiniz.
+
+\textbf{Adım 1. İlklendirme} (bir kez yapılır)
+\begin{itemize}
+\item $s$ düğümünü $(0,p)$ yap. Kendine uzaklığı 0'dır ve bundan kısası olamaz.
+\item Diğer bütün düğümleri $(\infty,t)$ yap.
+\item $s$'yi şu anki düğüm yap, yani $i=s$.
+\end{itemize}
+
+\textbf{Adım 2. Güncelleme} (tekrar tekrar yapılır)
+\begin{enumerate}
+\item $i$'den ulaşılan ve etiketi geçici olan düğümleri bul. Bu küme $J$'dir. $J$'deki her $j$ için yeni $d_j=\min\{d_j,\ d_i+c_{ij}\}$.
+\item $J$ içinde mesafesi en küçük olan düğümü bul.
+\item O düğümün etiketini \textbf{p} yap ve onu şu anki düğüm yap.
+\end{enumerate}
+
+\textbf{Adım 3. Sonlandırma}
+\begin{itemize}
+\item $s$'den ulaşılabilen bütün düğümler kalıcı olduysa dur. Olmadıysa Adım 2'ye dön.
+\item Ulaşılamayan $(\infty,t)$ düğümleri $(\infty,p)$ yap.
+\end{itemize}
+
+\begin{hoca}
+\zd{21 13:58–14:05} $J$'ye kalıcı düğümler \textbf{alınmaz}. \alinti{Çünkü onları zaten en kısa yolu daha başka bir yerde bulmuşuz demektir.}
+\end{hoca}
+
+\par\needspace{18\baselineskip}
+Aynı üç adımın BFS kodunun yazılışına benzeyen hali:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Dijkstra(G, s)
+ 1  for each vertex v
+ 2      d[v] := infinity;  label[v] := t;  pred[v] := -1
+ 3  d[s] := 0;  label[s] := p;  i := s
+ 4  while true
+ 5      for each j adjacent to i with label[j] = t
+ 6          if d[i] + c[i,j] < d[j]
+ 7              d[j] := d[i] + c[i,j]
+ 8              pred[j] := i
+ 9      k := vertex with the smallest d among label t
+10      if k does not exist or d[k] = infinity
+11          break
+12      label[k] := p;  i := k
+13  for each v with label[v] = t
+14      label[v] := p
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{1--3. satırlar} Adım 1'dir. Herkes $(\infty,t)$, başlangıç $(0,p)$.
+\item \textbf{5--8. satırlar} güncellemedir. 5. satırda dolaştığımız düğümler $J$ kümesidir.
+\item \textbf{9. satır} sıradaki düğümü seçer. Burada kod \emph{bütün} geçicilere bakıyor, slayt ise \emph{yalnız $J$'ye}. Bu tek satırlık farka ayrı bir başlık ayırdık. Slayttaki örnekte ikisi aynı sırayı verir.
+\item \textbf{13--14. satırlar} Adım 3'tür. Sona kalan $(\infty,t)$ düğümler $(\infty,p)$ olur.
+\end{itemize}
+
+BFS ile karşılaştırırsanız iskelet aynıdır. BFS kuyruğun başındakini alırdı, Dijkstra \textbf{mesafesi en küçük olanı} alır.
+
+\akisbaslik{Dijkstra algoritması}
+\begin{center}\sigdir{\frag{d11_akis}}\end{center}
+
+% =====================================================================
+\subsection{Adım adım çözüm: slayttaki örnek}
+
+\textbf{Soru.} Düğüm 1'den diğer düğümlere olan en kısa yolları Dijkstra algoritmasıyla bulunuz.
+
+\begin{center}
+\frag{d11_soru}
+\end{center}
+
+Başlamadan önce grafı okuyalım. 5'ten çıkan ok yok, yani 5'e gelinir ama oradan bir yere gidilmez \zd{21 18:47}. Hoca 1'den 4'e üç farklı yol çiziyor \zd{21 19:33–20:25}:
+
+\begin{itemize}
+\item $1\to3\to4$: $9+11=\mathbf{20}$
+\item $1\to2\to4$: $7+15=22$
+\item $1\to2\to3\to4$: $7+10+11=28$
+\end{itemize}
+
+Algoritmanın 20'yi bulması gerekiyor. Bakalım bulacak mı.
+
+Şekillerdeki renkler: \textbf{turuncu} şu anki düğüm $i$, kesikli \textbf{yeşil} $J$ kümesi, \textbf{pembe} kalıcı olmuş düğüm, \textbf{içi boş} henüz sırası gelmemiş düğüm. Kırmızı etiket kalıcı, mavi etiket geçicidir. Yeşil çerçeveli etiket o adımda değişmiştir.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{İlklendirme}
+
+\begin{center}
+\frag{d11_adim0}
+\end{center}
+
+1 kalıcı ve şu anki düğüm. Diğerlerine giden yolu daha bilmiyoruz, hepsi $(\infty,t)$.
+
+\par\needspace{20\baselineskip}
+\subsubsection*{1. adım: $i=1$, $J=\{2,3,6\}$}
+
+\begin{center}
+\frag{d11_adim1}
+\end{center}
+
+1'den çıkan üç ok var, üçünün ucu da geçici. Hepsini güncelliyoruz:
+
+\frag{d11_hesap1}
+
+$\infty$ her sayıdan büyük olduğu için ilk bulunan yol hep kazanır. Üçünün de öncekisi 1 oldu. En küçüğü 7, yani \textbf{2 seçilir}: $(7,p),1$. Artık $i=2$.
+
+\begin{hoca}
+\zd{21 25:51–26:06} 3 ve 6 geçici kaldı. \alinti{3'e belki daha kısa yol bulabiliriz.} 6'nın 14'ünün düşeceğini de baştan söylüyor: 3 üzerinden $9+2=11$.
+\end{hoca}
+
+\par\needspace{20\baselineskip}
+\subsubsection*{2. adım: $i=2$, $J=\{3,4\}$}
+
+\begin{center}
+\frag{d11_adim2}
+\end{center}
+
+\frag{d11_hesap2}
+
+3 için yeni yol daha uzun, etiketi $(9,t),1$ olarak kalır. 4'ü ilk kez görüyoruz, $(22,t),2$ olur. 9 ile 22'nin küçüğü 9, \textbf{3 seçilir}: $(9,p),1$. Artık $i=3$.
+
+\begin{dikkat}[Önceki kim?]
+3'ü 2'nin adımında kalıcı yaptık ama öncekisi \textbf{2 değil 1}. Önceki, düğümü seçtiğimiz sırada nerede olduğumuz değil, \emph{mesafeyi en son küçülten} düğümdür. Hoca da derste önce ``2'den geldim'' deyip hemen ``pardon, 1'den gelmiştim'' diye düzeltiyor \zd{21 28:59–29:07}.
+\end{dikkat}
+
+\par\needspace{20\baselineskip}
+\subsubsection*{3. adım: $i=3$, $J=\{4,6\}$}
+
+\begin{center}
+\frag{d11_adim3}
+\end{center}
+
+\frag{d11_hesap3}
+
+Bu adımda \textbf{iki eski değer silinip küçüğü yazıldı}. 4, 22'den 20'ye indi. 6, 14'ten 11'e indi. İkisinin de öncekisi artık 3. 1 ile 6 arasında doğrudan ok olduğu halde 3'ten dolaşmak daha ucuzmuş. En küçüğü 11, \textbf{6 seçilir}: $(11,p),3$. Artık $i=6$.
+
+\par\needspace{20\baselineskip}
+\subsubsection*{4. adım: $i=6$, $J=\{5\}$}
+
+\begin{center}
+\frag{d11_adim4}
+\end{center}
+
+\frag{d11_hesap4}
+
+$J$'de tek düğüm var, \textbf{5 seçilir}: $(20,p),6$. Artık $i=5$.
+
+\par\needspace{12\baselineskip}
+\subsubsection*{Bitiş}
+
+5'ten çıkan ok yok, $J=\varnothing$. Geçici tek düğüm 4 kaldı, etiketi $(20,t),3$. Onu da kalıcı yapıyoruz. 4'ten 5'e ok var ama 5 zaten kalıcı, bakmıyoruz. Geçici düğüm kalmadı, algoritma durur.
+
+\begin{center}
+\frag{d11_bitis}
+\end{center}
+
+Yeşil oklar önceki bilgisinden çıkan en kısa yollardır.
+
+\begin{bilgi}[Slaytta 4 nasıl kalıcı oldu?]
+Slaytın dördüncü iterasyonunda 4'ün etiketi, 4 hiç seçilmeden birden $(20,p)$ yazılıyor. Hoca da ``başka gidecek yer olmadığı için'' durulduğunu ve 4'ün de kalıcı olduğunu söylüyor \zd{21 33:12–33:39}. Siz kâğıtta bunu ayrı bir adım olarak yazın: ``Geçici olarak yalnız 4 kaldı, 4 kalıcı yapıldı.''
+\end{bilgi}
+
+\subsubsection*{Bütün çözüm tek tabloda}
+
+Sınavda her adımda graf çizmek zaman alır. Yerine şu tabloyu doldurabilirsiniz. Satır, o adımdaki güncelleme \emph{bittikten sonraki} etiketleri gösterir. Kırmızılar o adımda değişenlerdir. Seçilen düğüm bir alt satırda \textbf{p} olur.
+
+\begin{center}\footnotesize
+\sigdir{\frag{d11_tablo}}
+\end{center}
+
+Aynı çözümü aşağıda oynatabilirsiniz. ``Sıradaki i'yi seçme'' kutusundan iki kuralı da deneyin, bu grafta sonuç değişmez.
+
+\viz{dijkstra}{1;1>2:7,1>3:9,1>6:14,2>3:10,2>4:15,3>4:11,3>6:2,6>5:9,4>5:6;6@45/35 5@190/20 4@300/85 3@155/95 1@25/170 2@155/205}
+
+% =====================================================================
+\subsection{Yolu geriye doğru bulmak}
+
+Tablo bize maliyetleri verdi. Yolun kendisini \textbf{önceki} bilgisinden okuruz. Yöntem BFS'dekiyle aynı: hedeften başla, öncekilere git, başlangıca varınca sırayı ters çevir.
+
+Hedef 5 olsun:
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=vurgu!18,minimum size=7mm,inner sep=1pt},>=Stealth,semithick]
+\node[g,fill=turuncu!50] (a) at (0,0) {5}; \node[g] (b) at (2.8,0) {6}; \node[g] (c) at (5.6,0) {3}; \node[g] (d) at (8.4,0) {1};
+\draw[->,vurgu,thick] (a)--node[above]{öncekisi 6}(b); \draw[->,vurgu,thick] (b)--node[above]{öncekisi 3}(c); \draw[->,vurgu,thick] (c)--node[above]{öncekisi 1}(d);
+\node at (4.2,-.9) {ters çevir: \textbf{1, 3, 6, 5}\quad maliyet $9+2+9=20$};
+\end{tikzpicture}}
+\end{center}
+
+\begin{center}\small
+\frag{d11_yollar}
+\end{center}
+
+Bu tablo sorunun asıl cevabıdır ve slaytın son sayfasıyla aynıdır. Hoca yolları grafın üstüne tek tek çiziyor \zd{21 34:28–35:06}.
+
+\textbf{Kendinizi kontrol edin.} Yolun üstündeki ağırlıkları toplayın, etiketteki mesafe çıkmalı. Çıkmıyorsa güncelleme sırasında öncekiyi değiştirmeyi unutmuşsunuzdur.
+
+Yolu ekrana yazdırmak için Bölüm 10'daki \texttt{Path} fonksiyonu hiç değişmeden çalışır.
+
+\subsection{Ulaşılamayan düğüm olursa}
+
+Hoca grafın yanına hiçbir yere bağlı olmayan bir 7 düğümü çiziyor ve bunu bir adaya benzetiyor \zd{21 17:26} \zd{21 33:58–34:26}. 7'ye hiçbir ok gelmediği için hiçbir zaman $J$'ye girmez, algoritma dursa bile $(\infty,t)$ kalır.
+
+\begin{hoca}
+\zd{21 34:19} En sonda $(\infty,t)$ silinip $(\infty,p)$ yazılır. Anlamı: \textbf{buraya hiçbir zaman ulaşılamaz}. Tahtada da aynı kural var: ``Eğer $(\infty,t)$ varsa $(\infty,p)$ olur.''
+\end{hoca}
+
+Sınavda etiketi yazmakla kalmayın, ``1'den 7'ye yol yoktur'' cümlesini de ekleyin.
+
+% =====================================================================
+\subsection{Sıradaki düğümü seçmenin iki yolu}
+
+Bölümün en önemli yeri burası. Sıradaki şu anki düğümü seçerken iki farklı kural var:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule & Hocanın ve slaytın kuralı & Standart Dijkstra\\\midrule
+Nereden seçilir? & Yalnız $J$'den, yani \textbf{şu anki düğümün} geçici komşularından & \textbf{Bütün geçici düğümlerden}, geride bekleyenler dahil\\
+Güncelleme & aynı & aynı\\
+$J$ boşsa & Geri dönüp bekleyen bir düğümden devam edilir & Zaten hepsine baktığı için özel durum yok\\
+Sonuç & Bazen yanlış çıkar & Ağırlıklar eksi değilse hep doğru\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{21 15:58–16:13} Hoca seçimi komşuların yeni hesaplanan mesafeleri arasından yapıyor: \alinti{Bu hesaplanan yeni mesafelerden en küçüğünü seçeceğim.} Slaytta da tahtada da seçim $J$ içinden.
+\end{hoca}
+
+\begin{hoca}
+\zd{21 33:39–33:54} Eksikliğin farkında: \alinti{Bazen geri gidip acaba gözümüzden kaçan yollar var mı} diye bakmak gerekebileceğini, ilerlerken başka bir tarafın işlenmemiş kalabileceğini ve o zaman kaldığımız yerden devam edileceğini söylüyor.
+\end{hoca}
+
+\subsubsection*{Farkı gösteren küçük örnek}
+
+Dört düğüm, başlangıç A. Kenarlar $c_{AB}=1$, $c_{AC}=2$, $c_{BD}=10$, $c_{CD}=1$. Gözle bakınca D'ye en kısa yol belli: $A\to C\to D$, maliyet $2+1=3$.
+
+\begin{center}
+\frag{d11_fark}
+\end{center}
+
+İlk adım iki kuralda da aynı. $i=A$, $J=\{B,C\}$, B $(1,t)$ ve C $(2,t)$ olur, B seçilir. Yol ayrımı ikinci adımda, $i=B$ iken:
+
+\begin{itemize}
+\item B'nin tek geçici komşusu D. $J=\{D\}$ ve $d_D=\min\{\infty,1+10\}=11$.
+\item \textbf{Yalnız $J$'den seçersek} D'yi 11 ile kalıcı yaparız. C geride $(2,t)$ olarak bekliyor. Sonra C'ye dönsek bile D artık kalıcıdır, düzeltilemez. Cevap 11, \textbf{yanlış}.
+\item \textbf{Bütün geçicilere bakarsak} C (2) ile D'yi (11) karşılaştırırız. C seçilir. C'den D'ye $\min\{11,2+1\}=3$. Cevap 3, \textbf{doğru}.
+\end{itemize}
+
+\viz{dijkstra}{A;A>B:1,A>C:2,B>D:10,C>D:1;A@40/115 B@160/40 C@160/190 D@285/115}
+
+\subsubsection*{Bütün geçicilerin en küçüğü neden güvenli?}
+
+Seçtiğimiz düğüm $k$ olsun. $k$'ye daha kısa, başka bir yol olabilir mi? O yol mutlaka başka bir geçici düğümden geçerdi. Ama bütün geçiciler en az $k$ kadar uzakta, üstüne eklenecek ağırlıklar da eksi değil. Yani daha kısa olamaz. Kalıcı etiketini gönül rahatlığıyla koyabiliriz.
+
+Aynı cümle Dijkstra'nın neden $c_{ij}\ge0$ istediğini de açıklar. Eksi ağırlık olsaydı uzaktaki bir düğümden geçen yol sonradan kısalabilir, ``kalıcı'' sözümüz bozulurdu.
+
+\subsubsection*{Sınavda hangisini yazmalıyım?}
+
+Hocanın \textbf{yazım biçimini} kullanın, düğümü \textbf{bütün geçicilerden} seçin. Her adımda şunu yapın:
+
+\begin{enumerate}
+\item $i$'yi, $J$ kümesini ve $\min\{\ \}$ satırlarını slayttaki gibi yazın.
+\item $J$'nin en küçüğünü bulun, sonra \textbf{geride bekleyen geçicilere bakın}.
+\item Bekleyenlerin hiçbiri daha küçük değilse $J$'nin en küçüğünü seçin. İki kural burada aynı şeyi söyler, açıklama gerekmez. Eşitlik varsa yine $J$'dekini alın.
+\item Bekleyen biri daha küçükse \textbf{onu} seçin ve yanına bir cümle ekleyin.
+\end{enumerate}
+
+\begin{bilgi}[Yazılacak cümle]
+``$J$'nin en küçüğü D (11), fakat daha önce bulunan C'nin mesafesi (2) daha küçük olduğu için şu anki düğüm C seçilmiştir.''
+\end{bilgi}
+
+Bu yol slayttaki örneği birebir hocanın sırasıyla verir ve sonuç her grafta doğru çıkar. Hocanın cevap anahtarını görmedik, o yüzden puanlamayı kesin bilemeyiz. Ama soru \emph{en kısa} yolu istiyor ve sizin yolunuz daha kısaysa bunu toplayarak kanıtlayabilirsiniz. Yine de fırsatınız olursa hocaya sorun: ``Sıradaki düğümü yalnız $J$'den mi, bütün geçicilerden mi seçelim?''
+
+\begin{dikkat}[Bu fark çıkmış soruda da var]
+Aşağıdaki 2. çıkmış soruda yalnız $J$'den seçmek S düğümünü 3 km gösteriyor. Oysa 2 km'lik bir yol var. Yani konu kâğıt üstünde kalan bir ayrıntı değil.
+\end{dikkat}
+
+% =====================================================================
+\subsection{Zaman ve alan karmaşıklığı}
+
+Hoca derste Dijkstra'nın karmaşıklığını hesaplamıyor, slaytta da yok. Sorulursa koddan çıkarabiliriz. Düğüm sayısı $n$, kenar sayısı $m$ olsun, komşuluk listesi kullanalım.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule Satır & Ne kadar çalışır? & Toplam\\\midrule
+1--3 & Her düğüme bir kez etiket yazılır. & $n$\\
+9 & Her turda en küçüğü bulmak için $n$ düğüme bakılır. Her tur bir düğümü kalıcı yaptığı için en çok $n$ tur vardır. & $n\cdot n=n^2$\\
+5--8 & Her düğüm bir kez $i$ olur, çıkan oklarına bir kez bakılır. Bütün turlarda toplam ok sayısı kadar. & $m$\\
+13--14 & Kalan etiketler bir kez değişir. & $n$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\[n+n^2+m+n=O(n^2+m)=O(n^2)\]
+
+Aynı yönde iki düğüm arasında en fazla bir ok olduğunda $m$ en çok $n(n-1)$'dir, $n^2$'yi geçemez. Bu yüzden sonuç $O(n^2)$. Komşuluk matrisinde her tur bir satır ($n$ hücre) taranır, sonuç yine $O(n^2)$ olur.
+
+En pahalı iş \textbf{en küçüğü aramaktır}. BFS'de böyle bir arama yoktu, kuyruğun başını almak yetiyordu. Bu yüzden BFS $O(n+m)$ idi.
+
+Ek alan $O(n)$'dir: \texttt{d}, \texttt{label} ve \texttt{pred} dizilerinin her biri $n$ gözlü.
+
+% =====================================================================
+\subsection{Sık yapılan hatalar}
+
+\begin{itemize}
+\item \textbf{$d_i$'yi eklemeyi unutmak.} 3'ten 6'ya bakarken 2 değil $9+2$ yazılır. Mesafe hep \emph{başlangıçtan} ölçülür.
+\item \textbf{Büyük değeri yazmak.} Yeni hesap eskisinden büyükse etikete dokunulmaz.
+\item \textbf{Öncekini güncellememek.} Mesafe değiştiyse önceki de değişir. Mesafe değişmediyse önceki de değişmez.
+\item \textbf{Okun yönüne bakmamak.} $1\to6$ varsa bile $c_{61}$ yoktur. $J$'ye yalnız \emph{çıkan} okların ucu girer.
+\item \textbf{Kalıcı düğümü $J$'ye almak.} Etiketi p olan düğüm bir daha hesaplanmaz.
+\item \textbf{Geride bekleyenleri unutmak.} $J$ boşaldı diye bitmez. Sonlu mesafeli geçici düğüm varsa devam edilir.
+\item \textbf{Yolu yazmamak.} Soru ``en kısa yolları listeleyiniz'' diyor. Yalnız sayı yazmak eksik cevaptır.
+\end{itemize}
+
+% =====================================================================
+\subsection{Sınavda nasıl çözeriz?}
+
+Elimizdeki çıkmış sorularda Dijkstra iki kez var: 2020 Güz Bütünleme ve fotoğrafı bulunan, yılı yazmayan bir final. İkisinde de kenarların hepsi \textbf{1 birim}, düğümler harf veya kelime ve eşitlikte \textbf{alfabetik olarak sonda olan} öncelikli.
+
+\begin{enumerate}
+\item \textbf{Soruyu okuyun.} Başlangıç hangisi? Ağırlıklar şekilde mi, yoksa ``hepsi 1'' mi denmiş? Eşitlikte önde olan mı, sonda olan mı?
+\item \textbf{Her düğümün çıkan oklarını listeleyin.} Oksuz kenar iki yönlüdür, iki düğümün listesine de yazılır.
+\item \textbf{İlklendirmeyi yazın.} Başlangıç $(0,p)$, diğerleri $(\infty,t)$.
+\item \textbf{Her adımda aynı üç satırı yazın.} ``$i=\ldots$ için $J=\{\ldots\}$'', $\min$ hesapları, seçilen düğüm.
+\item \textbf{Seçmeden önce bekleyenlere bakın.} Daha küçüğü varsa onu alın, bir cümleyle belirtin.
+\item \textbf{Bütün geçiciler bitene kadar sürdürün.} Kalan $(\infty,t)$ varsa $(\infty,p)$ yapın.
+\item \textbf{Sonuç tablosu yazın.} Hedef, maliyet, önceki ve başlangıçtan hedefe yol.
+\item \textbf{Kontrol edin.} Kenarların hepsi 1 ise mesafeler BFS'deki katman numaralarıyla aynı çıkmalı. Değilse yoldaki ağırlıkları toplayın.
+\end{enumerate}
+
+\begin{soru}[Çıkmış soru 1. 2020 Güz Bütünleme, Soru 2b]
+Dijkstra algoritmasını kullanarak PSA düğümünden diğer bütün düğümlere olan en kısa yolları bularak listeleyiniz. İşlem adımlarını gösteriniz. Düğümler arasındaki uzaklıkları 1 birim alınız.
+
+\emph{Not:} Bir düğümün komşuları arasında tercih yapmanız gerektiğinde alfabetik olarak sonda olanı önce tercih ediniz.
+\end{soru}
+
+Bu sınavda herkes kelimeleri kendi adından üretiyordu. Biz sınav kâğıdındaki örnek kelime dizisini kullanalım:
+
+\begin{center}
+\frag{d11_but_soru}
+\end{center}
+
+\begin{cevap}
+İlklendirme: PSA $(0,p)$, diğerleri $(\infty,t)$. Bütün $c_{ij}=1$ olduğu için $J$'deki her düğümün adayı $d_i+1$'dir. Alfabetik sıra: AN, AO, JU, NS, PSA, PT, RE, SQ, ŞU, TT, ÜY, XH.
+
+\begin{center}\footnotesize
+\frag{d11_but_iz}
+\end{center}
+
+Seçimlerden dördüne dikkat edin:
+\begin{itemize}
+\item \textbf{1. adım.} Dördü de 1. Alfabetik sonda olan TT.
+\item \textbf{2. adım.} JU ve SQ da 1'de bekliyor ama RE $J$'de. Eşitlikte $J$'dekini aldık.
+\item \textbf{3. adım.} $J$'nin en küçüğü AO (2), fakat bekleyen JU ve SQ (1) daha küçük. Sonda olan SQ seçildi.
+\item \textbf{9. adım.} $J$ boş, bekleyen NS ve PT var. Bitmedi, PT ile devam edildi.
+\end{itemize}
+
+ŞU'ya hiçbir ok gelmiyor, etiketi $(\infty,p)$ yapılır.
+
+\begin{center}\small
+\frag{d11_but_yol}
+\end{center}
+
+\begin{center}
+\frag{d11_but_sonuc}
+\end{center}
+
+\textbf{Yalnız $J$'den seçseydik} sıra PSA, TT, RE, AO, PT, XH olur ve XH'de $J$ boşalırdı. O anda SQ, JU ve NS hâlâ geçici, AN ile ÜY ise hiç görülmemiş ($\infty$). Burada durup AN ve ÜY'ye ``ulaşılamaz'' demek yanlış olurdu. Geri dönüp SQ'dan devam edilirse bu grafta mesafeler yine doğru çıkıyor.
+\end{cevap}
+
+\begin{soru}[Çıkmış soru 2. Final (fotoğraf), Soru 4b]
+Dijkstra algoritmasını kullanarak Q düğümünden diğer bütün düğümlere olan en kısa yolları listeleyiniz. En az 3 işlem adımını gösteriniz. Düğümler arasındaki mesafe 1 kilometredir.
+
+\emph{Not:} Komşular arasında tercih yapmanız gerektiğinde alfabetik olarak sonda olanı tercih ediniz.
+\end{soru}
+
+\begin{center}
+\frag{d11_foto_soru}
+\end{center}
+
+Fotoğrafta R--W, S--W ve S--P kenarlarında ok ucu görünmüyor. Bunları yönsüz, yani iki yönde de geçilebilir kabul ediyoruz.
+
+\begin{cevap}
+İlklendirme: Q $(0,p)$, diğerleri $(\infty,t)$.
+
+\begin{center}\footnotesize
+\frag{d11_foto_iz}
+\end{center}
+
+Kâğıda ilk üç adım şöyle yazılabilir:
+
+\textbf{1. adım.} $i=Q$ için $J=\{O,W,X\}$. Üçünün de yeni değeri $\min\{\infty,0+1\}=1$, öncekileri Q. Hepsi eşit, alfabetik sonda olan X seçildi: X $(1,p)$, Q.
+
+\textbf{2. adım.} $i=X$ için $J=\{P\}$. Yeni $d_P=\min\{\infty,1+1\}=2$, öncekisi X. Bekleyen O ve W'nin mesafesi (1) P'ninkinden küçük olduğu için şu anki düğüm W seçildi: W $(1,p)$, Q.
+
+\textbf{3. adım.} $i=W$ için $J=\{P,R,S\}$. $d_P=\min\{2,1+1\}=2$ değişmedi. $d_R=\min\{\infty,1+1\}=2$ ve $d_S=2$, öncekileri W. Bekleyen O (1) daha küçük, O seçildi: O $(1,p)$, Q.
+
+\begin{center}\small
+\frag{d11_foto_yol}
+\end{center}
+
+\begin{center}
+\frag{d11_foto_sonuc}
+\end{center}
+
+P'ye iki eşit yol var: Q, X, P ve Q, W, P. İlk bulunan X üzerinden olduğu için onu yazdık. Ötekinin de maliyeti 2'dir.
+\end{cevap}
+
+\begin{dikkat}[Aynı soruda yalnız $J$'den seçilirse]
+\begin{center}\footnotesize
+\frag{d11_foto_izJ}
+\end{center}
+
+2. adımda W (1) beklerken P (2), 3. adımda da S (3) kalıcı yapılıyor. Sonra sıra W'ye geliyor ama S kalıcı olduğu için artık güncellenemiyor. Sonuç: S için Q, X, P, S yolu ve \textbf{3 km}. Grafta Q, W, S yolu ise \textbf{2 km}. BFS ile kontrol etseniz S ikinci katmanda çıkardı.
+\end{dikkat}
+
+İki kuralı bu graf üzerinde de oynatıp S'nin nasıl 3'te kaldığını izleyebilirsiniz:
+
+\viz{dijkstra}{Q;R>O:1,R>S:1,Q>O:1,O>W:1,Q>W:1,Q>X:1,W>P:1,W>X:1,X>P:1,R>W:1,W>R:1,S>W:1,W>S:1,S>P:1,P>S:1;R@95/30 O@225/30 S@25/115 W@165/115 Q@305/115 P@110/200 X@235/200}
+
+\begin{soru}[Kendiniz deneyin. Ağırlıklı küçük graf]
+Bölümün başındaki slayt grafında 1'den bütün düğümlere en kısa yolları bulunuz. Önce kâğıtta çözün, sonra cevaba bakın.
+\end{soru}
+
+\begin{center}
+\frag{d11_slayt2}
+\end{center}
+
+\begin{cevap}
+\begin{center}\footnotesize
+\frag{d11_slayt2_iz}
+\end{center}
+
+3. adımda $J$'nin en küçüğü 5 (30), fakat bekleyen 2 (20) daha küçük. 2 seçildi. 5'in değeri 4 üzerinden $10+20=30$ olarak bulunmuştu. Ne 3 üzerinden $15+20=35$ ne de 2 üzerinden $20+30=50$ bunu düşürdü.
+
+\begin{center}\small
+\frag{d11_slayt2_yol}
+\end{center}
+\end{cevap}

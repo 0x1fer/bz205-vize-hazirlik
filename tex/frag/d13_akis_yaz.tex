@@ -1,0 +1,10 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Kodla(metin)};
+\node[fonk,below=of b,text width=44mm] (h) {kök = HuffmanAgaci(metin)};
+\node[fonk,below=5mm of h,text width=44mm] (k) {KodYaz(kök, boş kod)};
+\node[dongu,below=8mm of k] (d) {metindeki her karakter c};
+\node[ekran,below=8mm of d] (y) {kod[c]'yi yaz};
+\node[dur,right=20mm of d] (s) {Bitir};
+\draw[ok] (b)--(h); \draw[ok] (h)--(k); \draw[ok] (k)--(d); \draw[ok] (d)--node[right]{Evet}(y);
+\draw[ok] (y.south)--++(0,-3mm)-|($(d.west)+(-5mm,0)$)--(d.west); \draw[ok] (d)--node[above]{Hayır}(s);
+\end{tikzpicture}

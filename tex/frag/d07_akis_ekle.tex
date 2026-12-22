@@ -1,0 +1,13 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {insert(x, t)};
+\node[karar,below=of b] (k1) {t == NULL ?};
+\node[karar,below=8mm of k1] (k2) {x $<$ t$\to$element ?};
+\node[fonk,below=8mm of k2,text width=44mm] (a) {t$\to$left = insert(x, t$\to$left)};
+\node[fonk,right=12mm of a,text width=46mm] (c) {t$\to$right = insert(x, t$\to$right)};
+\node[dur,right=14mm of k1] (n) {return new AvlNode(x)};
+\node[fonk,below=9mm of a,text width=44mm] (ba) {t = balance(t)};
+\node[dur,below=7mm of ba] (d) {return t};
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[above]{Evet}(n); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[right]{Evet}(a); \draw[ok] (k2)-|node[above,pos=.25]{Hayır}(c);
+\draw[ok] (a)--(ba); \draw[ok] (c)|-(ba); \draw[ok] (ba)--(d);
+\end{tikzpicture}

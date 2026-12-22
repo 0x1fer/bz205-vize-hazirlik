@@ -1,0 +1,15 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Ekle(K)};
+\node[islem,below=of b,text width=40mm] (h) {h = K mod m\\ $h_2$ = R $-$ (K mod R)};
+\node[dongu,below=9mm of h] (f) {i = 0, 1, \dots, m$-$1};
+\node[islem,below=8mm of f,text width=40mm] (l) {L = (h + i $\cdot$ $h_2$) mod m};
+\node[karar,below=7mm of l] (k) {T[L] boş mu?};
+\node[islem,below=8mm of k,text width=40mm] (e) {T[L] = K};
+\node[ekran,right=20mm of f] (y) {Boş yer\\ bulunamadı};
+\node[dur,below=of e] (d) {Bitir};
+\coordinate (R) at ($(l.west |- f.west)+(-9mm,0)$);
+\draw[ok] (b)--(h); \draw[ok] (h)--(f); \draw[ok] (f)--node[right]{Evet}(l); \draw[ok] (l)--(k);
+\draw[ok] (k)--node[right]{Evet}(e); \draw[ok] (e)--(d);
+\draw[ok] (k.west)-|(R)--(f.west); \node[above left] at (k.west) {Hayır};
+\draw[ok] (f)--node[above]{Hayır}(y); \draw[ok] (y.south)|-(d.east);
+\end{tikzpicture}

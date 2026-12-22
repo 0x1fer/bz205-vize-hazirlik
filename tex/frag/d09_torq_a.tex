@@ -1,0 +1,44 @@
+\par\needspace{9\baselineskip}
+\textbf{TORQ ekle.} [TORQ]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{QIRK ekle.} [QIRK, TORQ]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{ŞEN ekle.} [QIRK, ŞEN, TORQ]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{QIRK}}\\\textcolor{yesil}{\textbf{ŞEN}}\\\textcolor{yesil}{\textbf{TORQ}}},yaprak,dikey]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ŞEK ekle.} [QIRK, ŞEK, ŞEN, TORQ]: 4 veri, en çok 3 olabilir. \textbf{Yaprak bölünür:} solda 2 [QIRK, ŞEK], sağda 2 [ŞEN, TORQ]. ŞEN yukarı \emph{kopyalanır}. Bölünen kök olduğu için [ŞEN] \textbf{yeni kök} olur.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{ŞEN}}},yeni[{QIRK\\ŞEK},yaprak,dikey,yeni][{ŞEN\\TORQ},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{TAŞ ekle.} [ŞEN, TAŞ, TORQ]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ŞEN},icdugum[{QIRK\\ŞEK},yaprak,dikey][{ŞEN\\\textcolor{yesil}{\textbf{TAŞ}}\\TORQ},yaprak,dikey]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{WERA ekle.} [ŞEN, TAŞ, TORQ, WERA]: 4 veri, en çok 3 olabilir. \textbf{Yaprak bölünür:} solda 2 [ŞEN, TAŞ], sağda 2 [TORQ, WERA]. TORQ yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ŞEN\bpa \textcolor{yesil}{\textbf{TORQ}}},icdugum[{QIRK\\ŞEK},yaprak,dikey][{ŞEN\\TAŞ},yaprak,dikey,yeni][{TORQ\\WERA},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{QİLER ekle.} [QIRK, QİLER, ŞEK]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{ÜST ekle.} [TORQ, ÜST, WERA]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ŞEN\bpa TORQ},icdugum[{QIRK\\\textcolor{yesil}{\textbf{QİLER}}\\ŞEK},yaprak,dikey][{ŞEN\\TAŞ},yaprak,dikey][{TORQ\\\textcolor{yesil}{\textbf{ÜST}}\\WERA},yaprak,dikey]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{YÖN ekle.} [TORQ, ÜST, WERA, YÖN]: 4 veri, en çok 3 olabilir. \textbf{Yaprak bölünür:} solda 2 [TORQ, ÜST], sağda 2 [WERA, YÖN]. WERA yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ŞEN\bpa TORQ\bpa \textcolor{yesil}{\textbf{WERA}}},icdugum[{QIRK\\QİLER\\ŞEK},yaprak,dikey][{ŞEN\\TAŞ},yaprak,dikey][{TORQ\\ÜST},yaprak,dikey,yeni][{WERA\\YÖN},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{QİL ekle.} [QIRK, QİL, QİLER, ŞEK]: 4 veri, en çok 3 olabilir. \textbf{Yaprak bölünür:} solda 2 [QIRK, QİL], sağda 2 [QİLER, ŞEK]. QİLER yukarı \emph{kopyalanır}. Üstteki iç düğüm [QİLER, ŞEN, TORQ, WERA]: 4 anahtar, en çok 3 olabilir. \textbf{İç düğüm bölünür:} solda [QİLER], sağda [TORQ, WERA], ŞEN yukarı \emph{taşınır}. Bölünen kök olduğu için [ŞEN] \textbf{yeni kök} olur.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{ŞEN}}},yeni[{QİLER},yeni[{QIRK\\QİL},yaprak,dikey][{QİLER\\ŞEK},yaprak,dikey]][{TORQ\bpa WERA},yeni[{ŞEN\\TAŞ},yaprak,dikey][{TORQ\\ÜST},yaprak,dikey][{WERA\\YÖN},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ÜN ekle.} [TORQ, ÜN, ÜST]. Yer var, \textbf{direkt eklendi}.\par
+\textbf{DÜN ekle.} [DÜN, QIRK, QİL]. Yer var, \textbf{direkt eklendi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{ŞEN},icdugum[{QİLER},icdugum[{\textcolor{yesil}{\textbf{DÜN}}\\QIRK\\QİL},yaprak,dikey][{QİLER\\ŞEK},yaprak,dikey]][{TORQ\bpa WERA},icdugum[{ŞEN\\TAŞ},yaprak,dikey][{TORQ\\\textcolor{yesil}{\textbf{ÜN}}\\ÜST},yaprak,dikey][{WERA\\YÖN},yaprak,dikey]]]
+\end{forest}}\end{center}

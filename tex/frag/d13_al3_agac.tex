@@ -1,0 +1,15 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\footnotesize},ic/.style={circle,draw,fill=ana!10,minimum size=6.4mm,inner sep=0pt,font=\scriptsize},ha/.style={circle,draw,fill=turuncu!14,minimum size=6.4mm,inner sep=0pt},yic/.style={ic,fill=yesil!32,very thick},yha/.style={ha,fill=yesil!14,thick},sic/.style={ic,fill=turuncu!50,very thick},sha/.style={ha,fill=turuncu!50,very thick},ag/.style={font=\scriptsize,text=vurgu,inner sep=0.6pt},bit/.style={font=\scriptsize,text=ana,fill=white,inner sep=0.8pt},thick]
+\node[ha] (n0) at (0.00,-1.00) {A};
+\node[ha] (n1) at (1.00,-2.00) {L};
+\node[ha] (n2) at (2.00,-3.00) {K};
+\node[ha] (n3) at (3.00,-3.00) {R};
+\node[ic] (n4) at (2.50,-2.00) {};
+\node[ic] (n5) at (1.75,-1.00) {};
+\node[ic] (n6) at (0.88,0.00) {};
+\draw[] (n4)--node[bit]{0}(n2);
+\draw[] (n4)--node[bit]{1}(n3);
+\draw[] (n5)--node[bit]{0}(n1);
+\draw[] (n5)--node[bit]{1}(n4);
+\draw[] (n6)--node[bit]{0}(n0);
+\draw[] (n6)--node[bit]{1}(n5);
+\end{tikzpicture}}

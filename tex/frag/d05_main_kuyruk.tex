@@ -1,0 +1,11 @@
+\begin{tabularx}{\linewidth}{l c c c l X}
+\toprule Komut & front & rear & counter & values & Ne oldu?\\\midrule
+\texttt{Queue queue(5)} & 0 & $-1$ & 0 & -- -- -- -- -- & boş kuyruk\\
+\texttt{Enqueue(0), ..., Enqueue(4)} & 0 & $4$ & 5 & 0 1 2 3 4 & rear 0, 1, 2, 3, 4 oldu\\
+\texttt{Enqueue(5)} & 0 & $4$ & 5 & 0 1 2 3 4 & ekran: \texttt{Error: the queue is full.}\\
+\texttt{DisplayQueue()} & 0 & $4$ & 5 & 0 1 2 3 4 & ekran: 0 1 2 3 4\\
+\texttt{Dequeue(value)} & 1 & $4$ & 4 & \textcolor{gri!60}{0} 1 2 3 4 & ekran: \texttt{Retrieved element = 0}\\
+\texttt{DisplayQueue()} & 1 & $4$ & 4 & \textcolor{gri!60}{0} 1 2 3 4 & ekran: 1 2 3 4\\
+\texttt{Enqueue(7)} & 1 & $0$ & 5 & 7 1 2 3 4 & $(4+1)\,\%\,5=0$, başa sardı\\
+\texttt{DisplayQueue()} & 1 & $0$ & 5 & 7 1 2 3 4 & ekran: 1 2 3 4 7\\
+\bottomrule\end{tabularx}

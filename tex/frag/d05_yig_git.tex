@@ -1,0 +1,37 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\draw[very thick,ana] (-4.5,18.4)|-(0,0)-|(4.5,18.4);
+\node[text=ana,font=\footnotesize\bfseries] at (0,-3.4) {Y};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (0,3.2) {7};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (0,9) {4};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (0,14.8) {9};
+\draw[very thick,turuncu] (9.5,18.4)|-(14,0)-|(18.5,18.4);
+\node[text=turuncu,font=\footnotesize\bfseries] at (14,-3.4) {G};
+\node[align=center,anchor=north] at (7,-7) {başlangıç};
+\draw[very thick,ana] (35.5,18.4)|-(40,0)-|(44.5,18.4);
+\node[text=ana,font=\footnotesize\bfseries] at (40,-3.4) {Y};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (40,3.2) {7};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (40,9) {4};
+\draw[very thick,turuncu] (49.5,18.4)|-(54,0)-|(58.5,18.4);
+\node[text=turuncu,font=\footnotesize\bfseries] at (54,-3.4) {G};
+\node[draw,fill=yesil!18,minimum width=7.5mm,minimum height=5.3mm] at (54,3.2) {9};
+\draw[->,vurgu,thick] (40,19.9) to[bend left=60] (54,19.9);
+\node[align=center,anchor=north] at (47,-7) {9 çıktı\\9 $=$ 4? hayır};
+\draw[very thick,ana] (75.5,18.4)|-(80,0)-|(84.5,18.4);
+\node[text=ana,font=\footnotesize\bfseries] at (80,-3.4) {Y};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (80,3.2) {7};
+\draw[very thick,turuncu] (89.5,18.4)|-(94,0)-|(98.5,18.4);
+\node[text=turuncu,font=\footnotesize\bfseries] at (94,-3.4) {G};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (94,3.2) {9};
+\node[draw,fill=yesil!18,minimum width=7.5mm,minimum height=5.3mm] at (94,9) {4};
+\draw[->,vurgu,thick] (80,19.9) to[bend left=60] (94,19.9);
+\node[align=center,anchor=north] at (87,-7) {4 çıktı\\4 $=$ 4? \textcolor{yesil}{\textbf{evet}}};
+\draw[very thick,ana] (115.5,18.4)|-(120,0)-|(124.5,18.4);
+\node[text=ana,font=\footnotesize\bfseries] at (120,-3.4) {Y};
+\draw[very thick,turuncu] (129.5,18.4)|-(134,0)-|(138.5,18.4);
+\node[text=turuncu,font=\footnotesize\bfseries] at (134,-3.4) {G};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (134,3.2) {9};
+\node[draw,fill=acik,minimum width=7.5mm,minimum height=5.3mm] at (134,9) {4};
+\node[draw,fill=yesil!18,minimum width=7.5mm,minimum height=5.3mm] at (134,14.8) {7};
+\draw[->,vurgu,thick] (120,19.9) to[bend left=60] (134,19.9);
+\node[align=center,anchor=north] at (127,-7) {7 çıktı\\7 $=$ 4? hayır};
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Sil(K)};
+\node[fonk,below=of b,text width=40mm] (a) {L = Ara(K)};
+\node[karar,below=7mm of a] (k) {K bulundu mu?};
+\node[islem,below=8mm of k,text width=40mm] (e) {T[L] = DELETED};
+\node[ekran,right=18mm of k] (y) {K tabloda yok};
+\node[dur,below=of e] (d) {Bitir};
+\draw[ok] (b)--(a); \draw[ok] (a)--(k); \draw[ok] (k)--node[right]{Evet}(e); \draw[ok] (e)--(d);
+\draw[ok] (k)--node[above]{Hayır}(y); \draw[ok] (y.south)|-(d.east);
+\end{tikzpicture}

@@ -1,0 +1,13 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {find(x, t)};
+\node[karar,below=of b] (k1) {t == NULL ?};
+\node[karar,below=8mm of k1] (k2) {x $<$ t$\to$element ?};
+\node[karar,below=8mm of k2] (k3) {t$\to$element $<$ x ?};
+\node[dur,align=center,below=8mm of k3] (e) {return t\\ (bulundu)};
+\node[dur,align=center,right=14mm of k1] (r1) {return NULL\\ (ağaçta yok)};
+\node[fonk,right=14mm of k2,text width=36mm] (r2) {return find(x, t$\to$left)};
+\node[fonk,right=14mm of k3,text width=36mm] (r3) {return find(x, t$\to$right)};
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[above]{Evet}(r1); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[above]{Evet}(r2); \draw[ok] (k2)--node[right]{Hayır}(k3);
+\draw[ok] (k3)--node[above]{Evet}(r3); \draw[ok] (k3)--node[right]{Hayır}(e);
+\end{tikzpicture}

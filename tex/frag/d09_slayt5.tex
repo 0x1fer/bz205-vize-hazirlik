@@ -1,0 +1,6 @@
+\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{41\bpa 66\bpa 87},icdugum[{8\bpa 18\bpa 26\bpa 35},icdugum[{2\\4\\6},yaprak,dikey,name=ilkY][{8\\10\\12\\14\\16},yaprak,dikey][{18\\20\\22\\24},yaprak,dikey][{26\\28\\30\\31\\32},yaprak,dikey][{35\\36\\37\\38\\39},yaprak,dikey]][{48\bpa 51\bpa 54},icdugum[{41\\42\\44\\46},yaprak,dikey][{48\\49\\50},yaprak,dikey][{51\\52\\53},yaprak,dikey][{54\\56\\58\\59},yaprak,dikey]][{72\bpa 78\bpa 83},icdugum[{66\\68\\69\\70},yaprak,dikey][{72\\73\\74\\76},yaprak,dikey][{78\\79\\81},yaprak,dikey][{83\\84\\85},yaprak,dikey]][{92\bpa 97},icdugum[{87\\89\\90},yaprak,dikey][{92\\93\\95},yaprak,dikey][{97\\98\\99},yaprak,dikey,name=sonY]]]
+\draw[dashed,thick,vurgu] ([yshift=2.5mm]ilkY.north west)--([yshift=2.5mm]sonY.north east);
+\node[font=\footnotesize\bfseries,text=ana,anchor=west] at ([yshift=16mm]ilkY.north west) {RAM};
+\node[font=\footnotesize\bfseries,text=turuncu,anchor=west] at ([yshift=-27mm]ilkY.north west) {Disk};
+\end{forest}

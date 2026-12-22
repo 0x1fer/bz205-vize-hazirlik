@@ -1,0 +1,10 @@
+\begin{center}\small\begin{tabular}{l c c c}\toprule Satır & En iyi & En kötü & Ders dizisi\\\midrule
+\texttt{for (i=1; i<N; i++)} & $2n$ & $2n$ & 18\\
+\texttt{ekle = D[i]} & $n-1$ & $n-1$ & 8\\
+\texttt{k = i-1} & $n-1$ & $n-1$ & 8\\
+\texttt{k>=0 \&\& ekle<=D[k]}, 2 işlem & $2(n-1)$ & $n^2+n-2$ & 44\\
+\texttt{D[k+1] = D[k]} & 0 & $n(n-1)/2$ & 14\\
+\texttt{k{-}{-}} & 0 & $n(n-1)/2$ & 14\\
+\texttt{D[k+1] = ekle} & $n-1$ & $n-1$ & 8\\
+\midrule $T(n)$ & $\mathbf{7n-5}$ & $\mathbf{2n^2+5n-5}$ & \textbf{114}\\\bottomrule
+\end{tabular}\end{center}

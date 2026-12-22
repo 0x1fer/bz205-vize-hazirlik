@@ -1,0 +1,18 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {DeleteNode(x)};
+\node[islem,below=of b,text width=42mm] (i) {prevNode = NULL\\ currNode = head\\ currIndex = 1};
+\node[karar,below=of i,aspect=2.6] (w) {currNode != NULL ve\\ currNode$\to$data != x ?};
+\node[islem,right=12mm of w,text width=52mm] (g) {prevNode = currNode\\ currNode = currNode$\to$next\\ currIndex++};
+\node[karar,below=9mm of w] (k) {currNode != NULL ?};
+\node[dur] (r0) at (g |- k) {return 0};
+\node[karar,below=9mm of k] (p) {prevNode != NULL ?};
+\coordinate (O) at ($(p.south)+(0,-14mm)$);
+\node[islem,left=3mm of O,text width=60mm] (e) {prevNode$\to$next = currNode$\to$next\\ delete currNode};
+\node[islem,right=3mm of O,text width=44mm] (h) {head = currNode$\to$next\\ delete currNode};
+\node[dur,below=30mm of p] (z) {return currIndex};
+\coordinate (J) at ($(w.north)+(0,4mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(w); \draw[ok] (w)--node[above]{Evet}(g); \draw[ok] (g.north)|-(J);
+\draw[ok] (w)--node[right]{Hayır}(k); \draw[ok] (k)--node[above]{Hayır}(r0); \draw[ok] (k)--node[right]{Evet}(p);
+\draw[ok] (p)-|node[above,pos=.25]{Evet}(e); \draw[ok] (p)-|node[above,pos=.25]{Hayır}(h);
+\draw[ok] (e)|-(z); \draw[ok] (h)|-(z);
+\end{tikzpicture}

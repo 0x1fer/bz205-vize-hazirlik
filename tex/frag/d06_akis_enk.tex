@@ -1,0 +1,10 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {findMin(t)};
+\node[karar,below=of b] (k1) {t == NULL ?};
+\node[karar,below=8mm of k1] (k2) {t$\to$left == NULL ?};
+\node[fonk,below=8mm of k2,text width=38mm] (f) {return findMin(t$\to$left)};
+\node[dur,right=12mm of k1] (r1) {return NULL};
+\node[dur,right=12mm of k2] (r2) {return t};
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[above]{Evet}(r1); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[above]{Evet}(r2); \draw[ok] (k2)--node[right]{Hayır}(f);
+\end{tikzpicture}

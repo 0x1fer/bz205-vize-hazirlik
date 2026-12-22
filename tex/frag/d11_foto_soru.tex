@@ -1,0 +1,21 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=7mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},w/.style={fill=white,inner sep=1.2pt,font=\footnotesize},>=Stealth,semithick]
+\node[g] (R) at (1.5,2.6) {R};
+\node[g] (O) at (4.1,2.6) {O};
+\node[g] (S) at (0,1.3) {S};
+\node[g] (W) at (3,1.3) {W};
+\node[c] (Q) at (5.8,1.3) {Q};
+\node[g] (P) at (1.9,0) {P};
+\node[g] (X) at (4.3,0) {X};
+\draw[->] (R)--(O);
+\draw[->] (R)--(S);
+\draw[->] (Q)--(O);
+\draw[->] (O)--(W);
+\draw[->] (Q)--(W);
+\draw[->] (Q)--(X);
+\draw[->] (W)--(P);
+\draw[->] (W)--(X);
+\draw[->] (X)--(P);
+\draw[-] (R)--(W);
+\draw[-] (S)--(W);
+\draw[-] (S)--(P);
+\end{tikzpicture}}

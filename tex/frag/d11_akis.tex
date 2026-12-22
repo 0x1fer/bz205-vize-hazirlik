@@ -1,0 +1,27 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Dijkstra(G, s)};
+\node[dongu,below=of b] (f0) {her düğüm v};
+\node[islem,below=8mm of f0,text width=40mm] (i0) {d[v] = $\infty$;\; etiket[v] = t\\ önceki[v] = $-1$};
+\node[islem,below=12mm of i0,text width=40mm] (s) {d[s] = 0;\; etiket[s] = p\\ i = s};
+\node[dongu,below=14mm of s] (f) {i'nin etiketi t olan\\ her komşusu j};
+\node[karar,below=8mm of f] (k1) {d[i] + c[i,j] $<$ d[j] ?};
+\node[islem,below=8mm of k1,text width=40mm] (e) {d[j] = d[i] + c[i,j]\\ önceki[j] = i};
+\node[islem,right=16mm of f,text width=46mm] (c) {k = etiketi t olanlardan\\ d'si en küçük düğüm};
+\node[karar,below=8mm of c] (k2) {k var ve\\ d[k] $\neq\infty$ ?};
+\node[islem,right=12mm of k2,text width=28mm] (n) {etiket[k] = p\\ i = k};
+\node[islem,below=10mm of k2,text width=46mm] (z) {hâlâ t olan düğümlerin\\ etiketini p yap};
+\node[dur,below=of z] (d) {Bitir};
+\coordinate (R0) at ($(f0.west)+(-14mm,0)$);
+\node[fit=(f)(k1)(e),inner sep=0pt] (G) {};
+\coordinate (R) at ($(G.west |- f.west)+(-7mm,0)$);
+\coordinate (J) at ($(f.north)+(0,7mm)$);
+\draw[ok] (b)--(f0); \draw[ok] (f0)--node[right]{Evet}(i0);
+\draw[ok] (i0.south)--++(0,-3mm)-|(R0)--(f0.west);
+\draw[ok] (f0.east)--node[above]{Hayır}++(14mm,0)|-(s.east);
+\draw[ok] (s)--(f); \draw[ok] (f)--node[right]{Evet}(k1); \draw[ok] (k1)--node[right]{Evet}(e);
+\draw[ok] (e.south)--++(0,-3mm)-|(R)--(f.west);
+\draw[thick] (k1.west)-|(R); \node[above left] at (k1.west) {Hayır};
+\draw[ok] (f)--node[above]{Hayır}(c); \draw[ok] (c)--(k2);
+\draw[ok] (k2)--node[above]{Evet}(n); \draw[ok] (k2)--node[right]{Hayır}(z); \draw[ok] (z)--(d);
+\draw[ok] (n.north)|-(J);
+\end{tikzpicture}

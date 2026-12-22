@@ -1,0 +1,30 @@
+\textbf{Pivot kuralı:} dizinin (alt dizinin) EN SONUNDAKİ eleman pivot seçilir; bu kural \emph{her adımda} aynen uygulanır. Pivottan büyükler sağa, küçükler sola geçer. Yer değiştirme hocanın tek dizi yöntemiyle yapılır: eleman pivotun yerine yazılır, pivotun yanındaki eleman boşalan yere yazılır, pivot bir birim kayar.\par
+Başlangıç: VAKA, VANA, VANE, VONA, VAN, VON, VONG, VAND, VANI, VONB\par
+\medskip\noindent\textbf{Alt dizi [0..9]}, pivot = \vurg{VONB}\par
+\quad VONG > VONB olduğundan pivotun sağına: \; VAKA, VANA, VANE, VONA, VAN, VON, VANI, VAND, \textbf{\color{vurgu}VONB}, VONG\par
+\quad Sonuç: [VAKA, VANA, VANE, VONA, VAN, VON, VANI, VAND] \; \vurg{VONB} \; [VONG] \;$\Rightarrow$ VONB sıralamadaki yerini buldu (indis 8).\par
+\medskip\noindent\textbf{Alt dizi [0..7]}, pivot = \vurg{VAND}\par
+\quad VANE > VAND olduğundan pivotun sağına: \; VAKA, VANA, VANI, VONA, VAN, VON, \textbf{\color{vurgu}VAND}, VANE\par
+\quad VANI > VAND olduğundan pivotun sağına: \; VAKA, VANA, VON, VONA, VAN, \textbf{\color{vurgu}VAND}, VANI, VANE\par
+\quad VON > VAND olduğundan pivotun sağına: \; VAKA, VANA, VAN, VONA, \textbf{\color{vurgu}VAND}, VON, VANI, VANE\par
+\quad VONA > VAND olduğundan pivotun sağına: \; VAKA, VANA, VAN, \textbf{\color{vurgu}VAND}, VONA, VON, VANI, VANE\par
+\quad Sonuç: [VAKA, VANA, VAN] \; \vurg{VAND} \; [VONA, VON, VANI, VANE] \;$\Rightarrow$ VAND sıralamadaki yerini buldu (indis 3).\par
+\medskip\noindent\textbf{Alt dizi [0..2]}, pivot = \vurg{VAN}\par
+\quad VANA > VAN olduğundan pivotun sağına: \; VAKA, \textbf{\color{vurgu}VAN}, VANA\par
+\quad Sonuç: [VAKA] \; \vurg{VAN} \; [VANA] \;$\Rightarrow$ VAN sıralamadaki yerini buldu (indis 1).\par
+\noindent$\triangleright$ [0..0] alt dizisinde tek eleman (VAKA) kaldı $\Rightarrow$ yerini buldu.\par
+\noindent$\triangleright$ [2..2] alt dizisinde tek eleman (VANA) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\noindent\textbf{Alt dizi [4..7]}, pivot = \vurg{VANE}\par
+\quad VONA > VANE olduğundan pivotun sağına: \; VANI, VON, \textbf{\color{vurgu}VANE}, VONA\par
+\quad VANI > VANE olduğundan pivotun sağına: \; VON, \textbf{\color{vurgu}VANE}, VANI, VONA\par
+\quad VON > VANE olduğundan pivotun sağına: \; \textbf{\color{vurgu}VANE}, VON, VANI, VONA\par
+\quad Sonuç: [] \; \vurg{VANE} \; [VON, VANI, VONA] \;$\Rightarrow$ VANE sıralamadaki yerini buldu (indis 4).\par
+\medskip\noindent\textbf{Alt dizi [5..7]}, pivot = \vurg{VONA}\par
+Hiçbir eleman yer değiştirmedi (tüm elemanlar zaten doğru tarafta).\par
+\quad Sonuç: [VON, VANI] \; \vurg{VONA} \; [] \;$\Rightarrow$ VONA sıralamadaki yerini buldu (indis 7).\par
+\medskip\noindent\textbf{Alt dizi [5..6]}, pivot = \vurg{VANI}\par
+\quad VON > VANI olduğundan pivotun sağına: \; \textbf{\color{vurgu}VANI}, VON\par
+\quad Sonuç: [] \; \vurg{VANI} \; [VON] \;$\Rightarrow$ VANI sıralamadaki yerini buldu (indis 5).\par
+\noindent$\triangleright$ [6..6] alt dizisinde tek eleman (VON) kaldı $\Rightarrow$ yerini buldu.\par
+\noindent$\triangleright$ [9..9] alt dizisinde tek eleman (VONG) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\textbf{Sıralı dizi:} VAKA, VAN, VANA, VAND, VANE, VANI, VON, VONA, VONB, VONG

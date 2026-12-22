@@ -1,0 +1,25 @@
+\textbf{Ekleme adımları} (küçükler sola, büyükler sağa; her kademede kontrol):
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{KAR} eklendi\\[2pt]\sigdir{\scalebox{0.62}{\begin{forest} ag [KAR] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{MOR} eklendi\\[2pt]\sigdir{\scalebox{0.62}{\begin{forest} ag [KAR [,phantom] [MOR]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{BAL} eklendi\\[2pt]\sigdir{\scalebox{0.62}{\begin{forest} ag [KAR [BAL] [MOR]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ŞEN} eklendi\\[2pt]\sigdir{\scalebox{0.62}{\begin{forest} ag [KAR [BAL] [MOR [,phantom] [ŞEN]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÜZÜM} eklendi\\[2pt]\sigdir{\scalebox{0.62}{\begin{forest} ag [KAR [BAL] [MOR [,phantom] [ŞEN [,phantom] [ÜZÜM]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TEK} eklendi\\[2pt]\sigdir{\scalebox{0.62}{\begin{forest} ag [KAR [BAL] [MOR [,phantom] [ŞEN [,phantom] [ÜZÜM [TEK] [,phantom]]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{CAN} eklendi\\[2pt]\sigdir{\scalebox{0.62}{\begin{forest} ag [KAR [BAL [,phantom] [CAN]] [MOR [,phantom] [ŞEN [,phantom] [ÜZÜM [TEK] [,phantom]]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÖZ} eklendi\\[2pt]\sigdir{\scalebox{0.62}{\begin{forest} ag [KAR [BAL [,phantom] [CAN]] [MOR [,phantom] [ŞEN [ÖZ] [ÜZÜM [TEK] [,phantom]]]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\small 1. kök silme (\textbf{KAR})\\ \scriptsize KAR iki çocuklu: sağ alt ağacın en küçüğü MOR yerine geçer.\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [MOR [BAL [,phantom] [CAN]] [ŞEN [ÖZ] [ÜZÜM [TEK] [,phantom]]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\small \textbf{DAL} eklendi\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [MOR [BAL [,phantom] [CAN [,phantom] [DAL]]] [ŞEN [ÖZ] [ÜZÜM [TEK] [,phantom]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}

@@ -1,0 +1,273 @@
+\section{Hashing (Kıyım)}
+
+\subsection{Dersin haritası}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule
+Ders 21 & Konu\\\midrule
+36:03--38:44 & Hash tablosu, desteklenen işlemler ve alfabetik kova örneği\\
+38:58--42:27 & Kullanım yerleri, imla ve tamamlama, hash fonksiyonu ve çarpışma\\
+42:41--44:52 & Ayrı zincirleme ile ekleme, arama ve silme\\
+45:08--50:32 & Açık adresleme ve doğrusal araştırma (birincil kümeleme: slayt 19)\\
+50:57--53:22 & Karesel araştırma (ikincil kümeleme: slayt 21)\\
+53:38--55:41 & Çift hashing ve ikinci fonksiyon\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Anahtardan kovaya}
+Hash tablosu anahtarla \vurg{bulma, ekleme ve silme} yapar. Hoca çırpı, kırpma, özetleme ve adresleme adlarını da kullanıyor. \zd{21 36:17} Bu adresleme veri tabanı, dosya organizasyonu ve işletim sistemlerinde kullanılabilir. Derleyicide sembol tablosu ve sözlükte bir kelimenin varlığını sınama örneklerdir. Sıralı anahtarlar gelirken hash tablosu, basit ikili arama ağacı gibi ekleme sırasına bağlı derin bir yapıya dönüşmez.
+
+Hoca bilgi güvenliği bağlamında Sezar şifrelemesi ve Enigma'dan söz eder. \zd{21 39:27} \zd{21 39:42} Bu iki örnek şifrelemedir. Buradaki hash tablosu fonksiyonunun görevi girdiye bir kova adresi vermektir. Hoca imla kontrolü ve otomatik tamamlama için önce \texttt{A} kovasına, sonra \texttt{AB} ile başlayan adaylara bakılmasını örnek verir. \zd{21 39:56} \zd{21 40:11} Bu örnek öneke göre önceden gruplandırılmış adayları varsayar. İmla kontrolünde hash tablosu bir adayın sözlükte bulunup bulunmadığını sınayabilir.
+\begin{hoca}
+\zd{21 36:47} \alinti{Minimum ve maksimumu bulamayız hashing veri yapısında.}
+Hash tablosu anahtar sırasını saklamaz. Minimum, maksimum, halef, selef ve aralık sorguları için tarama; sıralı listeleme için ayrıca sıralama gerekir. İkili arama ağacı, AVL ve B+ ağacı sıralamadan yararlanır.
+\end{hoca}
+
+\textbf{Doğrudan adresleme.} Anahtar uzayı küçükse anahtar $k$ doğrudan $T[k]$ hücresine gider. Örneğin $\{2,3,5,8\}$ kümesinde bu dört hücre dolu, diğerleri \texttt{NULL} olur. Bul, ekle ve sil en kötü durumda $O(1)$'dir. Slayttaki 32\,000 öğrenci örneğinde 8 basamaklı numara uzayı için $10^8$ hücre ayırmak gerekir.
+
+\textbf{Hash ile adresleme.} $U$ anahtar uzayı, $m$ tablo boyutu olsun. $h$, $k$'yı $0,\ldots,m-1$ arasında bir tamsayıya eşleyen \textbf{hash fonksiyonu}, $h(k)$ ise anahtarın \textbf{hash değeri} veya ev adresidir. $T[h(k)]$ bir bölme, hücre ya da \vurg{kova}dır. Hoca 200 kişinin adını 29 baş harf kovasına ayırıyor. \zd{21 38:29} Aynı harfle başlayanları yalnız o kovada ararız. Hoca bu ayırma işini bir eleğe benzetiyor. \zd{21 38:58} Farklı iki anahtar aynı adrese gidince \textbf{çarpışma} olur. $|U|>m$ ise olası anahtarlar arasında bunu tümden önlemek imkânsızdır.
+
+\subsection{Hash fonksiyonunun seçimi}
+\begin{hoca}
+\zd{21 41:42} \alinti{Fonksiyon seçimi önemli arkadaşlar.}
+Hesap hızlı olmalı ve kullanılan anahtarları kovalara olabildiğince dengeli dağıtmalı.
+\end{hoca}
+\begin{itemize}
+\item \textbf{Bölme metodu.} $h(k)=k\bmod m$. $m=12$ için $h(100)=4$. $m=2^p$ olursa yalnız en düşük $p$ bit, $m=10^p$ olursa yalnız son $p$ ondalık basamak kalır. Anahtarlar bu basamaklarda benzerse çarpışma artar.
+\item \textbf{Tablo boyutu.} Hoca, 1 ve kendisinden başka böleni olmadığı için asal boyutu tercih eder. \zd{21 44:52} Böylece sabit aralıklarla gelen anahtarlar, aralık $m$'nin katı olmadıkça bölme yönteminde erken tekrarlanan dar bir kova döngüsüne girmez. Slayt, iki kuvvetlerine çok yakın olmayan bir asal $m$ önerir. 2000 sayıyı kova başına yaklaşık üç kayıtla zincirlemek için $m=701$ seçilirse ortalama $2000/701\approx 2{,}85$ olur. Asallık dengeli dağılımı tek başına garanti etmez.
+\item \textbf{Metin anahtarları.} Karakterlerin ASCII değerlerini toplamak basittir; \texttt{AB} ve \texttt{BA} aynı toplamı verir. İlk üç karakteri $c_0+27c_1+729c_2$ biçiminde kullanmak konumu hesaba katar, ancak geri kalan karakterleri atar. Slayt $m=10007$ ile doğal dilde tablonun yaklaşık yüzde 28'inin adreslenebildiği bir örnek verir. Oran anahtarlara bağlıdır.
+\item \textbf{Bütün karakterleri kullanma.} Taban 37 ile her karakter için $t\gets(37t+c)\bmod m$ hesaplanır. Bu, soldan sağa $(c_0\cdot37^{\ell-1}+\cdots+c_{\ell-1})\bmod m$ değerini üretir. Türkçe metinde kullanılacak karakter sayısal gösterimi baştan belirlenir.
+\end{itemize}
+
+\subsection{Ayrı zincirleme}
+Her kova bir bağlı listenin başını tutar. Aynı hash değerini alan anahtarlar bu listede bir zincir oluşturur. Bul ve sil, yalnız ilgili zinciri gezer. Bulunan düğüm koparılınca başka kovalar etkilenmez. Slayt yeni kaydı başa ekler. Hoca örneğinde yeni kayıt listenin sonuna bağlanır; zincir sırası değişir, kovaya ait anahtarlar aynı kalır. Sona sabit zamanda eklemek için kuyruk ucu saklanabilir. Bağlı düğümlerin işaretçi ve ayırma maliyeti vardır.
+Kovaların ayrı bağlı listeleri, Bölüm 10'daki komşuluk listesinin yerleşimine benzer. Hocanın örneğinde $11\bmod 10=1$ olduğu için 11, 1. zincirin sonuna; $77\bmod 10=7$ olduğu için 77, 7. kovaya girer. \zd{21 43:39}
+Hoca zincirler birbirine yakın uzunluktaysa en uzun zincirdeki aramanın ortalama aramaya yakın olduğunu vurgular. Dağılım dengesizse uzun zincir en kötü süreyi belirler. Örneğin bütün kayıtlar aynı kovadaysa bir başarısız arama zincirin tamamını gezer. \zd{21 43:54} \zd{21 44:08} \zd{21 44:23}
+\begin{hoca}
+\zd{21 43:11} \alinti{Zincirleme, ayrı zincirleme çözümü bu şekilde.}
+\end{hoca}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ZincirIsle(T, k, islem)
+  b = h(k)
+  for (T[b] zincirindeki her dugum x)
+    if (x.anahtar == k)
+      if (islem == SIL) T[b].kopar(x)
+      return bulundu
+  if (islem == EKLE)
+    T[b].basaEkle(k)
+    return eklendi
+  return bulunamadi
+\end{lstlisting}
+\akisbaslik{ayrı zincirlemede ekleme, bulma ve silme}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (bas) at (0,0) {Başla};
+\node[islem] (kov) at (0,-0.9) {$b\gets h(k)$};
+\node[dongu] (gez) at (0,-2) {$T[b]$ zincirindeki her düğüm};
+\node[karar] (es) at (0,-3.2) {Anahtar $k$ mı?};
+\node[karar] (si) at (0,-4.4) {Silme mi?};
+\node[islem] (sil) at (0,-5.55) {Düğümü kopar};
+\node[ekran] (var) at (3.1,-5.55) {Bulundu};
+\node[karar] (ek) at (5.2,-2) {Ekleme mi?};
+\node[islem] (ekle) at (5.2,-3.2) {Listenin başına ekle};
+\node[ekran] (yok) at (8,-2) {Bulunamadı};
+\node[dur] (son) at (6,-5.55) {Bitir};
+\draw[ok] (bas) -- (kov);
+\draw[ok] (kov) -- (gez);
+\draw[ok] (gez) -- node[right]{Sıradaki} (es);
+\draw[ok] (gez.east) -- node[above]{Bitti} (ek);
+\draw[ok] (es.west) -- node[above]{Hayır} (-3,-3.2) |- (gez.west);
+\draw[ok] (es) -- node[right]{Evet} (si);
+\draw[ok] (si) -- node[right]{Evet} (sil);
+\draw[ok] (si.east) -| node[above,pos=.22]{Hayır} (var.north);
+\draw[ok] (sil) -- (var);
+\draw[ok] (var) -- (son);
+\draw[ok] (ek) -- node[right]{Evet} (ekle);
+\draw[ok] (ek) -- node[above]{Hayır} (yok);
+\draw[ok] (yok.south) |- (son.east);
+\draw[ok] (ekle.south) -| (son.north);
+\end{tikzpicture}}
+\end{center}
+
+\subsubsection*{Slayttaki zincirler: kareleri yerleştirme}
+$h(k)=k\bmod 10$. Slayttaki şekli, kareleri küçükten büyüğe alıp listenin başına ekleyerek oluşturabiliriz.
+\begin{center}\small
+\begin{tabular}{r c l @{\qquad} r c l}\toprule
+Adım / $k$ & Kova & Yeni zincir & Adım / $k$ & Kova & Yeni zincir\\\midrule
+1 / 0  & 0 & $0$ & 6 / 25 & 5 & $25$\\
+2 / 1  & 1 & $1$ & 7 / 36 & 6 & $36\to16$\\
+3 / 4  & 4 & $4$ & 8 / 49 & 9 & $49\to9$\\
+4 / 9  & 9 & $9$ & 9 / 64 & 4 & $64\to4$\\
+5 / 16 & 6 & $16$ & 10 / 81 & 1 & $81\to1$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\tikzset{kova/.style={draw,minimum height=4.8mm,minimum width=9mm,inner sep=1pt}, kayit/.style={kova,rounded corners=2pt,fill=ana!8}}
+\foreach \i in {0,...,9} {
+  \node[kova] (b\i) at (0,{-0.48*\i}) {\i};
+}
+\foreach \i/\x in {0/0,1/81,4/64,5/25,6/36,9/49} {
+  \node[kayit] (n\i) at (1.5,{-0.48*\i}) {\x};
+  \draw[ok] (b\i) -- (n\i);
+}
+\foreach \i/\x in {1/1,4/4,6/16,9/9} {
+  \node[kayit] (m\i) at (3,{-0.48*\i}) {\x};
+  \draw[ok] (n\i) -- (m\i);
+}
+\foreach \i in {2,3,7,8} {
+  \node at (1.5,{-0.48*\i}) {boş};
+}
+\end{tikzpicture}}\\
+\small 49, 9. kovadadır. 49 silinirse 9, zincirin yeni başı olur.
+\end{center}
+
+\subsection{Açık adresleme}
+Anahtarlar tablonun kendi hücrelerindedir. Hoca açık adresleme örneğinde kova kapasitesini 1 alır. \zd{21 46:09} Ev adresi doluysa $i=0,1,\ldots,m-1$ için yeni hücreler sınanır. Genel formül $h_i(k)=(h(k)+f(i))\bmod m$, $f(0)=0$'dır. Aramada aynı sıra kullanılır. Hücre \texttt{BOS} (hiç kullanılmamış), \texttt{DOLU} ya da \texttt{SILINMIS} olabilir. Silmede \texttt{SILINMIS} işareti konur. Bu işaret aramayı kesmez ve sonraki eklemelerde yeniden kullanılabilir.
+\begin{hoca}
+\zd{21 45:08} \alinti{İkinci çözümde arkadaşlar açık adresleme olarak geçer.}
+\end{hoca}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AcikAdres(T, k, islem, yontem)
+  ilkSilinmis = yok
+  for (i = 0; i < m; i++)
+    j = (h(k) + ofset(yontem, k, i)) mod m
+    if (T[j] == BOS)
+      if (islem == EKLE)
+        T[ilkSilinmis varsa ilkSilinmis, yoksa j] = k
+        return eklendi
+      return bulunamadi
+    if (T[j] == SILINMIS && ilkSilinmis == yok)
+      ilkSilinmis = j
+    if (T[j] dolu && T[j].anahtar == k)
+      if (islem == SIL) T[j] = SILINMIS
+      return bulundu
+  if (islem == EKLE && ilkSilinmis != yok)
+    T[ilkSilinmis] = k; return eklendi
+  if (islem == EKLE) return arastirma dizisi dolu
+  return bulunamadi
+
+ofset(dogrusal, k, i) = i
+ofset(karesel, k, i) = i*i
+ofset(cift, k, i) = i*(R - (k mod R))
+\end{lstlisting}
+\akisbaslik{üç açık adresleme yönteminde ortak araştırma döngüsü}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (bas) at (0,0) {Başla};
+\node[giris] (gi) at (0,-0.9) {$k$, işlem, yöntem};
+\node[islem] (ini) at (0,-1.8) {İlk silinmiş boş};
+\node[dongu] (for) at (0,-2.85) {$i=0,\ldots,m-1$};
+\node[fonk] (j) at (0,-3.9) {$j\gets(h(k)+f(i))\bmod m$};
+\node[karar] (es) at (0,-5.1) {$T[j]$ içinde $k$ var mı?};
+\node[karar] (bos) at (0,-6.4) {$T[j]$ hiç kullanılmış mı?};
+\node[islem] (hat) at (0,-7.75) {İlk silinmişse\\ $j$'yi hatırla};
+\node[islem] (bit) at (5.35,-2.85) {Eklemede varsa\\ ilk silinmişi kullan};
+\node[islem] (sil) at (5.35,-5.1) {Silmede işaretle,\\ bulundu döndür};
+\node[islem] (ek) at (5.35,-6.4) {Eklemede ilk\\ uygun yeri kullan};
+\node[dur] (son) at (8.35,-5.1) {Bitir};
+\draw[ok] (bas) -- (gi);
+\draw[ok] (gi) -- (ini);
+\draw[ok] (ini) -- (for);
+\draw[ok] (for) -- node[right]{Sıradaki} (j);
+\draw[ok] (for) -- node[above]{Bitti} (bit);
+\draw[ok] (j) -- (es);
+\draw[ok] (es) -- node[above]{Evet} (sil);
+\draw[ok] (es) -- node[right]{Hayır} (bos);
+\draw[ok] (bos) -- node[above]{Hayır} (ek);
+\draw[ok] (bos) -- node[right]{Evet} (hat);
+\draw[ok] (hat.west) -- (-2.8,-7.75) |- (for.west);
+\draw[ok] (sil) -- (son);
+\draw[ok] (bit.east) -| (son.north);
+\draw[ok] (ek.east) -| (son.south);
+\end{tikzpicture}}
+\end{center}
+Hiç kullanılmamış bir yere varılırsa bulma ve silme \alinti{bulunamadı} sonucuyla biter. Ekleme önce varsa ilk silinmiş hücreyi, yoksa o boş hücreyi kullanır. Bütün denemeler biterse ekleme, kullanılabilir bir silinmiş hücre de yokken başarısız olur.
+
+\subsubsection*{Doğrusal araştırma: $f(i)=i$}
+Her çarpışmada bir sonraki hücreye geçilir, son hücreden 0'a dönülür. Hoca, ev adresi 5 doluysa $(5+1)\bmod m$, sonra $(5+2)\bmod m$ biçiminde nasıl ilerlenildiğini gösterir. \zd{21 46:40} Slayt 19'da peş peşe dolan hücrelerin oluşturduğu durum \textbf{birincil kümeleme} olarak adlandırılır. Ev adresi kümeye denk gelen kayıt kümeyi uzatır. İki kümeyi ayıran tek boş hücre dolar ise kümeler birleşir. Büyük kümeye ortasından girilirse araştırma kümenin yaklaşık yarısını geçer.
+
+\subsubsection*{Karesel araştırma: $f(i)=i^2$}
+Ev adresi üzerinden $0,1,4,9,\ldots$ ofsetleri kullanılır. Hoca, aralıklı yerleşimle ileride gelecek bir anahtarın kendi ev adresini boş bulma şansının artmasını hedefler. 11'in 1. kovaya gelebilmesini örnek verir. \zd{21 51:12} $m=101$ için slayttaki iki araştırma şöyle başlar.
+\begin{center}\small
+\begin{tabular}{c c c c c}\toprule
+Ev adresi & $i=0$ & $i=1$ & $i=2$ & $i=3$\\\midrule
+30 & 30 & 31 & 34 & 39\\
+29 & 29 & 30 & 33 & 38\\\bottomrule
+\end{tabular}
+\end{center}
+Aynı ev adresine sahip anahtarlar aynı sırayı izler. Slayt 21 buna \textbf{ikincil kümeleme} der. Slaytta aktarılan benzetimde arama başına yarım denemeden az ek maliyet görülür; bu bir üst sınır değildir. Hoca, aramanın en kötü durumda bütün deneme sırasını gezebileceğini vurgular. \zd{21 53:08} \zd{21 53:22} Denemeler hücreleri tekrar edebilir. Örneğin $m=10$ için ofsetler yalnız $\{0,1,4,9,6,5\}$ kümesini dolaşır. $m$ tek asal ve ekleme öncesinde tablo yarıdan az doluysa, $i=0,\ldots,(m-1)/2$ aralığındaki kare kalıntıları farklı olduğundan boş yer garanti edilir. Karesel araştırma ikinci fonksiyon gerektirmez.
+
+\subsubsection*{Çift hashing: $f(i)=i\cdot h_2(k)$}
+Dizi ev adresinin yanında anahtara da bağlıdır. Slaytın örneğinde $h_2(k)=R-(k\bmod R)$ ve $R<m$ bir asal sayıdır. Adım sıfır olmamalı ve $\gcd(h_2(k),m)=1$ olmalı. Örneğin ev adresi 0 ve adım $m/2$ ise (çift $m$), yalnız $0,m/2$ ziyaret edilir. $m$ asal olduğunda $R-(k\bmod R)$, 1 ile $R$ arasındadır ve bu koşulu sağlar. Slaytın diğer ifadesi $R+(k\bmod R)$ için de aynı koşul denetlenir. Örneğin $m=11$, $R=7$, $k=4$ ile adım 11 olur ve mod 11'de ilerleme gerçekleşmez.
+
+\subsubsection*{Slayttaki açık adresleme: aynı beş anahtar, üç yöntem}
+$h(k)=k\bmod 10$, çift hashing için $R=7$. Oklar deneme sırasını, son adres yerleşilen hücreyi gösterir.
+\begin{center}\small
+\begin{tabular}{c r c c l l l}\toprule
+Adım & $k$ & $h(k)$ & $h_2(k)$ & Doğrusal & Karesel & Çift\\\midrule
+1 & 89 & 9 & 2 & $9$ & $9$ & $9$\\
+2 & 18 & 8 & 3 & $8$ & $8$ & $8$\\
+3 & 49 & 9 & 7 & $9\to0$ & $9\to0$ & $9\to6$\\
+4 & 58 & 8 & 5 & $8\to9\to0\to1$ & $8\to9\to2$ & $8\to3$\\
+5 & 69 & 9 & 1 & $9\to0\to1\to2$ & $9\to0\to3$ & $9\to0$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\tikzset{hucre/.style={draw,minimum height=6.5mm,minimum width=7mm,inner sep=0pt}}
+\foreach \i in {0,...,9} {\node[hucre,fill=ana!8] at ({0.7*\i},0) {\i};}
+\node[anchor=east] at (-0.45,-0.65) {Doğrusal};
+\node[anchor=east] at (-0.45,-1.3) {Karesel};
+\node[anchor=east] at (-0.45,-1.95) {Çift};
+\foreach \x [count=\i from 0] in {49,58,69,--,--,--,--,--,18,89} {\node[hucre] at ({0.7*\i},-0.65) {\x};}
+\foreach \x [count=\i from 0] in {49,--,58,69,--,--,--,--,18,89} {\node[hucre] at ({0.7*\i},-1.3) {\x};}
+\foreach \x [count=\i from 0] in {69,--,--,58,--,--,49,--,18,89} {\node[hucre] at ({0.7*\i},-1.95) {\x};}
+\end{tikzpicture}}
+\end{center}
+Doğrusal tabloda 89'u silip 9. hücreyi \texttt{BOS} yaparsak, 49'u ararken 9'da yanlışlıkla dururuz. \texttt{SILINMIS} işaretiyle arama 0'a devam eder ve 49 bulunur.
+Hocanın karesel arama örneğinde $69$ için önce 9, sonra 0, sonra 3'e bakılır. Üçüncü denemede anahtar bulunur. \zd{21 52:53}
+\viz{hash}{10;7;89,18,49,58,69}
+
+\subsection{Yük faktörü ve maliyet}
+$n$ kayıt, $m$ kova için \textbf{yük faktörü} $\alpha=n/m$. Ayrı zincirlemede bu aynı zamanda ortalama zincir uzunluğudur ve 1'i aşabilir. Slayttaki öneri $n$'den büyük ilk asalı seçerek zincirleri kısa tutmaktır. Açık adreslemede $\alpha<1$ hedeflenir. Tablo doldukça boş kova bulmak zorlaşır. Gerektiğinde canlı kayıtlar daha geniş tabloda yeni $m$ ile yeniden yerleştirilir. Çok sayıda silinmiş işareti de yeniden yerleştirme ile temizlenebilir.
+
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule
+İşlem & En iyi & En kötü & Alan & Not\\\midrule
+Doğrudan bul/ekle/sil & $\Theta(1)$ & $\Theta(1)$ & $\Theta(|U|)$ & Anahtar başına bir hücre\\
+Ayrı zincirleme & $\Theta(1)$ & $\Theta(n)$ & $\Theta(m+n)$ & Dengeli dağılımda ortalama $\Theta(1+\alpha)$\\
+Doğrusal araştırma & $\Theta(1)$ & $\Theta(m)$ & $\Theta(m)$ & Birincil kümeleme\\
+Karesel araştırma & $\Theta(1)$ & $\Theta(m)$ & $\Theta(m)$ & İkincil kümeleme\\
+Çift hashing & $\Theta(1)$ & $\Theta(m)$ & $\Theta(m)$ & Tam tur için bağıl asallık\\\bottomrule
+\end{tabularx}
+\end{center}
+Alan sütunu tabloyu ve varsa zincirleri içerir. Süreler tek bir bul, ekle veya sil işlemine aittir. Zincirlemede yeni olduğu bilinen kaydı başa eklemek her durumda sabittir. Dersteki sabit zaman beklentisi, hızlı $h$ ve düşük yük varsayımıyla ortalama davranışı anlatır. Metin anahtarında karakterleri okumak ayrıca uzunluğa bağlıdır.
+
+\subsection{Sınav için: hocanın beklentileri}
+\begin{soru}
+$m=11$, $h(k)=k\bmod 11$, $R=7$ ile $22,33,5,44,16,55$ anahtarlarını sırayla doğrusal, karesel ve çift hashing tablolarına yerleştir. Her denemeyi yaz.
+\end{soru}
+\begin{cevap}
+Her yeni anahtar için tekrar $i=0$'dan başlanır. Her sütunda, o yöntemin daha önceki kayıtları korunur.
+\begin{center}\small
+\begin{tabular}{r c c l l l}\toprule
+$k$ & $h(k)$ & $h_2(k)$ & Doğrusal & Karesel & Çift\\\midrule
+22 & 0 & 6 & $0$ & $0$ & $0$\\
+33 & 0 & 2 & $0\to1$ & $0\to1$ & $0\to2$\\
+5 & 5 & 2 & $5$ & $5$ & $5$\\
+44 & 0 & 5 & $0\to1\to2$ & $0\to1\to4$ & $0\to5\to10$\\
+16 & 5 & 5 & $5\to6$ & $5\to6$ & $5\to10\to4$\\
+55 & 0 & 1 & $0\to1\to2\to3$ & $0\to1\to4\to9$ & $0\to1$\\\bottomrule
+\end{tabular}
+\end{center}
+Son tablolar, 0'dan 10'a hücre sırasıyla:
+\begin{itemize}
+\item Doğrusal: 22, 33, 44, 55, --, 5, 16, --, --, --, --.
+\item Karesel: 22, 33, --, --, 44, 5, 16, --, --, 55, --.
+\item Çift: 22, 55, 33, --, 16, 5, --, --, --, --, 44.
+\end{itemize}
+Yük faktörü üçünde de $6/11$'dir. 16 için çift hashing adımı 5'tir: 5 doluysa 10, o da doluysa $(5+2\cdot5)\bmod11=4$ denenir.
+\end{cevap}
+Formülü, tablo boyutunu ve çift hashing'de $R$'yi yaz. İlk kovayla son yerleşilen hücreyi karıştırma. Karesel yöntemde her kareyi ev adresine ekle. Çarpışılan dolu hücreyi ve mod ile başa dönüşü çözüm tablosunda göster.

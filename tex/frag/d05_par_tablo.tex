@@ -1,0 +1,10 @@
+\begin{tabular}{c l l l}
+\toprule Okunan & İşlem & Yığın (alt$\to$tepe) & Sonuç\\\midrule
+{}\texttt{(} & açma, push & \texttt{(} & \\
+{}\texttt{)} & kapama, pop \texttt{(} & boş & eşi, devam\\
+{}\texttt{\{} & açma, push & \texttt{\{} & \\
+{}\texttt{(} & açma, push & \texttt{\{} \texttt{(} & \\
+{}\texttt{)} & kapama, pop \texttt{(} & \texttt{\{} & eşi, devam\\
+{}\texttt{\{} & açma, push & \texttt{\{} \texttt{\{} & \\
+{}\texttt{)} & kapama, pop \texttt{\{} & \texttt{\{} & \vurg{eşi değil, HATA}\\
+\bottomrule\end{tabular}

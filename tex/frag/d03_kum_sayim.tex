@@ -1,0 +1,19 @@
+\begin{center}\footnotesize\begin{tabular}{c l c c c}\toprule \# & Satır & En iyi & En kötü & Ders dizisi\\\midrule
+1 & \texttt{for (i=0; i<N; i++)} & $2n+2$ & $2n+2$ & 20\\
+2 & \texttt{HipEkle} çağrısı & $n$ & $n$ & 9\\
+3 & \texttt{for (k=N-1; k>=0; k{-}{-})} & $2n+2$ & $2n+2$ & 20\\
+4 & \texttt{D[k] = H[0]} & $n$ & $n$ & 9\\
+5 & \texttt{KokSil} çağrısı & $n$ & $n$ & 9\\
+\midrule 6--8 & 3 atama & $3n$ & $3n$ & 27\\
+9 & \texttt{while}, iki kriter & $2n$ & $2n(\log_2n+1)$ & 32\\
+10--14 & yukarı taşı, 5 atama & 0 & $5n\log_2n$ & 35\\
+\midrule 15--17 & 3 atama & $3n$ & $3n$ & 27\\
+18 & \texttt{while (2*c+1 <= son)} & $n(\log_2n+1)$ & $n(\log_2n+1)$ & 20\\
+19 & \texttt{buyuk = 2*c+1} & $n\log_2n$ & $n\log_2n$ & 12\\
+20 & \texttt{if}, iki kriter & $2n\log_2n$ & $2n\log_2n$ & 24\\
+21 & \texttt{buyuk = 2*c+2} & 0 & $n\log_2n$ & 2\\
+22 & \texttt{if (H[c] >= H[buyuk])} & $n\log_2n$ & $n\log_2n$ & 12\\
+23 & \texttt{break} & 0 & 0 & 1\\
+24--27 & aşağı indir, 4 atama & $4n\log_2n$ & $4n\log_2n$ & 44\\
+\midrule & $T(n)$ & $\mathbf{9n\log_2n+16n+4}$ & $\mathbf{17n\log_2n+16n+4}$ & \textbf{303}\\\bottomrule
+\end{tabular}\end{center}

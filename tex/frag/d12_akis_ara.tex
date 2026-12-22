@@ -1,0 +1,17 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Ara(K)};
+\node[islem,below=of b,text width=40mm] (h) {h = K mod m};
+\node[dongu,below=9mm of h] (f) {i = 0, 1, \dots, m$-$1};
+\node[islem,below=8mm of f,text width=40mm] (l) {L = (h + f(i)) mod m};
+\node[karar,below=7mm of l] (k) {T[L] = K mi?};
+\node[karar,below=9mm of k] (q) {T[L] boş mu?};
+\node[ekran,right=22mm of k] (v) {K bulundu: L};
+\node[ekran] (y) at (v |- q) {K tabloda yok};
+\node[dur,right=12mm of y] (d) {Bitir};
+\coordinate (R) at ($(l.west |- f.west)+(-9mm,0)$);
+\draw[ok] (b)--(h); \draw[ok] (h)--(f); \draw[ok] (f)--node[right]{Evet}(l); \draw[ok] (l)--(k);
+\draw[ok] (k)--node[above]{Evet}(v); \draw[ok] (k)--node[right]{Hayır}(q);
+\draw[ok] (q)--node[above]{Evet}(y); \draw[ok] (q.west)-|(R)--(f.west); \node[above left] at (q.west) {Hayır};
+\draw[ok] (v.east)-|(d.north); \draw[ok] (y)--(d);
+\draw[ok] (f.east)--node[above,pos=.2]{Hayır}++(88mm,0)|-($(y.south)+(0,-6mm)$)-|(y.south);
+\end{tikzpicture}

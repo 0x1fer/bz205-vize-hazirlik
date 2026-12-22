@@ -1,0 +1,15 @@
+\begin{tabularx}{\linewidth}{c l l X l l}
+\toprule Adım & $i$ & $J$ & $J$ için yeni etiketler & Bekleyen diğer geçiciler & Seçilen\\\midrule
+1 & PSA & $\{\text{JU},\,\text{RE},\,\text{SQ},\,\text{TT}\}$ & $\text{JU}\,(1,t),\,\text{PSA};$ $\text{RE}\,(1,t),\,\text{PSA};$ $\text{SQ}\,(1,t),\,\text{PSA};$ $\text{TT}\,(1,t),\,\text{PSA}$ & -- & \textbf{TT}~(1)\\
+2 & TT & $\{\text{RE},\,\text{XH}\}$ & $\text{RE}\,(1,t),\,\text{PSA}$ (aynı); $\text{XH}\,(2,t),\,\text{TT}$ & JU~(1), SQ~(1) & \textbf{RE}~(1)\\
+3 & RE & $\{\text{AO}\}$ & $\text{AO}\,(2,t),\,\text{RE}$ & JU~(1), SQ~(1), XH~(2) & \textbf{SQ}~(1)\\
+4 & SQ & $\{\text{AN},\,\text{JU}\}$ & $\text{AN}\,(2,t),\,\text{SQ};$ $\text{JU}\,(1,t),\,\text{PSA}$ (aynı) & AO~(2), XH~(2) & \textbf{JU}~(1)\\
+5 & JU & $\{\text{ÜY}\}$ & $\text{ÜY}\,(2,t),\,\text{JU}$ & AN~(2), AO~(2), XH~(2) & \textbf{ÜY}~(2)\\
+6 & ÜY & $\{\text{XH}\}$ & $\text{XH}\,(2,t),\,\text{TT}$ (aynı) & AN~(2), AO~(2) & \textbf{XH}~(2)\\
+7 & XH & $\{\text{AO}\}$ & $\text{AO}\,(2,t),\,\text{RE}$ (aynı) & AN~(2) & \textbf{AO}~(2)\\
+8 & AO & $\{\text{NS},\,\text{PT}\}$ & $\text{NS}\,(3,t),\,\text{AO};$ $\text{PT}\,(3,t),\,\text{AO}$ & AN~(2) & \textbf{AN}~(2)\\
+9 & AN & $\varnothing$ & -- & NS~(3), PT~(3) & \textbf{PT}~(3)\\
+10 & PT & $\varnothing$ & -- & NS~(3) & \textbf{NS}~(3)\\
+11 & NS & $\varnothing$ & -- & -- & bitti\\
+\bottomrule
+\end{tabularx}

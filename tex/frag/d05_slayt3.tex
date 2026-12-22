@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\node[draw,fill=yellow!45,minimum width=14mm,minimum height=6mm] at (0,-0.0) {2};
+\node[draw,fill=acik,minimum width=14mm,minimum height=6mm] at (0,-6.4) {4};
+\node[draw,fill=acik,minimum width=14mm,minimum height=6mm] at (0,-12.8) {1};
+\node[draw,fill=acik,minimum width=14mm,minimum height=6mm] at (0,-19.200000000000003) {3};
+\node[draw,fill=acik,minimum width=14mm,minimum height=6mm] at (0,-25.6) {6};
+\draw[very thick,ana] (-8,5)|-(0,-29)-|(8,5);
+\draw[->,vurgu,thick] (15,0)--(8.8,0);\node[text=vurgu,anchor=west] at (16,0) {tepe (top)};
+\node[text=gri,anchor=west] at (16,-25.6) {alt (bottom)};\draw[->,gri] (15,-25.6)--(8.8,-25.6);
+\draw[->,yesil,very thick] (-20,5) to[bend left=35] (-4,6);\node[text=yesil,anchor=east] at (-20.5,5) {push};
+\draw[->,turuncu,very thick] (4,6) to[bend left=35] (20,8);\node[text=turuncu,anchor=west] at (21,8.5) {pop};
+\end{tikzpicture}

@@ -1,0 +1,15 @@
+\par\needspace{9\baselineskip}
+\textbf{ŞEN sil.} Yaprakta [TAŞ] kaldı. En az 1 veri şartı sağlanıyor, \textbf{direkt silindi}. Üstte anahtar olan ŞEN yerine TAŞ yazıldı.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{TAŞ}}},icdugum[{QİLER},icdugum[{DÜN\\QIRK\\QİL},yaprak,dikey][{QİLER\\ŞEK},yaprak,dikey]][{TORQ\bpa WERA},icdugum[{TAŞ},yaprak,dikey,yeni][{TORQ\\ÜN\\ÜST},yaprak,dikey][{WERA\\YÖN},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{ŞEK sil.} Yaprakta [QİLER] kaldı. En az 1 veri şartı sağlanıyor, \textbf{direkt silindi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{TAŞ},icdugum[{QİLER},icdugum[{DÜN\\QIRK\\QİL},yaprak,dikey][{QİLER},yaprak,dikey,yeni]][{TORQ\bpa WERA},icdugum[{TAŞ},yaprak,dikey][{TORQ\\ÜN\\ÜST},yaprak,dikey][{WERA\\YÖN},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{TAŞ sil.} Yaprak boş kaldı. En az 1 olmalı, eksik. Sağ kardeş [TORQ, ÜN, ÜST]. \textbf{Birleştir-böl:} [TORQ] ve [ÜN, ÜST], aradaki anahtar ÜN. Üstte anahtar olan TAŞ yerine TORQ yazıldı.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{TORQ}}},icdugum[{QİLER},icdugum[{DÜN\\QIRK\\QİL},yaprak,dikey][{QİLER},yaprak,dikey]][{\textcolor{yesil}{\textbf{ÜN}}\bpa WERA},icdugum[{TORQ},yaprak,dikey,yeni][{ÜN\\ÜST},yaprak,dikey,yeni][{WERA\\YÖN},yaprak,dikey]]]
+\end{forest}}\end{center}

@@ -1,0 +1,18 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Bolumle};
+\node[islem,below=of b] (i1) {pivot = D[ilk]\\ p = ilk;\; i = ilk+1};
+\node[karar,below=of i1] (k1) {i $\le$ son ?};
+\node[karar,below=9mm of k1] (k2) {D[i] $\le$ pivot ?};
+\node[islem,below=9mm of k2,text width=40mm] (y) {D[p] = D[i]\\ D[i] = D[p+1]\\ D[p+1] = pivot\\ p = p + 1};
+\node[islem,below=10mm of y,text width=22mm] (art) {i = i + 1};
+\node[dur,right=18mm of k1] (d) {return p};
+\coordinate (R) at ($(k2.east)+(12mm,0)$);
+\draw[ok] (b)--(i1); \draw[ok] (i1)--(k1);
+\draw[ok] (k1)--node[right]{Evet}(k2);
+\draw[ok] (k1)--node[above]{Hayır}(d);
+\draw[ok] (k2)--node[right]{Evet}(y);
+\draw[ok] (y)--(art);
+\draw[thick] (k2.east)--node[above]{Hayır}(R);
+\draw[ok] (R)|-($(y.south)!0.5!(art.north)$);
+\draw[ok] (art.west)-|($(y.west)+(-8mm,0)$)|-([yshift=4mm]k1.north);
+\end{tikzpicture}

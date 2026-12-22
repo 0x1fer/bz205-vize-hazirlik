@@ -1,2 +1,10 @@
-tex/
+# LaTeX ve betik artıkları (kaynaklar git'te)
+tex/html_gen/.build/
+__pycache__/
+*.pyc
+tex/**/*.aux
+tex/**/*.log
+tex/**/*.toc
+tex/**/*.out
+tex/*.pdf
 genel_Analiz.md

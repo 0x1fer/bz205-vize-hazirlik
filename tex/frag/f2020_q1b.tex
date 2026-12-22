@@ -1,0 +1,25 @@
+\textbf{Hocanın kodu} (her turda \emph{en sondaki} eleman en küçük kabul edilir, sonra $j = i \dots N-2$ soldan sağa karşılaştırılır; ``$<$'' = alfabede önce gelir). Kalın yazılanlar o turda bulunan \emph{yeni en küçüklerdir}.
+{\footnotesize\begin{longtable}{c c p{4.6cm} c c}\toprule Tur & Başta \texttt{enkucuk} & Karşılaştırılanlar & En küçük & İşlem\\\midrule\endhead
+0 & IT & WS, \textbf{ER}, Nİ, \textbf{AÖ}, ÜT, \textbf{AJ}, ŞK, ÜY, XH & AJ & WS $\leftrightarrow$ AJ\\
+1 & IT & \textbf{ER}, Nİ, \textbf{AÖ}, ÜT, WS, ŞK, ÜY, XH & AÖ & ER $\leftrightarrow$ AÖ\\
+2 & IT & Nİ, \textbf{ER}, ÜT, WS, ŞK, ÜY, XH & ER & Nİ $\leftrightarrow$ ER\\
+3 & IT & Nİ, ÜT, WS, ŞK, ÜY, XH & IT (sondaki) & Nİ $\leftrightarrow$ IT\\
+4 & Nİ & ÜT, WS, ŞK, ÜY, XH & Nİ (sondaki) & ÜT $\leftrightarrow$ Nİ\\
+5 & ÜT & WS, \textbf{ŞK}, ÜY, XH & ŞK & WS $\leftrightarrow$ ŞK\\
+6 & ÜT & WS, ÜY, XH & ÜT (sondaki) & WS $\leftrightarrow$ ÜT\\
+7 & WS & \textbf{ÜY}, XH & ÜY & yerinde\\
+8 & WS & XH & WS (sondaki) & XH $\leftrightarrow$ WS\\
+\bottomrule\end{longtable}}
+\begin{center}\small\begin{tabular}{c l}\toprule Tur & Dizi: [sıralı] [sırasız]\\\midrule
+-- & [\,] [WS, ER, Nİ, AÖ, ÜT, AJ, ŞK, ÜY, XH, IT]\\
+0 & [AJ] [ER, Nİ, AÖ, ÜT, WS, ŞK, ÜY, XH, IT]\\
+1 & [AJ, AÖ] [Nİ, ER, ÜT, WS, ŞK, ÜY, XH, IT]\\
+2 & [AJ, AÖ, ER] [Nİ, ÜT, WS, ŞK, ÜY, XH, IT]\\
+3 & [AJ, AÖ, ER, IT] [ÜT, WS, ŞK, ÜY, XH, Nİ]\\
+4 & [AJ, AÖ, ER, IT, Nİ] [WS, ŞK, ÜY, XH, ÜT]\\
+5 & [AJ, AÖ, ER, IT, Nİ, ŞK] [WS, ÜY, XH, ÜT]\\
+6 & [AJ, AÖ, ER, IT, Nİ, ŞK, ÜT] [ÜY, XH, WS]\\
+7 & [AJ, AÖ, ER, IT, Nİ, ŞK, ÜT, ÜY] [XH, WS]\\
+8 & [AJ, AÖ, ER, IT, Nİ, ŞK, ÜT, ÜY, WS] [XH]\\
+\bottomrule\end{tabular}\end{center}
+Son eleman (XH) kendiliğinden yerindedir; dış döngü $N-2$'de biter. \textbf{Sıralı dizi:} AJ, AÖ, ER, IT, Nİ, ŞK, ÜT, ÜY, WS, XH

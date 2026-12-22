@@ -1,0 +1,12 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {2. kısım: Olasılık};
+\node[karar,below=of b] (k) {olas.isEmpty() == false ?};\draw[ok] (b)--(k);
+\node[islem,below=8mm of k,text width=44mm] (g0) {o = olas.pop()\\ G.push(o)};\draw[ok] (k)--node[right]{Evet}(g0);
+\node[karar,below=5mm of g0,aspect=2.8] (s) {lojik.Ara(o.no) == NULL ve\\ ing.FindNode(o.no) == 0 ?};\draw[ok] (g0)--(s);
+\node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
+\node[fit=(k)(s)(y)(g0),inner sep=0pt] (F) {};
+\coordinate (J) at ($(y.south)+(0,-5mm)$);\coordinate (R) at ($(F.east |- s.east)+(7mm,0)$);\draw[thick] (y)--(J);\draw[thick] (s.east)--node[above,pos=.4]{Hayır}(R)|-(J);
+\coordinate (S) at ($(F.west)+(-6mm,0)$);\draw[ok] (J)-|(S |- k.west)--(k.west);
+\node[islem,text width=40mm,right=16mm of k] (d) {G boşalana kadar\\ olas.push(G.pop())};\draw[ok] (k)--node[above]{Hayır}(d);
+\node[dur,below=7mm of d] (z) {Bitir};\draw[ok] (d)--(z);
+\end{tikzpicture}

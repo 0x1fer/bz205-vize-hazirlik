@@ -1,0 +1,10 @@
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 1}: * okundu\\ {\scriptsize $b*c$}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [*,yeni [b] [c]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 2}: + okundu\\ {\scriptsize $a+(b*c)$}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [+,yeni [a] [* [b] [c]]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 3}: * okundu\\ {\scriptsize $d*e$}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [*,yeni [d] [e]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 4}: + okundu\\ {\scriptsize $(d*e)+f$}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [+,yeni [* [d] [e]] [f]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 5}: * okundu\\ {\scriptsize $((d*e)+f)*g$}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [*,yeni [+ [* [d] [e]] [f]] [g]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Adım 6}: + okundu\\ {\scriptsize $(a+(b*c))+(((d*e)+f)*g)$}\\[3pt]\sigdir{\scalebox{0.74}{\begin{forest} ag [+,yeni [+ [a] [* [b] [c]]] [* [+ [* [d] [e]] [f]] [g]]] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}

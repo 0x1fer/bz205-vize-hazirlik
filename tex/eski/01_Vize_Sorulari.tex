@@ -1,0 +1,139 @@
+\documentclass[11pt]{article}
+\usepackage{ortak}
+\title{\color{ana}\textbf{BZ205 Veri Yapıları ve Algoritmalar}\\[4pt]\Large Vize Soruları Arşivi (Çıkmış ve Örnek Sorular)}
+\author{Klasördeki sınav PDF'leri, fotoğraflar, WhatsApp grubu aktarımları ve ders videolarından derlenmiştir}
+\date{Derleme tarihi: 27 Ekim 2026}
+\input{akis}
+\input{akis_katalog}
+\newcommand{\frag}[1]{\input{frag/#1}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{bilgi}[Bu dosya hakkında]
+\begin{itemize}
+\item Klasördeki bütün kaynaklarda bulunan \textbf{vize} ve vize formatındaki soruları içerir. Kaynak ve güvenilirlik her sınavın başında belirtilmiştir: \emph{PDF (resmî)}, \emph{fotoğraf}, \emph{öğrenci aktarımı}.
+\item Çözümler ayrı dosyadadır: \texttt{02\_Vize\_Cozumleri.pdf}. Konu dağılım analizi: \texttt{03\_Soru\_Analizi.pdf}.
+\item Hocanın sınavlarında sorular \textbf{25'er puanlık 4 soru} (2020--2021) ya da A3 kağıtta 4 soru (2025: 90 dk) şeklindedir; her soru a), b), c), d) şıklarından oluşur.
+\end{itemize}
+\end{bilgi}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Sınavlardaki ortak format: kelime dizisi oluşturma}
+2020 ve 2021 sınavlarında (online) her öğrenci kendi kelime dizisini oluşturur:
+\begin{enumerate}
+\item \textbf{İsim dizisi:} Ad ve soyadın (boşluksuz) ilk 10 harfi kutucuklara yazılır; 10'dan az harf varsa son kutulara rastgele harf eklenir. \textit{Örnek:} SENA TAŞ $\to$ S E N A T A Ş + (Y H T).
+\item \textbf{Kelime dizisi:} Bir harfi eksik 10 kelimenin boşluklarına isim dizisinin 1.,~2.,~\dots,~10. harfleri sırasıyla yazılır.
+\end{enumerate}
+\begin{dikkat}[Hocanın sınav kâğıdındaki önemli notlar]
+\begin{itemize}
+\item \alinti{Sorular olduğu gibi çözülecektir. Soru çözümlerinde kelimeler için hiçbir şekilde sayısal vb. kodlama yapılmayacaktır.} (2021 Yaz Final)
+\item \alinti{ÖNEMLİ NOT: 1) Sorulardaki kelimeler sayılara dönüştürülmeden sorular çözülecektir. 2) Cevaplamaya soru kağıdından başlayınız ve yazılarınızı okunaklı yazınız.} (2024--25 sınavı)
+\item Sözlük sırası \textbf{Türkçe + İngilizce birleşik alfabe} ile yapılır: A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z.
+\end{itemize}
+\end{dikkat}
+
+%=====================================================================
+\section{2020--2021 Güz Dönemi Vize Sınavı \small(PDF, resmî)}
+\textbf{Kelimeler:} \texttt{OW\_ \quad T\_R \quad \_İL \quad ÖR\_ \quad Ü\_E \quad Q\_E \quad \_LK \quad IR\_ \quad X\_Z \quad \_EM}\\
+\textbf{Sınavdaki örnek dizi (SENA TAŞ YHT):} OWS, TER, NİL, ÖRA, ÜTE, QAE, ŞLK, IRY, XHZ, TEM
+
+\frag{q2020_1}
+\frag{q2020_2}
+\frag{q2020_3}
+\frag{q2020_4}
+
+%=====================================================================
+\section{2021 Yaz Okulu Vize Sınavı \small(PDF, resmî + çözümlü öğrenci PDF'i)}
+\textbf{Kelimeler:} \texttt{QO\_W \quad \_TR \quad L\_İ \quad \_ÖR \quad P\_E \quad Q\_E \quad \_ \quad I\_R \quad X\_Z \quad X\_EM}\\
+\textbf{Çözümlü PDF'teki dizi:} QOAW, HTR, LMİ, EÖR, PTE, QBE, U, IĞR, XRZ, XAEM
+
+\frag{q2021_1}
+\frag{q2021_2}
+\frag{q2021_3}
+\frag{q2021_4}
+
+%=====================================================================
+\section{2024--2025 Güz Dönemi Vize Sınavı \small(fotoğraf; öğrenci aktarımıyla vize olduğu teyit edildi)}
+\begin{bilgi}[Kaynak]
+WhatsApp grubunda 15.11.2025'te paylaşılan fotoğraf. Öğrenci mesajları: \alinti{geçen sene vizede B+ vardı, sadece ekleme kısmını yapmıştım silmeyi yapmamıştım, bi de yine sadece sıralama algoritmasını yapmıştım}, \alinti{geçen sene vizede konuları bitirmişti}, \alinti{Geçen sene vizede AVL sormamıştı... onun yerine B+ sordu}.
+\end{bilgi}
+\frag{q2024_1}
+\frag{q2024_2}
+\frag{q2024_3}
+\frag{q2024_4}
+
+%=====================================================================
+\section{2024--2025 Mazeret (telafi) Sınavı \small(fotoğraf; tahmini)}
+\begin{bilgi}[Kaynak]
+15.11.2025'te paylaşılan fotoğraf. Aynı gün bir öğrencinin \alinti{geçen sene mazerette ne soruldu} sorusuna verilen cevap: \alinti{Karmaşık kodlar verip karmaşıklık analizi istemişti (normalde sormadığı bir format), farzedinki çok karışıktı, ağaç sorusunda sürekli dönme vs.\ hangi işlem gerekiyorsa onu yaptırmıştı.} Fotoğrafta yalnızca ilk iki soru görünmektedir.
+\end{bilgi}
+\frag{qmaz_1}
+\frag{qmaz_2}
+
+%=====================================================================
+\section{2025--2026 Güz Dönemi Vize Sınavı (16 Kasım 2025) \small(öğrenci aktarımı)}
+\begin{bilgi}[Kaynak ve koşullar]
+Soru kâğıdı fotoğrafı klasörde yok; sorular sınav günü ve sonrasında WhatsApp grubunda öğrencilerin aktardıklarından ve \texttt{2025 Vize.txt} notundan derlenmiştir. Sınav \textbf{90 dakika, A3 kâğıt}; \alinti{Kağıt da yetmedi süre de yetmedi}. Notlar genelde 20--45 arası, birkaç kişi 44--53. Vize konuları \textbf{AVL dahil}, B+ hariç.
+\end{bilgi}
+\frag{q2025_1}
+\frag{q2025_2}
+\frag{q2025_3}
+\frag{q2025_4}
+\begin{dikkat}[Öğrenci yorumları]
+\alinti{Yürütme zamanı/karmaşıklık analizi hemen her soruda soruluyor.} \alinti{Ağaç sorusunda sürekli dönme vs.\ hangi işlem gerekiyorsa onu yaptırmıştı, çok uzun sürmüştü.}
+\end{dikkat}
+
+%=====================================================================
+\section{Yılı bilinmeyen vize soruları \small(öğrenci aktarımı, \texttt{Sınavlar.md})}
+\frag{qbil_vize}
+\frag{qbil_muhtemel}
+
+%=====================================================================
+\section{Hocanın paylaştığı Örnek Sınav Soruları \small(PDF, resmî)}
+\frag{qornek_1}
+\frag{qornek_2}
+\frag{qornek_3}
+\frag{qornek_4}
+\frag{qornek_5}
+\frag{qornek_6}
+
+%=====================================================================
+\section{Farz edin ki soru havuzu \small(vize + final + büt + derste çözülenler)}
+Bu tip her sınavda geldiği için bütün varyantlar listelenmiştir:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+Sınav & Veri yapıları (ders) & İstenen \\ \midrule
+2020 Güz Vize & Bağl.\ liste (İstatistik), B+ (Matematik, no ile) & Sadece Matematik alanlar \\
+2020 Güz Final & Bağl.\ liste (Programlama), AVL (Fizik, no ile) & Sadece Fizik alanlar \\
+2020 Güz Büt & Bağl.\ liste (İstatistik), B+ (Bilg.\ Ağları, soyada göre), AVL (Dif.\ Denk., no ile) & Sadece Bilgisayar Ağları alanlar \\
+2021 Yaz Vize & Kuyruk (Kimya), yığın (Fizik), İAA (Biyoloji, ada göre) & Hem Biyoloji hem Fizik \\
+2021 Yaz Final & B+ (Programlama, ada göre), bağl.\ liste (Ayrık Mat.), yığın (Matematik) & Her üç dersi alanlar \\
+Örnek sorular & Bağl.\ liste (Veri Yapıları), kuyruk (Programlama) & Her iki dersi alanlar \\
+2024--25 Vize & AVL (Lojik), yığın (Olasılık), bağl.\ liste (İngilizce) & Sadece bir ders alanlar \\
+2024--25 Final & 3 ders: (öğrenci aktarımı) & 3 dersin ikisini alanlar \\
+Bir final (fotoğraf) & Bağl.\ liste (Veritabanı), yığın (Matematik), kuyruk (Programlama) & Üç dersi de alanlar \\
+2025--26 Vize & Liste, kuyruk, AVL & Birden fazla (en az 2) ders alanlar \\
+2025--26 Final & Bağl.\ liste (Coğrafya), yığın (Tarih), B+ (Almanca, no ile) & Her bölümde en çok ders alanlar \\
+Derste (1.11.2025) & Kuyruk (Türkçe), yığın (Matematik), AVL (Hayat Bilgisi) & Hoca tahtada çözdü \\
+Not dosyaları & Kuyruk (Olasılık), yığın (Lojik), B+ (Felsefe, no ile) & Sadece iki ders alanlar \\
+Bilinmeyen & Yığın (Fizik), kuyruk (Kimya), Biyoloji & Sadece Fizik+Biyoloji alıp soyadı aynı olanlar \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%=====================================================================
+\section{Ek: Final ve bütünleme sınavlarında sorulanlar (karşılaştırma için)}
+\begin{itemize}
+\item \textbf{2020 Güz Final:} kabarcık (kelimelerin yarısı) + seçmeli sıralama; graf BFS en kısa yollar + topolojik sıralama; B+ (çocuk 4, yaprak 4) ekleme/silme; farz edin ki (liste + AVL).
+\item \textbf{2020 Güz Büt:} heapsort + akış diyagramı + yürütme zamanı/karmaşıklık; graf postorder + Dijkstra; B+ (iç düğüm anahtar 3, yaprak 4); farz edin ki (liste + B+ + AVL).
+\item \textbf{2021 Yaz Final:} heapsort + akış diyagramı; B+ ekleme/silme; graf DFS + postorder; farz edin ki (B+ + liste + yığın).
+\item \textbf{Bir final (fotoğraf):} B+ (92, 72 ekle; 94--99 sil; yükseklik), AVL (wan, kat, nam, hut, ilk, köt, ırk, üst, que, can; iki kök silme), birleşmeli sıralama akış + sıralama, graf topolojik + Dijkstra, farz edin ki.
+\item \textbf{2025--26 Final:} graf (BFS akış diyagramı, karmaşıklık), B+ (M=4, L=5) ekleme + akış diyagramı, Huffman (``Hızlı Arabalarımız''), farz edin ki (en çok ders alanlar).
+\end{itemize}
+\end{document}

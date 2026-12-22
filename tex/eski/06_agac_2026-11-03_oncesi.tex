@@ -1,0 +1,118 @@
+\section{İkili Ağaçlar ve İkili Arama Ağaçları}
+\subsection{Neden ağaç?}
+Bağlantılı listede arama, ekleme, silme doğrusaldır ($O(n)$). Hedef: bu işlemleri $O(\log n)$'e indiren bir yapı. Ağaç düğümlerden oluşur: \textbf{kök} (ebeveyni yok), \textbf{çocuk/ebeveyn}, \textbf{yaprak} (çocuğu yok), \textbf{kardeş} (aynı ebeveyn), \textbf{yol uzunluğu} (kenar sayısı), \textbf{derinlik} (kökten düğüme yol), \textbf{yükseklik} (düğümden en uzak yaprağa yol; yapraklar 0, ağacın yüksekliği = kökün yüksekliği).
+\textbf{İkili ağaç:} her düğümün en fazla iki çocuğu vardır.
+
+\subsection{İfade ağaçları}
+Yapraklar sayı/değişken, iç düğümler işlemdir. \alinti{Burada önemli husus: sayılar kesinlikle yaprakta olacak} \zd{13 00:03}. Toplama/çarpmada sol--sağ yer değiştirebilir ama \emph{çıkarma ve bölmede sıra önemlidir}.
+\begin{itemize}
+\item \textbf{Sonek ifadesinden ağaç:} soldan sağa okunur; işlenenler beklenir, işlem gelince son iki alt ağaç onun sol ve sağ çocuğu olur (yığın mantığı). Örnek \texttt{a b c * + d e * f + g * +}: \texttt{bc*}$\to$\texttt{a+(b*c)}$\to$\texttt{de*}$\to$\texttt{(d*e)+f}$\to$\texttt{((d*e)+f)*g}$\to$ kök \texttt{+}.
+\item \textbf{Eşitlikten ağaç:} parantez ve işlem önceliğine dikkat edilerek en içten dışa doğru alt ağaçlar kurulur.
+\end{itemize}
+
+\subsection{Ağaç gezme (traversal)}
+\begin{center}
+\begin{minipage}{0.35\linewidth}\centering
+\begin{forest} ag [+ [+ [a] [* [b] [c]]] [* [+ [* [d] [e]] [f]] [g]]] \end{forest}
+\end{minipage}\hfill
+\begin{minipage}{0.6\linewidth}\small
+\begin{tabular}{l l l}\toprule Gezme & Sıra & Sonuç\\\midrule
+Öncekök (preorder) & kök, sol, sağ & \texttt{+ + a * b c * + * d e f g} (önek)\\
+İçkök (inorder) & sol, kök, sağ & \texttt{a + b * c + d * e + f * g} (içek)\\
+Sonrakök (postorder) & sol, sağ, kök & \texttt{a b c * + d e * f + g * +} (sonek)\\\bottomrule\end{tabular}
+\end{minipage}
+\end{center}
+\begin{lstlisting}
+Oncekok(d):  if d == NULL return;  Yaz(d);  Oncekok(d->sol);  Oncekok(d->sag)
+Ickok(d):    if d == NULL return;  Ickok(d->sol);  Yaz(d);  Ickok(d->sag)
+Sonrakok(d): if d == NULL return;  Sonrakok(d->sol);  Sonrakok(d->sag);  Yaz(d)
+\end{lstlisting}
+\akisbaslik{öncekök, içkök, sonrakök}
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\vspace{0pt}\centering\sigdir{\akOncekok}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\vspace{0pt}\centering\sigdir{\akIckok}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\vspace{0pt}\centering\sigdir{\akSonrakok}\end{minipage}
+\end{center}
+Üç diyagram aynıdır; sadece ``Yaz'' kutusunun yeri değişir: başta (kök--sol--sağ), ortada (sol--kök--sağ), sonda (sol--sağ--kök).
+\viz{gezme}{a b c * + d e * f + g * +}
+\alinti{Sol sağ kök. Solun sağa her zaman önceliği var} \zd{12 20:19}. Her gezme her düğümü bir kez ziyaret eder: $\Theta(n)$. 2025 vizesinde sorulan ``sol taraf $\to$ sağ taraf $\to$ düğüm'' gezmesi sonrakök'tür.
+
+\subsection{İkili arama ağacı (İAA)}
+\textbf{Kural:} her X düğümü için sol alt ağaçtaki tüm anahtarlar X'ten küçük, sağ alt ağaçtakiler büyüktür -- \alinti{bu ikili ağacın her aşamasında, her kademede geçerli olacak}. Harflerde alfabetik önde olan soldadır. Eşit değer için bir kural belirlenip (ör.\ sağa) ona sadık kalınır.
+\begin{itemize}
+\item \textbf{Arama:} kökten başla; aranan küçükse sola, büyükse sağa; NULL'a gelinirse yok. Dengeli ağaçta $O(\log n)$, ip gibi dizilmiş ağaçta $O(n)$.
+\item \textbf{En küçük / en büyük:} sürekli en sola / en sağa gidilir (\alinti{NULL'ı gördüğüm yerdeki bir önceki eleman en küçük}).
+\item \textbf{İçkök gezme sıralı listeyi verir} -- ayrıca sıralama algoritması gerekmez.
+\item \textbf{Ekleme:} arama gibi inilir, NULL bulunan yere yaprak olarak eklenir. Sıralı gelen veri (1,2,3,\dots) ağacı sağa doğru ``ip gibi'' uzatır.
+\item \textbf{Silme (hocanın kuralları):}
+ \begin{enumerate}
+ \item Yaprak $\Rightarrow$ doğrudan silinir.
+ \item Tek çocuklu $\Rightarrow$ çocuğu, silinen düğümün ebeveynine (dedeye) bağlanır.
+ \item İki çocuklu $\Rightarrow$ \vurg{sağ alt ağacın en küçüğü (minimumu) silinen düğümün yerine geçer} \zd{12 43:31}; sonra o eleman eski yerinden (1. veya 2. kurala göre) silinir.
+ \end{enumerate}
+\end{itemize}
+\begin{hoca}[WhatsApp aktarımı]
+\alinti{AVL'de kök sildikten sonra yeni kökü nasıl seçiyorduk? -- Sağ alt ağacın minimumu.} \alinti{İkisi de mantıken doğru ama biz sağın en küçüğünü alarak işleyeceğiz dedi hoca.} \alinti{Listeyi ikili arama ağacına yerleştirirken... yine de tüm adımları tek tek gösterin dedi.}
+\end{hoca}
+\subsubsection*{Örnek: KAR, MOR, BAL, ŞEN, ÜZÜM, TEK, CAN, ÖZ ekle; kökü sil; DAL ekle}
+\viz{iaa}{KAR,MOR,BAL,ŞEN,ÜZÜM,TEK,CAN,ÖZ}
+\frag{k_bst}
+
+\subsection{İAA kodları}
+\begin{lstlisting}
+Node* Ara(Node* d, x)
+   if (d == NULL || d->veri == x) return d
+   if (x < d->veri) return Ara(d->sol, x)
+   return Ara(d->sag, x)
+
+Node* Ekle(Node* d, x)
+   if (d == NULL) return YeniDugum(x)
+   if (x < d->veri)  d->sol = Ekle(d->sol, x)
+   else              d->sag = Ekle(d->sag, x)
+   return d
+
+Node* EnKucuk(Node* d)   while (d->sol != NULL) d = d->sol;   return d
+\end{lstlisting}
+\akisbaslik{ikili arama ağacında arama (hocanın ödevi)}
+Hocanın derste verdiği soru: \alinti{ikili ağaçta verilen bir sayıyı arayan fonksiyonun akış diyagramı}.
+\begin{center}\sigdir{\akIAAAra}\end{center}
+\akisbaslik{ikili arama ağacına ekleme}
+Eşit değerler için seçilen kural (burada: sağa) sonuna kadar uygulanır.
+\begin{center}\sigdir{\akIAAEkle}\end{center}
+\akisbaslik{ikili arama ağacından silme (2025--26 vize sorusu)}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Sil(kok, x)
+  if (kok == NULL) return NULL
+  if (x < kok->veri)
+     kok->sol = Sil(kok->sol, x)
+  else if (x > kok->veri)
+     kok->sag = Sil(kok->sag, x)
+  else if (iki cocugu var)
+     m = EnKucuk(kok->sag)
+     kok->veri = m->veri
+     kok->sag = Sil(kok->sag, m->veri)
+  else            // yaprak / tek cocuk
+     t = (sol varsa sol, yoksa sag)
+     delete kok;  return t
+  return kok
+\end{lstlisting}
+Hocanın kuralı: iki çocukluda \emph{sağ alt ağacın en küçüğü} yerine geçer. Satır satır yürütme zamanı çözümler dosyasındadır (2025--26 vize).
+\begin{center}\sigdir{\akisBSTSil}\end{center}
+\begin{bilgi}[Genel (arama olmayan) ikili ağaçta arama -- hocanın tahtada yazdığı]
+Ağaç aranan alana göre indekslenmemişse (ör.\ AVL numaraya göre, biz ada göre arıyoruz) hem sol hem sağ alt ağaca bakılır: \texttt{if (d==NULL) return NULL; if (d->ad==x) return d; a = Ara(d->sol,x); if (a!=NULL) return a; return Ara(d->sag,x);} -- $O(n)$.
+\end{bilgi}
+\akisbaslik{indekslenmemiş alana göre ağaçta arama}
+\begin{center}\sigdir{\akGenelAra}\end{center}
+
+\subsection{Zaman ve alan karmaşıklığı}
+$h$: ağacın yüksekliği. Dengeli ağaçta $h \approx \log_2 n$, ip gibi dizilmiş (sıralı veriyle oluşmuş) ağaçta $h = n-1$.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Arama & $\Omega(1)$ & $O(n)$ & $O(1)$ / $O(h)$ & en iyi kökte; $O(h)$, dengeli ise $O(\log n)$; özyinelemeli sürüm $h$ kadar çağrı\\
+Ekleme & $\Omega(1)$ & $O(n)$ & $O(h)$ & NULL bulunana kadar inilir: $O(h)$\\
+Silme & $\Omega(1)$ & $O(n)$ & $O(h)$ & arama + (iki çocukluda) sağ alt ağacın en küçüğünü bulma: $O(h)$\\
+En küçük / en büyük & $\Omega(1)$ & $O(n)$ & $O(1)$ & sürekli sola / sağa: $O(h)$\\
+Gezmeler (öncekök, içkök, sonrakök) & $\Theta(n)$ & $\Theta(n)$ & $O(h)$ & her düğüm bir kez ziyaret edilir\\
+İndekslenmemiş alanda arama & $\Omega(1)$ & $O(n)$ & $O(h)$ & sol/sağ seçimi yapılamaz, iki alt ağaca da bakılır\\\bottomrule
+\end{tabularx}\end{center}
+

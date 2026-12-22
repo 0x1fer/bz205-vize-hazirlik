@@ -1,0 +1,1547 @@
+% Tablolar ve şekiller: python3 frag/uret_yigin_kuyruk.py  (frag/d05_*.tex)
+\section{Yığın (Stack) ve Kuyruk (Queue)}
+
+Mutfakta üst üste duran tabakları düşünün. Yeni tabağı en üste koyarsınız, alırken de en üsttekini alırsınız. Bu bir \textbf{yığındır}. Şimdi de market kasasını düşünün. Sıraya arkadan girersiniz, öne gelince işiniz biter ve çıkarsınız. Bu da \textbf{kuyruktur}.
+
+İkisi de aslında birer liste. Tek fark şu: elemanlara istediğiniz yerden değil, yalnız \emph{uçlarından} dokunabilirsiniz. Bu bölümde ikisini önce dizi, sonra bağlantılı liste ile kuracağız. Her işlemden sonra yapının nasıl göründüğünü çizeceğiz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Video & Dakika & Ne anlatılıyor?\\\midrule
+10 & 42:39--47:10 & Yığın nedir, \texttt{push}, \texttt{pop}, \texttt{top}\\
+10 & 47:22--49:05 & Dizi ile yığının mantığı, karmaşıklığı\\
+10 & 49:10--60:35 & \texttt{Stack} sınıfı ve \texttt{main}\\
+10 & 61:02--63:10 & Vize hakkında söyledikleri\\
+11 & 00:02--04:00 & Tekrar\\
+11 & 04:17--16:06 & Bağlantılı liste ile yığın\\
+11 & 16:20--19:35 & Parantez kontrolü\\
+11 & 19:38--27:50 & Sonek (postfix) ifade\\
+11 & 28:23--31:21 & Kuyruk nedir, örnekler\\
+11 & 31:42--47:50 & Üç dizi tasarımı, dairesel dizi, sayaç\\
+11 & 48:11--57:00 & \texttt{Queue} sınıfı ve \texttt{main}\\
+11 & 57:08--64:21 & Bağlantılı liste ile kuyruk, karşılaştırma\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Kod ve örnekler 4 numaralı slayttan (\texttt{4-stack-queue\_tr.pdf}).
+
+% =====================================================================
+\subsection{Yığın nedir?}
+
+Hocanın tanımı \zd{10 42:59}: \alinti{Bir ucu kapalı, bir ucu açık bir yapı.} Açık uca \textbf{tepe} (top), kapalı uca \textbf{alt} (bottom) denir. Her şey tepeden olur.
+
+\begin{center}
+\sigdir{\frag{d05_slayt3}}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Push} (itmek): tepeye eleman ekler. \alinti{Bir torbanın üstüne bir şeyi itmek gibi düşünün} \zd{10 43:13}.
+\item \textbf{Pop} (zıplatmak): tepedeki elemanı çıkarır.
+\item \textbf{Top}: tepede ne olduğuna bakar, çıkarmaz.
+\end{itemize}
+
+Listede ``3. düğümden sonraya ekle'' diyebiliyorduk. Yığında yer söylenmez. \texttt{push(x)} hep en üste ekler. \texttt{pop()} hep en üsttekini çıkarır, neyin silineceğini siz seçemezsiniz. \alinti{3'ü sil diyemiyorum. Sadece pop diyorum} \zd{10 44:28}.
+
+Bu yüzden \textbf{son giren ilk çıkar}. İngilizce kısaltması \textbf{LIFO} (Last In, First Out).
+
+\begin{hoca}[{\texttt{top} neyi tutar? \zd{10 44:47}}]
+\texttt{top} yığının seviyesidir. Hoca bunu benzin deposundaki seviye göstergesine benzetiyor. En son eklenen elemanın \emph{indeksini} tutar. Yığının boş mu dolu mu olduğunu da ondan anlarız. C++'ta dizi 0'dan başladığı için boş yığında \textbf{top $=-1$}'dir.
+\end{hoca}
+
+Hocanın ilk örneği \zd{10 45:50–46:35}: boş yığın, \texttt{push A}, \texttt{push B}, \texttt{pop}.
+
+\begin{center}
+\sigdir{\frag{d05_abc}}
+\end{center}
+
+B mecburen A'nın üstüne geldi. \texttt{pop} deyince de B çıktı, çünkü tepede o vardı.
+
+\begin{bilgi}[Yığın mı, liste mi?]
+Slayt yığına ``kısıtlanmış liste'' diyor. Araya ekleme ve aradan silme yok \zd{10 45:29}. Kaybettiğiniz şey esneklik, kazandığınız şey kolay ve hızlı kod.
+\end{bilgi}
+
+Yığını iki şekilde kurabiliriz \zd{10 46:50}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule & Dizi ile & Bağlantılı liste ile\\\midrule
+Boyut & Baştan verilir, sabittir & Değişir\\
+Dolar mı? & Evet & Hayır. \alinti{Teorikte asla dolmaz mantığı var}, pratikte hafıza kadar\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Dizinin ve listenin önceki bölümde gördüğünüz iyi ve kötü yanları burada da geçerlidir.
+
+% =====================================================================
+\subsection{Dizi ile yığın}
+
+\subsubsection*{Fikir}
+
+Bir dizi alıyoruz, 0. hücre yığının dibi oluyor. \texttt{top} en üstteki dolu hücrenin indeksi. Slaytta bazen \texttt{TopOfStack} yazar, aynı şeydir. İki işlem de iki adımdır ama adımların sırası terstir \zd{10 47:22–48:40}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule İşlem & 1. adım & 2. adım\\\midrule
+\textbf{Push(x)} & \texttt{top}'u 1 artır & x'i o hücreye yaz\\
+\textbf{Pop()} & Tepedeki değeri al & \texttt{top}'u 1 azalt\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection*{Stack sınıfı}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+class Stack {
+public:
+    Stack(int size = 10);                     // yapici
+    ~Stack() { delete [] values; }            // yikici
+    bool IsEmpty() { return top == -1; }
+    bool IsFull()  { return top == maxTop; }
+    double Top();
+    void Push(const double x);
+    double Pop();
+    void DisplayStack();
+private:
+    int maxTop;       // en buyuk indeks = size - 1
+    int top;          // tepedeki elemanin indeksi
+    double* values;   // elemanlari tutan dizi
+};
+
+Stack::Stack(int size) {
+    maxTop = size - 1;
+    values = new double[size];
+    top    = -1;
+}
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{\texttt{size = 10}} \zd{10 49:34}. Kullanıcı boyut yazmazsa 10 alınır, 20 yazarsa 20'lik yığın olur.
+\item \textbf{Yapıcı} \zd{10 53:51}. Üç iş yapar: en büyük indeksi hesaplar, diziyi oluşturur, \texttt{top}'u $-1$ yapar. \texttt{maxTop} boyutun bir eksiğidir, çünkü ilk hücre 0'dır. 5'lik yığında \texttt{maxTop} 4 olur.
+\item \textbf{Yıkıcı} diziyi hafızadan siler.
+\item \textbf{\texttt{IsEmpty}} \texttt{top}'un $-1$ olup olmadığına, \textbf{\texttt{IsFull}} \texttt{maxTop}'a eşit olup olmadığına bakar.
+\item \textbf{private} olan üç değişkene dışarıdan ulaşılamaz. Yığına yalnız fonksiyonlarla dokunulur.
+\end{itemize}
+
+\begin{dikkat}[Bu yığın hâlâ statiktir]
+Dizi \texttt{new} ile oluşturulsa da boyutu sonradan değişmez. Slayt bunu ayrıca yazıyor.
+\end{dikkat}
+
+\needspace{20\baselineskip}
+\subsubsection*{Push ve Pop}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+void Stack::Push(const double x) {
+ 1     if (IsFull())
+ 2         cout << "Error: the stack is full." << endl;
+ 3     else
+ 4         values[++top] = x;
+}
+double Stack::Pop() {
+ 1     if (IsEmpty()) {
+ 2         cout << "Error: the stack is empty." << endl;
+ 3         return -1;
+ 4     }
+ 5     else
+ 6         return values[top--];
+}
+\end{lstlisting}
+
+Push'un 4. satırında iki iş var. \texttt{++} \emph{önde} olduğu için önce \texttt{top} artar, sonra yazılır. \texttt{top} 5 ise önce 6 olur, x 6. hücreye gider \zd{10 55:00}.
+
+\begin{center}
+\sigdir{\frag{d05_push_adim}}
+\end{center}
+
+Pop'un 6. satırında \texttt{-{}-} \emph{arkada}. Önce değer okunur, sonra \texttt{top} azalır \zd{10 56:08–57:00}.
+
+\begin{center}
+\sigdir{\frag{d05_pop_adim}}
+\end{center}
+
+\begin{hoca}[{Hücre silinmedi, sorun değil mi? \zd{10 48:34}}]
+$-8$ hücrede duruyor ama \texttt{top}'un üstünde kaldığı için artık yığına ait değil. \alinti{Serseri veri gibi kalıyor.} Bir sonraki \texttt{push} onun üstüne yazar. Şekillerde bu değerleri soluk gösteriyoruz.
+\end{hoca}
+
+\begin{hoca}[{Pop'a neden veri vermiyoruz?}]
+\zd{10 56:08} Parantezin içi boştur, çünkü ne silineceği bellidir: tepedeki. Yığın boşsa silecek bir şey yoktur, mesaj yazılır ve $-1$ döner. Bu $-1$ bir veri değil, ``silemedim'' demektir.
+\end{hoca}
+
+\akisbaslik{Push ve Pop}
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\sigdir{\frag{d05_akis_push}}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\sigdir{\frag{d05_akis_pop}}\end{minipage}
+\end{center}
+
+\subsubsection*{\texttt{++} ve \texttt{-{}-} yanlış yere yazılırsa}
+
+\begin{itemize}
+\item \textbf{\texttt{values[top++] = x}.} Boş yığında \texttt{top} $-1$'dir. Kod $-1$ numaralı hücreye yazmaya kalkar, öyle bir hücre yok. Yığın boş değilse de tepedeki elemanın üstüne yazar.
+\item \textbf{\texttt{return values[-{}-top]}.} Tepedeki değil, bir altındaki eleman döner.
+\end{itemize}
+
+\begin{dikkat}[Akılda tutmak için]
+\textbf{Push'ta önce artır, Pop'ta önce oku.}
+\end{dikkat}
+
+\subsubsection*{Top ve DisplayStack}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+double Stack::Top() {
+ 1     if (IsEmpty()) {
+ 2         cout << "Error: the stack is empty." << endl;
+ 3         return -1;
+ 4     }
+ 5     else
+ 6         return values[top];
+}
+void Stack::DisplayStack() {
+ 1     cout << "top -->";
+ 2     for (int i = top; i >= 0; i--)
+ 3         cout << "\t|\t" << values[i] << "\t|" << endl;
+ 4     cout << "\t|---------------|" << endl;
+}
+\end{lstlisting}
+
+\texttt{Top}, \texttt{Pop}'un aynısıdır, yalnız \texttt{-{}-} yoktur \zd{10 57:20}. Eleman yerinde kalır. \texttt{DisplayStack} tepeden başlar, 0. hücreye kadar iner \zd{10 57:43}. Tırnak içindeki çizgiler süstür, sınavda önemli olan \texttt{for} satırıdır.
+
+\needspace{18\baselineskip}
+\subsubsection*{Hepsi bir arada: \texttt{main}}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+int main(void) {
+    Stack stack(5);
+    stack.Push(5.0);
+    stack.Push(6.5);
+    stack.Push(-3.0);
+    stack.Push(-8.0);
+    stack.DisplayStack();
+    cout << "Top: " << stack.Top() << endl;
+    stack.Pop();
+    cout << "Top: " << stack.Top() << endl;
+    while (!stack.IsEmpty()) stack.Pop();
+    stack.DisplayStack();
+    return 0;
+}
+\end{lstlisting}
+
+Önce dört ekleme \zd{10 58:30–60:35}:
+
+\begin{center}
+\sigdir{\frag{d05_main_push}}
+\end{center}
+
+Sonra bakma ve silmeler. \texttt{while} döngüsü yığın boşalana kadar \texttt{pop} yapar.
+
+\begin{center}
+\sigdir{\frag{d05_main_pop}}
+\end{center}
+
+\begin{center}\small
+\frag{d05_main_tablo}
+\end{center}
+
+5, 6.5, $-3$, $-8$ sırasıyla girdiler, tam tersi sırayla çıktılar.
+
+\begin{hoca}
+\zd{10 58:30} Sınıf ve fonksiyonlar \texttt{main}'den önce yazılır ya da kütüphaneye konup \texttt{\#include} ile eklenir. \zd{11 03:55} Bir kez yazılırlar. \texttt{int 5} derken \texttt{int}'i yeniden tanımlamadığınız gibi, her \texttt{main}'de sınıfı yeniden yazmazsınız.
+\end{hoca}
+
+\viz{yigin}{5;push:5;push:6.5;push:-3;push:-8;yaz;top;pop;top;pop;pop;pop;yaz}
+
+\subsubsection*{Yürütme zamanı}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Fonksiyon & İşlem sayısı & Neden?\\\midrule
+\texttt{Push}, \texttt{Pop}, \texttt{Top} & 2, yani $O(1)$ & 1 kontrol, 1 satır iş. Döngü yok.\\
+\texttt{DisplayStack} & $1+(2n+2)+n+1=3n+4$, yani $\Theta(n)$ & Her eleman bir kez yazılır.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{10 48:40} Ekleme ve silme sabittir, \alinti{order of C}. Yığında 100 eleman olması bir şeyi değiştirmez, hep tepedekiyle uğraşırsınız. Sınavda $O(1)$ ya da $O(c)$ yazın, ikisi aynı şey.
+\end{hoca}
+
+% =====================================================================
+\subsection{Bağlantılı liste ile yığın}
+
+\subsubsection*{Fikir}
+
+Bağlantılı listede başa eklemek ve baştan silmek zaten hızlıydı. O zaman listenin \textbf{başını yığının tepesi} yapalım. Listenin sonu (NULL) da yığının dibi olsun. Hoca tahtada böyle çiziyor, \texttt{head}'i de yığının dışına koyuyor \zd{11 08:20–09:30}.
+
+\begin{center}
+\sigdir{\frag{d05_bag_push}}
+\end{center}
+
+Şekil dört \texttt{push}'tan sonraki durumları gösteriyor. Kutunun sağ gözünde bir sonraki düğümün adresi yazıyor. Yeni düğüm hep üste geldi, \texttt{head} hep onu gösterdi.
+
+\subsubsection*{Kod}
+
+Amaç, önceki bölümde yazdığımız liste fonksiyonlarını yeniden kullanmak. \alinti{Bir daha sıfırdan yazmayacağım} \zd{11 04:17}. Bunun için iki şey gerekir:
+
+\begin{enumerate}
+\item \textbf{\texttt{friend class Stack;}} satırı \texttt{List} sınıfına eklenir \zd{11 05:22}. Arkadaş sınıf, private olan \texttt{head}'e ulaşabilir.
+\item \textbf{\texttt{class Stack : public List}} yazılır \zd{11 06:26}. Böylece \texttt{Stack}, listenin bütün fonksiyonlarını kullanabilir. Buna kalıtım denir. Hoca ayrıntısına girmedi, nesne yönelimli programlama dersinin konusu.
+\end{enumerate}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+class List {
+    ...                               // onceki bolumdeki fonksiyonlar
+private:
+    Node* head;
+    friend class Stack;               // 1. sart
+};
+class Stack : public List {           // 2. sart
+public:
+    Stack()  {}                       // List'in yapicisi calisir
+    ~Stack() {}                       // List'in yikicisi calisir
+    bool IsEmpty() { return head == NULL; }
+    double Top();
+    void Push(const double x) { InsertNode(0, x); }
+    double Pop();
+    void DisplayStack() { DisplayList(); }
+};
+double Stack::Top() {
+ 1     if (head == NULL) {
+ 2         cout << "Error: the stack is empty." << endl;
+ 3         return -1;
+ 4     }
+ 5     else
+ 6         return head->data;
+}
+double Stack::Pop() {
+ 1     if (head == NULL) {
+ 2         cout << "Error: the stack is empty." << endl;
+ 3         return -1;
+ 4     }
+ 5     else {
+ 6         double val = head->data;
+ 7         DeleteNode(val);
+ 8         return val;
+ 9     }
+}
+\end{lstlisting}
+
+(Slaytta \texttt{Top} ve \texttt{Pop} sınıfın içinde yazılı, burada okunsun diye ayırdık. \texttt{IsEmpty} de \texttt{List}'ten geliyor.)
+
+\begin{itemize}
+\item \textbf{Yapıcı ve yıkıcı boştur} \zd{11 07:05}. \texttt{List}'inkiler kendiliğinden çalışır: biri \texttt{head}'i NULL yapar, öteki düğümleri tepeden aşağı siler.
+\item \textbf{Push} tek satır \zd{11 13:00}. \texttt{InsertNode(0, x)} ``\texttt{head}'den hemen sonraya ekle'' demektir. \alinti{Şu sıfır kısmı sabit}, kullanıcı yeri değiştiremez.
+\item \textbf{\texttt{IsFull} yoktur.} Slayt: bağlantılı liste tabanlı yığın asla dolmaz.
+\item \textbf{DisplayStack} \texttt{DisplayList}'in aynısıdır \zd{11 14:30}.
+\end{itemize}
+
+\subsubsection*{Push'ta ne oluyor? \texttt{Push(-8)}}
+
+\texttt{InsertNode} içinde index 0 olduğu için başa ekleme satırları çalışır. Önce yeni düğüm eskisini gösterir, sonra \texttt{head} yeni düğüme geçer.
+
+\begin{center}
+\sigdir{\frag{d05_bag_push_adim}}
+\end{center}
+
+\subsubsection*{Pop'ta ne oluyor?}
+
+Tepedeki veri \texttt{val}'e alınır, \texttt{DeleteNode} ilk düğümü siler, \texttt{val} döndürülür.
+
+\begin{center}
+\sigdir{\frag{d05_bag_pop_adim}}
+\end{center}
+
+\begin{hoca}[{Aynı sayıdan iki tane varsa yanlış düğüm silinir mi? \zd{11 13:48}}]
+Hayır. Tepede 52 varsa \texttt{DeleteNode(52)} çağrılır. \texttt{DeleteNode} baştan arar ve \emph{ilk gördüğü} 52'yi siler. İlk düğüm tepedekidir, yani doğru düğüm silinir.
+\end{hoca}
+
+\begin{hoca}[{\texttt{head}'de veri var mı? \zd{11 10:15–12:55}}]
+Listeyi anlatırken \texttt{head} lokomotifti, içinde veri yoktu. Burada ise \texttt{head->data} yazıyor. Hoca bunu fark edip tahtada tartıştı: daha iyi yazılsa \alinti{ilk düğümün datasını gösterecekti}.
+
+Çelişki yok. \texttt{head} bir adrestir ve ilk düğümü gösterir. \texttt{head->data} de \emph{gösterdiği düğümün} verisidir, yani tepedeki eleman. Sınavda \texttt{head->data} yazın, çizimde \texttt{head}'i yığının dışında gösterin.
+\end{hoca}
+
+\subsubsection*{Aynı \texttt{main}}
+
+Yukarıdaki program bu sınıfla da çalışır. \texttt{Stack stack;} yazılır, boyut verilmez. Sonuçlar aynı: \texttt{Top: -8}, sonra \texttt{Top: -3}. Yalnız ekrana yazma \texttt{DisplayList}'ten geldiği için çizgiler yerine düğüm sayısı da yazılır: ilkinde \texttt{Number of nodes in the list: 4}, sonunda \texttt{0}.
+
+\textbf{Yürütme zamanı.} \texttt{Push}, başa ekleme yani \texttt{InsertNode}'un en iyi durumudur: 13 işlem. \texttt{Pop}'ta aranan hep ilk düğümde olduğu için \texttt{DeleteNode} 10 işlemde biter, öteki üç satırla 13 eder. İkisi de sabit, $O(1)$.
+
+\viz{yigin}{liste;push:5;push:6.5;push:-3;push:-8;yaz;top;pop;top;pop;pop;pop;yaz}
+
+% =====================================================================
+\subsection{Uygulama 1: parantez kontrolü}
+
+Derleyici kodunuzdaki parantezlerin doğru kapandığını nasıl anlar? Kural basit: \textbf{en son açılan, ilk kapanmalı}. Son giren ilk çıkar, yani tam yığının işi \zd{11 16:20}.
+
+\begin{enumerate}
+\item Boş bir yığın yap, karakterleri soldan sağa oku.
+\item \textbf{Açma} sembolü gelirse yığına ekle.
+\item \textbf{Kapama} sembolü gelirse yığından bir tane çıkar. Çıkan onun eşi değilse hata ver. Yığın zaten boşsa yine hata ver.
+\item Dosya bitince yığında bir şey kaldıysa hata ver.
+\end{enumerate}
+
+Slayttaki iki örnek. \texttt{[( )]} doğrudur:
+
+\begin{center}
+\sigdir{\frag{d05_par_slayt_d}}
+\end{center}
+
+\texttt{[( ] )} yanlıştır. \texttt{]} gelince tepeden \texttt{(} çıkar, eşi değildir:
+
+\begin{center}
+\sigdir{\frag{d05_par_slayt_y}}
+\end{center}
+
+\subsubsection*{Kaba kod}
+
+Slayt algoritmayı cümleyle veriyor. Koda çevirirsek:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ParantezKontrol(metin)                      // n karakter
+ 1  Stack S
+ 2  for (i = 0; i < n; i++)
+ 3      c = metin[i]
+ 4      if (c acma sembolu)
+ 5          S.push(c)
+ 6      else if (c kapama sembolu)
+ 7          if (S.isEmpty()) return HATA    // fazla kapama
+ 8          a = S.pop()
+ 9          if (a, c'nin esi degil) return HATA
+10  if (S.isEmpty() == false) return HATA   // kapanmamis acma
+11  return DOGRU
+\end{lstlisting}
+
+\akisbaslik{parantez kontrolü}
+\begin{center}
+\sigdir{\frag{d05_akis_parantez}}
+\end{center}
+
+\subsubsection*{Hocanın tahtadaki örneği}
+
+\texttt{for}'un gövdesi \texttt{\{} ile açılmış ama yanlışlıkla \texttt{)} ile kapatılmış \zd{11 16:20–18:36}:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+main ()
+{
+    for (....)
+    {
+    )        // hata: } olmaliydi
+}
+\end{lstlisting}
+
+Parantezler sırayla \texttt{( ) \{ ( ) \{ )} geliyor:
+
+\begin{center}
+\sigdir{\frag{d05_par_hoca}}
+\end{center}
+
+\begin{center}\small
+\frag{d05_par_tablo}
+\end{center}
+
+Son \texttt{)} gelince tepeden \texttt{\{} çıktı, derleyici burada hata verir. Hoca sonra yanlış parantezi \texttt{\}} yapıp devam etti \zd{11 18:50}. Altıncı karakterden sonrası:
+
+\begin{center}
+\sigdir{\frag{d05_par_duz}}
+\end{center}
+
+Bütün karakterler bitti, yığın boş, kontrol geçildi \zd{11 19:14}.
+
+\subsubsection*{Üç hata türü}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Hata & Örnek & Nerede yakalanır?\\\midrule
+Türü uymayan kapama & {}\texttt{[( ] )} & 9. satır: çıkan, eşi değil\\
+Fazla kapama & \texttt{( ) )} & 7. satır: kapama geldi, yığın boş\\
+Kapanmamış açma & \texttt{( ( )} & 10. satır: metin bitti, yığın boş değil\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{dikkat}[Slaytta çeviri hatası var]
+Slayt 18'de ``kapama sembolü ise yığını boşalt ve hata rapor et'' yazıyor. Doğrusu: ``kapama sembolü geldi ve yığın \emph{boşsa} hata ver''. Sınavda doğrusunu yazın.
+\end{dikkat}
+
+\textbf{Yürütme zamanı.} En kötü durumda metin yalnız parantezlerden oluşur ve doğrudur: $n/2$ açma, $n/2$ kapama. Açmada 3, 4, 5. satırlar (3 işlem), kapamada 3, 4, 6, 7, 8, 9. satırlar (6 işlem) çalışır. Yığın tanımını saymıyoruz.
+\[T(n)=(2n+2)+3\cdot\tfrac n2+6\cdot\tfrac n2+2=\tfrac{13n}{2}+4=O(n)\]
+İlk karakter kapama ise hemen hata verilir, 7 işlem: $\Omega(1)$.
+
+\viz{parantez}{main() \{ for(i) \{ x ) \}}
+
+% =====================================================================
+\subsection{Uygulama 2: sonek (postfix) ifade}
+
+\subsubsection*{Sonek nedir?}
+
+$2+3$ yazarken işareti ortaya koyarız. \textbf{Sonek} yazımda işaret sona gelir: \texttt{2 3 +}. İşaret, \emph{kendinden önceki iki sayıya} uygulanır \zd{11 20:20}.
+
+Slaytın örneği:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule Bildiğimiz yazım & \texttt{4.99 * 1.06 + 5.99 + 6.99 * 1.06}\\
+Sonek yazım & \texttt{4.99 1.06 * 5.99 + 6.99 1.06 * +}\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Bildiğimiz yazımda çarpmanın önce yapılacağını bilmek gerekir. Sonekte \textbf{öncelik kuralı da parantez de yoktur}. Soldan sağa okuyup geçersiniz. Bazı hesap makineleri böyle çalışır.
+
+Hoca asıl örneği önce halkalarla grupladı \zd{11 21:07–22:50}. Numaralar işlemlerin yapılış sırası:
+
+\begin{center}
+\sigdir{\frag{d05_halkalar}}
+\end{center}
+
+Bunun soneki \texttt{6 5 2 3 + 8 * + 3 + *} olur. İşaretler tam bu sırayla duruyor: $+$, $\times$, $+$, $+$, $\times$. Bir ifadeyi soneke çevirmek ağaçlar bölümünün konusu, burada hazır soneki hesaplayacağız.
+
+\subsubsection*{Kural}
+
+\begin{hoca}[{\zd{11 23:19}}]
+\alinti{Sayı gördüğünde yığına ekle. Ve işlem gördüğünde son iki sayıyı çıkar, işlemi yap, tekrar yığına ekle.}
+\end{hoca}
+
+Bir işaret geldiğinde olanlara yakından bakalım. Yığında 6, 5, 2, 3 varken \texttt{+} geliyor:
+
+\begin{center}
+\sigdir{\frag{d05_post_islem}}
+\end{center}
+
+\begin{dikkat}[İlk çıkan sağa yazılır]
+Toplama ve çarpmada sıra fark etmez, \textbf{çıkarma ve bölmede} eder. Hoca 12. videoda soruyor \zd{12 11:11}: 7 bölü 5 mi, 5 bölü 7 mi? Yığından \emph{ilk çıkan sağdaki}, \emph{ikinci çıkan soldaki} sayıdır. \texttt{6 2 /} gelirse önce 2, sonra 6 çıkar: $6/2=3$.
+\end{dikkat}
+
+\needspace{16\baselineskip}
+\subsubsection*{Kaba kod}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+PostfixHesapla(ifade)                   // N simge
+ 1  Stack S
+ 2  for (i = 0; i < N; i++)
+ 3      t = ifade[i]
+ 4      if (t sayi)
+ 5          S.push(t)
+ 6      else
+ 7          b = S.pop()                 // ilk cikan: sag
+ 8          a = S.pop()                 // ikinci cikan: sol
+ 9          S.push(a t b)
+10  return S.pop()
+\end{lstlisting}
+
+\akisbaslik{sonek ifadeyi hesaplama}
+\begin{center}
+\sigdir{\frag{d05_akis_postfix}}
+\end{center}
+
+\subsubsection*{Hocanın örneği: \texttt{6 5 2 3 + 8 * + 3 + *}}
+
+Her simgeden sonra yığın \zd{11 23:43–27:10}. Yeşil olan yeni eklenendir.
+
+\begin{center}
+\sigdir{\frag{d05_post_slayt}}
+\end{center}
+
+\begin{center}\small
+\frag{d05_post_slayt_tab}
+\end{center}
+
+\begin{hoca}[{Sonuç ve hata kontrolü \zd{11 27:18–27:50}}]
+İfade bitince yığında \textbf{tek sayı} kalmalı, sonuç odur. Birden fazla kaldıysa ifade hatalıdır. İşaret geldi ama yığında iki sayı yoksa yine hatalıdır.
+\end{hoca}
+
+\begin{itemize}
+\item \texttt{3 4}: bitti, yığında 3 ve 4 var. İşaret eksik.
+\item \texttt{3 +}: \texttt{+} geldi, yığında tek sayı var. Sayı eksik.
+\end{itemize}
+
+\textbf{Yürütme zamanı.} $N$ simgenin $(N+1)/2$ tanesi sayı, $(N-1)/2$ tanesi işarettir. Sayıda 3, 4, 5. satırlar (3 işlem), işarette 3, 4, 7, 8, 9. satırlar (5 işlem) çalışır. Yığın tanımını saymıyoruz.
+\[T(N)=(2N+2)+3\cdot\tfrac{N+1}{2}+5\cdot\tfrac{N-1}{2}+1=6N+2=O(N)\]
+Her simge mutlaka okunduğu için $\Theta(N)$ de yazılabilir. Yukarıdaki örnekte $N=11$, 68 işlem.
+
+\viz{postfix}{6 5 2 3 + 8 * + 3 + *}
+
+% =====================================================================
+\subsection{Kuyruk nedir?}
+
+Yığının bir ucu kapalıydı. Kuyrukta iki uç da açık \zd{11 28:23}: \textbf{arkadan girilir, önden çıkılır}.
+
+\begin{center}
+\sigdir{\frag{d05_fikir}}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Enqueue} (kısaca NQ): arkaya ekler.
+\item \textbf{Dequeue} (kısaca DQ): öndekini çıkarır. Parantezi boştur, neyi çıkaracağı bellidir.
+\item \textbf{front} ön, \textbf{rear} arka indekstir. Bazı slaytlarda rear yerine \textbf{back} yazar, aynı şey \zd{11 32:24}.
+\end{itemize}
+
+Bu yüzden \textbf{ilk giren ilk çıkar}: \textbf{FIFO} (First In, First Out).
+
+\begin{hoca}[{Örnekler \zd{11 28:44–30:36}}]
+Yazar kasa sırası, otobüs sırası ve işletim sistemi. İşlemci bütün işleri aynı anda yapamaz, işleri kuyruğa koyar ve ilk geleni ilk işler.
+\end{hoca}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule & Yığın & Kuyruk\\\midrule
+Kural & LIFO, son giren ilk çıkar & FIFO, ilk giren ilk çıkar\\
+Ekleme & \texttt{Push}, tepeye & \texttt{Enqueue}, arkaya\\
+Çıkarma & \texttt{Pop}, tepeden & \texttt{Dequeue}, önden\\
+1, 2, 3 girerse & 3, 2, 1 çıkar & 1, 2, 3 çıkar\\
+Nerede kullanılır? & Parantez kontrolü, sonek hesabı, graflarda DFS & Kasa sırası, işletim sistemi, graflarda BFS\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Dizi ile kuyruk: üç tasarım}
+
+Yığında tek uç hareket ediyordu, dizi ile yapmak kolaydı. Kuyrukta iki uç var ve iş biraz karışıyor. Hoca önce kaba bir tasarım yapıyor, eksiğini gösteriyor, sonra düzeltiyor \zd{11 31:42}. Sınavda üç tasarımın \emph{farkı} da sorulabilir.
+
+\subsubsection*{Tasarım 1: ön sabit (toy)}
+
+\texttt{front} hep 0'da durur. \texttt{rear} ekledikçe artar. Öndeki çıkınca \textbf{herkes bir hücre öne kayar}, kasa sırasında olduğu gibi \zd{11 32:45–34:32}. Slaytın örneği, 3 hücreli dizi:
+
+\begin{center}
+\sigdir{\frag{d05_toy}}
+\end{center}
+
+\begin{center}\small
+\frag{d05_toy_tablo}
+\end{center}
+
+\textbf{Boş:} front $=0$, rear $=-1$. \textbf{Dolu:} rear son hücrede \zd{11 37:03–37:50}.
+
+Slaytta bu tasarımın kodu yok. Anlatılan kuralı yazarsak:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Enqueue(x)                              Dequeue(x)
+ 1  if (rear == maxSize - 1) {           1  if (rear == -1) {
+ 2      "kuyruk dolu"                    2      "kuyruk bos"
+ 3      return false                     3      return false
+ 4  }                                    4  }
+ 5  else {                               5  else {
+ 6      rear++                           6      x = values[0]
+ 7      values[rear] = x                 7      for (i = 0; i < rear; i++)
+ 8      return true                      8          values[i] = values[i + 1]
+ 9  }                                    9      rear--
+                                        10      return true
+                                        11  }
+\end{lstlisting}
+
+Sorun silmede. 5 eleman varken bir kişi çıkınca 4 kişi yürüyor:
+
+\begin{center}
+\sigdir{\frag{d05_toy_kay}}
+\end{center}
+
+\begin{hoca}[{Sınıfa sorduğu soru \zd{11 34:52–36:45}}]
+Eklemenin karmaşıklığı nedir? Sınıftan $n$ diyen oldu. Doğrusu \textbf{sabit}: arkaya eklenir, kimse kaymaz.
+
+Silmede $n-1$ kaydırma vardır, yani \textbf{$O(n)$}. Kuyrukta 1000 kişi varsa 999 kaydırma. Hoca $n-1$ yazanı da doğru kabul ediyor, ama $-1$ genelde atılır.
+\end{hoca}
+
+Kodu sayarsak \texttt{Enqueue} 4, \texttt{Dequeue} $3n+3$ işlem.
+
+\subsubsection*{Tasarım 2: iki indeks de hareketli}
+
+Neden herkes yürüsün? Elemanlar yerinde kalsın, \textbf{\texttt{front} bir ileri gitsin} \zd{11 38:20–40:20}. Slaytın örneği (X dolu hücre):
+
+\begin{center}
+\sigdir{\frag{d05_iki}}
+\end{center}
+
+Kaydırma bitti. Silme \texttt{x = values[front]; front++} oldu, $O(n)$'den sabite indi \zd{11 39:15}.
+
+Ama son satıra bakın. \texttt{rear} son hücrede, kod ``dolu'' diyor. Oysa önde \textbf{dört boş hücre} var \zd{11 40:39–41:20}. Yalnız arka indekse bakmak yetmiyor.
+
+\subsubsection*{Tasarım 3: dairesel dizi}
+
+Çözüm: \texttt{rear} dizinin sonuna gelince \textbf{baştan devam etsin} \zd{11 42:14–43:05}. Slayt 29'da 4 ekleniyor ve boş duran 0. hücreye gidiyor:
+
+\begin{center}
+\sigdir{\frag{d05_sl29}}
+\end{center}
+
+Diziyi halka gibi bükersek daha kolay görünür. Son hücrenin yanında 0. hücre var:
+
+\begin{center}
+\sigdir{\frag{d05_sl29_halka}}
+\end{center}
+
+\begin{bilgi}[Halka şekilleri nasıl okunur?]
+Küçük gri sayılar hücre numarasıdır, saat yönünde artar. Mavi ok \textcolor{ana}{\textbf{front}}, turuncu ok \textcolor{turuncu}{\textbf{rear}}. Kırmızı yay, indeksin son hücreden 0'a geçtiğini gösterir. Soluk sayılar çıkmış elemanlardır, hücrede dururlar ama kuyruğa ait değildirler.
+\end{bilgi}
+
+\needspace{16\baselineskip}
+\subsubsection*{Hocanın örneği, adım adım}
+
+10 hücreli dizi, kuyrukta 2 ve 4 var. Önce 1, sonra 3 ekleniyor \zd{11 43:19–44:45}. \texttt{rear} 9'dan 0'a sarıyor:
+
+\begin{center}
+\sigdir{\frag{d05_halka30_a}}
+\end{center}
+
+Şimdi çıkarıyoruz. 2 çıktı, sonra 4 çıktı. Bu kez \texttt{front} 9'dan 0'a sardı:
+
+\begin{center}
+\sigdir{\frag{d05_halka30_b}}
+\end{center}
+
+1 çıkınca \texttt{front} ile \texttt{rear} aynı hücrede, yani tek eleman var. 3 de çıkınca \texttt{front}, \texttt{rear}'ın önüne geçiyor. Kuyruk boş:
+
+\begin{center}
+\sigdir{\frag{d05_halka30_c}}
+\end{center}
+
+\begin{center}\small
+\frag{d05_sl30_tablo}
+\end{center}
+
+\subsubsection*{Boş mu, dolu mu?}
+
+Son satırda front $=2$, rear $=1$. Yani \textbf{rear, front'un bir gerisindeyse kuyruk boştur}. Güzel bir kural, ama bir sorunu var \zd{11 45:06–46:45}. Kuyruk tamamen dolduğunda da rear, front'un bir gerisinde olur:
+
+\begin{center}
+\sigdir{\frag{d05_bos_dolu}}
+\end{center}
+
+İndekslere bakarak ayıramazsınız. Slayt sebebini şöyle açıklıyor: $n$ hücrede $0$'dan $n$'e kadar $n+1$ farklı doluluk olabilir, ama iki indeksin farkı yalnız $n$ farklı değer alır.
+
+Slayt üç çözüm sayıyor:
+
+\begin{enumerate}
+\item Boş olup olmadığını tutan \texttt{bool} bir değişken.
+\item Diziyi $n+1$ hücreli yapıp içine en çok $n$ eleman koymak.
+\item Eleman sayısını tutan bir \textbf{sayaç}.
+\end{enumerate}
+
+\begin{hoca}[{Bu derste sayaç var \zd{11 47:06–47:50}}]
+Sınavda \textbf{sayaçlı çözümü} yazın. Ekleyince \texttt{counter} bir artar, çıkarınca bir azalır.\\
+\textbf{counter $=0$ ise boş, counter $=$ maxSize ise dolu.} İndekslere bakmaya gerek kalmaz.
+\end{hoca}
+
+\subsubsection*{Üç tasarımın karşılaştırması}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule Tasarım & Enqueue & Dequeue & Sorunu\\\midrule
+1. Ön sabit & $O(1)$ & $O(n)$ & Silmede $n-1$ kaydırma\\
+2. İki indeks hareketli & $O(1)$ & $O(1)$ & Önde boş yer varken ``dolu'' der\\
+3. Dairesel ve sayaç & $O(1)$ & $O(1)$ & Yok, bütün hücreler kullanılır\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\needspace{40\baselineskip}
+\subsection{Queue sınıfı: dairesel dizi ile kod}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+class Queue {
+public:
+    Queue(int size = 10);                     // yapici
+    ~Queue() { delete [] values; }            // yikici
+    bool IsEmpty(void);
+    bool IsFull(void);
+    bool Enqueue(double x);
+    bool Dequeue(double & x);
+    void DisplayQueue(void);
+private:
+    int front;        // on indeks
+    int rear;         // arka indeks
+    int counter;      // eleman sayisi
+    int maxSize;      // kapasite
+    double* values;   // elemanlari tutan dizi
+};
+
+Queue::Queue(int size) {
+    values  = new double[size];
+    maxSize = size;
+    front   = 0;
+    rear    = -1;
+    counter = 0;
+}
+bool Queue::IsEmpty() {
+    if (counter) return false;
+    else         return true;
+}
+bool Queue::IsFull() {
+    if (counter < maxSize) return false;
+    else                   return true;
+}
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{Yapıcı} \zd{11 49:20}. front 0, rear $-1$, counter 0. Bu üçü birlikte ``kuyruk boş'' demektir. rear $-1$'den başlar, çünkü ilk eklemede artıp 0 olacak.
+\item \textbf{\texttt{if (counter)}} \zd{11 50:15}. Sayaç 0'dan farklıysa doğru sayılır, yani kuyruk boş değildir.
+\item \textbf{\texttt{maxSize}} boyutun kendisidir. Yığındaki \texttt{maxTop} ise bir eksiğiydi, karıştırmayın.
+\end{itemize}
+
+\needspace{26\baselineskip}
+\subsubsection*{Enqueue ve Dequeue}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool Queue::Enqueue(double x) {
+ 1     if (IsFull()) {
+ 2         cout << "Error: the queue is full." << endl;
+ 3         return false;
+ 4     }
+ 5     else {
+ 6         rear = (rear + 1) % maxSize;
+ 7         values[rear] = x;
+ 8         counter++;
+ 9         return true;
+10     }
+}
+bool Queue::Dequeue(double & x) {
+ 1     if (IsEmpty()) {
+ 2         cout << "Error: the queue is empty." << endl;
+ 3         return false;
+ 4     }
+ 5     else {
+ 6         x = values[front];
+ 7         front = (front + 1) % maxSize;
+ 8         counter--;
+ 9         return true;
+10     }
+}
+\end{lstlisting}
+
+\textbf{Enqueue'da önce ilerle, sonra yaz. Dequeue'da önce oku, sonra ilerle.} Yığındaki kuralın aynısı.
+
+\texttt{double \& x} bir referanstır \zd{11 53:35}. Fonksiyon zaten \texttt{true} ya da \texttt{false} döndürüyor. Çıkan değer çağırana x üzerinden gider.
+
+\begin{hoca}[{Mod (\%) ne yapıyor? \zd{11 51:43–53:10}}]
+\texttt{\%} bölümden kalanı verir. 10 hücreli dizide rear 9 iken eklersek $(9+1)\ \%\ 10=0$ olur, yani başa döner. Dairesel diziyi yapan tek şey budur.
+\end{hoca}
+
+\begin{center}\small
+\frag{d05_mod}
+\end{center}
+
+rear 9'dan küçükken mod hiçbir şeyi değiştirmez. \texttt{Dequeue}'da aynı şey \texttt{front} için olur: front 9 ise değer okunur, sonra front 0'a geçer \zd{11 54:39}.
+
+\akisbaslik{Enqueue ve Dequeue}
+\begin{center}
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}\centering\sigdir{\frag{d05_akis_enq}}\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}\centering\sigdir{\frag{d05_akis_deq}}\end{minipage}
+\end{center}
+
+\subsubsection*{DisplayQueue}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+void Queue::DisplayQueue() {
+ 1     cout << "front -->";
+ 2     for (int i = 0; i < counter; i++) {
+ 3         if (i == 0) cout << "\t";
+ 4         else        cout << "\t\t";
+ 5         cout << values[(front + i) % maxSize];
+ 6         if (i != counter - 1) cout << endl;
+ 7         else                  cout << "\t<-- rear" << endl;
+ 8     }
+}
+\end{lstlisting}
+
+Önemli olan 2. ve 5. satır \zd{11 56:00}. Sayaç kadar dönülür. \texttt{front}'tan başlanır, \texttt{\%} sayesinde dizinin sonundan başına geçilir. Kalanı süstür.
+
+\subsubsection*{Hepsi bir arada: \texttt{main}}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+int main(void) {
+    Queue queue(5);
+    cout << "Enqueue 5 items." << endl;
+    for (int x = 0; x < 5; x++)
+        queue.Enqueue(x);
+    cout << "Now attempting to enqueue again..." << endl;
+    queue.Enqueue(5);
+    queue.DisplayQueue();
+    double value;
+    queue.Dequeue(value);
+    cout << "Retrieved element = " << value << endl;
+    queue.DisplayQueue();
+    queue.Enqueue(7);
+    queue.DisplayQueue();
+    return 0;
+}
+\end{lstlisting}
+
+\begin{center}
+\sigdir{\frag{d05_main_halka}}
+\end{center}
+
+Kuyruk doluyken \texttt{Enqueue(5)} reddedildi. 0 çıkınca 0. hücre boşaldı ve 7 oraya yazıldı. rear 4'ten 0'a sardı \zd{11 56:30}.
+
+\begin{center}\small
+\frag{d05_main_kuyruk}
+\end{center}
+
+\textbf{Yürütme zamanı.} \texttt{Enqueue} ve \texttt{Dequeue} 5'er işlem (1, 6, 7, 8, 9. satırlar), $O(1)$. \texttt{DisplayQueue} eleman başına 2 döngü ve 5 gövde işlemi yapar: $T(n)=7n+3$, $\Theta(n)$.
+
+Üç tasarımı aynı işlemlerle karşılaştırın:
+
+\viz{kuyruk}{halka:5;ekle:0;ekle:1;ekle:2;ekle:3;ekle:4;ekle:5;yaz;sil;yaz;ekle:7;yaz}
+
+% =====================================================================
+\subsection{Bağlantılı liste ile kuyruk}
+
+\subsubsection*{Fikir}
+
+Bu kez \texttt{front} ve \texttt{rear} birer indeks değil, \textbf{düğüm adresidir}. \texttt{front} ilk düğümü, \texttt{rear} son düğümü gösterir. Ayrı bir \texttt{head} gerekmez, \texttt{front} onun işini yapar \zd{11 58:58}. Kuyruk dolmaz, mod işlemi de yoktur.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+class Queue {
+public:
+    Queue() { front = rear = NULL; counter = 0; }     // yapici
+    ~Queue() {                                        // yikici
+        double value;
+        while (!IsEmpty()) Dequeue(value);
+    }
+    bool IsEmpty() {
+        if (counter) return false;
+        else         return true;
+    }
+    void Enqueue(double x);
+    bool Dequeue(double & x);
+    void DisplayQueue(void);
+private:
+    Node* front;      // ilk dugum
+    Node* rear;       // son dugum
+    int counter;      // eleman sayisi
+};
+\end{lstlisting}
+
+Yıkıcı, kuyruk boşalana kadar öndekini çıkarır \zd{11 57:56}.
+
+\subsubsection*{Enqueue: arkaya ekleme}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+void Queue::Enqueue(double x) {
+ 1     Node* newNode = new Node;
+ 2     newNode->data = x;
+ 3     newNode->next = NULL;
+ 4     if (IsEmpty()) {
+ 5         front = newNode;
+ 6         rear  = newNode;
+ 7     }
+ 8     else {
+ 9         rear->next = newNode;
+10         rear       = newNode;
+11     }
+12     counter++;
+}
+\end{lstlisting}
+
+\textbf{Kuyruk boşsa} yeni düğüm hem ilk hem sondur. İki işaretçi de onu gösterir \zd{11 59:43}:
+
+\begin{center}
+\sigdir{\frag{d05_bk_ilk}}
+\end{center}
+
+\textbf{Boş değilse}, 8 ve 5'in olduğu kuyruğa 7 ekleyelim. Yeni düğüm oluşur:
+
+\begin{center}
+\sigdir{\frag{d05_bk_enq3}}
+\end{center}
+
+Eski son düğüm yeni düğümü gösterir:
+
+\begin{center}
+\sigdir{\frag{d05_bk_enq9}}
+\end{center}
+
+Sonra \texttt{rear} yeni düğüme geçer:
+
+\begin{center}
+\sigdir{\frag{d05_bk_enq10}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d05_bk_enq12}}
+\end{center}
+
+\subsubsection*{9 ile 10 yer değiştirirse}
+
+\texttt{rear} önce yeni düğüme geçerse eski son düğümün adresini bilen kalmaz:
+
+\begin{center}
+\sigdir{\frag{d05_bk_ters10}}
+\end{center}
+
+Şimdi \texttt{rear->next} yeni düğümün kendi \texttt{next}'idir. 7 kendini gösterir, 5 ile arasında bağ yoktur:
+
+\begin{center}
+\sigdir{\frag{d05_bk_ters9}}
+\end{center}
+
+\subsubsection*{Dequeue: önden silme}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool Queue::Dequeue(double & x) {
+ 1     if (IsEmpty()) {
+ 2         cout << "Error: the queue is empty." << endl;
+ 3         return false;
+ 4     }
+ 5     else {
+ 6         x = front->data;
+ 7         Node* nextNode = front->next;
+ 8         delete front;
+ 9         front = nextNode;
+10         counter--;
+11         return true;                 // slaytta unutulmus
+12     }
+}
+\end{lstlisting}
+
+Hocanın kuyruğu 3, 8, 5 \zd{11 61:50–63:00}. Önce veri ve ikinci düğümün adresi saklanır:
+
+\begin{center}
+\sigdir{\frag{d05_bk_deq7}}
+\end{center}
+
+İlk düğüm silinir. Adresini saklamasaydık 8'e bir daha ulaşamazdık:
+
+\begin{center}
+\sigdir{\frag{d05_bk_deq8}}
+\end{center}
+
+\texttt{front} sıradakine geçer:
+
+\begin{center}
+\sigdir{\frag{d05_bk_deq9}}
+\end{center}
+
+\begin{center}
+\sigdir{\frag{d05_bk_deq10}}
+\end{center}
+
+\akisbaslik{Enqueue ve Dequeue (bağlantılı liste)}
+\begin{center}
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}\centering\sigdir{\frag{d05_akis_benq}}\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}\centering\sigdir{\frag{d05_akis_bdeq}}\end{minipage}
+\end{center}
+
+\begin{dikkat}[Son düğüm silinince rear ne olur?]
+\texttt{front} NULL olur ama \texttt{rear} silinmiş düğümün adresini tutmaya devam eder. Sorun çıkmaz. Boş mu diye \texttt{counter}'a bakıyoruz, sonraki \texttt{Enqueue} de 5 ve 6. satırlarda ikisini birden yeniler.
+\end{dikkat}
+
+\begin{center}
+\sigdir{\frag{d05_bk_son}}
+\end{center}
+
+\needspace{20\baselineskip}
+\subsubsection*{DisplayQueue}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+void Queue::DisplayQueue() {
+ 1     cout << "front -->";
+ 2     Node* currNode = front;
+ 3     for (int i = 0; i < counter; i++) {
+ 4         if (i == 0) cout << "\t";
+ 5         else        cout << "\t\t";
+ 6         cout << currNode->data;
+ 7         if (i != counter - 1) cout << endl;
+ 8         else                  cout << "\t<-- rear" << endl;
+ 9         currNode = currNode->next;
+10     }
+}
+\end{lstlisting}
+
+Yine sayaç kadar dönülür. İndeks hesabı yerine \texttt{next} ile ilerlenir \zd{11 63:17–64:20}.
+
+\textbf{Yürütme zamanı.} \texttt{Enqueue} de \texttt{Dequeue} de 7 işlem, $O(1)$. \texttt{DisplayQueue} $8n+4$, $\Theta(n)$.
+
+\viz{kuyruk}{liste:5;ekle:3;ekle:8;ekle:5;sil;ekle:7;yaz}
+
+\subsubsection*{Dizi ile liste aynı programda}
+
+Slayt 44 aynı \texttt{main}'i iki sınıfla çalıştırıyor. Tek fark \texttt{Enqueue(5)}'te:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule Adım & Dizi, \texttt{queue(5)} & Bağlantılı liste\\\midrule
+0, 1, 2, 3, 4 eklenir & 0 1 2 3 4 & 0 1 2 3 4\\
+\texttt{Enqueue(5)} & \vurg{kuyruk dolu} & 0 1 2 3 4 5\\
+\texttt{Dequeue} (0 çıkar) & 1 2 3 4 & 1 2 3 4 5\\
+\texttt{Enqueue(7)} & 1 2 3 4 7 & 1 2 3 4 5 7\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Yığını ve kuyruğu bozmadan gezmek}
+
+``Farz edin ki'' sorularında öğrenciler yığında ya da kuyrukta tutulur ve notta şu yazar: \emph{sınıf listeleri değişmeyecektir}. Ama yığının ortasına bakamazsınız, \texttt{yigin[i]} diye bir şey yok. Görmek için çıkarmak zorundasınız. O zaman çıkardığınızı geri koyacaksınız.
+
+\subsubsection*{Yığın: geçici yığına aktar, geri al}
+
+Bir \texttt{G} yığını açın. \texttt{Y}'den çıkan her eleman \texttt{G}'ye gitsin. Örnek: 4 var mı?
+
+\begin{center}
+\sigdir{\frag{d05_yig_git}}
+\end{center}
+
+Bütün elemanlara baktık ama \texttt{G}'de sıra ters döndü. Aynı şeyi geri yönde yapınca bir daha ters döner ve düzelir:
+
+\begin{center}
+\sigdir{\frag{d05_yig_don}}
+\end{center}
+
+\subsubsection*{Kuyruk: bir tur döndür}
+
+Kuyrukta ikinci bir yapı gerekmez. Öndekini çıkarın, bakın, arkaya ekleyin. Eleman sayısı kadar yapınca herkes eski yerine gelir. 8 var mı?
+
+\begin{center}
+\sigdir{\frag{d05_kuy_don}}
+\end{center}
+
+\needspace{22\baselineskip}
+\subsubsection*{Kaba kod}
+
+Bu iki fonksiyonu ezberleyin. Yığın ya da kuyruk olan her soruda işe yarar.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool YigindaVarMi(Stack Y, int no)
+ 1  Stack G;  var = false
+ 2  while (Y.isEmpty() == false)
+ 3      o = Y.pop();  G.push(o)
+ 4      if (o.no == no)  var = true
+ 5  while (G.isEmpty() == false)
+ 6      Y.push(G.pop())
+ 7  return var
+
+bool KuyruktaVarMi(Queue Q, int no)
+ 1  var = false;  s = Q.size()
+ 2  for (i = 0; i < s; i++)
+ 3      o = Q.dequeue()
+ 4      if (o.no == no)  var = true
+ 5      Q.enqueue(o)
+ 6  return var
+\end{lstlisting}
+
+\akisbaslik{YigindaVarMi}
+\begin{center}
+\sigdir{\frag{d05_akis_yvar}}
+\end{center}
+
+\akisbaslik{KuyruktaVarMi}
+\begin{center}
+\sigdir{\frag{d05_akis_kvar}}
+\end{center}
+
+\textbf{Yürütme zamanı.} Aranan varsa \texttt{var = true} bir kez çalışır. Aynı satırdaki iki iş 2 sayılır, \texttt{Stack G} tanımı sayılmaz.
+\begin{align*}
+\text{Yığın, } m \text{ eleman:}\quad & 1+(m+1)+2m+(m+1)+(m+1)+2m+1=7m+5\\
+\text{Kuyruk, } k \text{ eleman:}\quad & 2+(2k+2)+k+(k+1)+k+1=5k+6
+\end{align*}
+Aranan bulunsa bile döngü sonuna kadar gider, çünkü yapıyı geri yüklemek gerekir. Bu yüzden $\Theta(m)$ ve $\Theta(k)$.
+
+\begin{dikkat}[Dört tuzak]
+\begin{itemize}
+\item \textbf{\texttt{push} ile karşılaştırma yapmak.} Yığından veri \texttt{pop} ile, kuyruktan \texttt{dequeue} ile alınır. Gruplarda dolaşan öğrenci çözümlerinde bu hata var.
+\item \textbf{Geri yüklememek.} 5 ve 6. satırlar yoksa yığın boş kalır, Not2'ye uymaz.
+\item \textbf{Kuyrukta \texttt{isEmpty} ile dönmek.} Çıkanı hemen geri ekliyorsunuz, kuyruk hiç boşalmaz ve döngü bitmez. Eleman sayısı kadar dönün.
+\item \textbf{\texttt{size}'ı döngüde sormak.} Yığın döngüde küçülür. \texttt{i < Y.size()} yazarsanız yarıda durur. Boyutu baştan bir değişkene alın.
+\end{itemize}
+\end{dikkat}
+
+\begin{bilgi}[Kopya almak olur mu?]
+Derste çekilen bir tahta fotoğrafında \texttt{stack.copy()} ve \texttt{queue.copy()} ile kopya üzerinde çalışan bir çözüm var. Bir öğrenci mesajı ise kopyalamanın kabul edilmediğini, geçici yığın yolunun kabul edildiğini söylüyor. İkisini de hocanın kendi ağzından doğrulayamadık. \textbf{Sınavda geçici yığın ve döndürme yolunu yazın}, bu tartışmasız doğrudur.
+\end{bilgi}
+
+\viz{bozmadan}{yigin:7,4,9;ara:4}
+
+\viz{bozmadan}{kuyruk:6,2,8,5;ara:8}
+
+\subsubsection*{Hocanın tahtadaki çözümü}
+
+Hoca derste \emph{yığın, kuyruk ve AVL ağacında} tutulan üç dersi de alanları bulan bir soru çözdü (tahta fotoğrafı). Okuduğumuz hâliyle:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(Stack Y, Queue K, AVL A)
+ 1  Stack Z;  n = Y.size();  k = K.size()
+ 2  for (i = 1; i <= n; i++)
+ 3      a = Y.pop();  Z.push(a)
+ 4      if (A.find(a) != NULL)               // log t
+ 5          for (j = 1; j <= k; j++)
+ 6              b = K.dequeue()
+ 7              if (a == b)  Yaz(a)
+ 8              K.enqueue(b)
+ 9  while (Z.isEmpty() == false)
+10      Y.push(Z.pop())
+\end{lstlisting}
+
+Kalıp aynı: yığın geçici yığına aktarılıyor, kuyruk döndürülüyor, AVL'de arama yapılıyor. Tahtada döngüler \texttt{Size(Y)} ve \texttt{Size(K)}'ya kadar yazılı. Biz bu değerleri 1. satırda değişkene aldık, yukarıdaki dördüncü tuzağa düşmemek için.
+
+% =====================================================================
+\subsection{Karmaşıklık özeti}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule İşlem & İşlem sayısı & Karmaşıklık & Not\\\midrule
+\texttt{Push}, \texttt{Pop}, \texttt{Top} (dizi) & 2 & $O(1)$ & \\
+\texttt{Push}, \texttt{Pop} (liste) & 13 & $O(1)$ & Hep ilk düğüm\\
+\texttt{DisplayStack} & $3n+4$ & $\Theta(n)$ & Listede $4n+4$\\
+Parantez kontrolü & en çok $\frac{13n}{2}+4$ & $O(n)$, $\Omega(1)$ & İlk hatada durur\\
+Sonek hesaplama & $6N+2$ & $\Theta(N)$ & $N$ simge sayısı\\\midrule
+\texttt{Enqueue} (toy) & 4 & $O(1)$ & \\
+\texttt{Dequeue} (toy) & $3n+3$ & \vurg{$O(n)$} & $n-1$ kaydırma\\
+\texttt{Enqueue}, \texttt{Dequeue} (dairesel) & 5 & $O(1)$ & \\
+\texttt{Enqueue}, \texttt{Dequeue} (liste) & 7 & $O(1)$ & \\
+\texttt{DisplayQueue} & $7n+3$ & $\Theta(n)$ & Listede $8n+4$\\\midrule
+\texttt{YigindaVarMi} & $7m+5$ & $\Theta(m)$ & Ek alan $O(m)$, geçici yığın\\
+\texttt{KuyruktaVarMi} & $5k+6$ & $\Theta(k)$ & Ek alan $O(1)$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Ekleme ve silmenin sayıları, yapı boş ya da dolu \emph{değilken} geçerlidir. Parantez ve sonek hesabında yığın en çok $n$ eleman tutar, ek alan $O(n)$'dir.
+
+% =====================================================================
+\subsection{Slaytla hocanın ayrıldığı yerler}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X X X}
+\toprule Slaytta & Hoca ya da kod & Sınavda ne yazın?\\\midrule
+Slayt 11'in cümlesi: eleman eklendikten \emph{sonra} \texttt{top} artar. & Kod ve hoca \zd{10 55:00}: önce artar, sonra yazılır. & \texttt{values[++top] = x}\\\addlinespace
+Slayt 9: \texttt{Top} tepenin \emph{indeksini} döndürür. & Kod \emph{değeri} döndürür. & \texttt{return values[top]}, silmez\\\addlinespace
+Slayt 18: kapama gelince ``yığını boşalt''. & Hoca: bir tane çıkar, eşi mi diye bak \zd{11 17:18}. & Yığın boşsa hata, değilse \texttt{pop} ve karşılaştır\\\addlinespace
+\texttt{Top} \texttt{head->data} döndürür. & Hoca: ilk düğümün verisi \zd{11 12:39}. & Kod aynı kalır, çizimde \texttt{head} dışarıda\\\addlinespace
+Bağlantılı yığın asla dolmaz. & Hoca: teoride. Pratikte hafıza kadar \zd{10 46:59}. & ``Teoride dolmaz, sınırı bellektir''\\\addlinespace
+Bazı slaytlarda back, bazılarında rear. & Aynı şey \zd{11 32:24}. & rear yazın, tek ad kullanın\\\addlinespace
+Slayt 31: boş/dolu için üç çözüm. & Hoca yalnız sayacı kullanıyor \zd{11 47:06}. & \texttt{counter}\\\addlinespace
+Slayt 42: \texttt{Dequeue}'nun \texttt{else} kolunda \texttt{return true} yok. & Fonksiyon \texttt{bool}, olması gerekir. & \texttt{return true} ekleyin\\\addlinespace
+\texttt{Enqueue} arkaya ekler. & Hoca bir an ``en öne'' deyip düzeltti \zd{11 59:43}. & Arkaya, \texttt{rear}'a\\\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\subsection{Sık yapılan hatalar}
+
+\begin{itemize}
+\item \textbf{\texttt{++top} yerine \texttt{top++} yazmak.} Push'ta önce artır, Pop'ta önce oku.
+\item \textbf{Boş ve dolu kontrolünü unutmak.} Her ekleme \texttt{IsFull}, her silme \texttt{IsEmpty} ile başlar. Bağlantılı yapıda yalnız \texttt{IsEmpty} vardır.
+\item \textbf{\texttt{maxTop} ile \texttt{maxSize}'ı karıştırmak.} Yığında $size-1$, kuyrukta $size$.
+\item \textbf{Mod işlemini unutmak.} \texttt{rear++} yazarsanız dairesel olmaz, dizinin dışına çıkarsınız.
+\item \textbf{Boş kuyruğu front $=$ rear sanmak.} O durumda \emph{bir} eleman vardır.
+\item \textbf{Sayacı güncellememek.} Ekleme ve silmenin son işi \texttt{counter}'dır.
+\item \textbf{Sonekte ilk çıkanı sola yazmak.} \texttt{7 3 -} dört eder, eksi dört değil.
+\item \textbf{Sonekte ara adımları atlamak.} Soru her adımı istiyor. Her simge için bir yığın çizin.
+\item \textbf{Kuyrukta önce \texttt{delete front} yazmak.} Sonraki düğümün adresi gider.
+\item \textbf{Yığını okuyup geri koymamak.} Sınıf listesi bozulmuş olur.
+\end{itemize}
+
+% =====================================================================
+\subsection{Sınavda nasıl çözeriz?}
+
+Bu konu elimizdeki sınavlarda iki biçimde çıkmış: sonek ifadeyi yığınla hesaplama ve içinde yığın ya da kuyruk olan ``farz edin ki''.
+
+\textbf{Sonek ifade sorulursa:}
+
+\begin{enumerate}
+\item \textbf{İfadeyi simgelerine ayırıp yazın.} Kendi öğrenci numaranızı doğru yerlere koyduğunuzu kontrol edin.
+\item \textbf{Her simge için bir yığın çizin.} Üstüne okunan simgeyi, altına yaptığınız işlemi yazın.
+\item \textbf{İşarette önce sağdaki, sonra soldaki çıkar.} Bunu bir cümleyle belirtin.
+\item \textbf{Sonunda tek sayı kaldı mı bakın.} Kalmadıysa bir adımı atlamışsınızdır.
+\item \textbf{Ağaç da istenirse} aynı yığını kullanın: sayı bir yapraktır, işaret gelince çıkan iki parça onun çocukları olur. İlk çıkan \emph{sağ} çocuktur.
+\end{enumerate}
+
+\textbf{Farz edin ki sorulursa:}
+
+\begin{enumerate}
+\item \textbf{İsteneni kümeyle söyleyin.} ``İki yapıda da olanlar'' ya da ``en az iki yapıda olanlar''.
+\item \textbf{Hangi yapıyı gezeceğinizi seçin.} Aramanın hızlı olduğu yapıyı (ağaç) aramaya, yığını ve kuyruğu gezmeye ayırın.
+\item \textbf{Yığını geçici yığınla, kuyruğu döndürerek gezin.}
+\item \textbf{Yardımcı fonksiyonların kodunu da yazın.}
+\item \textbf{Mantık kısmında} yapıların neden bozulmadığını söyleyin.
+\item \textbf{Karmaşıklıkta} her yapının eleman sayısına ayrı harf verin.
+\end{enumerate}
+
+\begin{hoca}[{Sınav hakkında \zd{10 61:02–63:10}}]
+O yılın vizesi için: klasik, 4 ya da 5 soru. \alinti{Pratik yapmanız lazım.} Konuyu sınavda anlayıp çözmeye çalışırsanız yetişmez.
+\end{hoca}
+
+% =====================================================================
+\subsection{Çıkmış sorular: ifade ağacı ve yığın}
+
+\begin{soru}[Çıkmış soru 1. 2021 Yaz Okulu Vize, Soru 3]
+Öğrenci numarasının son 7 rakamı kutulara yazılarak bir sonrakök (postfix) ifadesi elde edilir:\\
+\centerline{\texttt{\_ \_ \_ x + \_ \_ \_ - + \_ x -}}
+Örnek (no: 1030512545): \texttt{0 5 1 x + 2 5 4 - + 5 x -}\\
+a) Sonrakök ifadesinin ağacını çiziniz.\quad b) İfadeyi hesaplayan yığın yapısının her adımını gösteriniz.\quad c) Öncekök (prefix) ifadesini yazınız.
+\end{soru}
+
+\begin{cevap}
+Sınavda kendi numaranızla çözersiniz. Burada örnek numarayı kullanıyoruz.
+
+\textbf{a) Ağaç.} Sayılar yapraktır. İşaret gelince son iki parça onun çocukları olur, ilk çıkan sağa yazılır. En son işaret köktür.
+
+\begin{center}
+\sigdir{\frag{d05_agac_y21}}
+\end{center}
+
+\textbf{b) Yığın.} Her simgeden sonraki durum:
+
+\begin{center}
+\sigdir{\frag{d05_post_y21}}
+\end{center}
+
+\begin{center}\small
+\frag{d05_post_y21_tab}
+\end{center}
+
+Yığında tek sayı kaldı, sonuç $\mathbf{-10}$. Çıkarmalarda sıraya dikkat: 5 ve 15 varken önce 15 çıkar, $5-15=-10$.
+
+\textbf{c) Öncekök.} Ağaçta önce kök, sonra sol, sonra sağ okunur:
+
+\begin{center}
+\frag{d05_onek_y21}
+\end{center}
+
+Kontrol için bildiğimiz yazım: \frag{d05_infix_y21}.
+\end{cevap}
+
+\needspace{24\baselineskip}
+\begin{soru}[Çıkmış soru 2. Hocanın örnek soruları, Soru 5]
+\texttt{5 6 8 * + 7 6 2 / - 3 * -} sonrakök ifadesi için\\
+a) İfade ağacını çiziniz.\quad b) Yığın kullanarak hesaplayınız, her adımı gösteriniz.\quad c) İçkök (infix) ifadesini yazınız.
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Ağaç}
+
+\begin{center}
+\sigdir{\frag{d05_agac_ornek}}
+\end{center}
+
+\textbf{b) Yığın}
+
+\begin{center}
+\sigdir{\frag{d05_post_ornek}}
+\end{center}
+
+\begin{center}\small
+\frag{d05_post_ornek_tab}
+\end{center}
+
+Sonuç \textbf{41}. Bölmede önce 2, sonra 6 çıktı: $6/2=3$. Ters yazan $2/6$ bulur ve gerisi de yanlış gider.
+
+\textbf{c) İçkök.} Ağaçta sol, kök, sağ okunur, her işlem paranteze alınır:
+
+\begin{center}
+\frag{d05_infix_ornek}
+\end{center}
+\end{cevap}
+
+\viz{postfix}{5 6 8 * + 7 6 2 / - 3 * -}
+
+% =====================================================================
+\subsection{Çıkmış sorular: içinde yığın ve kuyruk olan ``farz edin ki''ler}
+
+\begin{soru}[Çıkmış soru 3. 2021 Yaz Okulu Vize, Soru 4]
+Bir \textbf{kuyrukta} Kimya, bir \textbf{yığında} Fizik, bir \textbf{ikili arama ağacında} Biyoloji dersini alan öğrenciler tutulmaktadır (numara, ad, soyad). İkili arama ağacında indeksleme öğrenci \emph{adına} göredir.\\
+a) \textbf{Hem Biyoloji hem Fizik} alan öğrencileri listeleyen fonksiyonun kaba kodu (temel kuyruk, yığın ve ağaç işlemleri ile)\quad b) mantığı\quad c) akış diyagramı\quad d) yürütme zamanı ve zaman karmaşıklığı.\\
+\emph{Not1: Ağaç hariç diğer yapılarda öğrenciler sıralı değildir. Not2: Sınıf listeleri değişmeyecektir.}
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Kaba kod}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+HemBiyolojiHemFizik(Stack fizik, Tree biyoloji)
+ 1  Stack G
+ 2  while (fizik.isEmpty() == false)
+ 3      o = fizik.pop()
+ 4      G.push(o)
+ 5      if (biyoloji.Ara(o.ad, o.no) != NULL)
+ 6          Yaz(o)
+ 7  while (G.isEmpty() == false)
+ 8      fizik.push(G.pop())
+
+Node* Ara(string ad, int no)            // ada gore ikili arama agaci
+ 1  d = kok
+ 2  while (d != NULL)
+ 3      if (d->ogr.ad == ad && d->ogr.no == no)  return d
+ 4      if (ad < d->ogr.ad)  d = d->sol
+ 5      else                 d = d->sag
+ 6  return NULL
+\end{lstlisting}
+
+\textbf{b) Mantık.} İstenen: Fizik'te \emph{ve} Biyoloji'de olanlar. Kimya kuyruğu soruda kullanılmaz, onu görmezden geliyoruz.
+
+Yığında arama yavaş, ağaçta hızlıdır. Bu yüzden yığını geziyor, ağaçta arıyoruz. Yığından yalnız \texttt{pop} ile veri alınır. Çıkanı kaybetmemek için \texttt{G}'ye koyuyoruz. Sonunda \texttt{G}'den geri aktarınca sıra eski hâline gelir, Not2 sağlanır.
+
+Ağaç ada göre dizili, o yüzden adla iniyoruz. Ama \emph{iki öğrencinin adı aynı olabilir}. Adı tutan ilk düğümde durmuyor, numara da tutana kadar devam ediyoruz. Aynı adların ağaca hep sağa eklendiğini kabul ettik, bunu kâğıda yazın.
+
+\textbf{c) Akış diyagramı}
+\begin{center}
+\sigdir{\frag{d05_akis_2021}}
+\end{center}
+
+\textbf{d) Yürütme zamanı.} $f$: Fizik, $b$: Biyoloji öğrenci sayısı, $h$: ağacın düğüm sayısıyla yüksekliği. En kötü durumda öğrenci ağaçta yoktur ve arama en alta kadar iner. \texttt{\&\&} 2 işlemdir, tanımlar sayılmaz.
+\begin{center}\small
+\begin{tabular}{l l c}
+\toprule Satır & İş & Toplam\\\midrule
+\texttt{Ara} & düğüm başına 5, sonda 2 & $5h+2$\\\midrule
+2 & Döngü kontrolü & $f+1$\\
+3, 4 & \texttt{pop} ve \texttt{push} & $2f$\\
+5 & Karşılaştırma ve arama & $f(5h+3)$\\
+7, 8 & Geri yükleme & $3f+1$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T=5fh+9f+2\]
+Dengesiz ağaçta $h=b$ olabilir: $O(f\cdot b)$. Ağaç dengeliyse $h\approx\log b$: $O(f\log b)$. Biyoloji boşsa $9f+2$, yani $\Omega(f)$.
+\end{cevap}
+
+\begin{bilgi}
+Vize çözümleri dosyasındaki çözüm ağaçta yalnız adla arıyor, numarayı sonradan karşılaştırıyor. Aynı adda iki öğrenci varsa ikincisini kaçırabilir. Buradaki \texttt{Ara} bunu düzeltiyor. Karmaşıklık iki çözümde de aynı.
+\end{bilgi}
+
+\needspace{12\baselineskip}
+\begin{soru}[Çıkmış soru 4. 2026--2027 Vize, Soru 2 (25 puan)]
+Farz edin ki bir üniversitede öğrenciler aldıkları derslere göre farklı veri yapılarında tutulmaktadır: sadece \textbf{fizik} dersini alanlar \textbf{B+ ağacında}, sadece \textbf{müzik} dersini alanlar \textbf{yığında (stack)}, sadece \textbf{matematik} dersini alanlar \textbf{kuyrukta (queue)} saklanmaktadır. Bir öğrenci birden fazla ders alabilmektedir. \textbf{2 ders veya daha fazla ders alan} öğrencileri bulan programın:\\
+a) Fonksiyon kodunu yazınız. Kodun her bölümünü ayrı ayrı açıklayınız.\\
+b) Akış diyagramını çiziniz, karmaşıklık analizini yapınız.\\
+Temel veri yapıları fonksiyonlarını kullanabilirsiniz.
+\end{soru}
+
+\begin{cevap}
+\textbf{Kabuller} (kâğıda yazın): B+ ağacı öğrenci numarasına göre indeksli. Bir öğrenci bir yapıda en çok bir kez var. Herkes bir kez yazdırılacak.
+
+\textbf{Fikir.} En az iki ders alan biri ya Fizik'tedir ya değildir:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule Bölüm & Kimi bulur? & Gezilen\\\midrule
+1 & Fizik'te var, Müzik \emph{veya} Matematik'te de var & Fizik\\
+2 & Fizik'te \emph{yok}, Müzik \emph{ve} Matematik'te var & Müzik\\\bottomrule
+\end{tabularx}
+\end{center}
+
+İki grubun ortak öğrencisi olamaz, kimse iki kez yazılmaz. Matematik kuyruğunu ayrıca gezmeye gerek yok: Matematik alan ve ikinci bir dersi olan öğrenci bu iki gruptan birindedir.
+
+\textbf{a) Kod.} \texttt{YigindaVarMi} ve \texttt{KuyruktaVarMi} yukarıdaki fonksiyonlardır, sınavda onları da yazın.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+IkiVeyaDahaFazla(BPlus fizik, Stack muzik, Queue mat)
+    // 1. bolum: Fizik alanlar
+ 1  o = fizik.IlkOgrenci()
+ 2  while (o != NULL)
+ 3      m = YigindaVarMi(muzik, o.no)
+ 4      k = KuyruktaVarMi(mat, o.no)
+ 5      if (m == true || k == true)
+ 6          Yaz(o)
+ 7      o = fizik.SonrakiOgrenci(o)
+    // 2. bolum: Fizik almayan, Muzik ve Matematik alanlar
+ 8  Stack G
+ 9  while (muzik.isEmpty() == false)
+10      o = muzik.pop();  G.push(o)
+11      if (fizik.Ara(o.no) == NULL)
+12          if (KuyruktaVarMi(mat, o.no) == true)
+13              Yaz(o)
+14  while (G.isEmpty() == false)
+15      muzik.push(G.pop())
+\end{lstlisting}
+
+\emph{Bölümlerin açıklaması:}
+\begin{itemize}
+\item \textbf{YigindaVarMi.} Yığını geçici yığına boşaltarak arar, sonra geri doldurur.
+\item \textbf{KuyruktaVarMi.} Kuyruğu bir tur döndürerek arar.
+\item \textbf{1--7. satırlar.} B+ ağacında bütün öğrenciler yapraklardadır ve yapraklar birbirine bağlıdır. Soldan sağa yürüyüp her Fizik öğrencisini öteki iki yapıda arıyoruz. Birinde bulunması yeter.
+\item \textbf{8--13. satırlar.} Müzik öğrencilerine bakıyoruz. Fizik alıyorsa 1. bölümde yazıldı, atlıyoruz. Almıyorsa Matematik'te arıyoruz.
+\item \textbf{14--15. satırlar.} Müzik yığını eski hâline getirilir.
+\end{itemize}
+
+\textbf{b) Akış diyagramı}
+\begin{center}
+\sigdir{\frag{d05_akis_2026a}}
+\end{center}
+\begin{center}
+\sigdir{\frag{d05_akis_2026b}}
+\end{center}
+Yardımcı fonksiyonların diyagramlarını da çizin, yukarıda ``bozmadan gezmek'' başlığında var.
+
+\textbf{Karmaşıklık.} $f$: Fizik, $m$: Müzik, $k$: Matematik öğrenci sayısı. B+'ta bir arama $c\log f$. \texttt{||} iki işlem.
+\begin{center}\small
+\begin{tabular}{l l l}
+\toprule Satır & İş & En kötü\\\midrule
+1, 2 & İlk öğrenci, döngü & $f+2$\\
+3 & Yığında arama & $f(7m+6)$\\
+4 & Kuyrukta arama & $f(5k+7)$\\
+5, 6, 7 & Koşul, yazma, ilerleme & $4f$\\\midrule
+9, 10 & Döngü, \texttt{pop} ve \texttt{push} & $3m+1$\\
+11 & B+'ta arama & $m+c\,m\log f$\\
+12 & Kuyrukta arama & $m(5k+7)$\\
+13 & Yazma & $m$\\
+14, 15 & Geri yükleme & $3m+1$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T=\frag{d05_T2026}\]
+Büyük terimler çarpımlardır: $O(fm+fk+mk)$. Üç sınıf da $n$ kişiyse $O(n^2)$.
+
+En iyi durumda da 1. bölüm yığını ve kuyruğu her Fizik öğrencisi için baştan sona gezer: $\Omega(fm+fk)$. Hepsi $n$ ise iki derece de $n^2$, $\Theta(n^2)$ yazılabilir.
+\end{cevap}
+
+\subsubsection*{Başka bölümlerde çözülenler}
+
+İçinde yığın ya da kuyruk olan dört çıkmış soru daha var. Listeyle birlikte sorulmuşlar, o yüzden çözümleri \textbf{Listeler ve Bağlantılı Listeler} bölümünde:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule Sınav & Yapılar & İstenen\\\midrule
+Hocanın örnek soruları, Soru 6 & Liste, kuyruk & Her iki ders\\
+2021 Yaz Final, Soru 4 & B+, liste, yığın & Üç ders\\
+Yılı yazmayan final, Soru 5 & Liste, yığın, kuyruk & Üç ders\\
+2024--2025 Vize, Soru 4 & AVL, yığın, liste & Sadece bir ders\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection*{Aslı elimizde olmayanlar}
+
+Bunları yalnız öğrenciler aktarmış, soru kâğıdını görmedik. Metin uydurmamak için soru olarak yazmıyoruz:
+
+\begin{itemize}
+\item \textbf{Yılı bilinmeyen vize.} Önek (prefix) bir ifadeyi ağaca yerleştirme, yığında adım adım hesaplama ve soneke çevirme. İfadenin tamamı okunmuyor.
+\item \textbf{2024--2025 Bütünleme, Soru 3.} Yığın (Kimya), kuyruk (Grafik) ve B+ (Tasarım).
+\item \textbf{2025--2026 Vize.} Liste, kuyruk ve AVL ile en az iki ders alanlar. Aktarıma dayanan çözüm vize çözümleri dosyasında.
+\item \textbf{2025--2026 Final.} Liste (Coğrafya), yığın (Tarih) ve B+ (Almanca). En çok ders alanlar.
+\end{itemize}
+
+Bu konuda \texttt{Push}, \texttt{Pop}, \texttt{Enqueue} ya da \texttt{Dequeue} kodunun tek başına sorulduğu bir sınav kâğıdı görmedik. Yine de kodları bilin, ``temel yığın işlemleri ile'' diyen sorular bunları varsayıyor.
+
+% =====================================================================
+\subsection{Kendiniz deneyin}
+
+\begin{soru}[Kendiniz deneyin 1]
+\texttt{Stack stack(4)}. Sırayla \texttt{Push(4)}, \texttt{Push(9)}, \texttt{Pop()}, \texttt{Push(1)}, \texttt{Push(7)}, \texttt{Push(2)}, \texttt{Push(5)}, \texttt{Top()}, \texttt{Pop()}. Her adımdan sonra \texttt{top}'u ve yığını yazın.
+\end{soru}
+
+\begin{cevap}
+\begin{center}\small
+\frag{d05_dene_yigin}
+\end{center}
+\end{cevap}
+
+\begin{soru}[Kendiniz deneyin 2]
+\texttt{Queue queue(4)}, dairesel. Sırayla \texttt{Enqueue(5)}, \texttt{Enqueue(8)}, \texttt{Enqueue(3)}, \texttt{Dequeue()}, \texttt{Enqueue(6)}, \texttt{Enqueue(9)}, \texttt{Enqueue(2)}, \texttt{Dequeue()}. Her adımdan sonra front, rear ve counter kaç?
+\end{soru}
+
+\begin{cevap}
+\begin{center}\small
+\frag{d05_dene_kuyruk}
+\end{center}
+\begin{center}
+\sigdir{\frag{d05_dene_kuyruk_halka}}
+\end{center}
+\end{cevap}
+
+\begin{soru}[Kendiniz deneyin 3]
+\texttt{8 2 3 * - 4 2 / +} ifadesini yığınla hesaplayın. Bölmede sırayı ters yazan biri kaç bulur?
+\end{soru}
+
+\begin{cevap}
+\begin{center}\small
+\frag{d05_dene_post}
+\end{center}
+Doğru sonuç 4 olur. Bölmede $4/2$ yerine $2/4$ yazan \frag{d05_dene_post_ters}~bulur.
+\end{cevap}
+
+\begin{soru}[Kendiniz deneyin 4]
+\texttt{\{[()(])\}} ifadesinde parantez kontrolü nerede hata verir?
+\end{soru}
+
+\begin{cevap}
+\begin{center}\small
+\frag{d05_par_dene}
+\end{center}
+Altıncı karakterde. \texttt{]} geldi ama tepeden \texttt{(} çıktı.
+\end{cevap}

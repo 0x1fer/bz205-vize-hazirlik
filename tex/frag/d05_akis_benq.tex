@@ -1,0 +1,13 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Enqueue(x)};
+\node[islem,below=of b,text width=44mm] (n) {newNode = new Node\\ newNode$\to$data = x\\ newNode$\to$next = NULL};
+\node[karar,below=of n] (k) {IsEmpty() ?};
+\coordinate (O) at ($(k.south)+(0,-11mm)$);
+\node[islem,left=2mm of O,text width=30mm] (e) {front = newNode\\ rear = newNode};
+\node[islem,right=2mm of O,text width=38mm] (h) {rear$\to$next = newNode\\ rear = newNode};
+\node[islem,below=26mm of k,text width=22mm] (c) {counter++};
+\node[dur,below=of c] (d) {Bitir};
+\draw[ok] (b)--(n); \draw[ok] (n)--(k);
+\draw[ok] (k)-|node[above,pos=.25]{Evet}(e); \draw[ok] (k)-|node[above,pos=.25]{Hayır}(h);
+\draw[ok] (e)|-(c); \draw[ok] (h)|-(c); \draw[ok] (c)--(d);
+\end{tikzpicture}

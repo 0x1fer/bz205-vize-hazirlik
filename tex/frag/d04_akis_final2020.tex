@@ -1,0 +1,11 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {SadeceFizik(d, prog)};
+\node[karar,below=of b] (k) {d == NULL ?};\draw[ok] (b)--(k);
+\node[fonk,below=8mm of k,text width=36mm] (l) {SadeceFizik(d$\to$sol)};\draw[ok] (k)--node[right]{Hayır}(l);
+\node[karar,below=of l,aspect=2.8] (s) {prog.FindNode(d$\to$ogr.no) == 0 ?};\draw[ok] (l)--(s);
+\node[ekran,below=9mm of s] (y) {Yaz(d$\to$ogr)};\draw[ok] (s)--node[right]{Evet}(y);
+\node[fonk,below=8mm of y,text width=36mm] (r) {SadeceFizik(d$\to$sağ)};\draw[ok] (y)--(r);
+\coordinate (R) at ($(s.east)+(6mm,0)$);\draw[ok] (s.east)--node[above]{Hayır}(R)|-(r.east);
+\node[dur,below=of r] (d) {Bitir};\draw[ok] (r)--(d);
+\coordinate (S) at ($(s.west)+(-7mm,0)$);\draw[ok] (k.west)--node[above]{Evet}(k.west -| S)|-(d.west);
+\end{tikzpicture}

@@ -1,0 +1,20 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {secmelisirala(D, N)};
+\node[dongu,below=of b] (f1) {i = 0;\; i $<$ N$-$1;\; i++};
+\node[islem,below=8mm of f1,text width=52mm] (e) {enkucuk = D[N$-$1];\; index = N$-$1};
+\node[dongu,below=of e] (f2) {j = i;\; j $<$ N$-$1;\; j++};
+\node[karar,below=8mm of f2] (k3) {D[j] $<$ enkucuk ?};
+\node[islem,below=8mm of k3,text width=46mm] (s) {enkucuk = D[j];\; index = j};
+\node[islem,below=12mm of s,text width=52mm] (sw) {D[index] = D[i]\\ D[i] = enkucuk};
+\node[dur,right=12mm of f1] (d) {Dur};
+\node[fit=(f2)(k3)(s),inner sep=0pt] (G2) {};
+\node[fit=(f1)(e)(f2)(k3)(s)(sw),inner sep=0pt] (G1) {};
+\coordinate (J) at ($(s.south)+(0,-4mm)$);
+\draw[ok] (b)--(f1); \draw[ok] (f1)--node[right]{Evet}(e); \draw[ok] (e)--(f2);
+\draw[ok] (f1)--node[above]{Hayır}(d);
+\draw[ok] (f2)--node[right]{Evet}(k3); \draw[ok] (k3)--node[right]{Evet}(s);
+\draw[thick] (s)--(J); \draw[thick] (k3.east)--node[above]{Hayır}++(8mm,0)|-(J);
+\draw[ok] (J)-|($(G2.west |- f2.west)+(-6mm,0)$)--(f2.west);
+\draw[ok] (f2.east)--node[above]{Hayır}++(10mm,0)|-(sw.east);
+\draw[ok] (sw.south)--++(0,-3mm)-|($(G1.west |- f1.west)+(-13mm,0)$)--(f1.west);
+\end{tikzpicture}

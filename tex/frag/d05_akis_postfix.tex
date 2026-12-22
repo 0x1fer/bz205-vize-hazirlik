@@ -1,0 +1,17 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {PostfixHesapla(ifade)};
+\node[islem,below=of b] (i) {S = boş yığın;\; i = 0};
+\node[karar,below=of i] (k) {i $<$ N ?};
+\node[islem,below=9mm of k] (c) {t = ifade[i]};
+\node[karar,below=of c] (a) {t sayı mı ?};
+\coordinate (O) at ($(a.south)+(0,-14mm)$);
+\node[islem,left=4mm of O,text width=22mm] (p) {S.push(t)};
+\node[islem,right=4mm of O,text width=44mm] (q) {b = S.pop()\quad (sağ)\\ a = S.pop()\quad (sol)\\ S.push(a t b)};
+\node[islem,below=30mm of a,text width=18mm] (n) {i++};
+\node[dur,right=18mm of k] (y) {return S.pop()};
+\coordinate (L) at ($(p.west)+(-6mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k); \draw[ok] (k)--node[right]{Evet}(c); \draw[ok] (c)--(a);
+\draw[ok] (a)-|node[above,pos=.25]{Evet}(p); \draw[ok] (a)-|node[above,pos=.25]{Hayır}(q);
+\draw[ok] (p)|-([yshift=1mm]n.west); \draw[ok] (q)|-(n); \draw[ok] (n.south)--++(0,-4mm)-|(L)|-(k.west);
+\draw[ok] (k)--node[above]{Hayır}(y);
+\end{tikzpicture}

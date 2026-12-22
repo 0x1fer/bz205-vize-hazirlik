@@ -1,0 +1,11 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Pop()};
+\node[karar,below=of b] (k) {IsEmpty() ?};
+\node[ekran,below=9mm of k] (h) {``yığın boş''};
+\node[dur,below=8mm of h] (d) {return $-1$};
+\node[islem,right=10mm of k,text width=32mm] (a) {x = values[top]};
+\node[islem,text width=32mm] (y) at (a |- h) {top = top $-$ 1};
+\node[dur] (e) at (a |- d) {return x};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Evet}(h); \draw[ok] (k)--node[above]{Hayır}(a);
+\draw[ok] (a)--(y); \draw[ok] (h)--(d); \draw[ok] (y)--(e);
+\end{tikzpicture}

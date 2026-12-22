@@ -1,0 +1,873 @@
+\section{AVL Ağaçları}
+Konu iki derste anlatıldı. \textbf{13 avl ağaçları 1} videosunun ilk 9 dakikası ikili arama ağacının tekrarıdır (6. bölümde işlendi); AVL anlatımı 09:43'te başlar ve 63. dakikada ara verilir. \textbf{14 avl ağaçları 2} videosu kaldığı yerden (sağ--sol problemi) devam eder ve bütün örnekleri çözer. Aşağıda ``13'' ve ``14'' video numarasıdır; dakikalar Whisper transkriptinden alınmıştır. Slaytlar: \texttt{7-avl-tree\_tr.pdf} (24 sayfa, ekleme) ve \texttt{8-avl-tree2\_tr.pdf} (8 sayfa, silme ve harf örnekleri; H.\ Qu'nun sunumlarından uyarlanmış).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule Video ve dakika & Hocanın sırasıyla anlatılanlar\\\midrule
+13, 00:00--09:43 & İkili arama ağacının tekrarı (6. bölüm)\\
+13, 09:43--11:21 & AVL ağacı bir ikili arama ağacıdır; İAA'nın bütün kuralları geçerli; isim nereden geliyor\\
+13, 11:21--13:10 & Sorun: veri sıralı gelirse ağaç ``ip gibi'' uzar, karmaşıklık $O(n)$ olur\\
+13, 13:10--16:42 & Dengeli ikili ağaçlar (AVL, kırmızı--siyah, 2-3-4); hedef $O(\log n)$; ``önce seviyeyi doldur''\\
+13, 16:42--18:33 & Kural 1: düğümün yüksekliği = çocuklarının en büyük yüksekliği + 1\\
+13, 18:33--25:26 & Kural 2: sol ve sağ alt ağaç farkı en fazla 1; iki ağaçtan hangisi AVL; neden aşağıdan yukarı kontrol\\
+13, 25:26--28:30 & Karmaşıklık slaytı atlandı; düğüm değerinin önemi; çözüm: tek dönüş veya çift dönüş\\
+13, 28:30--41:17 & Sol--sol problemi ve sağa tek dönüş: yükseklik hesabı, adım adım dönüş, B'nin yeri, tekrar kontrol\\
+13, 41:17--45:19 & Sağ--sağ problemi ve sola tek dönüş\\
+13, 45:19--51:00 & Örnek: 0.8 ekle (sol--sol); ``fark asla 2'den fazla olmaz''\\
+13, 51:00--62:21 & Çift dönüş gerektiren problemler; sol--sağ problemi, ara adım, kontrol\\
+13, 62:21--63:00 & Sağ--sol problemine giriş, ara\\
+14, 00:00--05:56 & Sağ--sol problemi: ara adım, ikinci dönüş, kontrol\\
+14, 05:56--10:00 & Örnek: 3.5 ekle (sol--sağ, ``zigzag'')\\
+14, 10:00--25:13 & Örnek: \texttt{3, 2, 1, 4, 5, 6, 7, 16, 15, 14} sırasıyla ekle\\
+14, 25:13--27:39 & Silmede de her adımda denge kontrolü; aynı dört durum\\
+14, 27:39--34:27 & Silme örneği 1: 12'yi sil (tek dönüş)\\
+14, 34:27--40:37 & Silme örneği 2: iki problem birden görünürse \textbf{çift dönüş tercih edilir}\\
+14, 40:37--48:30 & Silme örneği 3: 5'i sil, art arda iki dönüş\\
+14, 48:30--69:45 & Harf örneği: \texttt{R, W, Ü, T, Q, G, X, Ğ, Ş, Ç, Ö, M, S}; sınavda zaman kazanma yolu\\
+14, 69:45--76:44 & İki harfli kelimeler: \texttt{KL, KM, KA, RA, RM, KZ}\\
+14, 76:44--83:00 & Öğrenci sorusu: \texttt{KL, LKM, H, MLK, HB, Z}; harfleri sayıya çevirmek\\
+14, 83:00--85:18 & Kısa yol uyarısı, ``en sonda son halini görmeyi beklerim''\\\bottomrule
+\end{tabularx}\end{center}
+
+% =====================================================================
+\subsection{AVL ağacı bir ikili arama ağacıdır}
+Hoca derse şu cümleyle başlıyor \zd{13 09:43}: \alinti{AVL ağaçları bir ikili ağaçtır. Dolayısıyla ikili ağaçta geçerli olan bütün kurallar burada da geçerli.} Yani 6. bölümde öğrendiğimiz her şey aynen kullanılır:
+\begin{enumerate}
+\item Bir düğümün \textbf{en fazla iki çocuğu} olabilir.
+\item Bir düğümün \textbf{solundakiler küçük, sağındakiler büyüktür}. Harf ve kelimelerde alfabetik sıra kullanılır.
+\item \textbf{Ekleme:} önce arama yapılır; eleman varsa eklenmez, yoksa bulunduğu boş yere yaprak olarak eklenir \zd{13 10:19}.
+\item \textbf{İçkök gezme} bütün elemanları sıralı verir.
+\item \textbf{Silme} üç durumludur: yaprak ise direkt sil; tek çocuk varsa çocuğu dedeye bağla; iki çocuk varsa \textbf{sağ alt ağacın en küçüğü} silinen düğümün yerine geçer \zd{13 10:37}.
+\end{enumerate}
+\alinti{Sadece AVL ağaçları kendi üzerine bir kural daha koyuyor} \zd{13 10:52}. Bu yüzden \alinti{AVL ağaçları bir ikili arama ağacıdır dersek yanlış yapmış olmayız.} Hoca ayrıca şunu hatırlatıyor \zd{13 12:50}: \alinti{Bundan sonra ikili ağaç dediğimiz zaman ikili arama ağacı kastedilmiş oluyor.}
+
+\textbf{İsim} \zd{13 11:05}: AVL, ağacı tanımlayan kişilerin soyadlarının baş harfleridir (Adelson-Velsky ve Landis, 1962). Hoca: \alinti{Burada bir mantık yok. Yani ortaya atan adamların soyadlarının ilk harfleri.}
+
+% =====================================================================
+\subsection{Sorun: sıralı gelen veri}
+Hoca tahtaya şu örneği çiziyor \zd{13 11:38}: veri \texttt{3, 5, 7, 8, 9} sırasıyla gelsin. Her eleman bir öncekinden büyük olduğu için hep sağa eklenir:
+\begin{center}
+\begin{minipage}[c]{0.35\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [3 [,phantom] [5 [,phantom] [7 [,phantom] [8 [,phantom] [9]]]]] \end{forest}}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.6\linewidth}
+\begin{itemize}
+\item Ağaç bağlantılı listeye döndü. En alttaki 9'u bulmak için bütün elemanlardan geçmek gerekir.
+\item \alinti{Normalde biz $\log n$ yapmaya çalışıyorduk... Order of $n$'e çıkmış oluyor. Çünkü $n$ tane eleman var. En sonundaki elemanı bulmaya çalışırsam karmaşıklık order of $n$ olmuş oluyor ki bu istenmeyen bir durum} \zd{13 12:01}.
+\item Ağaçları arama, ekleme ve silmeyi hızlandırmak için kullanıyorduk. İp gibi bir ağaçta bu kazanç kaybolur.
+\end{itemize}
+\end{minipage}
+\end{center}
+Slayttaki ifade (slayt 2): İkili arama ağacının dezavantajı, yüksekliğin $N-1$ kadar olabilmesidir. Bu durumda ekleme, silme ve diğer işlemler en kötü durumda $O(N)$ sürer. $N$ düğümlü bir ikili ağacın yüksekliği en az $\log N$'dir. Amaç yüksekliği $O(\log N)$ tutmaktır.
+
+% =====================================================================
+\subsection{Dengeli ikili ağaçlar ve hedef}
+\begin{itemize}
+\item \alinti{AVL ağaçlarına dengeli ikili ağaçlar denir} \zd{13 13:10}. Başka dengeli ağaçlar da vardır: \textbf{kırmızı--siyah ağaçlar} (red-black trees), \textbf{2-3-4 ağaçları}. Her birinin kendi kuralı vardır. \alinti{Biz bu derste sadece AVL ağaçlarını göreceğiz.}
+\item \textbf{Seviyeyi doldurma fikri} \zd{13 14:19}: yukarıdaki ip gibi ağaçta 3'ün solu, 5'in solu boş. \alinti{Şu birinci seviyeyi doldursaydım ben arama işlemi daha kısa sürecekti... Onun için AVL ağaçları diyor ki seviyeleri önce doldur. Doldurduktan sonra uzatmaya devam et} \zd{13 14:50}.
+\item \textbf{Terazi benzetmesi} \zd{13 15:08}: \alinti{Bir şuradan ben tuttuğum zaman terazinin iki kefesi gibi dengeli olmasına çalışıyor.}
+\item \textbf{Hedef} \zd{13 16:10}: \alinti{Bizim buradaki bütün hedefimiz ikili arama ağacının yüksekliğini $\log n$ seviyesinde tutarak karmaşıklığı order of $\log n$ yapmak.} Böylece İAA'nın en kötü durumu olan $O(n)$ engellenir; $O(\log n)$ \textbf{garanti} edilir.
+\end{itemize}
+
+% =====================================================================
+\subsection{AVL ağacının kuralı}
+Hoca kuralı en kritik nokta olarak sunuyor \zd{13 16:42}: \alinti{Bu kural sağlanıyorsa dengelidir ağaç ve sağlanmıyorsa dengesizdir. Eğer ağacın dengesi bozulursa ağacı dengeli hale getirmeden bir sonraki adıma geçmeyeceğiz.}
+
+\subsubsection*{Kural 1: Bir düğümün yüksekliği}
+\alinti{Bir düğümün yüksekliği çocuklarının maksimum yüksekliğinin bir fazlasıdır} \zd{13 17:00}. Hocanın tahtadaki çizimi: bir düğümün bir alt ağacının yüksekliği $h$, diğerinin $h-1$ olsun.
+\begin{center}
+\begin{minipage}[c]{0.36\linewidth}\centering
+\sigdir{\begin{forest} ag [D,hy={$h+1$} [T1,ucgenb={h}] [T2,ucgen={h-1}]] \end{forest}}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.6\linewidth}
+Çocukların yükseklikleri $h$ ve $h-1$. En büyüğü $h$. Bir fazlası $h+1$. Yani D düğümünün yüksekliği $h+1$ olur \zd{13 17:59}: \alinti{Maksimum yükseklik nedir? $h$ mı, $h-1$ mi? $h$'tır. Dolayısıyla bir fazlası $h+1$ olması gerekir.}
+\end{minipage}
+\end{center}
+
+\subsubsection*{Kural 2: Denge şartı}
+Slayt 4: \textbf{AVL ağaç bir ikili ağaçtır ve ağaçtaki her bir düğüm için sol ve sağ alt ağaçların yükseklikleri en fazla 1 farklılık gösterir.}
+\[ \bigl|\,h(\text{sol alt ağaç}) - h(\text{sağ alt ağaç})\,\bigr| \le 1 \quad\text{(her düğümde)} \]
+\begin{itemize}
+\item Fark 0 veya 1 ise o düğümde \textbf{denge var}.
+\item Fark 2 ise o düğümde \textbf{denge bozuldu}; düzeltmeden devam edilmez.
+\item Fark ölçülürken her alt ağacın \textbf{en uzun yolu} alınır \zd{13 22:06}: \alinti{Solla sağa bakarken en uzun yola bakacağız.}
+\end{itemize}
+
+\begin{bilgi}[Yükseklik nasıl sayılır? Kenar mı, düğüm mü?]
+Hoca alt ağaç yüksekliğini sayarken \alinti{kenar sayıyorum veya düğüm sayıyorum} diyor \zd{13 21:32}. Örneklerde pratikte alt ağaçtaki en uzun yoldaki \textbf{düğüm sayısını} söylüyor: tek bir yaprak = 1 birim, boş taraf = 0 birim. Slayt 3'teki tanım da budur: \textbf{bir yaprağın yüksekliği 1, NULL işaretçinin yüksekliği 0}; slayt ayrıca \alinti{Burada yapılan yükseklik tanımı daha önce yapılandan farklıdır} der (6. bölümde yaprak 0 idi). Hangi tanımı kullanırsanız kullanın \textbf{iki tarafa aynı tanımı uygularsanız fark aynı çıkar}. Önemli olan farktır. Bu bölümde hocanın birimi kullanılır: boş = 0, yaprak = 1. HTML animasyonu ise 6. bölümdeki tanımı (yaprak 0, boş $-1$) gösterir; farklar yine aynıdır.
+\end{bilgi}
+
+\subsubsection*{Kontrol neden aşağıdan yukarı yapılır?}
+\alinti{AVL ağacında bir düğümün yüksekliğini hesap ederken ağacın en altından yukarıya doğru gitmemiz lazım} \zd{13 18:50}. Hoca iki benzetme yapıyor:
+\begin{enumerate}
+\item \textbf{Sülale benzetmesi} \zd{13 19:09}: \alinti{Gelin ki bu sizin sülaleniz olsun. Şurada büyük büyük babanız var, şurada büyük babanız var, şurada sizin aile var. Bir problem çıktığı zaman önce aile içerisinde çözmeye çalışırız. Eğer aşağıda çözemezsek meseleyi o zaman dedeye yansıtırız. Eğer yukarıda çözemezse büyük büyük dedeye gider.}
+\item \textbf{Bellek (RAM) benzetmesi} \zd{13 19:48}: ağaç bilgisayarın belleğinde durur. \alinti{Eğer bu ağaçta küçük bir problem varsa bütün hafızadaki bütün düğümlerin yerini değiştirmemek gerekir. Onun için mümkün olduğu kadar en aşağıda çözeceğiz ki hafızada çok fazla yer değişimi olmasın.}
+\end{enumerate}
+Sonuç: denge \textbf{eklenen (veya silinen) yerden köke doğru} kontrol edilir. Dengesizliğin görüldüğü \textbf{ilk (en alttaki) düğüm} problemli düğümdür ve düzeltme orada yapılır.
+
+\subsubsection*{Örnek: hangi ağaç AVL ağacıdır? (slayt 4)}
+\begin{center}
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [5,tamam [2,tamam [1,tamam] [4,tamam [3,tamam] [,phantom]]] [8,tamam [7,tamam] [,phantom]]] \end{forest}}\\ \small Ağaç 1: AVL ağacıdır
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\centering
+\sigdir{\begin{forest} ag [7,sec [2,tamam [1,tamam] [4,tamam [3,tamam] [5,tamam]]] [8,tamam]] \end{forest}}\\ \small Ağaç 2: 7'de AVL özelliği ihlal edilmiş
+\end{minipage}
+\end{center}
+İki ağaç da ikili arama ağacıdır (her düğümde solu küçük, sağı büyük). Kontrol aşağıdan yukarı yapılır. Hoca dengeli düğümlere tik koyuyor \zd{13 23:23}.
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\small
+\textbf{Ağaç 1} \zd{13 20:31}\\[2pt]
+\begin{tabular}{c c c c c}\toprule Düğüm & Sol & Sağ & Fark & Denge\\\midrule
+1, 3, 7 & 0 & 0 & 0 & var\\
+4 & 1 (3) & 0 & 1 & var\\
+8 & 1 (7) & 0 & 1 & var\\
+2 & 1 (1) & 2 (4--3) & 1 & var\\
+5 & 3 (2--4--3) & 2 (8--7) & 1 & var\\\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\small
+\textbf{Ağaç 2} \zd{13 23:11}\\[2pt]
+\begin{tabular}{c c c c c}\toprule Düğüm & Sol & Sağ & Fark & Denge\\\midrule
+3, 5, 1, 8 & 0 & 0 & 0 & var\\
+4 & 1 (3) & 1 (5) & 0 & var\\
+2 & 1 (1) & 2 (4--3) & 1 & var\\
+7 & 3 (2--4--3) & 1 (8) & \textbf{2} & \textbf{yok}\\\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+\begin{itemize}
+\item Ağaç 1 için \zd{13 22:49}: \alinti{Beşten her kademede dengeyi sağlıyor. Dengeyi sağladığı için diyorum ki bu bir AVL ağacıdır ve bundan sonra işlem yapabilirim: ekleme, çıkarma, silme.}
+\item Ağaç 2 için \zd{13 24:18}: 7'nin solunda en uzun yol 2--4--3 (veya 2--4--5), yani 3 birim; sağında 8, yani 1 birim. \alinti{Üç eksi bir dersek aradaki fark iki olduğu için yediden denge yok.} \alinti{Nerede ihlal ettiğini bulmam lazım ki orayı ben düzelteceğim.}
+\end{itemize}
+
+\begin{dikkat}[Önce İAA şartı, sonra AVL şartı]
+\alinti{Düğümün içerisindeki değerin önemi var. Neden var? Bu ikili ağaç olduğu için... Eğer ikili arama ağacı özelliğini sağlamıyorsa zaten AVL ağaç özelliğine bakamam. Çünkü AVL ağacı aslında bir ikili ağaçtır} \zd{13 26:07}. Yani bir ağacın AVL olup olmadığı sorulursa önce ``solu küçük, sağı büyük mü?'' kontrol edilir, sonra yükseklik farkına bakılır. Hoca 25:26'da slayt 5'teki karmaşıklık ispatını (aşağıdaki bilgi kutusu) \alinti{buraya atlıyorum} diyerek geçti.
+\end{dikkat}
+
+\begin{bilgi}[Slayt 5: AVL ağacının yüksekliği neden $O(\log n)$? (derste atlandı)]
+$N_h$, yüksekliği $h$ olan bir AVL ağacındaki \emph{en az} düğüm sayısı olsun. En seyrek AVL ağacında kökün bir alt ağacı $h-1$, diğeri $h-2$ yüksekliktedir: $N_h = N_{h-1} + N_{h-2} + 1$. $N_{h-1} \ge N_{h-2}$ olduğundan $N_h \ge 2N_{h-2}$, buradan $N_h \ge 2^{h/2}$ ve $h \le 2\log_2 N_h$ çıkar ($N_1 = 1$, $N_2 = 2$). Yani yükseklik $O(\log n)$'dir (daha sıkı sınır: $\approx 1.44\log_2 n$). Bu yüzden AVL'de arama, ekleme ve silme $O(\log n)$ sürer.
+\end{bilgi}
+
+% =====================================================================
+\subsection{Denge bozulursa çözüm: tek dönüş veya çift dönüş}
+Hoca tahtaya yazıyor \zd{13 28:18}: \alinti{Çözüm iki çözüm var arkadaşlar: bir, tek dönüş; iki, çift dönüş. Dolayısıyla tek veya çift dönüşlerden bir tanesini yapacağız.}
+
+\textbf{İp ve parmak benzetmesi} \zd{13 28:30}: \alinti{Ben diyelim parmağımla yediden tutuyorum. Yediden şöyle bir tane ip var... Yedinin sol tarafı daha ağır olacak, denge bozulacak.} Ağaç 2'yi 7'den değil de 2'den tutsak iki taraf daha dengeli sarkar: \alinti{Yediden değil de ikiden tutsam, iki kök yapsam sanki dengeli olacak gibi.} Dönüş, ağacı başka bir düğümden ``tutup'' asmaktır.
+
+\subsubsection*{Dört problem: problemin adı nasıl konur?}
+Problemli düğüme \textbf{X} diyelim. X'ten başlayarak \textbf{uzun olan tarafa doğru iki adım} inilir. Birinci adımın yönü ve ikinci adımın yönü problemin adını verir:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X l}\toprule Problem & Tanım (hocanın cümlesi) & Çözüm & Tür\\\midrule
+\textbf{Sol--sol} & X'in \alinti{solunun sol tarafı daha uzun} & X'ten \textbf{sağa tek dönüş} & tek\\
+\textbf{Sağ--sağ} & X'in \alinti{sağının sağ tarafı daha uzun} & X'ten \textbf{sola tek dönüş} & tek\\
+\textbf{Sol--sağ} & X'in \alinti{solunun sağ tarafı daha uzun} & 1.\ dönüş: X'in altındaki düğümden (sol çocuk) \textbf{sola}; 2.\ dönüş: X'ten \textbf{sağa} & çift\\
+\textbf{Sağ--sol} & X'in \alinti{sağının sol tarafı daha uzun} & 1.\ dönüş: X'in altındaki düğümden (sağ çocuk) \textbf{sağa}; 2.\ dönüş: X'ten \textbf{sola} & çift\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{Ezber kuralı:}
+\begin{itemize}
+\item Tek dönüşte dönüş yönü problemin adının \textbf{tersidir}: sol--sol $\Rightarrow$ sağa, sağ--sağ $\Rightarrow$ sola.
+\item Çift dönüşte hoca çözümü problemin adının altına şöyle yazdı \zd{13 52:06}: sol--sağ problemi için \alinti{önce sola, sonra sağa dönüş}; sağ--sol problemi için \alinti{önce sağa, sonra sola dönüş}. Yani çift dönüşte yönler \textbf{problemin adıyla aynı sıradadır}. Birinci dönüş \alinti{problem olan düğümün altındaki düğümden}, ikinci dönüş \alinti{problem olan düğümden} yapılır \zd{13 56:05}.
+\item Slayt 9'daki karşılığı: \texttt{left(x)} yüksekliği $h+2$ iken \texttt{left(left(x))} $h+1$ ise sol çocukla tek dönüş; \texttt{right(left(x))} $h+1$ ise sol çocukla çift dönüş. Sağ taraf simetriktir.
+\end{itemize}
+
+% =====================================================================
+\subsection{Sol--sol problemi: sağa tek dönüş}
+Hoca bu kısmı slayt 6 ve slayt 10'daki soyut şekil üzerinden adım adım çözüyor \zd{13 29:49}. Şekildeki A, B, C birer \textbf{alt ağaçtır}: \alinti{Üçgen şeklinde gösteriyor ki burada kendi içinde bir ağaçmış.} Üçgenlerin altındaki yazı alt ağacın yüksekliğidir. A, B, C'nin kendi içlerinde dengeli olduğu kabul edilir.
+\begin{center}
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [X,sec,hy={$h+3$} [Y,hy={$h+2$} [A,ucgenb={h+1}] [B,ucgen={h}]] [C,ucgen={h}]] \end{forest}}\\ \small Dönüşten önce
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [Y,yeni [A,ucgenb={h+1}] [B,ucgen={h},kesik] [X [,phantom] [C,ucgen={h}]]] \end{forest}}\\ \small Ara durum: Y yukarı çıktı, B askıda
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [Y,tamam,hy={$h+2$} [A,ucgenb={h+1}] [X,tamam,hy={$h+1$} [B,ucgen={h}] [C,ucgen={h}]]] \end{forest}}\\ \small Dönüşten sonra
+\end{minipage}
+\end{center}
+
+\textbf{Adım 1 -- Yükseklikleri hesapla, problemi bul} \zd{13 30:20}.
+\begin{itemize}
+\item Y'nin solu A: $h+1$. Y'nin sağı B: $h$. Fark 1 $\Rightarrow$ \alinti{Y'den denge var.}
+\item X'in sağı C: $h$.
+\item X'in solu: Y'nin altındaki en uzun yol $h+1$, Y ile X arasındaki kenar da 1 birim ekler: $h+2$ \zd{13 32:11}. \alinti{Neden $h+2$? Şuradan $h+1$ var, bir birim de buradan gelir.}
+\item X'te fark $(h+2) - h = 2$ $\Rightarrow$ \alinti{X'ten denge bozulur.}
+\item Uzun taraf: X'ten sola (Y), Y'den sola (A). \alinti{Problemde olan düğümün, yani X'in solunun sol tarafı daha uzun... Dolayısıyla buna sol sol problemi denir. O zaman problem olan düğümden sağa tek dönüş yapılır} \zd{13 33:21}.
+\end{itemize}
+
+\textbf{Adım 2 -- Y yukarı çıkar, X aşağı düşer} \zd{13 34:38}. \alinti{Sağa tek dönüş yaparsam Y yukarı çıkar. Y yukarı çıktığı zaman X aşağıya düşer, C de aşağıya düşer.} Y yukarı çıkarken A alt ağacını ve B'yi de yanında getirir. Bu anda Y'nin üç çocuğu olur: A, B ve X.
+
+\textbf{Adım 3 -- Ortadaki alt ağaç (B) uygun yere taşınır} \zd{13 35:07}. \alinti{Bu bir ikili ağaç. İkili ağaç olduğu için bir düğümün en fazla iki tane çocuğu olacak. Şu an üç tane çocuk var. O zaman bu ortadakini biz uygun yere koyarız.} B nerededir? B, Y'nin sağındaydı (Y'den büyük) ve X'in solundaydı (X'ten küçük). \alinti{B nedir? Y'den büyük, X'ten küçük olan bölgede... Ağaçta Y'den büyük ve X'ten küçük olan bölgeyi bulacağım} \zd{13 35:33}. Yeni ağaçta bu bölge \textbf{X'in solu}dur. B oraya bağlanır.
+
+\textbf{Adım 4 -- Dengeyi tekrar kontrol et} \zd{13 37:12}.
+\begin{itemize}
+\item X: solu B ($h$), sağı C ($h$). Fark 0 $\Rightarrow$ denge var.
+\item Y: solu A ($h+1$). Sağı: X'in altındaki $h$ ve Y--X kenarı 1 birim: $h+1$. Fark 0 $\Rightarrow$ denge var.
+\item \alinti{Bu AVL ağaç özelliğini sağladığı için artık işleme devam edebilirim.}
+\end{itemize}
+
+\textbf{Adım 5 -- Hâlâ sorun olabilir} \zd{13 38:35}: \alinti{Ben tek dönüş yaptıktan sonra burada AVL ağaç özelliğini hâlâ sağlamıyor olabilir... Onun için bir daha kontrol ediyorum. Sağlamıyorsa o zaman problem neyse onu tespit edip bir daha çözmem gerekir.}
+
+\textbf{Kısa özet} \zd{13 40:13}: \alinti{Sol sol probleminde problem olan düğümde sağ tek dönüş yapılır.} Y yukarı, X ve C aşağı, A Y ile yukarı, B ise ``Y'den büyük, X'ten küçük'' bölgeye, yani X'in soluna gider. Dönüşte sadece üç işaretçi değişir (slayt 11: \alinti{Tek dönüş $O(1)$ kadar zaman alır}):
+\begin{lstlisting}
+SagaDondur(X)          // sol-sol problemi
+   Y = X->sol
+   X->sol = Y->sag     // B, X'in soluna
+   Y->sag = X          // X, Y'nin sagina
+   yukseklik(X) ve yukseklik(Y) guncellenir
+   return Y            // alt agacin yeni koku
+\end{lstlisting}
+
+% =====================================================================
+\subsection{Sağ--sağ problemi: sola tek dönüş}
+\alinti{Şimdi de sağ sağ problem var ona gelelim. Aynı mantık çalışıyor} \zd{13 41:17}. Bu sefer bir düğümün \textbf{sağının sağ tarafı} daha uzundur (slayt 11).
+\begin{center}
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [X,sec,hy={$h+3$} [A,ucgen={h}] [Y,hy={$h+2$} [B,ucgen={h}] [C,ucgenb={h+1}]]] \end{forest}}\\ \small Dönüşten önce
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [Y,yeni [X [A,ucgen={h}] [,phantom]] [B,ucgen={h},kesik] [C,ucgenb={h+1}]] \end{forest}}\\ \small Ara durum: B askıda
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [Y,tamam,hy={$h+2$} [X,tamam,hy={$h+1$} [A,ucgen={h}] [B,ucgen={h}]] [C,ucgenb={h+1}]] \end{forest}}\\ \small Dönüşten sonra
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item \textbf{Analiz} \zd{13 41:40}: Y'nin sağı C $h+1$, solu B $h$ $\Rightarrow$ Y'de denge var. X'in sağı: $h+1$ ve X--Y kenarı 1 birim: $h+2$. X'in solu A: $h$. Fark 2 $\Rightarrow$ \alinti{X'ten denge bozuldu. Neden bozuldu? X'in sağ tarafı daha uzun. Sağ sağ problem var. O zaman sola tek dönüş yapılır.}
+\item \textbf{Dönüş} \zd{13 43:09}: \alinti{Y yukarı geldi, X ile A düştü birer birim. Y yukarı çıkınca C de Y'ye bağlanır.}
+\item \textbf{B'nin yeri}: \alinti{Sadece B problemi var. Bu nedir? X'ten büyük, Y'den küçük olan bölge.} Yeni ağaçta X'ten büyük ve Y'den küçük olan yer \textbf{X'in sağı}dır. B oraya bağlanır.
+\item \textbf{Kontrol} \zd{13 44:05}: X'in solu ve sağı $h$, fark 0. Y'nin sağı C $h+1$; solu $h$ + 1 birim = $h+1$; fark 0. \alinti{Bu AVL ağaç özelliğini sağladığı için işleme devam ederim.}
+\end{enumerate}
+\begin{lstlisting}
+SolaDondur(X)          // sag-sag problemi
+   Y = X->sag
+   X->sag = Y->sol     // B, X'in sagina
+   Y->sol = X
+   yukseklik(X) ve yukseklik(Y) guncellenir
+   return Y
+\end{lstlisting}
+
+% =====================================================================
+\subsection{Örnek: 0.8 ekle (slayt 12)}
+\alinti{Elimizde şu ağaç var. Bu ağaca biz ekleme yapacağız. Ne ekleyeceğiz? 0.8'i ekleyeceğiz. Tabi eklemeden önce bunun AVL ağaç özelliğini kontrol etmemiz lazım} \zd{13 45:19}.
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [5 [3 [1] [4]] [8]] \end{forest}}\\ \small Başlangıç
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [5,sec [3,yol [1,yol [0.8,yeni] [,phantom]] [4]] [8]] \end{forest}}\\ \small 0.8 eklendi; 5'te denge bozuldu
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [3,tamam [1,tamam [0.8,tamam] [,phantom]] [5,tamam [4,tamam] [8,tamam]]] \end{forest}}\\ \small 5'ten sağa tek dönüş sonrası
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item \textbf{Önce denge kontrolü} \zd{13 45:31}: 1, 4 ve 8 yaprak, fark 0. 3: solu 1, sağı 1, fark 0. 5: solu 2 (3--1), sağı 1 (8), fark 1. Ağaç AVL; ekleme yapılabilir.
+\item \textbf{İAA gibi ekle} \zd{13 46:40}: 0.8 $<$ 5 $\to$ sol; 0.8 $<$ 3 $\to$ sol; 0.8 $<$ 1 $\to$ \textbf{1'in solu}.
+\item \textbf{Aşağıdan yukarı kontrol} \zd{13 47:03}:
+\begin{center}\small
+\begin{tabular}{c c c c l}\toprule Düğüm & Sol & Sağ & Fark & Sonuç\\\midrule
+0.8 & 0 & 0 & 0 & denge var\\
+1 & 1 (0.8) & 0 & 1 & denge var\\
+4, 8 & 0 & 0 & 0 & denge var\\
+3 & 2 (1--0.8) & 1 (4) & 1 & denge var\\
+5 & 3 (3--1--0.8) & 1 (8) & \textbf{2} & \textbf{denge bozuldu}\\\bottomrule
+\end{tabular}\end{center}
+\item \textbf{Problemin adı} \zd{13 48:20}: Hoca öğrencilere soruyor: \alinti{Buradaki problem nedir? Sol sol mu, sağ sağ mı?} Cevap: \alinti{Sol sol problem. Problem olan düğüm beşti... Beşin solunun sol tarafı daha uzun.} (5'ten sola 3, 3'ten sola 1 -- uzun yol 5--3--1--0.8.)
+\item \textbf{Çözüm: 5'ten sağa tek dönüş} \zd{13 49:07}. Soyut şekille eşleşme: X = 5, Y = 3, A = \{1, 0.8\}, B = \{4\}, C = \{8\}. 3 yukarı çıkar; 5 ve 8 aşağı düşer; 1 ile 0.8 3'le birlikte yukarı gelir. 4 nereye? \alinti{Dört üçten büyük, beşten küçük olan bölgede.} Yeni ağaçta bu bölge \textbf{5'in solu}dur.
+\item \textbf{Tekrar kontrol} \zd{13 50:16}: 0.8 ve 1 dengeli; 4, 8 yaprak; 5: 1'e 1, fark 0; 3: solu 2 (1--0.8), sağı 2 (5--4 veya 5--8), fark 0. \alinti{AVL ağaç özelliğini sağladı. Sağladığı için bundan sonra ekleme, çıkarma, silmeye devam edebilirim.}
+\end{enumerate}
+\begin{hoca}[\zd{13 46:08} ve \zd{13 50:59} -- puanlama kuralı]
+\alinti{Denge ne zaman bozulur? Aradaki fark iki olduğu zaman bozulur. İkiyi gördüğüm zaman düzeltmem lazım. Aradaki fark asla ikiden fazla olmaz. Eğer üç, dört, beş, altı, yedi veya daha fazla oluyorsa o zaman o ağaç tamamen yanlış demektir... Eğer düzeltmezsem ikiyi görünce, o zaman o ağaç yanlış olur. \textbf{İstersek geri kalan işlemleri doğru yapalım, fark etmez; o ağaç yanlış, puan alır} (yani puan alamaz).} \\[3pt]
+\alinti{Denge bozulduktan sonra hiçbir işlem yapamam. Dikkat edin: bütün işlemler durur, dengeyi sağlayana kadar bekler.}
+\end{hoca}
+
+% =====================================================================
+\subsection{Çift dönüş gerektiren problemler}
+\alinti{Sol sol ve sağ sağ problemini çözdük. Şimdi iki problem daha tanımlayacağız... Çift dönüş gerektiren problemler. İki tane problem var: birincisi sol sağ problemi, ikincisi de sağ sol problemi} \zd{13 51:36}. Hoca çözümleri tahtada problemlerin altına yazıyor:
+\begin{center}\small
+\begin{tabular}{l l}\toprule Problem & Çözüm\\\midrule
+Sol--sağ & önce \textbf{sola}, sonra \textbf{sağa} dönüş\\
+Sağ--sol & önce \textbf{sağa}, sonra \textbf{sola} dönüş\\\bottomrule
+\end{tabular}\end{center}
+Slayt 13: X--Y--Z bir \textbf{zig-zag} şekli oluşturur. Hoca \zd{14 08:07}: \alinti{Buna zigzag problemleri de denir.} Slayt sol--sağ çözümüne ``sol--sağ dönüş'', sağ--sol çözümüne ``sağ--sol dönüş'' de der. Bu problemde tek dönüş işe yaramaz, çünkü uzun olan ortadaki alt ağaç (Z'nin bulunduğu kısım) dönüşte yer değiştirmeden karşı tarafa geçer ve fark yine 2 kalır.
+
+\subsubsection*{Sol--sağ problemi: önce Y'den sola, sonra X'ten sağa}
+Slayt 13'teki şekil. A ve C $h$ yükseklikte; Z'nin alt ağacı $h+1$ yükseklikte; Z'nin çocukları B1 ve B2 (biri $h$, diğeri $h$ veya $h-1$; hoca ikisini de $h$ aldı ve aradaki seviye farkını \alinti{göz önüne almayın} dedi \zd{13 60:58}).
+\begin{center}
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [X,sec,hy={$h+3$} [Y,hy={$h+2$} [A,ucgen={h}] [Z,hy={$h+1$} [B1,ucgen={h}] [B2,ucgen={h}]]] [C,ucgen={h}]] \end{forest}}\\ \small Dönüşlerden önce
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [X,sec [Z,yeni [Y [A,ucgen={h}] [B1,ucgen={h}]] [B2,ucgen={h}]] [C,ucgen={h}]] \end{forest}}\\ \small 1.\ dönüşten sonra (Y'den sola)
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\linewidth}\centering
+\sigdir{\begin{forest} ag [Z,tamam,hy={$h+2$} [Y,tamam [A,ucgen={h}] [B1,ucgen={h}]] [X,tamam [B2,ucgen={h}] [C,ucgen={h}]]] \end{forest}}\\ \small 2.\ dönüşten sonra (X'ten sağa)
+\end{minipage}
+\end{center}
+\textbf{Adım 1 -- Analiz} \zd{13 52:44}.
+\begin{itemize}
+\item Z: solu B1 $h$, sağı B2 $h$ $\Rightarrow$ denge var. (Hoca önce $h+1$ dedi, sonra düzeltti: \alinti{Bunu yanlış ifade ettim... şurası $h$ birim.})
+\item Y: solu A $h$; sağı Z'nin altı $h$ + Y--Z kenarı 1 = $h+1$ $\Rightarrow$ fark 1, denge var.
+\item X: solu Y'nin sağındaki $h+1$ + X--Y kenarı 1 = $h+2$; sağı C $h$ $\Rightarrow$ fark 2, \alinti{X'te denge bozulmuş oldu} \zd{13 54:34}.
+\item Problemin adı: \alinti{X'in solunun sağ tarafı daha uzun. Sol sağ problemi dediğim şey bu} \zd{13 54:47}. Uzun yol X $\to$ Y (sol) $\to$ Z (sağ).
+\end{itemize}
+\textbf{Adım 2 -- Birinci dönüş: problem olan düğümün altındaki düğümden (Y) sola} \zd{13 56:05}. Hoca bu ara adımı slaytta olmadığı için tahtaya kendisi çizdi \zd{13 57:20}:
+\begin{itemize}
+\item \alinti{Z yukarı çıkar, Y ile A düşer.} Z, Y'nin yerine (X'in soluna) geçer.
+\item \alinti{Z yukarı çıkarken B2'yi yanına çekti.} B2, Z'nin sağında kalır.
+\item B1 ortada kalır. B1, Y'den büyük ve Z'den küçük olan bölgededir: \alinti{Z'den küçük, Y'den büyük olan bölge} \zd{13 59:07}, yani \textbf{Y'nin sağı}.
+\item X ve C olduğu yerde durur.
+\end{itemize}
+\begin{dikkat}[İki dönüş bitmeden kontrol yapılmaz]
+Birinci dönüşten sonra X'te denge hâlâ bozuktur (hatta görünüşte daha kötüdür). \alinti{Şurada denge tamamen bozuldu ama burada iki dönüşü bitirmeden denge kontrolü yapmamam gerekiyor} \zd{13 58:39}. Ara adımı sınav kâğıdında göstermek iyidir ama ara adımda dengeye bakılmaz.
+\end{dikkat}
+\textbf{Adım 3 -- İkinci dönüş: problem olan düğümden (X) sağa} \zd{13 59:34}.
+\begin{itemize}
+\item \alinti{Z yukarı çıkar, X ile C düşer.}
+\item \alinti{Z yukarı çıkarken Y kısmını komple yukarı çeker}: Y, A ve B1 Z'nin solunda kalır.
+\item B2 ortada kalır: \alinti{Z'den büyük, X'ten küçük olan bölge} \textbf{X'in solu}dur. B2 oraya bağlanır.
+\end{itemize}
+\textbf{Adım 4 -- Kontrol} \zd{13 60:30}: X: B2 $h$, C $h$ $\Rightarrow$ fark 0. Y: A $h$, B1 $h$ $\Rightarrow$ fark 0. Z: her iki taraf $h$ + 1 kenar = $h+1$ $\Rightarrow$ fark 0. \alinti{Bu durumda AVL ağaç özelliğini sağlamış olur.}
+\begin{lstlisting}
+// sol-sag problemi (problemli dugum X)
+X->sol = SolaDondur(X->sol)   // 1. donus: X'in altindaki Y'den sola
+X      = SagaDondur(X)        // 2. donus: X'ten saga
+\end{lstlisting}
+
+\subsubsection*{Sağ--sol problemi: önce Y'den sağa, sonra X'ten sola}
+Hoca 13. videonun sonunda başlayıp \zd{13 62:21} 14. videoda bitiriyor \zd{14 00:02}. Slayt 14'teki şekil (sol--sağın ayna görüntüsü):
+\begin{center}
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [X,sec,hy={$h+3$} [A,ucgen={h}] [Y,hy={$h+2$} [Z,hy={$h+1$} [B1,ucgen={h}] [B2,ucgen={h}]] [C,ucgen={h}]]] \end{forest}}\\ \small Dönüşlerden önce
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [X,sec [A,ucgen={h}] [Z,yeni [B1,ucgen={h}] [Y [B2,ucgen={h}] [C,ucgen={h}]]]] \end{forest}}\\ \small 1.\ dönüşten sonra (Y'den sağa)
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\linewidth}\centering
+\sigdir{\begin{forest} ag [Z,tamam,hy={$h+2$} [X,tamam [A,ucgen={h}] [B1,ucgen={h}]] [Y,tamam [B2,ucgen={h}] [C,ucgen={h}]]] \end{forest}}\\ \small 2.\ dönüşten sonra (X'ten sola)
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item \textbf{Analiz} \zd{14 00:02}: Y'nin solu (Z tarafı) $h+1$, sağı C $h$ $\Rightarrow$ Y'de denge var. X'in sağı $h+1+1 = h+2$, solu A $h$ $\Rightarrow$ \alinti{X'te denge bozuldu.} \alinti{X'in sağının sol tarafı daha uzun} \zd{14 01:14} $\Rightarrow$ sağ--sol problemi. Çözüm: \alinti{önce sağa, sonra sola dönüş.}
+\item \textbf{Birinci dönüş: Y'den sağa} \zd{14 01:58}. \alinti{Z yukarı gelir, Y düşer, C de düşer. B1 yukarı çıkar} (Z'nin solunda kalır). Z'nin üç çocuğu olacakmış gibi olur; ortadaki B2 yerleştirilir: \alinti{B2 nedir? Z'den büyük, Y'den küçük olan bölgede} \zd{14 02:59} $\Rightarrow$ \textbf{Y'nin solu}. X ve A değişmez.
+\item \textbf{İkinci dönüş: X'ten sola} \zd{14 03:35}. \alinti{Z yukarı çıkar, X ile A düşer. Y, B2, C kısmı Z ile beraber bir birim yukarı çıkar.} Ortada kalan B1 X'ten büyük, Z'den küçük olan bölgeye, yani \textbf{X'in sağına} bağlanır.
+\item \textbf{Kontrol} \zd{14 04:26}: Y: B2 $h$, C $h$. X: A $h$, B1 $h$. Z: iki taraf da $h+1$. \alinti{Aradaki fark sıfır. Dolayısıyla Z'de de denge var.}
+\end{enumerate}
+\begin{lstlisting}
+// sag-sol problemi (problemli dugum X)
+X->sag = SagaDondur(X->sag)   // 1. donus: X'in altindaki Y'den saga
+X      = SolaDondur(X)        // 2. donus: X'ten sola
+\end{lstlisting}
+\begin{bilgi}[Çift dönüşün kısa yolu]
+İki dönüşün sonunda her zaman \textbf{zigzağın ortasındaki düğüm (Z) köke çıkar}; X ile Y onun iki çocuğu olur (küçük olan sola, büyük olan sağa). Z'nin eski çocukları B1 ve B2 araya dağılır: B1 (Z'den küçük) soldaki düğümün sağına, B2 (Z'den büyük) sağdaki düğümün soluna gider. Üç düğümün değerleri sıralanınca ortanca değer köke çıkar. Yine de sınavda hoca \textbf{ara adımı} (birinci dönüşten sonraki ağacı) da çiziyor; siz de çizin.
+\end{bilgi}
+
+% =====================================================================
+\subsection{Örnek: 3.5 ekle (slayt 15)}
+\alinti{Ne ekleyeceğiz? 3.5 ekleyeceğiz. Ama önce AVL ağaç özelliğini sağlaması lazım} \zd{14 05:56}. Başlangıç ağacı 0.8 örneğindekiyle aynıdır: 1, 4, 3, 8 dengeli; 5'in solu 2, sağı 1 birim. Ağaç AVL.
+\begin{center}
+\begin{minipage}[t]{0.24\linewidth}\centering
+\sigdir{\begin{forest} ag [5,sec [3,yol [1] [4,yol [3.5,yeni] [,phantom]]] [8]] \end{forest}}\\ \small 3.5 eklendi; 5'te denge bozuldu
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\linewidth}\centering
+\sigdir{\begin{forest} ag [5,sec [4,yeni [3 [1] [3.5]] [,phantom]] [8]] \end{forest}}\\ \small 1.\ dönüş: 3'ten sola
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [4,tamam [3,tamam [1,tamam] [3.5,tamam]] [5,tamam [,phantom] [8,tamam]]] \end{forest}}\\ \small 2.\ dönüş: 5'ten sağa
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item \textbf{Ekle} \zd{14 06:34}: \alinti{3.5 nedir? 5'ten küçük, 3'ten büyük, 4'ten küçük.} 4'ün soluna eklenir.
+\item \textbf{Kontrol} \zd{14 07:02}: 3.5 ve 4 dengeli; 1 dengeli; 3: solu 1, sağı 2 (4--3.5), fark 1; 8 dengeli; 5: solu 3 (3--4--3.5), sağı 1 $\Rightarrow$ \alinti{5'te denge bozuldu.}
+\item \textbf{Problem} \zd{14 07:45}: \alinti{5'in solunun sağ tarafı daha uzun... Bu bir sol sağ problemi.} Eşleşme: X = 5, Y = 3, Z = 4, A = \{1\}, B1 = \{3.5\}, B2 = boş, C = \{8\}.
+\item \textbf{Birinci dönüş: 3'ten sola} \zd{14 08:49}: \alinti{4'ü yukarı çıkardığımız zaman 3 ile 1 aşağıya düştü.} 3.5, 3'ten büyük ve 4'ten küçük olduğu için \textbf{3'ün sağına} geçer. 5 ile 8 aynen durur.
+\item \textbf{İkinci dönüş: 5'ten sağa} \zd{14 09:27}: \alinti{Şurada zaten denge bozuldu ama burada denge kontrolü yapmıyoruz. İki dönüşü bitirmeden kontrol yapmayacağız.} 4 yukarı çıkar, 3 ve 1 onunla gelir, 5 ile 8 düşer. 4'ün sağı (B2) boş olduğu için 5'in solu boş kalır.
+\item \textbf{Son kontrol}: 3: 1'e 1; 5: 0'a 1; 4: solu 2 (3--1), sağı 2 (5--8). Ağaç AVL.
+\end{enumerate}
+
+% =====================================================================
+\subsection{Örnek: 3, 2, 1, 4, 5, 6, 7, 16, 15, 14 sırasıyla ekle (slayt 16--19)}
+Bu dizi 6. bölümde ikili arama ağacına eklenmiş ve ağaç ip gibi uzamıştı. Şimdi aynı dizi AVL ağacına eklenir. \alinti{İkili ağaçta olduğu gibi ekleme yapıyoruz... Sadece her aşamada AVL ağaç özelliğini kontrol etmemiz gerekiyor} \zd{14 11:16}. Hoca harf ve kelime dizilerinin de verilebileceğini hatırlatıyor: \alinti{Alfabetik olarak önde olanlar sola, sonra olanlar da sağa gidecek} \zd{14 10:43}.
+
+Şekillerde \textbf{yeşil} yeni eklenen, \textbf{kırmızı} problemli düğüm, \textbf{sarı} uzun yol, yeşil çerçeveli düğümler de dönüşten sonra kontrol edilmiş düğümlerdir.
+
+\textbf{3 ve 2 eklenir} \zd{14 11:31}. 3 tek elemandır: \alinti{Denge var mı? Var. Tek eleman çünkü.} Hoca dengeli düğüme tik koyuyor. 2, 3'ten küçük, 3'ün soluna gelir. 2: 0'a 0. 3: solu 1, sağı 0. Denge var.
+
+\textbf{1 eklenir} \zd{14 12:06}: 1 $<$ 3, 1 $<$ 2 $\Rightarrow$ 2'nin solu.
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [3,sec [2,yol [1,yeni] [,phantom]] [,phantom]] \end{forest}}\\ \small 1 eklendi (Şekil 3)
+\end{minipage}\hspace{2em}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [2,tamam [1,tamam] [3,tamam]] \end{forest}}\\ \small 3'ten sağa tek dönüş (Şekil 4)
+\end{minipage}
+\end{center}
+1 ve 2 dengeli; 3'ün solu 2, sağı 0 birim: \alinti{Aradaki fark iki. İkiden fazla olamaz. 2 olduğu zaman denge bozulmuş demektir} \zd{14 12:22}. Hoca sınıfa soruyor: \alinti{Sol sol, sağ sağ, sol sağ, sağ sol. Hangi problemi görüyorsunuz?} Cevap: \alinti{Sol sol problemi. Üçün solunun sol tarafı daha uzun. O zaman sağ tek dönüş yapacağız} \zd{14 12:38}. 2 yukarı çıkar, 3 sağa düşer. Hocanın yorumu \zd{14 13:02}: \alinti{Biri ekleyince ağacın boyu uzamaya çalışıyor. Ben diyorum ki daha uzamadan acaba bir seviyenin maksimum kapasitesini kullanabilir miyiz?}
+
+\textbf{4 eklenir} \zd{14 13:37}: 4 $>$ 2, 4 $>$ 3 $\Rightarrow$ 3'ün sağı. 4: 0'a 0. 3: 0'a 1. 1 dengeli. 2: solu 1, sağı 2, fark 1. Denge var.
+
+\textbf{5 eklenir} \zd{14 14:18}: 5 $>$ 2, 3, 4 $\Rightarrow$ 4'ün sağı.
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [2 [1] [3,sec [,phantom] [4,yol [,phantom] [5,yeni]]]] \end{forest}}\\ \small 5 eklendi (Şekil 7)
+\end{minipage}\hspace{2em}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [2,tamam [1,tamam] [4,tamam [3,tamam] [5,tamam]]] \end{forest}}\\ \small 3'ten sola tek dönüş (Şekil 8)
+\end{minipage}
+\end{center}
+Aşağıdan yukarı: 5 ve 4 dengeli. 3: solu 0, sağı 2 $\Rightarrow$ \alinti{Üçten denge bozuldu.}
+\begin{hoca}[\zd{14 14:36}--\zd{14 15:48} -- en alttaki problem önce]
+\alinti{Aşağıdan yukarı doğru gelirken problemi gördüğüm yerde çözmem lazım. Buradaki mesajımız bu... Normalde ikiden baktığım zaman ikiden de denge bozuldu. Ama biz mümkün olduğu kadar problemi en aşağı seviyede çözelim ki ağacın hepsini kökünden oynatmayalım diye.} \\[3pt]
+\alinti{Problemi aşağıdan yukarıya doğru gelirken ilk gördüğümüz yerde düzeltmeden bir yukarıyı kontrol etmiyorum. Normalde bir yukarıyı kontrol etsem burada da problem var. Ama şurayı çözersem belki yukarıyı hiç oynatmayacağım.}
+\end{hoca}
+Gerçekten 2'nin solu 1, sağı 3 birimdi; yani 2'de de fark 2 vardı. Ama 3'te sağ--sağ problemi var (\alinti{üçün sağının sağ tarafı daha uzun}): 3'ten sola tek dönüş yapılır, 4 yukarı çıkar, 3 sola düşer, 5 sağda kalır. Sonra kontrol \zd{14 16:57}: 3, 5, 4 (1'e 1) ve 2 (1'e 2) dengeli. \alinti{Üçteki problemi çözdüğüm için ikideki problem de otomatikman gitti} \zd{14 17:13}. Bu, slayt 8'deki kuralın örneğidir: \textbf{eklemede bir düğümde dönüş yapıldıktan sonra o düğümün atalarında başka dönüş gerekmez.}
+
+\textbf{6 eklenir} \zd{14 17:13}: 6 $>$ 2, 4, 5 $\Rightarrow$ 5'in sağı.
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [2,sec [1] [4,yol [3] [5,yol [,phantom] [6,yeni]]]] \end{forest}}\\ \small 6 eklendi (Şekil 9 öncesi)
+\end{minipage}\hspace{2em}
+\begin{minipage}[t]{0.36\linewidth}\centering
+\sigdir{\begin{forest} ag [4,tamam [2,tamam [1,tamam] [3,tamam]] [5,tamam [,phantom] [6,tamam]]] \end{forest}}\\ \small 2'den sola tek dönüş (Şekil 9)
+\end{minipage}
+\end{center}
+6, 5 (0'a 1), 4 (1'e 2), 3, 1 dengeli. 2: \alinti{sağ tarafı üç birim yükseklikte, sol tarafı bir birim yükseklikte; aradaki fark iki. Dolayısıyla ikiden denge yok} \zd{14 17:31}. Uzun yol 2 $\to$ 4 (sağ) $\to$ 5 (sağ): \alinti{Sağ sağ problemi... Dolayısıyla sola tek dönüş. Nereden? Problem olan düğümden. Dolayısıyla problem olan düğümün tespiti önemli} \zd{14 17:51}. 4 yukarı çıkar; 2 ve 1 sola düşer; 5 ve 6 4'le gelir. 3 ortada kalır: \alinti{Üç nedir? Dörtten küçük, ikiden büyük olan bölge} \zd{14 18:11} $\Rightarrow$ \textbf{2'nin sağı}.
+
+\textbf{7 eklenir} \zd{14 18:48}: 7 $>$ 4, 5, 6 $\Rightarrow$ 6'nın sağı.
+\begin{center}
+\begin{minipage}[t]{0.36\linewidth}\centering
+\sigdir{\begin{forest} ag [4 [2 [1] [3]] [5,sec [,phantom] [6,yol [,phantom] [7,yeni]]]] \end{forest}}\\ \small 7 eklendi (Şekil 10)
+\end{minipage}\hspace{2em}
+\begin{minipage}[t]{0.36\linewidth}\centering
+\sigdir{\begin{forest} ag [4,tamam [2,tamam [1,tamam] [3,tamam]] [6,tamam [5,tamam] [7,tamam]]] \end{forest}}\\ \small 5'ten sola tek dönüş (Şekil 11)
+\end{minipage}
+\end{center}
+5'in solu 0, sağı 2 $\Rightarrow$ 5'te denge bozuldu; \alinti{sağ sağ, beşin sağının sağ tarafı daha uzun} \zd{14 19:25} $\Rightarrow$ 5'ten sola tek dönüş: 6 yukarı, 5 sola, 7 sağda. Ağaç tam dolu oldu. Hocanın vurgusu \zd{14 18:48}: \alinti{Ağaç üç birim yüksekliğe çıkmaya çalışıyor. Ben hâlâ iki birim yükseklikte tutuyorum. Yani dolu dolu olana kadar ağacı yükseltmiyorum ki benim ekleme, silme karmaşıklığım artmasın.}
+
+\textbf{16 eklenir} \zd{14 20:32}: 16 $>$ 4, 6, 7 $\Rightarrow$ 7'nin sağı. 7: 0'a 1; 6: 1'e 2; 4: 2'ye 3. \alinti{Bütün kademelerde denge var} (Şekil 12).
+
+\textbf{15 eklenir} \zd{14 20:52}: 15 $>$ 4, 6, 7, 15 $<$ 16 $\Rightarrow$ 16'nın solu.
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [4 [2 [1] [3]] [6 [5] [7,sec [,phantom] [16,yol [15,yeni] [,phantom]]]]] \end{forest}}}\\ \small 15 eklendi (Şekil 13)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [4 [2 [1] [3]] [6 [5] [7,sec [,phantom] [15,yeni [,phantom] [16]]]]] \end{forest}}}\\ \small 1.\ dönüş: 16'dan sağa
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [4,tamam [2,tamam [1,tamam] [3,tamam]] [6,tamam [5,tamam] [15,tamam [7,tamam] [16,tamam]]]] \end{forest}}}\\ \small 2.\ dönüş: 7'den sola (Şekil 14)
+\end{minipage}
+\end{center}
+15 ve 16 dengeli; 7: solu 0, sağı 2 $\Rightarrow$ \alinti{yedide bozuldu. Çünkü yedinin sağının sol tarafı daha uzun. Sağ sol problemi var. O zaman çift dönüş yapacağız. Nereden? Problem olan düğümün altından önce sağa, bu birinci dönüş. Sonra problem olan düğümden de sola, bu da ikinci dönüş} \zd{14 21:11}. Birinci dönüşte 15 yukarı çıkar, 16 sağına düşer: 7--15--16 düz bir çizgi olur (ağacın geri kalanı \alinti{nokta nokta nokta} aynı kalır). İkinci dönüşte 15 yukarı çıkar, 7 soluna düşer: 15'in solu 7, sağı 16 \zd{14 21:54}. 6: 1'e 2; 4: 2'ye 3. AVL özelliği sağlandı.
+
+\textbf{14 eklenir} \zd{14 22:59}: \alinti{Dörtten büyük, altıdan büyük, on beşten küçük, yediden büyük}: \textbf{7'nin sağı}.
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [4 [2 [1] [3]] [6,sec [5] [15,yol [7,yol [,phantom] [14,yeni]] [16]]]] \end{forest}}}\\ \small 14 eklendi (Şekil 15)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [4 [2 [1] [3]] [6,sec [5] [7,yeni [,phantom] [15 [14] [16]]]]] \end{forest}}}\\ \small 1.\ dönüş: 15'ten sağa
+\end{minipage}\hfill
+\begin{minipage}[t]{0.33\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [4,tamam [2,tamam [1,tamam] [3,tamam]] [7,tamam [6,tamam [5,tamam] [,phantom]] [15,tamam [14,tamam] [16,tamam]]]] \end{forest}}}\\ \small 2.\ dönüş: 6'dan sola (Şekil 16)
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item \textbf{Kontrol} \zd{14 23:17}: 14 dengeli; 7: 0'a 1; 16 dengeli; 15: solu 2 (7--14), sağı 1, fark 1. 6: solu 1 (5), sağı 3 (15--7--14) $\Rightarrow$ \alinti{altıda bozulmuş oldu.} (4'ün de solu 2, sağı 4 birimdir; ama en alttaki problem 6'dır.)
+\item \textbf{Problem}: \alinti{Altının sağ tarafının sol tarafı daha uzun}: 6 $\to$ 15 (sağ) $\to$ 7 (sol) $\Rightarrow$ sağ--sol. X = 6, Y = 15, Z = 7, A = \{5\}, B1 = boş, B2 = \{14\}, C = \{16\}.
+\item \textbf{Birinci dönüş: 15'ten sağa} \zd{14 23:57}: 7 yukarı çıkar (6'nın sağına), 15 ve 16 düşer. 14, 7'den büyük ve 15'ten küçük olduğu için \textbf{15'in soluna} geçer.
+\item \textbf{İkinci dönüş: 6'dan sola} \zd{14 24:15}: 7 yukarı çıkar, 6 ve 5 sola düşer. 7'nin solu (B1) boş olduğu için 6'nın sağı boş kalır.
+\item \textbf{Son kontrol}: 6: 1'e 0; 15: 1'e 1; 7: solu 2 (6--5), sağı 2 (15--14); 2: 1'e 1; 4: solu 2, sağı 3. Ağaç AVL.
+\end{enumerate}
+\textbf{Ağacın son hali} (içkök gezme ile kontrol: 1, 2, 3, 4, 5, 6, 7, 14, 15, 16 -- sıralı). Yükseklik 4 birim; aynı dizi İAA'da 8 birim yükseklikte ip gibi bir ağaç vermişti (6. bölüm).
+\begin{center}\sigdir{\begin{forest} ag [4 [2 [1] [3]] [7 [6 [5] [,phantom]] [15 [14] [16]]]] \end{forest}}\end{center}
+\viz{avl}{3,2,1,4,5,6,7,16,15,14}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c l l X}\toprule Eklenen & Problemli düğüm & Problem & Çözüm\\\midrule
+3, 2 & -- & -- & --\\
+1 & 3 & sol--sol & 3'ten sağa tek dönüş\\
+4 & -- & -- & --\\
+5 & 3 (2 de bozuk ama alttaki 3) & sağ--sağ & 3'ten sola tek dönüş\\
+6 & 2 & sağ--sağ & 2'den sola tek dönüş\\
+7 & 5 & sağ--sağ & 5'ten sola tek dönüş\\
+16 & -- & -- & --\\
+15 & 7 & sağ--sol & 16'dan sağa, sonra 7'den sola\\
+14 & 6 & sağ--sol & 15'ten sağa, sonra 6'dan sola\\\bottomrule
+\end{tabularx}\end{center}
+\begin{soru}[Ek alıştırma (sınavlarda sık): son ağaçtan kökü silin]
+Yukarıdaki son ağaçtan kök (4) silinirse ağaç ne olur?
+\end{soru}
+\begin{cevap}
+4'ün iki çocuğu var $\Rightarrow$ \textbf{sağ alt ağacın en küçüğü} yerine geçer: 7 $\to$ 6 $\to$ \textbf{5}. 5, 4'ün yerine yazılır; 5 yaprak olduğu için eski yerinden direkt silinir. Aşağıdan yukarı kontrol: 6: 0'a 0; 7: solu 1 (6), sağı 2 (15--14), fark 1; kök 5: solu 2, sağı 3, fark 1. Denge bozulmadı; dönüş gerekmez.
+\begin{center}\sigdir{\begin{forest} ag [5,yeni [2 [1] [3]] [7 [6] [15 [14] [16]]]] \end{forest}}\end{center}
+\end{cevap}
+
+% =====================================================================
+\subsection{Ekleme özeti ve kod}
+\alinti{Ekleme işlemini bu şekilde gerçekleştiririz. Her eklemede AVL ağaç özelliğini kontrol ediyoruz. Eğer denge bozulduysa dengeyi düzeltmeden bir sonraki adıma geçmiyoruz} \zd{14 25:13}. Slayt 8'deki algoritma:
+\begin{enumerate}
+\item Yeni anahtarı sıradan bir ikili arama ağacına ekler gibi \textbf{yeni bir yaprak} olarak ekle.
+\item Yeni yapraktan köke kadar olan yolu takip et. Karşılaşılan her X düğümünde sol ve sağ alt ağaçların en fazla 1 fark edip etmediğine bak.
+\item Evet ise ebeveyne devam et. Hayır ise tek dönüş veya çift dönüş yap.
+\item \textbf{Eklemede} X'te bir dönüş yapıldıktan sonra X'in atalarında başka dönüş gerekmez (dönüş alt ağacın yüksekliğini eklemeden önceki haline geri getirir).
+\end{enumerate}
+Hoca derste kod yazmadı; aşağıdaki kod konuyu toparlamak içindir. Hangi problemin olduğu, eklenen değerin problemli düğümün çocuğundan küçük mü büyük mü olduğuna bakılarak da bulunabilir.
+\akisbaslik{AVL ağacına ekleme (denge kontrolü ile)}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AVLEkle(d, x)
+  if (d == NULL) return YeniDugum(x)
+  if (x < d->veri)
+     d->sol = AVLEkle(d->sol, x)
+  else
+     d->sag = AVLEkle(d->sag, x)
+  d->h = max(h(sol), h(sag)) + 1
+  fark = h(sol) - h(sag)
+  if (fark == 2)
+     if (x < d->sol->veri)        // SOL-SOL
+        d = SagaDondur(d)
+     else                         // SOL-SAG
+        d->sol = SolaDondur(d->sol)
+        d = SagaDondur(d)
+  else if (fark == -2)
+     if (x > d->sag->veri)        // SAG-SAG
+        d = SolaDondur(d)
+     else                         // SAG-SOL
+        d->sag = SagaDondur(d->sag)
+        d = SolaDondur(d)
+  return d
+\end{lstlisting}
+Özyinelemeden dönerken her düğümde denge kontrolü yapılır; bu, \emph{eklenen düğümden köke doğru} kontrolün koddaki karşılığıdır.
+\begin{center}\sigdir{\akAVLEkle}\end{center}
+
+% =====================================================================
+\subsection{Silme}
+\alinti{Aynı şey silme için de geçerli. Silme işleminde de her silme yaptığımızda denge kontrolü yapıyoruz. Dengeyi sağlamadan bir sonraki işleme geçmiyoruz} \zd{14 25:26}. Silmede de eklemedeki dört durum çıkar: sol--sol, sol--sağ, sağ--sağ, sağ--sol; çözümler de aynıdır: \alinti{Eğer bir eleman sildiğimiz zaman denge bozuluyorsa, dengede sol sol problemi varsa sağ tek dönüş. Eklemenin aynısı} \zd{14 25:45}.
+
+\textbf{Silme algoritması} (hoca \zd{14 27:39} + slayt 20):
+\begin{enumerate}
+\item İkili ağaçtaki gibi sil: \textbf{yaprak} ise direkt sil; \textbf{tek çocuk} varsa çocuğu dedeye bağla; \textbf{iki çocuk} varsa sağ alt ağacın en küçüğü (\alinti{sağdakinin minimumu}) silinen düğümün yerine geçer.
+\item \alinti{Bir de burada bir kontrol daha yapacağız: acaba AVL dengesi bozuldu mu? Eğer dengesi bozulduysa o zaman dengeyi sağlamamız gerekiyor} \zd{14 28:03}. Kontrol, fiziksel olarak silinen yerden köke doğru yapılır.
+\item İlk bozuk düğümde dönüş yapılır. \textbf{Eklemeden farkı:} dönüşten sonra yukarı doğru kontrole \textbf{devam edilir}; atalarda da dönüş gerekebilir. Köke ulaşana kadar sürer (slayt 20).
+\end{enumerate}
+\begin{bilgi}[Slayt 21--24: silmede dönüş durumları]
+Silmede bir alt ağaç kısalır. Örneğin X'in sağındaki C'den bir düğüm silinip C'nin yüksekliği $h$'a düşmüş, X'in solundaki Y ise $h+2$ yükseklikte olsun. Y'nin solu A $h+1$ ise Y'nin sağı B ya $h$ ya da $h+1$ olabilir. Eklemede B'nin $h+1$ olduğu (iki tarafın eşit uzun olduğu) durum hiç oluşmaz; silmede oluşur. Bu yüzden slayt silmede tek dönüş için \textbf{dört durum} sayar (sol çocuk üzerinden iki, sağ çocuk üzerinden iki), çift dönüş için yine iki durum vardır. Slayta göre eşit durumda da tek dönüş düzeltir. Hoca ise eşit durumda \textbf{çift dönüşü tercih ediyor} (aşağıdaki Örnek 2).
+\end{bilgi}
+
+\subsubsection*{Silme örneği 1: 12'yi sil -- tek dönüş (8-avl-tree2, slayt 1)}
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [9 [5 [3 [1] [4]] [8]] [12,sec [11] [,phantom]]] \end{forest}}\\ \small Başlangıç; 12 silinecek
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [9,sec [5,yol [3,yol [1] [4]] [8]] [11,yeni]] \end{forest}}\\ \small 12 silindi, 11 dedeye bağlandı; 9'da denge bozuldu
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [5,tamam [3,tamam [1,tamam] [4,tamam]] [9,tamam [8,tamam] [11,tamam]]] \end{forest}}\\ \small 9'dan sağa tek dönüş
+\end{minipage}
+\end{center}
+\begin{enumerate}
+\item \textbf{Başlangıçta denge} \zd{14 28:21}: \alinti{Bu AVL ağaç özelliğini sağlıyor. Hangi kademede bakarsanız bakın sağladığı için şu an ben silme yapabilirim.}
+\item \textbf{İAA silmesi} \zd{14 28:42}: 12'nin tek çocuğu var (11). \alinti{12'nin çocuğunu 12'nin ebeveynine bağlayacağım... Tek çocuk olduğu için çocuğu dedeye bağla.} 11, 9'un sağına bağlanır.
+\item Hoca burada öğrencilere düşünme süresi verdi \zd{14 29:05}: \alinti{Silmeden önce denge vardı. Şimdi dengeyi tekrar kontrol etmem lazım. Üzerinde bir düşünün.}
+\item \textbf{Kontrol} \zd{14 31:19}: 1, 4, 3, 8, 5, 11 dengeli. 9: sağı 1 birim (11); solu 3 birim (5--3--1). \alinti{9'da denge bozulmuş oluyor. Neden? Çünkü aradaki fark 2.}
+\item \textbf{Problem} \zd{14 31:45}: 5'in solu 2 (3--1), sağı 1 (8); uzun yol 9 $\to$ 5 (sol) $\to$ 3 (sol). \alinti{9'un solunun sol tarafı daha uzun. Sol sol problem var.}
+\item \textbf{Çözüm: 9'dan sağa tek dönüş} \zd{14 32:11}: \alinti{5 yukarı çıkar, 9 ile 11 düşer. 5 yukarı çıkarken 3, 1 ve 4'ü yukarı çekti. 8 nedir? 5'ten büyük 9'dan küçük olan bölge} $\Rightarrow$ \textbf{9'un solu}.
+\item \textbf{Tekrar kontrol}: 9: 1'e 1; 3: 1'e 1; 5: 2'ye 2. \alinti{Bu da AVL ağaç özelliğini sağlamış olur} \zd{14 33:07}.
+\end{enumerate}
+
+\subsubsection*{Silme örneği 2: iki problem birden -- çift dönüş tercih edilir (slayt 2)}
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [9,sec [5 [3,yol [1,yol] [,phantom]] [8,yol [6,yol] [,phantom]]] [11,yeni]] \end{forest}}\\ \small 12 silindi; 9'da denge bozuldu
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [9,sec [8,yeni [5 [3 [1] [,phantom]] [6]] [,phantom]] [11]] \end{forest}}\\ \small 1.\ dönüş: 5'ten sola
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [8,tamam [5,tamam [3,tamam [1,tamam] [,phantom]] [6,tamam]] [9,tamam [,phantom] [11,tamam]]] \end{forest}}\\ \small 2.\ dönüş: 9'dan sağa
+\end{minipage}
+\end{center}
+Başlangıç ağacı: 9'un solunda 5 (çocukları 3 ve 8; 3'ün solunda 1, 8'in solunda 6), sağında 12 (solunda 11). \alinti{Burada dikkat edin bir senaryo karşımıza çıkacak} \zd{14 34:27}.
+\begin{enumerate}
+\item \textbf{İAA silmesi} \zd{14 34:51}: yine 12 silinir, 11 9'a bağlanır.
+\item \textbf{Kontrol} \zd{14 35:34}: \alinti{9'un sol tarafı 3 birim yükseklikte olacak. Sağ tarafı da 1 birim} $\Rightarrow$ 9'da denge bozuldu.
+\item \textbf{Problem hangisi?} Hoca sınıfa soruyor \zd{14 35:50}: \alinti{Sol sol, sağ sağ, sol sağ, sağ sol, hangisini görüyorsunuz?} 5'in solu (3--1) da 2 birim, sağı (8--6) da 2 birim. \alinti{Burada baktığımız zaman arkadaşlar iki problem var} \zd{14 37:09}: 9 $\to$ 5 $\to$ 3 $\to$ 1 yolu \textbf{sol--sol}, 9 $\to$ 5 $\to$ 8 $\to$ 6 yolu \textbf{sol--sağ} problemidir; ikisi de 3 birim.
+\item \textbf{Hocanın kuralı} \zd{14 38:07}: \alinti{Eğer iki problem de varsa, çünkü iki tarafı da üç birim... eğer iki problem de varsa çift dönüşlü olanı tercih ediyoruz.} \alinti{Çift dönüşlü olan tercih edilir. Şu diğeri tercih edilmez} \zd{14 38:47}.
+\item \textbf{Birinci dönüş: 5'ten sola} \zd{14 39:12}: 8 yukarı çıkar (9'un soluna), 5 ile 3 ve 1 düşer. 6, 5'ten büyük ve 8'den küçük olduğu için \textbf{5'in sağına} geçer.
+\item \textbf{İkinci dönüş: 9'dan sağa} \zd{14 39:39}: \alinti{8 yukarı gider, 9 bir birim düşer. 8 yukarı giderken geri kalanı bir birim yukarı çeker: 5, 3, 1... 6 da aynen buraya gelir.} 8'in sağı boş olduğu için 9'un solu boş kalır; 9'un sağında 11 durur.
+\item \textbf{Kontrol}: 3: 1'e 0; 5: 2'ye 1; 9: 0'a 1; 8: 3'e 2. AVL.
+\end{enumerate}
+\begin{hoca}[\zd{14 39:39}--\zd{14 40:37} -- slaydın mesajı]
+\alinti{Problem olan düğümün altındaki problemi tespit ederken sol sol da uzun, sol sağ da uzun; yani hem tek dönüşlü hem de çift dönüşlü çözüm gerektiren şey varsa çift dönüşlüyü tercih ediyoruz. Aynı şey sağ sağ için de geçerli. Ya sağın sağı ya da sağın solu uzun olsaydı o zaman yine çift dönüşlü olanı tercih etmem gerekiyordu.}
+\end{hoca}
+\begin{dikkat}[Ders kitabıyla fark]
+Bu durumda tek dönüş (9'dan sağa) yapılsaydı sonuç \texttt{5[3[1], 9[8[6], 11]]} olurdu; o da AVL'dir. Klasik kaynaklar ve slayt 22 eşitlikte tek dönüş yapar; çevrimiçi AVL görselleştiricileri de öyle yapar. \textbf{Sınavda hocanın kuralını uygulayın: eşitlikte çift dönüş.} Çift dönüşten sonra mutlaka dengeyi kontrol edin. Bazı ağaçlarda eşitlik durumunda çift dönüş, ortadaki düğümün kısa kalan alt ağacı yüzünden dengeyi kuramayabilir (Z'nin bir alt ağacı $h-1$ ise). Böyle olursa tek dönüş yapın ve bunu kâğıda not edin.
+\end{dikkat}
+
+\subsubsection*{Silme örneği 3: 5'i sil -- art arda iki dönüş (slayt 3--5)}
+\alinti{Buradaki slayttaki mesajımız şu: sorun çıkacak, sorun çıktıktan sonra düzeltmek için dönüşleri yapacağız ama hâlâ sorun bitmeyecek, sonra bir daha düzelteceğiz... Problemler bitene kadar bütün dönüşleri yapmam gerekecek} \zd{14 40:37}.
+\begin{center}
+\sigdir{\begin{forest} ag [20 [10 [5,sec] [15 [,phantom] [18]]] [35 [25 [,phantom] [30]] [40 [38] [45 [,phantom] [50]]]]] \end{forest}}\\ \small Başlangıç (slayt 3); 5 silinecek
+\end{center}
+\textbf{Başlangıçta denge} \zd{14 41:26}: 45: 0'a 1; 40: 1'e 2 (38 / 45--50); 35: 2'ye 3; 25, 30, 38, 50, 18 dengeli; 15: 0'a 1; 10: 1'e 2; 20: solu 3 (10--15--18), sağı 4 (35--40--45--50), fark 1. \alinti{Bu AVL ağaç özelliğini sağlıyor.}
+
+\textbf{Birinci düzeltme} \zd{14 42:09}. 5 yapraktır, direkt silinir. Hoca sınıfa soruyor: \alinti{5'i silersem denge nerede bozulur?} Cevap: \alinti{Denge 10'da bozulur. Çünkü 5'i sildiğimiz zaman sol taraf 0, sağ taraf 2 birim olacak} \zd{14 42:39}. \alinti{Yukarıyı kontrol etmedim dikkat edin. Bozuldu mu bozulmadı mı bilmiyorum, öyle düşünün. Onun için aşağıda problemi bulduğum zaman hemen çözmem lazım.} 10'un sağının sağı (15--18) uzun $\Rightarrow$ \textbf{sağ--sağ}, 10'dan sola tek dönüş: 15 yukarı, 10 sola, 18 sağda.
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\begin{forest} ag [20 [10,sec [,phantom] [15,yol [,phantom] [18,yol]]] [35 [25 [,phantom] [30]] [40 [38] [45 [,phantom] [50]]]]] \end{forest}}\\ \small 5 silindi; 10'da denge bozuldu
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\begin{forest} ag [20,sec [15,tamam [10] [18]] [35,yol [25 [,phantom] [30]] [40,yol [38] [45,yol [,phantom] [50,yol]]]]] \end{forest}}\\ \small 10'dan sola tek dönüş; şimdi 20'de denge bozuk (slayt 4)
+\end{minipage}
+\end{center}
+Hoca \zd{14 43:06}: \alinti{Şurası 2 birim yükseklikteydi... Tek dönüşü yaparsam burası 1 birime düştü.} Slayt 4'teki not: \textbf{yükseklik azaldı}. 20'nin sol alt ağacı 3 birimden 2 birime indi; bu yüzden yukarıya bakmak gerekir.
+
+\textbf{İkinci düzeltme} \zd{14 43:40}. \alinti{Burayı düzelttikten sonra bakmam lazım hâlâ denge var mı yok mu diye.} \alinti{Denge 20'de bozuldu. Bunun sol tarafı 2 birim, sağ tarafı da 4 birim yüksekliğinde} \zd{14 44:11}. Problem: \alinti{Sağ sağ problemi. Çünkü 20'nin sağının sağ tarafı daha uzun. 4 birim olan kısım neresiyse onu bulmaya çalışacağım: 20--35--40--45--50. Diğer yerler hep 3 birim yüksekliğe geliyor} \zd{14 44:22}. (35'in solu 2, sağı 3 birim; yani 35'ten sonra da sağ uzun.) Çözüm: 20'den sola tek dönüş.
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\scalebox{0.9}{\begin{forest} ag [35,yeni [20 [15 [10] [18]] [,phantom]] [25,kesik [,phantom] [30,kesik]] [40 [38] [45 [,phantom] [50]]]] \end{forest}}}\\ \small Ara durum: 35'in üç çocuğu var, 25--30 askıda
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\scalebox{0.9}{\begin{forest} ag [35,tamam [20,tamam [15,tamam [10,tamam] [18,tamam]] [25,tamam [,phantom] [30,tamam]]] [40,tamam [38,tamam] [45,tamam [,phantom] [50,tamam]]]] \end{forest}}}\\ \small 20'den sola tek dönüş sonrası (slayt 5)
+\end{minipage}
+\end{center}
+Hoca dönüşü tahtada elle çizdi \zd{14 45:49}:
+\begin{enumerate}
+\item \alinti{35 yukarı geldi. 35 kendinin altındakileri çeker: 40'ı çekti, 45'i çekti, 50'yi çekti.} 38 de 40'ın yanında gelir. \alinti{Dönüşten etkilenmeyenleri direkt ekliyorum.}
+\item \alinti{35'i yukarı çektiğimiz zaman 20 aşağıya düşer. 20 ile beraber 20'nin altındaki her şey aşağıya düşer}: 15, 10, 18.
+\item \textbf{Askıdaki alt ağaç} \zd{14 46:30}: \alinti{Şimdiye kadar hep tek düğümle uğraşmıştık. Burada bir alt ağaç olabilir... Ama 35'in üç tane çocuğu olamayacağı için ortadaki çocuğu bir tarafa vermem gerekiyor.} 25--30 alt ağacı \alinti{35'ten küçük ve 20'den büyük}; bu bölge \textbf{20'nin sağı}dır. Alt ağaç olduğu gibi (25 ve sağındaki 30) oraya taşınır \zd{14 47:19}.
+\item \textbf{Kontrol} \zd{14 47:19}: 10, 18, 15, 25, 30 dengeli; 20: 2'ye 2; 50, 45 (0'a 1), 40 (1'e 2), 38 dengeli; 35: \alinti{3 birime 3 birim. Dolayısıyla 35'te de denge var.}
+\end{enumerate}
+\begin{hoca}[\zd{14 48:11}]
+\alinti{Bir önceki slaytı göz önüne alarak düşünün. Orada 5'i sildim. Sildikten sonra şurayı düzelttim. Bu düzelttikten sonra denge hâlâ bozuktu. Sonra bir düzeltme daha yaptım. Yani bir eleman silindiği zaman belki de birden fazla düzeltme yapmam gerekecek. Buradaki bu slayttaki mesajımız bu.}
+\end{hoca}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}\toprule & Ekleme & Silme\\\midrule
+İAA adımı & yeni yaprak olarak ekle & yaprak / tek çocuk / iki çocuk (sağın en küçüğü)\\
+Kontrol yönü & eklenen yaprak $\to$ kök & fiziksel olarak silinen yer $\to$ kök\\
+Dönüş türleri & 4 durum (sol--sol, sağ--sağ, sol--sağ, sağ--sol) & aynı 4 durum + iki tarafın eşit uzun olduğu durum (hoca: çift dönüş)\\
+Dönüş sayısı & en fazla bir düzeltme (tek veya çift); sonra durulur & bir düzeltmeden sonra yukarı devam; birden fazla düzeltme gerekebilir\\\bottomrule
+\end{tabularx}\end{center}
+
+\akisbaslik{AVL ağacından silme (2026--27 vize Soru 3a)}
+2026--27 vizesinde \alinti{AVL ağacından veri silme akış diyagramını çiziniz} soruldu (soru metni: Bölüm 3, hızlı sıralama). Hoca derste silme kodu yazmadı; aşağıdaki kod yukarıdaki silme algoritmasının ve hocanın kurallarının (sağın en küçüğü, eşitlikte çift dönüş, köke kadar kontrol) karşılığıdır. Silme İAA'daki gibi yapılır; özyinelemeden dönerken her düğümde yükseklik güncellenir ve denge kontrol edilir. \texttt{EnKucuk}: \texttt{while (d->sol != NULL) d = d->sol; return d}.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AVLSil(d, x)
+  if (d == NULL) return NULL                  // bulunamadi
+  if (x < d->veri)       d->sol = AVLSil(d->sol, x)
+  else if (x > d->veri)  d->sag = AVLSil(d->sag, x)
+  else                                        // silinecek dugum bulundu
+     if (d->sol == NULL || d->sag == NULL)    // yaprak veya tek cocuk
+        t = (d->sol != NULL) ? d->sol : d->sag
+        delete d;  return t                   // cocuk dedeye baglanir
+     m = EnKucuk(d->sag)                      // iki cocuk: sagin en kucugu
+     d->veri = m->veri
+     d->sag = AVLSil(d->sag, m->veri)
+  d->h = max(h(d->sol), h(d->sag)) + 1        // donuste denge kontrolu
+  fark = h(d->sol) - h(d->sag)
+  if (fark == 2)                              // sol taraf agir
+     if (fark(d->sol) > 0)  d = SagaDondur(d)                  // SOL-SOL
+     else { d->sol = SolaDondur(d->sol);  d = SagaDondur(d) }  // SOL-SAG / esit
+  else if (fark == -2)                        // sag taraf agir
+     if (fark(d->sag) < 0)  d = SolaDondur(d)                  // SAG-SAG
+     else { d->sag = SagaDondur(d->sag);  d = SolaDondur(d) }  // SAG-SOL / esit
+  return d
+\end{lstlisting}
+\begin{center}\sigdir{\akAVLSil}\end{center}
+
+% =====================================================================
+\subsection{Harflerle örnek: R, W, Ü, T, Q, G, X, Ğ, Ş, Ç, Ö, M, S}
+Slayt 6 ve 7'de sadece harf listesi var: \alinti{Bunun çözümü yok, bunu elden beraber çözüyoruz. Dikkat edin, slaytlarda çözümü yok} \zd{14 50:39}. Hoca harflerin hepsinin tekil olduğunu söylüyor (aynı harf iki kez yok) \zd{14 48:30}. Sıralama, hocanın kullandığı \textbf{Türkçe ve İngilizce harflerin birleştirilmiş alfabesine} göredir:
+\begin{center}\small\texttt{A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z}\end{center}
+Bu örnekte gereken sıra: \texttt{Ç < G < Ğ < M < Ö < Q < R < S < Ş < T < Ü < W < X}.
+
+\begin{bilgi}[Hocanın tavsiyesi: her adımın üstüne ne yapıldığını yazın]
+\alinti{Ekle T diye yazayım buraya. Genelde üzerine de yazabiliriz. Bunu alışkanlık edelim. Çünkü sınavda vesaire sorulursa... burada ne olduğunu göstermemiz lazım. İleride ağaç büyüdüğü zaman sıkıntı olacak. Bazen aynı ağaç üzerinde işlemler yapılıyor} \zd{14 53:06}. Her ağacın üstüne ``ekle T'', ``ekle Q'' gibi işlemi; dönüş varsa ``Ü'de sol--sol, sağa tek dönüş'' gibi notu yazın.
+\end{bilgi}
+
+\textbf{R ve W} \zd{14 50:02}: R tek başına AVL'dir. W alfabetik olarak R'den sonra gelir, R'nin sağına eklenir; R: 0'a 1, denge var.
+
+\textbf{Ü eklenir} \zd{14 50:39}: \alinti{Alfabetik olarak R'den sonra... W'den önce}: R $<$ Ü $<$ W $\Rightarrow$ \textbf{W'nin solu}.
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [R,sec [,phantom] [W,yol [Ü,yeni] [,phantom]]] \end{forest}}\\ \small Ü eklendi; R'de sağ--sol
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [R,sec [,phantom] [Ü,yeni [,phantom] [W]]] \end{forest}}\\ \small 1.\ dönüş: W'den sağa
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} ag [Ü,tamam [R,tamam] [W,tamam]] \end{forest}}\\ \small 2.\ dönüş: R'den sola
+\end{minipage}
+\end{center}
+R'nin solu 0, sağı 2 $\Rightarrow$ denge bozuldu. \alinti{Problem olan düğüm neresi? R. Çünkü bunun sağının sol tarafı daha uzun. Dolayısıyla sağ--sol problem var. O zaman problem olan düğümün altından önce sağa... sonra problem olan düğümden de sola} \zd{14 51:19}. Hoca tahtada W yerine yanlışlıkla X yazdı, öğrenciler uyarınca düzeltti \zd{14 52:20}: \alinti{Hata yapabilirim arkadaşlar, onun için hata görürseniz uyarın beni.}
+
+\textbf{T eklenir} \zd{14 53:36}: R $<$ T $<$ Ü $\Rightarrow$ \textbf{R'nin sağı}. Denge bozulmadı. \textbf{Q eklenir} \zd{14 54:15}: \alinti{O, P, Q, R}: Q $<$ R $\Rightarrow$ \textbf{R'nin solu}. Denge var.
+
+\textbf{G eklenir} \zd{14 54:42}: G $<$ Ü, G $<$ R, G $<$ Q $\Rightarrow$ \textbf{Q'nun solu}.
+\begin{center}
+\begin{minipage}[t]{0.4\linewidth}\centering
+\sigdir{\begin{forest} ag [Ü,sec [R,yol [Q,yol [G,yeni] [,phantom]] [T]] [W]] \end{forest}}\\ \small G eklendi; Ü'de sol--sol
+\end{minipage}\hspace{2em}
+\begin{minipage}[t]{0.4\linewidth}\centering
+\sigdir{\begin{forest} ag [R,tamam [Q,tamam [G,tamam] [,phantom]] [Ü,tamam [T,tamam] [W,tamam]]] \end{forest}}\\ \small Ü'den sağa tek dönüş
+\end{minipage}
+\end{center}
+Kontrol: G dengeli; Q: 1'e 0; T dengeli; R: 2'ye 1; W dengeli; Ü: solu 3 (R--Q--G), sağı 1 $\Rightarrow$ \alinti{Ü'de denge bozuldu. Ü'nün solunun solu daha uzun. Dolayısıyla Ü'de sol sol problem var. O zaman Ü'den sağ tek dönüş yapacağım} \zd{14 55:21}. R yukarı çıkar; Ü ve W sağa düşer; Q ve G R ile gelir. \alinti{T var. R'nin üç çocuğu olur. R'den büyük, Ü'den küçük} $\Rightarrow$ T, \textbf{Ü'nün solu}na gider.
+
+\textbf{X eklenir} \zd{14 56:33}: X $>$ R, Ü, W $\Rightarrow$ \textbf{W'nin sağı}. W: 0'a 1; Ü: 1'e 2; R: 2'ye 3. \alinti{X eklendikten sonra denge bozulmadı.}
+
+\textbf{Ğ (yumuşak G) eklenir} \zd{14 57:34}: Ğ $<$ R, Ğ $<$ Q, Ğ $>$ G $\Rightarrow$ \alinti{G'nin sağı}.
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering
+\sigdir{\scalebox{0.9}{\begin{forest} ag [R [Q,sec [G,yol [,phantom] [Ğ,yeni]] [,phantom]] [Ü [T] [W [,phantom] [X]]]] \end{forest}}}\\ \small Ğ eklendi; Q'da sol--sağ
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+\sigdir{\scalebox{0.9}{\begin{forest} ag [R [Q,sec [Ğ,yeni [G] [,phantom]] [,phantom]] [Ü [T] [W [,phantom] [X]]]] \end{forest}}}\\ \small 1.\ dönüş: G'den sola
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+\sigdir{\scalebox{0.9}{\begin{forest} ag [R,tamam [Ğ,tamam [G,tamam] [Q,tamam]] [Ü,tamam [T,tamam] [W,tamam [,phantom] [X,tamam]]]] \end{forest}}}\\ \small 2.\ dönüş: Q'dan sağa
+\end{minipage}
+\end{center}
+Q'nun solu 2 (G--Ğ), sağı 0 $\Rightarrow$ \alinti{Q'da bozuldu. Nedir problem? Sol sağ problemi. O zaman önce sola birinci dönüş, problem olan düğümün altından; problem olan düğümden de sağa ikinci dönüş} \zd{14 57:42}. Ğ ortanca değerdir ve yukarı çıkar: solunda G, sağında Q. Hoca burada sonucu doğrudan yazdı: \alinti{Sonucu direkt yazıyorum, kontrol edin.} R: solu 2, sağı 3; ağaç dengeli.
+
+\textbf{Ş, Ç, Ö eklenir} (hoca üçünü aynı ağaç üzerinde ``ekle Ş'', ``ekle Ç'', ``ekle Ö'' diye numaralayarak ekledi):
+\begin{itemize}
+\item \textbf{Ş} \zd{14 59:45}: Ş $>$ R, Ş $<$ Ü, Ş $<$ T $\Rightarrow$ \textbf{T'nin solu}. T: 1'e 0; Ü: 2'ye 2; R: \alinti{3 birim, burası 2 birim}. Denge var.
+\item \textbf{Ç} \zd{14 61:03}: Ç $<$ R, Ç $<$ Ğ, Ç $<$ G $\Rightarrow$ \textbf{G'nin solu}. G: 1'e 0; Ğ: 2'ye 1; R: 3'e 3. Denge var.
+\item \textbf{Ö} \zd{14 62:06}: Ö $<$ R, Ö $>$ Ğ, Ö $<$ Q $\Rightarrow$ \textbf{Q'nun solu}. Q: 1'e 0; Ğ: 2'ye 2. Denge var.
+\end{itemize}
+
+\textbf{M eklenir} \zd{14 63:02}: M $<$ R, M $>$ Ğ, M $<$ Q, M $<$ Ö $\Rightarrow$ \textbf{Ö'nün solu}.
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [R [Ğ [G [Ç] [,phantom]] [Q,sec [Ö,yol [M,yeni] [,phantom]] [,phantom]]] [Ü [T [Ş] [,phantom]] [W [,phantom] [X]]]] \end{forest}}}\\ \small M eklendi; Q'da sol--sol
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [R,tamam [Ğ,tamam [G [Ç] [,phantom]] [Ö,tamam [M,tamam] [Q,tamam]]] [Ü [T [Ş] [,phantom]] [W [,phantom] [X]]]] \end{forest}}}\\ \small Q'dan sağa tek dönüş
+\end{minipage}
+\end{center}
+\alinti{Q'da bir problem var. Burada çizimin bu şekilde olduğuna bakmayın, sanki üst üste geliyor gibi... Q'daki problemimiz nedir? Sol sol problem var} \zd{14 64:09}. Q'nun solu 2 (Ö--M), sağı 0. \alinti{Bu sol sol olduğu için sağ tek dönüş yapacağım} \zd{14 65:32}: Ö yukarı çıkar, M solunda, Q sağında. Hoca ağacı aktarırken \alinti{buralar aynen kalıyor, buralar değişmiyor; aktarırken hata yaparsam uyarın} diyor.
+
+\textbf{S eklenir} \zd{14 67:11}: S $>$ R, S $<$ Ü, S $<$ T, S $<$ Ş $\Rightarrow$ \textbf{Ş'nin solu}.
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [R [Ğ [G [Ç] [,phantom]] [Ö [M] [Q]]] [Ü [T,sec [Ş,yol [S,yeni] [,phantom]] [,phantom]] [W [,phantom] [X]]]] \end{forest}}}\\ \small S eklendi; T'de sol--sol
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\sigdir{\scalebox{0.85}{\begin{forest} ag [R,tamam [Ğ [G [Ç] [,phantom]] [Ö [M] [Q]]] [Ü,tamam [Ş,tamam [S,tamam] [T,tamam]] [W [,phantom] [X]]]] \end{forest}}}\\ \small T'den sağa tek dönüş: son ağaç
+\end{minipage}
+\end{center}
+\alinti{T'de problem var. T'yi düzeltmemiz lazım} \zd{14 68:13}. T'nin solu 2 (Ş--S), sağı 0; sol--sol $\Rightarrow$ T'den sağa tek dönüş: Ş yukarı, S solunda, T sağında. Son kontrol: Ü: 2'ye 2; R: 3'e 3. İçkök gezme: Ç G Ğ M Ö Q R S Ş T Ü W X (alfabetik sıra -- doğru).
+\viz{avl}{R,W,Ü,T,Q,G,X,Ğ,Ş,Ç,Ö,M,S}
+\begin{center}\small
+\begin{tabular}{c l l l}\toprule Eklenen & Problemli düğüm & Problem & Çözüm\\\midrule
+R, W & -- & -- & --\\
+Ü & R & sağ--sol & W'den sağa, R'den sola\\
+T, Q & -- & -- & --\\
+G & Ü & sol--sol & Ü'den sağa tek dönüş\\
+X & -- & -- & --\\
+Ğ & Q & sol--sağ & G'den sola, Q'dan sağa\\
+Ş, Ç, Ö & -- & -- & --\\
+M & Q & sol--sol & Q'dan sağa tek dönüş\\
+S & T & sol--sol & T'den sağa tek dönüş\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{bilgi}[Sınavda zaman kazanma: değişmeyen alt ağaca numara verin]
+\alinti{Bütün ağacı çizmek eğer çok fazla vakit aldığını düşünürseniz şöyle yapabilirsiniz... Şu kısım hiç değişmeyecek. Dolayısıyla ben buraya bir numara dersem... Burada harfler olduğu için sayı kullanıyorum; sayı olsaydı harf kullanırdım} \zd{14 68:57}. Yani değişmeyecek alt ağaç (burada R'nin sol tarafı) bir çerçeveye alınıp ``1'' diye adlandırılır ve sonraki ağaçta yalnızca ``1'' yazılır. Şartları:
+\begin{itemize}
+\item \alinti{Onu oraya aktardıktan sonra dengeyi bir daha kontrol etmem gerek... Hata yapmamak için çizmem de mantıklı olabilir.}
+\item Alt ağacın içinde ne olduğunu ve \textbf{yüksekliğini} bilmek gerekir: \alinti{Belki de bunun yüksekliğinin iki birim olduğunu şuraya not etmek lazım ki ileride çözerken sıkıntı çıkmasın} \zd{14 84:31}.
+\item \alinti{En sonda son halini görmeyi beklerim, haberiniz olsun... Ama ara adımlarda bu şekilde kısa yol yapabilirsiniz. Yalnız bu kısa yolu yapanların çoğu hata yapıyor; o da tecrübeyle sabit} \zd{14 84:50}.
+\end{itemize}
+\end{bilgi}
+
+% =====================================================================
+\subsection{İki harfli kelimeler: KL, KM, KA, RA, RM, KZ}
+Bir önceki derste bir öğrenci \alinti{Hocam iki harfli olsaydı ne olurdu?} diye sormuş \zd{14 69:45}. Hoca özellikle aynı harfle başlayan kelimeler seçti. Kural \textbf{sözlük sırasıdır}: önce birinci harfler karşılaştırılır; eşitse ikinci harfe bakılır. \alinti{K L ilk harfler aynı olduğu için ikinci harflerdeki sıralamaya bakacağız. Sözlük sırası, dikkat edin.} Hoca ayrıca sınavda isimlerinizin baş harflerinin sorulabileceğini hatırlattı (\alinti{geçen hafta sınavda yaptık ya... sizin isminizin ilk harflerini yazın}).
+\begin{enumerate}
+\item \textbf{KL} kök. \textbf{KM}: K = K, M $>$ L $\Rightarrow$ KL'nin sağı. \textbf{KA}: K = K, A $<$ L $\Rightarrow$ KL'nin solu. \textbf{RA}: R $>$ K $\Rightarrow$ KL'nin sağı, KM'nin sağı. Denge bozulmadı (KL: 1'e 2).
+\item \textbf{RM}: RA'nın sağı. KM: 0'a 2 $\Rightarrow$ \alinti{denge KM'den bozuldu. Sağ sağ problem var. Sola tek dönüş} \zd{14 72:21}. RA yukarı çıkar: solunda KM, sağında RM.
+\item \textbf{KZ}: KZ $>$ KL (Z $>$ L), KZ $<$ RA (K $<$ R), KZ $>$ KM (Z $>$ M) $\Rightarrow$ \textbf{KM'nin sağı} \zd{14 73:05}. Hoca sınıfa soruyor: \alinti{KZ buraya mı gelir, ne düşünüyorsunuz?}
+\item KL: solu 1, sağı 3 $\Rightarrow$ bozuldu. \alinti{Sağ sol problem... KL'nin sağ tarafının sol tarafı daha uzun} (KL $\to$ RA $\to$ KM). Birinci dönüş RA'dan sağa: KM yukarı çıkar, RA sağına düşer; KZ (KM'den büyük, RA'dan küçük) \textbf{RA'nın soluna} geçer. İkinci dönüş KL'den sola: \alinti{KM yukarı çıkar, KL ile KA düşer.}
+\end{enumerate}
+\begin{center}
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} kag [KL [KA] [RA [KM] [RM]]] \end{forest}}\\ \small RM'den sonra (KM'den sola dönüş)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} kag [KL,sec [KA] [KM,yeni [,phantom] [RA [KZ] [RM]]]] \end{forest}}\\ \small KZ: 1.\ dönüş (RA'dan sağa)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\centering
+\sigdir{\begin{forest} kag [KM,tamam [KL,tamam [KA,tamam] [,phantom]] [RA,tamam [KZ,tamam] [RM,tamam]]] \end{forest}}\\ \small 2.\ dönüş (KL'den sola)
+\end{minipage}
+\end{center}
+\viz{avl}{KL,KM,KA,RA,RM,KZ}
+
+\subsubsection*{Öğrenci sorusu: KL, LKM, H, MLK, HB, Z}
+Bir öğrencinin sohbetteki sorusu \zd{14 76:44}. Kısa bir kelime kendisiyle başlayan uzun kelimeden önce gelir (sözlükteki gibi): \alinti{H önce gelir; HB H'nin sağına gelir.}
+\begin{enumerate}
+\item \textbf{KL} kök. \textbf{LKM}: L $>$ K $\Rightarrow$ KL'nin sağı. \textbf{H}: H $<$ K $\Rightarrow$ KL'nin solu.
+\item \textbf{MLK}: M $>$ K, M $>$ L $\Rightarrow$ LKM'nin sağı. \textbf{HB}: HB $<$ KL, HB $>$ H $\Rightarrow$ H'nin sağı. \alinti{Hâlâ denge bozulmadı. Her eklediğim eleman için şöyle hızlı bir kontrol yapıyorum.}
+\item \textbf{Z}: MLK'nin sağı. LKM: 0'a 2 $\Rightarrow$ sağ--sağ, LKM'den sola tek dönüş. Hoca tahtada bir an yanlış düzeltme yaptığını sandı, sonra \alinti{biraz önce doğru yapmışım} dedi.
+\end{enumerate}
+\begin{center}
+\sigdir{\begin{forest} kag [KL [H [,phantom] [HB]] [MLK,tamam [LKM,tamam] [Z,tamam]]] \end{forest}}\\ \small Son ağaç
+\end{center}
+
+\subsubsection*{Harfleri sayıya çevirmek olur mu?}
+Bir öğrenci sordu: \alinti{Kelimelerin alfabedeki sıra numaralarını vererek çözsek olur değil mi?} \zd{14 79:53}.
+\begin{itemize}
+\item Hoca: \alinti{Sıra numaralarını verseniz olur, sıkıntı yok. Eğer doğru sıra numarası verdiğiniz zaman.} Ama iki harfli kelimede kodlamayı doğru kurmak gerekir (K 10. harf, A 1. harf ise KA için 101 gibi): \alinti{Harfleri öğrenip çözmek daha kolay. Çünkü kodlamayı da hesabı düzgün yapmazsanız soru yanlış çıkar.}
+\item Başka bir öğrenci: \alinti{Verilen dizinin bir sırası; 10'luk bir dizi olsa 1'den 10'a kadar sıralamak olmaz mı?} \zd{14 81:08}. Hoca: \alinti{Olur, bir sıkıntı yok. O da bir yaklaşım, onu da kabul ediyoruz.} Örnek: H = 1, HB = 2, KL = 3, LKM = 4, MLK = 5, Z = 6; ekleme sırası \texttt{3, 4, 1, 5, 2, 6} olur.
+\item Ama: \alinti{Harfleri öğrenmeniz daha mantıklı. Çünkü gerçek hayatta falan karşınıza çıksa o zaman ne yapacaksınız, hepsine numara mı vereceksiniz?} \alinti{Benim için sonuç önemli. En sonunda tabii ki sonucu bekliyorum, harflerin görünmüş halini.}
+\end{itemize}
+\begin{dikkat}[Ders ile sınav notları farklı]
+Derste hoca numara vermeyi kabul etti. Ancak 2025 sınavından sonraki öğrenci aktarımlarına göre (3. kitapçık, soru analizi) \textbf{kâğıtta kelimeleri sayıya çevirmek kabul edilmedi} (\alinti{puan vermiyor}). En güvenlisi: \textbf{doğrudan harflerle çözün}, sonuç ağacını mutlaka harflerle çizin.
+\end{dikkat}
+
+% =====================================================================
+\subsection{Sınav sorusu: 2026--27 vize (qura, qurak, öncü, \dots)}
+\frag{q2026_4}
+Kelimelerin sıralı hâli (birleşik alfabe): öbek $<$ öncü $<$ peruk $<$ qura $<$ qurak $<$ şal $<$ üveyk $<$ waaa $<$ wak $<$ xor. Dikkat: \textbf{qura $<$ qurak} (kısa kelime önce), \textbf{waaa $<$ wak} (üçüncü harf A $<$ K), \textbf{öbek $<$ öncü} (B $<$ N). ``Son kök ile yazdırma'' = \textbf{sonrakök} (postorder: sol--sağ--kök).
+\frag{v2026_q4}
+\noindent\textbf{Kök 2 kez silinince:} 1.~silmede qurak'ın yerine şal geçer, denge bozulmaz. 2.~silmede şal'ın yerine üveyk geçer; waaa'da sol 0, sağ 2 olur ve sağ çocuk wak'ın sağı ağır olduğundan \textbf{SAĞ--SAĞ}: waaa'dan sola tek dönüş. Ekleme ve silme adımlarını aşağıdaki animasyonla izleyebilirsiniz (``Kökü sil'' düğmesiyle iki kez):
+\viz{avl}{qura,qurak,öncü,wak,waaa,üveyk,xor,peruk,şal,öbek}
+
+% =====================================================================
+\subsection{Sınavda AVL sorusu çözme reçetesi}
+\begin{enumerate}
+\item Alfabeyi (Türkçe + İngilizce birleşik) ya da sayı sırasını kâğıdın kenarına yazın.
+\item Elemanı \textbf{İAA gibi} ekleyin/silin (silmede iki çocuk varsa sağ alt ağacın en küçüğü).
+\item Eklenen/silinen yerden \textbf{köke doğru} her düğümde sol ve sağ yüksekliği yazın; ilk farkı 2 olan düğüm \textbf{X}'tir. \alinti{Problem olan düğümün tespiti önemli.}
+\item X'ten uzun tarafa iki adım inin: sol--sol / sağ--sağ $\Rightarrow$ tek dönüş; sol--sağ / sağ--sol $\Rightarrow$ çift dönüş. Silmede iki yol eşit uzunsa hocanın kuralı: \textbf{çift dönüş}.
+\item Dönüşte yukarı çıkan düğümün ``üçüncü çocuğu'' için \alinti{şundan büyük, şundan küçük olan bölge} sorusunu sorun.
+\item Çift dönüşte ara ağacı da çizin; iki dönüş bitmeden kontrol yapmayın.
+\item Dönüşten sonra dengeyi tekrar kontrol edin. Silmede köke kadar devam edin.
+\item Her ağacın üstüne ``ekle X'' / ``sil X'' ve yapılan dönüşü yazın. Sonraki elemana ancak ağaç dengeliyse geçin.
+\item Son ağacı içkök gezerek kontrol edin: sıralı çıkmalı.
+\end{enumerate}
+
+\begin{dikkat}[Sınavda sık yapılan hatalar]
+\begin{itemize}
+\item Fark 2 görüldüğü anda düzeltmemek: \alinti{O ağaç yanlış}; sonraki bütün adımlar doğru olsa da puan alınmaz \zd{13 46:08}.
+\item Problemli düğümü yanlış seçmek: en alttaki bozuk düğüm düzeltilir; köke yakın olan değil \zd{14 14:51}.
+\item ``İki kez kök silme''de ikinci silme \emph{yeni oluşan ağacın kökü} üzerinden yapılır. 2025 vizesinde: \alinti{bazılarında denge bozuldu bazılarında bozulmadı}, \alinti{en sağda XOR vardı, sola döndürmen lazımdı} -- silmeden sonra sağ alt ağacın derinlerinde de kontrol edin.
+\item Gezme (öncekök/sonrakök) sorusunda hangi ağaç üzerinde istendiğine dikkat edin (``a şıkkında oluşturduğunuz'' = silmeden önceki ağaç).
+\item Kısa yol (numaralı alt ağaç) kullanırken alt ağacın yüksekliğini unutmak; hoca: \alinti{kısa yolu yapanların çoğu hata yapıyor}.
+\end{itemize}
+\end{dikkat}
+\begin{bilgi}[Kendi kendinize kontrol]
+AVL sonuçlarınızı \texttt{cs.usfca.edu/\textasciitilde galles/visualization/AVLtree.html} ile doğrulayabilirsiniz (öğrenci önerisi). Dikkat: bu site silmede \emph{solun en büyüğünü} kullanabilir ve eşitlik durumunda tek dönüş yapar; hocanın kuralları farklıdır. Harfli sorularda HTML sürümündeki animasyon hocanın alfabesini kullanır.
+\end{bilgi}
+
+% =====================================================================
+\subsection{Karmaşıklık}
+Slayt 11: tek dönüş $O(1)$, ekleme $O(\log N)$. Yükseklik $\approx 1.44\log_2 n$ olduğundan bütün işlemler $O(\log n)$'dir.
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Arama & $\Omega(1)$ & $O(\log n)$ & $O(1)$ & yükseklik her zaman $O(\log n)$; İAA'nın $O(n)$ en kötüsü oluşmaz\\
+Ekleme & $\Omega(\log n)$ & $O(\log n)$ & $O(\log n)$ & yaprağa kadar inilir, köke kadar denge kontrolü; en fazla bir (tek/çift) dönüş\\
+Silme & $\Omega(\log n)$ & $O(\log n)$ & $O(\log n)$ & birden fazla seviyede dönüş gerekebilir; her dönüş $O(1)$\\
+Tek / çift dönüş & $\Theta(1)$ & $\Theta(1)$ & $O(1)$ & sabit sayıda işaretçi değişir\\
+Gezmeler & $\Theta(n)$ & $\Theta(n)$ & $O(\log n)$ & her düğüm bir kez\\\bottomrule
+\end{tabularx}\end{center}

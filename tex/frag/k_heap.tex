@@ -1,0 +1,43 @@
+\textbf{A) Hip (kümeleme) ağacının oluşturulması} — zigzag (seviye seviye, soldan sağa) ekleme; her eklemede düğüm $\geq$ çocukları kontrolü:
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{7} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [7] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{3} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [7 [3]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{5} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [7 [3] [5]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{8} eklendi; 8 $\leftrightarrow$ 3, 8 $\leftrightarrow$ 7\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [8 [7 [3]] [5]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{2} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [8 [7 [3] [2]] [5]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{9} eklendi; 9 $\leftrightarrow$ 5, 9 $\leftrightarrow$ 8\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [9 [7 [3] [2]] [8 [5]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{4} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [9 [7 [3] [2]] [8 [5] [4]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{15} eklendi; 15 $\leftrightarrow$ 3, 15 $\leftrightarrow$ 7, 15 $\leftrightarrow$ 9\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [15 [9 [7 [3]] [2]] [8 [5] [4]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{6} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [15 [9 [7 [3] [6]] [2]] [8 [5] [4]]] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}
+\textbf{B) Sıralama (koparma) aşaması} — kök koparılıp kenara yazılır, zigzag sırasına göre en son eleman köke gelir ve \emph{büyük olan çocukla} yer değiştirerek aşağı iner:
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{15} koparıldı, 6 köke geldi; 6 $\leftrightarrow$ 9, 6 $\leftrightarrow$ 7\\ \scriptsize Kopanlar: 15\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [9 [7 [6 [3]] [2]] [8 [5] [4]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{9} koparıldı, 3 köke geldi; 3 $\leftrightarrow$ 8, 3 $\leftrightarrow$ 5\\ \scriptsize Kopanlar: 15, 9\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [8 [7 [6] [2]] [5 [3] [4]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{8} koparıldı, 4 köke geldi; 4 $\leftrightarrow$ 7, 4 $\leftrightarrow$ 6\\ \scriptsize Kopanlar: 15, 9, 8\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [7 [6 [4] [2]] [5 [3]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{7} koparıldı, 3 köke geldi; 3 $\leftrightarrow$ 6, 3 $\leftrightarrow$ 4\\ \scriptsize Kopanlar: 15, 9, 8, 7\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [6 [4 [3] [2]] [5]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{6} koparıldı, 2 köke geldi; 2 $\leftrightarrow$ 5\\ \scriptsize Kopanlar: 15, 9, 8, 7, 6\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [5 [4 [3]] [2]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{5} koparıldı, 3 köke geldi; 3 $\leftrightarrow$ 4\\ \scriptsize Kopanlar: 15, 9, 8, 7, 6, 5\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [4 [3] [2]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{4} koparıldı, 2 köke geldi; 2 $\leftrightarrow$ 3\\ \scriptsize Kopanlar: 15, 9, 8, 7, 6, 5, 4\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [3 [2]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{3} koparıldı, 2 köke geldi\\ \scriptsize Kopanlar: 15, 9, 8, 7, 6, 5, 4, 3\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [2] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{2} koparıldı\\ \scriptsize Kopanlar: 15, 9, 8, 7, 6, 5, 4, 3, 2\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [$\emptyset$] \end{forest}}}\end{minipage}
+\par\medskip
+\end{center}
+Koparılanlar büyükten küçüğe çıktığı için sondan başa yazılır. \textbf{Sıralı dizi:} 2, 3, 4, 5, 6, 7, 8, 9, 15

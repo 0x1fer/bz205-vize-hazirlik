@@ -1,0 +1,1379 @@
+% Tablolar ve şekiller: python3 frag/uret_farz.py  (frag/d08_*.tex)
+\section{Farz Edin Ki Soruları}
+
+Sınavın bir sorusu hep aynı cümleyle başlar: ``Farz edin ki bir yığında matematik dersini alan öğrenciler tutulmaktadır\dots'' Birkaç ders vardır, her dersin öğrencileri \emph{başka bir veri yapısında} durur. Sizden belli öğrencileri bulup yazan bir fonksiyon istenir. Soru \textbf{25 puandır} ve kayıtlardaki bütün vizelerde çıkmıştır.
+
+Yeni bir algoritma öğrenmeyeceksiniz. Listeyi, yığını, kuyruğu ve ağaçları zaten biliyorsunuz. Burada onları birlikte kullanacağız. Bütün çözümler tek cümleye sığar: \emph{bir dersin öğrencilerini tek tek gez, her birini öteki derslerde ara, koşul tutuyorsa yaz.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Video & Dakika & Ne anlatılıyor?\\\midrule
+16 & 01:02--02:55 & Cevap nasıl yazılmalı, kaba kod ne demek\\
+16 & 19:29--21:39 & Çözüm neden ezberlenmez, teknik terimler\\
+16 & 22:46--26:46 & \textbf{Sorunun kendisi}, tahtaya çizimi, listelerin bozulmaması\\
+16 & 27:23--28:39 & Hangi yapı kullanılır, sonuç nereye yazılır\\
+16 & 28:56--31:29 & 2020 vize sorusunun okunması\\
+12 & 58:09--58:32 & Aynı sorunun kuyruklu hali\\
+8 & 28:39--30:12 & Bir öğrencinin bilgilerini tek düğümde toplamak\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Bu konunun slaytı yok. Hoca videoda soruyu kuruyor ve kuralları söylüyor ama \textbf{çözmüyor}. Elimizdeki tek çözümü bir tahta fotoğrafında, onu Tip 3'te göreceğiz. Yapıların kodları kendi bölümlerinden geliyor.
+
+% =====================================================================
+\subsection{Soru nasıl okunur?}
+
+Videoda konuşulan soru şu (2020 Güz Vize, Soru 4):
+
+\begin{soru}[Örnek soru]
+Farz edin ki bir \textbf{bağlantılı listede} istatistik dersini alan öğrenciler ve bir \textbf{B+ ağacında} matematik dersini alan öğrenciler tutulmaktadır. Her iki derste de öğrencilerin numaraları, adı ve soyadı tutulmaktadır. B+ ağacında indeksleme \textbf{öğrenci numarasına} göre yapılmaktadır. \textbf{Sadece matematik} dersini alan öğrencileri listeleyen fonksiyonun kaba kodunu, mantığını, akış diyagramını ve yürütme zamanını yazınız.\\
+\emph{Not1: Bağlantılı listede öğrenciler sıralı değildir. Not2: Sınıf listeleri değişmeyecektir.}
+\end{soru}
+
+Kod yazmadan önce sorunun altını çizin. Aradığınız beş şey var:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Ne arıyorum? & Bu soruda & Neyi belirler?\\\midrule
+Hangi ders nerede? & İstatistik liste, matematik B+ & Kullanacağınız işlemleri\\
+Öğrencide ne var? & numara, ad, soyad & Neyi karşılaştıracağınızı\\
+Ağaç neye göre? & numaraya göre & Ağaçta aramanın hızlı olup olmadığını\\
+Kim isteniyor? & sadece matematik alanlar & Sorunun tipini\\
+Notlar & sırasız, listeler değişmez & Baştan sona aramayı ve geri yüklemeyi\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{hoca}
+\zd{16 30:15} \alinti{Soruyu anlamak çözmenin yarısı derler.} Derste bir öğrenci ``listede öğrencinin dersler bölümü var mı?'' diye soruyor. Cevap \textbf{hayır} \zd{16 30:54}. Bir düğümde yalnız numara, ad ve soyad durur. Öğrencinin hangi dersi aldığını, \textbf{hangi yapının içinde olduğundan} anlarsınız.
+\end{hoca}
+
+\begin{hoca}
+\zd{16 31:21–31:29} ``B+ ağacında indeksleme numaraya göre'' demek, ağacın \textbf{anahtarı} öğrenci numarası demektir. Ağaçta sağa mı sola mı gidileceğine numara karar verir.
+\end{hoca}
+
+Bir öğrencinin bilgilerini tek paket gibi düşünün. Hoca video 8'de tam bunu yapıyor \zd{8 28:39–30:12}. Kodda pakete \texttt{o} diyeceğiz. Numarası \texttt{o.no}, adı \texttt{o.ad} olur. Liste ve ağaç düğümünde paket düğümün içindedir: \texttt{d->ogr}.
+
+\begin{center}
+\frag{d08_paket}
+\end{center}
+
+İki öğrencinin adı aynı olabilir, numarası olamaz. O yüzden \vurg{hep numarayı karşılaştırın}.
+
+% =====================================================================
+\subsection{Hocanın koyduğu kurallar}
+
+Hoca soruyu tahtaya çizerek anlatıyor \zd{16 22:46–26:46}. Matematik listede, Veri Yapıları (VYA) yığında. İki dersi de alanlar isteniyor:
+
+\begin{center}
+\sigdir{\frag{d08_tahta16}}
+\end{center}
+
+Öğrencilerin yanındaki 1, 2, 3 sıra numarası değildir, ``bir öğrenci'' demektir \zd{16 24:24}. Yani listedeki Ö$_1$ ile yığındaki Ö$_1$ aynı kişi olmayabilir.
+
+\begin{hoca}[(sınıf listeleri değişmez)]
+\zd{16 25:41–26:09} Yığından bir öğrenci çıkardığınız anda sınıf listesi bir kişi eksilir. Hoca iki yol gösteriyor: ya yedekleyeceksiniz ya da çıkardığınızı \textbf{başka bir yere push edeceksiniz}. İş bitince \alinti{ne bağlantılı listeler değişecek ne de yığın değişecek}~\zd{16 26:29}.
+\end{hoca}
+
+\begin{hoca}[(soruda olmayan yapıyı kullanmayın)]
+\zd{16 27:23–27:33} \alinti{Soruda ne soruluyorsa arkadaşlar onu kullanmamız lazım.} Liste ve yığın verilmişse çözüme kuyruk katmak ek yüktür, karmaşıklığı artırır. Soru ``sonucu kuyruğa yerleştirin'' derse o zaman kuyruk kullanılır \zd{16 28:11}.
+\end{hoca}
+
+\begin{hoca}[(sonuç nereye yazılır?)]
+\zd{16 28:11–28:39} Ekrana yazmak yeter. İsterseniz yeni bir bağlantılı liste açıp sonucu oraya da koyabilirsiniz ama şart değil.
+\end{hoca}
+
+\begin{hoca}[(terimleri kullanın)]
+\zd{16 21:04–21:39} \texttt{push}, \texttt{pop}, \texttt{enqueue}, \texttt{dequeue}, \texttt{InsertNode}, \texttt{DeleteNode} yazın. ``Yığının içine koyarım'' demek \texttt{push} yerine geçmez. Push \emph{üstüne} koymaktır.
+\end{hoca}
+
+\begin{hoca}[(kaba kod yeter)]
+\zd{16 01:51–02:03} \alinti{Evet, kaba kod istiyoruz.} C kodu yazmak zorunda değilsiniz, yazım kuralına uymanız da gerekmiyor. İstenen çalışma mantığı. C ya da C++'a benzemesi de sorun olmuyor \zd{16 18:35}. Ama anlaşılır yazın: hoca kullandığınız yolu çözemezse cevabı doğru saymayabileceğini söylüyor \zd{16 01:10–01:37}.
+\end{hoca}
+
+\begin{hoca}[(ezberlemeyin)]
+\zd{16 20:49–20:57} \alinti{Ama ben çözümü verdiğim zaman ezberliyorsunuz.} Soru biraz değişince de yanlış çözülüyor. Bu bir algoritma mantığı sorusu \zd{16 21:59} ve \alinti{tek çözüm yok}~\zd{16 26:09}. Aşağıdaki kodları ezberlemek yerine \textbf{neden öyle yazıldıklarını} öğrenin.
+\end{hoca}
+
+% =====================================================================
+\subsection{Fikir: gez, ara, yaz}
+
+Elinizde iki sınıfın yoklama kâğıdı olduğunu düşünün. İki dersi de alanları nasıl bulursunuz? Birinci kâğıttan bir isim okur, ikinci kâğıtta ararsınız. Varsa işaretlersiniz, sonra sıradaki isme geçersiniz. Birinci kâğıt bitince iş biter. Bilgisayarda da aynısını yapıyoruz:
+
+\begin{enumerate}
+\item \textbf{Gez.} Bir yapının bütün öğrencilerine sırayla bak.
+\item \textbf{Ara.} Elindeki öğrenciyi öteki yapılarda numarasıyla ara.
+\item \textbf{Yaz.} Koşul tutuyorsa öğrenciyi yaz. Sonra sıradakine geç.
+\end{enumerate}
+
+Yığın gezdiyseniz sonunda bir iş daha kalır: \textbf{geri yükle}.
+
+\akisbaslik{bütün farz edin ki sorularının iskeleti}
+\begin{center}\sigdir{\frag{d08_akis_genel}}\end{center}
+
+\subsubsection*{Bölüm boyunca kullanacağımız küçük sınıf}
+
+Yedi öğrenci ve üç ders olsun. Bütün tipleri bu veriyle çözeceğiz, yalnız derslerin adı ve yapısı değişecek.
+
+\begin{center}
+\begin{minipage}{.56\linewidth}\centering\small
+\frag{d08_ogrenciler}
+\end{minipage}\hfill
+\begin{minipage}{.4\linewidth}\centering
+\frag{d08_halka}
+\end{minipage}
+\end{center}
+
+Halkaların kesiştiği yerdekiler birden fazla ders alanlardır. 21 üç dersi de alıyor. 15, 18 ve 24 iki ders alıyor. 12, 27 ve 33 tek ders alıyor. Her sorunun cevabını önce buradan görecek, sonra kodun aynı cevabı bulup bulmadığına bakacağız.
+
+% =====================================================================
+\subsection{Beş yapı nasıl gezilir?}
+
+Gezmek, bütün öğrencilere \textbf{birer kez} bakmak ve sonunda yapıyı \textbf{olduğu gibi bırakmaktır}. \texttt{Bak(o)} yazan yere sorunun koşulu gelecek.
+
+\subsubsection*{Bağlantılı liste: yürü}
+
+\begin{center}
+\frag{d08_gez_liste}
+\end{center}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ 1  d = L.head
+ 2  while (d != NULL)
+ 3      Bak(d->ogr)
+ 4      d = d->next
+\end{lstlisting}
+
+\texttt{head}'den başla, \texttt{next} ile NULL'a kadar git. Hiçbir düğüm çıkmadığı için liste bozulmaz. En rahat gezilen yapı budur. \texttt{head}'i kaydırmayın, ayrı bir \texttt{d} kullanın. Yoksa listenin başını kaybedersiniz.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Yığın: geçici yığına aktar, geri al}
+
+\begin{center}
+\sigdir{\frag{d08_gez_yigin}}
+\end{center}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+    Stack G                              // gecici yigin
+ 1  while (Y.isEmpty() == false)
+ 2      o = Y.pop();  G.push(o)
+ 3      Bak(o)
+ 4  while (G.isEmpty() == false)
+ 5      Y.push(G.pop())
+\end{lstlisting}
+
+Yığının yalnız tepesini görürüz. Alttakine bakmak için üsttekini çıkarmak gerekir. Çıkanı kaybetmemek için \texttt{G}'ye koyuyoruz. \texttt{G}'de sıra ters döner, geri aktarınca bir daha ters döner ve düzelir. Hocanın ``her pop ettiğimi başka bir yere push edeceğim'' dediği yol budur \zd{16 26:05}.
+
+Geçici yığın ``soruda olmayan yapı'' sayılmaz. Tahtadaki çözümde hoca da ikinci bir yığın açıyor.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Kuyruk: bir tur döndür}
+
+\begin{center}
+\sigdir{\frag{d08_gez_kuyruk}}
+\end{center}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ 1  s = K.size()
+ 2  for (i = 0; i < s; i++)
+ 3      o = K.dequeue()
+ 4      Bak(o)
+ 5      K.enqueue(o)
+\end{lstlisting}
+
+Öndekini çıkar, bak, arkaya ekle. Kişi sayısı kadar yapınca herkes eski yerine gelir, ikinci bir yapı gerekmez. Burada \texttt{while (K.isEmpty() == false)} \vurg{yazmayın}: çıkanı hemen geri eklediğiniz için kuyruk hiç boşalmaz, döngü bitmez.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{İkili arama ağacı ve AVL: içkök gez}
+
+\begin{center}
+\frag{d08_gez_avl}
+\end{center}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Gez(d)                                   // ilk cagri: Gez(A.kok)
+ 1  if (d == NULL)  return
+ 2  Gez(d->sol)
+ 3  Bak(d->ogr)
+ 4  Gez(d->sag)
+\end{lstlisting}
+
+Ağacı döngüyle değil özyinelemeyle geziyoruz. İçkök kullanırsak öğrenciler anahtar sırasıyla gelir. Önkök ya da sonkök de herkese bir kez bakar, sonuç kümesi değişmez. Ağaçtan bir şey silmediğimiz için geri yükleme gerekmez. AVL de bir ikili arama ağacıdır, aynı kodla gezilir.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{B+ ağacı: yaprakları soldan sağa}
+
+\begin{center}
+\frag{d08_gez_bplus}
+\end{center}
+
+Bütün öğrenciler yapraklardadır. Üstteki anahtarlar yalnız yol gösterir, onlara öğrenci diye bakmayın. Yaprakları soldan sağa okumak için iki kısa işlem kullanacağız:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ 1  o = B.IlkOgrenci()                   // en soldaki yapragin ilk ogrencisi
+ 2  while (o != NULL)
+ 3      Bak(o)
+ 4      o = B.SonrakiOgrenci(o)          // yaprakta sagindaki, bittiyse sonraki yaprak
+\end{lstlisting}
+
+\begin{dikkat}[Bu iki işlem bizim kabulümüz]
+\texttt{IlkOgrenci} ve \texttt{SonrakiOgrenci} slaytta ve videoda geçmiyor. Derste yaprakların birbirine bağlı olduğu da söylenmedi. Kullanırsanız kâğıda bir cümle yazın: ``\texttt{SonrakiOgrenci}, yaprakları soldan sağa okuyup sıradaki öğrenciyi verir.'' Bunu yazmak istemezseniz aynı gezme özyinelemeyle de olur:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BGez(d)                                  // ilk cagri: BGez(B.kok)
+ 1  if (d yaprak)
+ 2      for (j = 1; j <= d->veriSayisi; j++)
+ 3          Bak(d->veri[j])
+ 4  else
+ 5      for (i = 1; i <= d->cocukSayisi; i++)
+ 6          BGez(d->cocuk[i])
+\end{lstlisting}
+\end{dikkat}
+
+% =====================================================================
+\subsection{Beş yapıda nasıl aranır?}
+
+Şimdi elimizde bir numara var, ``bu öğrenci şu derste de var mı?'' diye soruyoruz. Burada yapılar ikiye ayrılıyor.
+
+\textbf{Liste, yığın, kuyruk.} Not1 yüzünden sırasızdırlar. Baştan sona bakmaktan başka yol yoktur, $O(n)$.
+
+\textbf{Ağaçlar.} Aradığımız alana göre kurulmuşlarsa her adımda ağacın bir kısmını atarız. AVL ve B+ ağacında $O(\log n)$. İkili arama ağacı dengeli olmayabilir, en kötüsü $O(n)$'dir.
+
+\begin{hoca}
+\zd{1 26:26–27:36} Hoca ağaçta aramayı daha ilk derste böyle anlatıyor: her karşılaştırmada kalanların yarısı elenir. Farz edin ki sorusunda hangi yapıyı gezip hangisinde arayacağınıza bu fark karar verir.
+\end{hoca}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Listede: \texttt{FindNode}}
+
+Bölüm 4'teki fonksiyonun aynısı, yalnız \texttt{data} yerine numaraya bakar. Bulursa konumunu (0'dan büyük), bulamazsa 0 döndürür.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+int FindNode(int no)
+ 1  d = head;  sira = 1
+ 2  while (d != NULL && d->ogr.no != no)
+ 3      d = d->next;  sira = sira + 1
+ 4  if (d != NULL)  return sira
+ 5  return 0
+\end{lstlisting}
+
+\subsubsection*{Yığında ve kuyrukta: gezerek}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool YigindaVarMi(Stack Y, int no)
+    Stack G
+ 1  var = false
+ 2  while (Y.isEmpty() == false)
+ 3      o = Y.pop();  G.push(o)
+ 4      if (o.no == no)  var = true
+ 5  while (G.isEmpty() == false)
+ 6      Y.push(G.pop())
+ 7  return var
+
+bool KuyruktaVarMi(Queue K, int no)
+ 1  var = false;  s = K.size()
+ 2  for (i = 0; i < s; i++)
+ 3      o = K.dequeue()
+ 4      if (o.no == no)  var = true
+ 5      K.enqueue(o)
+ 6  return var
+\end{lstlisting}
+
+Bulunca hemen \texttt{return} yazmıyoruz, çünkü yapı o anda yarım. Sonuna kadar gidip geri yüklemek zorundayız. Akış diyagramları Bölüm 5'te.
+
+\par\needspace{18\baselineskip}
+\subsubsection*{AVL ve ikili arama ağacında: kökten in}
+
+\begin{center}
+\sigdir{\frag{d08_ara_avl}}
+\end{center}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Node* Ara(int no)
+ 1  d = kok
+ 2  while (d != NULL)
+ 3      if (no == d->ogr.no)  return d
+ 4      if (no < d->ogr.no)  d = d->sol
+ 5      else                 d = d->sag
+ 6  return NULL
+\end{lstlisting}
+
+Slaytta ve tahtada bu işlemin adı \texttt{find}. Sınavda \texttt{find(no)} de yazabilirsiniz.
+
+\par\needspace{18\baselineskip}
+\subsubsection*{B+ ağacında: yaprağa in, yaprakta ara}
+
+\begin{center}
+\sigdir{\frag{d08_ara_bplus}}
+\end{center}
+
+Kod Bölüm 9'daki \texttt{BArtiAra}'nın aynısıdır. Biz kısaca \texttt{B.Ara(no)} yazıyoruz. Bulursa öğrenciyi, bulamazsa NULL döndürdüğünü kabul ediyoruz. Sarı 24 bir öğrenci değil yol tabelasıdır. Öğrenci 24'ü \emph{yaprakta} görmeden ``var'' demeyin.
+
+\begin{dikkat}[Ağaç başka bir alana göre kurulmuşsa]
+Bazı sorularda ağaç numaraya değil \textbf{ada} ya da \textbf{soyada} göredir. O ağaçta numarayla aşağı inilemez, sağa mı sola mı gideceğinizi bilemezsiniz. Üç yolunuz var:
+\begin{itemize}
+\item \textbf{O ağacı gezilen yapı yapın.} Gezerken anahtar önemli değildir. En temizi budur.
+\item \textbf{Anahtarla arayın.} Ada göre kurulu ağaçta adla inin, aynı adda başka biri olabileceği için numarayı da karşılaştırın.
+\item \textbf{Bütün ağacı gezin.} Çalışır ama $O(n)$ olur, ağacın faydası kalmaz (Bölüm 6, \texttt{genelAra}).
+\end{itemize}
+\end{dikkat}
+
+\subsubsection*{Hepsi tek tabloda}
+
+$n$ yapıdaki öğrenci sayısı, $h$ ağacın yüksekliği (tek düğümde 1). İşlem sayıları Bölüm 2'deki kurallarla sayıldı.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X l}
+\toprule Yapı & Nasıl gezilir? & Nasıl aranır? & Aramanın bedeli\\\midrule
+Bağlantılı liste & \texttt{head}, sonra \texttt{next} & \texttt{FindNode(no)} & en çok $4n+6$\\
+Yığın & \texttt{pop}, \texttt{G.push}, sonra geri & \texttt{YigindaVarMi} & en çok $7n+5$\\
+Kuyruk & \texttt{size} kadar \texttt{dequeue}, \texttt{enqueue} & \texttt{KuyruktaVarMi} & en çok $5n+6$\\
+İkili arama ağacı & içkök, özyinelemeli & \texttt{Ara(no)} & en çok $4h+3$, $O(n)$\\
+AVL & içkök, özyinelemeli & \texttt{Ara(no)} & en çok $4h+3$, $O(\log n)$\\
+B+ & yapraklar soldan sağa & \texttt{Ara(no)} & $O(\log n)$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Listede arama aradığını bulunca durabilir. Yığında ve kuyrukta duramaz, bedel hep $\Theta(n)$ olur.
+
+% =====================================================================
+\subsection{Hangi yapıyı gezmeli, hangisinde aramalı?}
+
+``İki dersi de alanlar'' sorusunda hangi dersi gezdiğiniz sonucu değiştirmez ama \textbf{süreyi} değiştirir. Aynı iki sınıfı iki yolla çözüp işlemleri saydık. Hiç ortak öğrenci yok:
+
+\begin{center}\small
+\frag{d08_hangisi}
+\end{center}
+
+Fark sınıf büyüdükçe açılıyor. İlk yolda her öğrenci için ağaçta birkaç adım inilir, $O(n\log n)$. İkincide her öğrenci için bütün yığın boşaltılıp doldurulur, $O(n^2)$.
+
+\begin{bilgi}[Kural]
+Sırasız yapıyı \textbf{gezin}, ağaçta \textbf{arayın}. Üç yapı varsa ağacı ilk koşula yazın: orada yoksa pahalı aramaya hiç gerek kalmaz.
+\end{bilgi}
+
+Bu kural her zaman uygulanamaz. ``Sadece matematik alanlar'' isteniyorsa matematik neredeyse \textbf{onu} gezmek zorundasınız, çünkü yazılacak herkes oradadır.
+
+% =====================================================================
+\subsection{Hangi tip soru?}
+
+``Kim isteniyor?'' cümlesi kodun şeklini belirler. Kayıtlarda yedi tip var:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Tip & Sorudaki söz & Ne yapacağım?\\\midrule
+1 & her iki dersi alan & Birini gez, ötekinde \textbf{varsa} yaz\\
+2 & sadece A alan & A'yı gez, ötekilerin \textbf{hiçbirinde yoksa} yaz\\
+3 & üç dersi de alan & Birini gez, öteki \textbf{ikisinde de varsa} yaz\\
+4 & sadece bir ders alan & \textbf{Üçünü de} gez, öteki ikisinde yoksa yaz\\
+5 & 2 veya daha fazla ders alan & A'yı gez, B \textbf{veya} C'de varsa yaz. Sonra B'yi gez, A'da yok ama C'de varsa yaz\\
+6 & sadece iki ders alan & Tip 5 gibi, ama ilk döngüde B ve C'den \textbf{tam birinde} varsa yaz\\
+7 & en çok ders alan & Herkesin ders sayısını bul, en büyük olanları yaz\\\bottomrule
+\end{tabularx}
+\end{center}
+
+``Birden fazla'' ile ``2 veya daha fazla'' aynı şeydir. ``Sadece iki'' ise üç dersi de alanı \emph{dışarıda} bırakır. Bu farkı kaçırmak bütün soruyu götürür.
+
+% =====================================================================
+\subsection{Tip 1: her iki dersi de alanlar}
+
+Hocanın videoda kurduğu soru bu \zd{16 25:07}. \alinti{Çok basit bir soru aslında}~\zd{16 25:24} diyor. VYA yığında, Mat listede olsun.
+
+\begin{center}
+\frag{d08_halka1}
+\end{center}
+
+\textbf{Mantık.} İki dersi de alan öğrenci VYA'da da vardır. Demek ki yalnız VYA'yı gezmek yeter, kimseyi kaçırmayız. Mat'ı ikinci kez gezersek aynı kişileri bir daha yazardık.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+IkiDersiAlanlar(Stack vya, List mat)
+    Stack G
+ 1  while (vya.isEmpty() == false)
+ 2      o = vya.pop();  G.push(o)
+ 3      if (mat.FindNode(o.no) > 0)
+ 4          Yaz(o)
+ 5  while (G.isEmpty() == false)
+ 6      vya.push(G.pop())
+\end{lstlisting}
+
+\akisbaslik{iki dersi de alanlar}
+\begin{center}\sigdir{\frag{d08_akis_t1}}\end{center}
+
+\subsubsection*{Adım adım}
+
+Turuncu eldeki öğrenci, sarı bakılan düğümler, yeşil bulunan öğrencidir. Yığında tepede 21 var.
+
+\par\needspace{10\baselineskip}
+\textbf{1. tur.} 21 çıktı, \texttt{G}'ye kondu. Listede dördüncü sırada bulundu. \textbf{21 yazılır.}
+\begin{center}
+\sigdir{\frag{d08_t1_1}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{2. tur.} 18 için listenin sonuna kadar gidildi, yok. Yazılmaz.
+\begin{center}
+\sigdir{\frag{d08_t1_2}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{3. tur.} 15 listenin başında. \textbf{15 yazılır.}
+\begin{center}
+\sigdir{\frag{d08_t1_3}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{4. tur.} 12 yok. Yığın boşaldı, döngü biter. Şimdi \texttt{G}'deki 12, 15, 18, 21 sırayla geri konur ve yığın ilk haline döner.
+\begin{center}
+\sigdir{\frag{d08_t1_4}}
+\end{center}
+
+\begin{center}\small
+\frag{d08_iz1}
+\end{center}
+
+Ekran: \textbf{\frag{d08_iz1_son}}. Halkadaki yeşillerle aynı. Sıra farklı olabilir, soru sıra istemiyor.
+
+\viz{farz}{tip:hepsi;yigin/VYA:12,15,18,21;liste/Mat:15,27,24,21}
+
+\subsubsection*{Yürütme zamanı}
+
+$y$: VYA'daki, $n$: Mat'taki öğrenci sayısı. En kötü durumda \textbf{hiç ortak öğrenci yoktur}, her arama listenin sonuna kadar gider.
+
+\begin{center}\small
+\frag{d08_say_ortak}
+\end{center}
+\[T(y,n)=\frag{d08_T_ortak}\quad\Rightarrow\quad O(y\cdot n)\]
+İki sınıf da $n$ kişiyse $O(n^2)$. İç içe iki döngü var: dıştaki yığını geziyor, içteki \texttt{FindNode}'un içinde.
+
+\begin{bilgi}[Tersini yapsaydık]
+Listeyi gezip yığında arasaydık cevap yine aynı iki kişi olurdu, sırası \frag{d08_iz1ters_son}~olarak çıkardı. Süre $\frag{d08_T_ortakters}$ olur. Derece aynı, katsayı biraz büyük. Kod daha kısa görünür, çünkü geri yükleme \texttt{YigindaVarMi}'nin içindedir. İki yol da doğrudur.
+\end{bilgi}
+
+% =====================================================================
+\subsection{Tip 2: sadece bir dersi alanlar}
+
+Hoca video 12'de 2020 vize sorusunu, B+ henüz işlenmediği için \textbf{kuyrukla} çözün diyor \zd{12 58:09–58:32}. O hali çözelim: İstatistik listede, Matematik kuyrukta, \textbf{sadece Matematik} alanlar isteniyor.
+
+\begin{center}
+\frag{d08_halka2}
+\end{center}
+
+\textbf{Mantık.} Yazılacak herkes Matematik'tedir, o yüzden \textbf{Matematik'i gezmek zorundayız}. Koşul bu kez tersidir: İstatistik'te \emph{bulunmazsa} yaz.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceMatematik(Queue mat, List ist)
+ 1  s = mat.size()
+ 2  for (i = 0; i < s; i++)
+ 3      o = mat.dequeue()
+ 4      if (ist.FindNode(o.no) == 0)
+ 5          Yaz(o)
+ 6      mat.enqueue(o)
+\end{lstlisting}
+
+\akisbaslik{sadece Matematik alanlar}
+\begin{center}\sigdir{\frag{d08_akis_t2}}\end{center}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Adım adım}
+
+\textbf{1. tur.} 12 çıktı. Listenin sonuna kadar bakıldı, yok. \textbf{12 yazılır}, sonra kuyruğun arkasına döner.
+\begin{center}
+\sigdir{\frag{d08_t2_1}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{2. tur.} 15 listede var. Yazılmaz ama \textbf{yine de arkaya eklenir}.
+\begin{center}
+\sigdir{\frag{d08_t2_2}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{3. tur.} 18 listede yok. \textbf{18 yazılır.}
+\begin{center}
+\sigdir{\frag{d08_t2_3}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{4. tur.} 21 listede var. Dört tur bitti, kuyruk yine 12, 15, 18, 21.
+\begin{center}
+\sigdir{\frag{d08_t2_4}}
+\end{center}
+
+\begin{center}\small
+\frag{d08_iz2}
+\end{center}
+
+\viz{farz}{tip:sadece;kuyruk/Matematik:12,15,18,21;liste/İstatistik:15,27,24,21}
+
+\begin{dikkat}[En sık yapılan hata: içeride ``değilse yaz'']
+Gruplarda dolaşan çözümlerde şu kod var:
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+    while (d != NULL)
+        if (o.no != d->ogr.no)  Yaz(o)         // YANLIS
+        d = d->next
+\end{lstlisting}
+Bir düğümün 12 olmaması, listede 12 olmadığını göstermez. Bu kodu aynı veriyle çalıştırdık, ekrana \frag{d08_yanlis1_adet}~satır yazdı: \frag{d08_yanlis1}. Hiç yazılmaması gereken ortak öğrenciler bile çıktı (\frag{d08_yanlis1_ortak}). ``Yok'' kararı ancak \textbf{arama bittikten sonra} verilir.
+\end{dikkat}
+
+\subsubsection*{Yürütme zamanı}
+
+$m$: Matematik, $n$: İstatistik öğrenci sayısı. En kötü durum: hiç ortak öğrenci yok, herkes yazılıyor.
+
+\begin{center}\small
+\frag{d08_say_sadece}
+\end{center}
+\[T(m,n)=\frag{d08_T_sadece}\quad\Rightarrow\quad O(m\cdot n)\]
+
+\textbf{Üç ders varsa} koşula bir arama daha eklenir, döngü aynı kalır: \texttt{if (B'de yok \&\& C'de yok) Yaz(o)}. Bölümün sonundaki 2020 bütünleme sorusu böyledir.
+
+% =====================================================================
+\subsection{Tip 3: üç dersi de alanlar}
+
+Hocanın tahtada çözdüğü soru bu tipten. Yığında Matematik, AVL ağacında (numaraya göre) Hayat Bilgisi, kuyrukta Türkçe var.
+
+\begin{center}
+\frag{d08_halka3}
+\end{center}
+
+\textbf{Mantık.} Üç dersi de alan öğrenci her yapıda vardır. Birini gezip öteki ikisinde aramak yeter. Ağacı geziyor olsaydık her öğrenci için yığını da kuyruğu da dökerdik. Yığını gezip ağaçta arıyoruz.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(Stack mat, AVL hayat, Queue turkce)
+    Stack G
+ 1  while (mat.isEmpty() == false)
+ 2      o = mat.pop();  G.push(o)
+ 3      if (hayat.Ara(o.no) != NULL && KuyruktaVarMi(turkce, o.no) == true)
+ 4          Yaz(o)
+ 5  while (G.isEmpty() == false)
+ 6      mat.push(G.pop())
+\end{lstlisting}
+
+\texttt{\&\&} ilk koşul yanlışsa ikinciye bakmaz. AVL'de olmayan öğrenci için kuyruk hiç döndürülmez. Bu yüzden ucuz aramayı \textbf{başa} yazdık.
+
+\akisbaslik{üç dersi de alanlar}
+\begin{center}\sigdir{\frag{d08_akis_t3}}\end{center}
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Adım adım}
+
+\textbf{1. tur.} 21 ağacın kökünde, kuyrukta da var. \textbf{21 yazılır.}
+\begin{center}
+\sigdir{\frag{d08_t3_1}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{2. tur.} 18 ağaçta var ama kuyruk bir tur döndü, bulunamadı. Yazılmaz.
+\begin{center}
+\sigdir{\frag{d08_t3_2}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{3. tur.} 15 ağaçta yok. Kuyruğa hiç bakılmadı.
+\begin{center}
+\sigdir{\frag{d08_t3_3}}
+\end{center}
+
+\par\needspace{10\baselineskip}
+\textbf{4. tur.} 12 de ağaçta yok. Yığın geri yüklenir.
+\begin{center}
+\sigdir{\frag{d08_t3_4}}
+\end{center}
+
+\begin{center}\small
+\frag{d08_iz3}
+\end{center}
+
+\viz{farz}{tip:hepsi;yigin/Matematik:12,15,18,21;avl/Hayat Bilgisi:21,18,33,24;kuyruk/Türkçe:15,27,24,21}
+
+\subsubsection*{Yürütme zamanı}
+
+$y$: yığın, $a$: AVL, $k$: kuyruk. En kötü durumda yığındaki herkes öteki iki derste de vardır, çünkü o zaman hiçbir arama atlanmaz.
+
+\begin{center}\small
+\frag{d08_say_uc}
+\end{center}
+\[T(y,a,k)=\frag{d08_T_uc}\quad\Rightarrow\quad O(y\cdot k+y\log a)\]
+Hepsi $n$ kişiyse $O(n^2)$. \textbf{En iyi durumda} yığındakilerin hiçbiri ağaçta yoktur, kuyruk hiç dönmez: $O(y\log a)$.
+
+\par\needspace{16\baselineskip}
+\subsubsection*{Hocanın tahtadaki çözümü}
+
+Fotoğraftan okuduğumuz kod, satırları sıralayarak:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(Stack Y, Queue K, AVL A)
+    Stack Z
+ 1  for (i = 1; i <= Size(Y); i++)
+ 2      a = Y.pop();  Z.push(a)
+ 3      if (A.find(a) != NULL)                 // log n
+ 4          for (j = 1; j <= Size(K); j++)
+ 5              b = K.dequeue()
+ 6              if (a == b)  Yaz(a)
+ 7              K.enqueue(b)
+ 8  Z'deki ogrencileri Y'ye geri koy
+\end{lstlisting}
+
+Bizimkiyle aynı algoritma. Kuyrukta arama ayrı fonksiyon yerine içeriye yazılmış. Akış diyagramında da son ok \texttt{Z}'den \texttt{Y}'ye döner. Süre için satırların yanına $2n+3$, $n$ ve $n\log n$ yazılmış. İçerideki kuyruk turu da sayılınca sonuç $O(n^2)$ olur.
+
+\begin{dikkat}[\texttt{Size(Y)} döngünün içinde küçülür]
+1. satırı kelimesi kelimesine uygularsanız \texttt{Size(Y)} her turda yeniden sorulur, oysa her \texttt{pop} yığını küçültür. Dört öğrencide olan şudur:
+\begin{center}\small
+\frag{d08_yanlis2}
+\end{center}
+Yığının \textbf{yarısına} bakılıp durulur, 15 ile 12 atlanır. Tahtada kastedilen baştaki boyuttur. Siz ya \texttt{while (Y.isEmpty() == false)} yazın ya da döngüden \emph{önce} \texttt{n = Y.size()} deyin. Kuyrukta bu sorun yoktur, çünkü çıkan geri girer. Yine de boyutu baştan almak güvenlidir.
+\end{dikkat}
+
+% =====================================================================
+\subsection{Tip 4: sadece bir ders alanlar}
+
+``Sadece matematik'' değil, ``hangi ders olursa olsun \textbf{sadece bir} ders''. AVL'de (numaraya göre) Lojik, yığında Olasılık, listede İngilizce olsun. 2024--2025 vizesinin yapıları.
+
+\begin{center}
+\frag{d08_halka4}
+\end{center}
+
+\textbf{Mantık.} Yeşiller üç ayrı halkada. Tek bir yapıyı gezerek hepsine ulaşamayız. Tip 2'yi \textbf{üç kez} yapıyoruz: her dersi gez, öteki ikisinde yoksa yaz. Kimse iki kez yazılmaz, çünkü iki yapıda birden olan zaten koşulu bozar.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceBirDers(AVL lojik, Stack olas, List ing)
+    Stack G
+ 1  LojikGez(lojik.kok)                              // 1. kisim: Lojik
+ 2  while (olas.isEmpty() == false)                  // 2. kisim: Olasilik
+ 3      o = olas.pop();  G.push(o)
+ 4      if (lojik.Ara(o.no) == NULL && ing.FindNode(o.no) == 0)
+ 5          Yaz(o)
+ 6  while (G.isEmpty() == false)
+ 7      olas.push(G.pop())
+ 8  d = ing.head                                     // 3. kisim: Ingilizce
+ 9  while (d != NULL)
+10      if (lojik.Ara(d->ogr.no) == NULL && YigindaVarMi(olas, d->ogr.no) == false)
+11          Yaz(d->ogr)
+12      d = d->next
+
+LojikGez(d)
+ 1  if (d == NULL)  return
+ 2  LojikGez(d->sol)
+ 3  if (YigindaVarMi(olas, d->ogr.no) == false && ing.FindNode(d->ogr.no) == 0)
+ 4      Yaz(d->ogr)
+ 5  LojikGez(d->sag)
+\end{lstlisting}
+
+Yığın 2. kısmın sonunda \textbf{geri yüklenmelidir}. Yoksa 3. kısım boş yığında arar ve herkesi ``yok'' sayar.
+
+\akisbaslik{1. kısım, Lojik (ağacı gezme)}
+\begin{center}\sigdir{\frag{d08_akis_t4a}}\end{center}
+
+\akisbaslik{2. kısım, Olasılık}
+\begin{center}\sigdir{\frag{d08_akis_t4b}}\end{center}
+
+\akisbaslik{3. kısım, İngilizce}
+\begin{center}\sigdir{\frag{d08_akis_t4c}}\end{center}
+
+\par\needspace{18\baselineskip}
+\subsubsection*{Adım adım}
+
+\begin{center}\small
+\frag{d08_iz4}
+\end{center}
+
+Ekran: \textbf{\frag{d08_iz4_son}}. İlk koşul bozulunca ikinci aramaya bakılmadığı için bazı satırlarda tek arama var.
+
+\viz{farz}{tip:tek;avl/Lojik:21,18,33,24;yigin/Olasılık:12,15,18,21;liste/İngilizce:15,27,24,21}
+
+\subsubsection*{Yürütme zamanı}
+
+$a$: Lojik, $y$: Olasılık, $l$: İngilizce. En kötü durum: hiç ortak öğrenci yok.
+
+\begin{center}\small
+\begin{tabular}{l l}
+\toprule Kısım & İşlem\\\midrule
+1. Lojik'i gezme & $\frag{d08_T_tek1}$\\
+2. Olasılık'ı gezme & $\frag{d08_T_tek2}$ ve $c\,y\log a$\\
+3. İngilizce'yi gezme & $\frag{d08_T_tek3}$ ve $c\,l\log a$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T=\frag{d08_T_tek}\]
+Çarpımlar baskındır: $O(al+ay+yl)$. Hepsi $n$ ise $O(n^2)$.
+
+% =====================================================================
+\subsection{Tip 5: iki veya daha fazla ders alanlar}
+
+2026--2027 vizesi bu tipten. B+ ağacında Fizik, yığında Müzik, kuyrukta Matematik var.
+
+\begin{center}
+\frag{d08_halka5}
+\end{center}
+
+\textbf{Mantık.} En az iki ders alanları iki gruba ayırın:
+
+\begin{itemize}
+\item \textbf{Fizik alanlar.} Yanında Müzik \emph{veya} Matematik varsa iki dersi tamamdır. 1. kısım.
+\item \textbf{Fizik almayanlar.} Geriye iki ders kaldı, ikisini de almış olmalıdır. Müzik'i gez, Fizik'te \emph{yok} ama Matematik'te \emph{var} olanları yaz. 2. kısım.
+\end{itemize}
+
+Matematik'i ayrıca gezmeye gerek yok. Matematik'le birlikte başka ders alan herkes bu iki gruptan birine girdi. 2. kısımdaki ``Fizik'te yok'' koşulu da kimsenin iki kez yazılmamasını sağlar.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+IkiVeyaDahaFazlaDers(BPlus fizik, Stack muzik, Queue mat)
+    Stack G
+ 1  o = fizik.IlkOgrenci()                    // 1. kisim: Fizik alanlar
+ 2  while (o != NULL)
+ 3      v1 = YigindaVarMi(muzik, o.no)
+ 4      v2 = KuyruktaVarMi(mat, o.no)
+ 5      if (v1 == true || v2 == true)
+ 6          Yaz(o)
+ 7      o = fizik.SonrakiOgrenci(o)
+ 8  while (muzik.isEmpty() == false)          // 2. kisim: Fizik almayanlar
+ 9      o = muzik.pop();  G.push(o)
+10      if (fizik.Ara(o.no) == NULL && KuyruktaVarMi(mat, o.no) == true)
+11          Yaz(o)
+12  while (G.isEmpty() == false)
+13      muzik.push(G.pop())
+\end{lstlisting}
+
+\akisbaslik{1. kısım, Fizik}
+\begin{center}\sigdir{\frag{d08_akis_t5a}}\end{center}
+
+\akisbaslik{2. kısım, Müzik}
+\begin{center}\sigdir{\frag{d08_akis_t5b}}\end{center}
+
+\par\needspace{18\baselineskip}
+\subsubsection*{Adım adım}
+
+\begin{center}\small
+\frag{d08_iz5}
+\end{center}
+
+21 ve 18 Müzik'te de var ama ikinci kısımda yazılmadılar, çünkü ilk kısımda yazılmışlardı. Ekran: \textbf{\frag{d08_iz5_son}}.
+
+\viz{farz}{tip:enaz2;bplus/Fizik:21,18,33,24;yigin/Müzik:12,15,18,21;kuyruk/Matematik:15,27,24,21}
+
+\subsubsection*{Yürütme zamanı}
+
+$f$: Fizik, $m$: Müzik, $k$: Matematik.
+
+\begin{center}\small
+\begin{tabular}{l l}
+\toprule Kısım & İşlem\\\midrule
+1. Fizik'i gezme & $\frag{d08_T_vize20261}$\\
+2. Müzik'i gezme & $\frag{d08_T_vize20262}$ ve $c\,m\log f$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T=\frag{d08_T_vize2026}\quad\Rightarrow\quad O(fm+fk+mk)\]
+1. kısımda yığın ve kuyruk her Fizik öğrencisi için baştan sona dolaşılır, erken durma yoktur. Bu yüzden hepsi $n$ iken en iyi durum da en kötü durum da $n^2$'dir: $\Theta(n^2)$.
+
+% =====================================================================
+\subsection{Tip 6: sadece iki ders alanlar}
+
+Tip 5'ten tek farkı var: \textbf{üç dersi de alanlar yazılmaz}. Kuyrukta Olasılık, yığında Lojik, B+ ağacında (numaraya göre) Felsefe olsun. Bu yapılar grupta dolaşan bir alıştırmadan, sınav kâğıdından değil.
+
+\begin{center}
+\frag{d08_halka6}
+\end{center}
+
+\textbf{Mantık.} Olasılık alan birinin toplam iki dersi olması için öteki ikisinden \textbf{tam birinde} bulunması gerekir. ``Biri var, biri yok'' koşulu kısaca \texttt{v1 != v2} diye yazılır. Olasılık almayanlar için koşul Tip 5'tekiyle aynıdır, çünkü onlar en çok iki ders alabilir.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceIkiDers(Queue olas, Stack lojik, BPlus felsefe)
+    Stack G
+ 1  s = olas.size()                              // 1. kisim: Olasilik alanlar
+ 2  for (i = 0; i < s; i++)
+ 3      o = olas.dequeue()
+ 4      v1 = YigindaVarMi(lojik, o.no)
+ 5      v2 = (felsefe.Ara(o.no) != NULL)
+ 6      if (v1 != v2)
+ 7          Yaz(o)
+ 8      olas.enqueue(o)
+ 9  while (lojik.isEmpty() == false)             // 2. kisim: Olasilik almayanlar
+10      o = lojik.pop();  G.push(o)
+11      if (KuyruktaVarMi(olas, o.no) == false && felsefe.Ara(o.no) != NULL)
+12          Yaz(o)
+13  while (G.isEmpty() == false)
+14      lojik.push(G.pop())
+\end{lstlisting}
+
+\akisbaslik{1. kısım, Olasılık}
+\begin{center}\sigdir{\frag{d08_akis_t6a}}\end{center}
+
+\akisbaslik{2. kısım, Lojik}
+\begin{center}\sigdir{\frag{d08_akis_t6b}}\end{center}
+
+\par\needspace{18\baselineskip}
+\subsubsection*{Adım adım}
+
+\begin{center}\small
+\frag{d08_iz6}
+\end{center}
+
+21 iki yerde de bulundu, \texttt{v1} ile \texttt{v2} eşit çıktı ve yazılmadı. Tip 5 olsaydı yazılacaktı. Ekran: \textbf{\frag{d08_iz6_son}}.
+
+\viz{farz}{tip:tam2;kuyruk/Olasılık:15,27,24,21;yigin/Lojik:12,15,18,21;bplus/Felsefe:21,18,33,24}
+
+\subsubsection*{Yürütme zamanı}
+
+$k$: Olasılık, $y$: Lojik, $b$: Felsefe.
+
+\begin{center}
+\begin{minipage}{.48\linewidth}\centering\small
+\frag{d08_say_tam21}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}\centering\small
+\frag{d08_say_tam22}
+\end{minipage}
+\end{center}
+\[T=\frag{d08_T_tam2}\quad\Rightarrow\quad O(k\cdot y+(k+y)\log b)\]
+
+% =====================================================================
+\subsection{Tip 7: en çok ders alanlar}
+
+Burada kimi yazacağımızı baştan bilemeyiz. En büyük ders sayısının 2 mi 3 mü olduğu ancak \textbf{herkese bakınca} belli olur. Listede Coğrafya, yığında Tarih, B+ ağacında (numaraya göre) Almanca olsun.
+
+\begin{center}
+\frag{d08_halka7}
+\end{center}
+
+\begin{dikkat}[``En çok'' ne demek? Kâğıda yazın]
+2025--2026 vizesinde ``çok ders alanlar'' sözünün ``1'den fazla'' anlamında kullanıldığı öğrenci aktarımlarında geçiyor. Yani hoca Tip 5'i de istemiş olabilir. Sınavda sorun. Soramıyorsanız varsayımınızı yazın: ``En çok ders alan: aldığı ders sayısı en büyük olan öğrenciler.'' Aşağıdaki çözüm bu yoruma göredir.
+\end{dikkat}
+
+\textbf{Mantık.} İki aşama var:
+\begin{enumerate}
+\item Her öğrencinin ders sayısını bul, geçici bir bağlantılı listeye (\texttt{S}) numarasıyla birlikte koy. Bu arada en büyüğü \texttt{enCok}'ta tut.
+\item \texttt{S}'yi baştan sona gez, sayısı \texttt{enCok} olanları yaz.
+\end{enumerate}
+
+Aynı öğrenciyi iki kez koymamak için herkesi \textbf{ilk görüldüğü derste} sayıyoruz. Tarih'i gezerken Coğrafya'da olanı atlarız, Almanca'yı gezerken öteki ikisinden birinde olanı atlarız.
+
+Yeni liste açmak serbest: hoca sonucu yeni bir bağlantılı listeye atabileceğinizi söylüyor \zd{16 28:22}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+EnCokDersAlanlar(List cog, Stack tarih, BPlus alm)
+    List S;  Stack G
+ 1  enCok = 0
+ 2  d = cog.head                                     // 1. kisim: Cografya
+ 3  while (d != NULL)
+ 4      s = 1
+ 5      if (YigindaVarMi(tarih, d->ogr.no) == true)  s = s + 1
+ 6      if (alm.Ara(d->ogr.no) != NULL)  s = s + 1
+ 7      Kaydet(d->ogr, s)
+ 8      d = d->next
+ 9  while (tarih.isEmpty() == false)                 // 2. kisim: Tarih
+10      o = tarih.pop();  G.push(o)
+11      if (cog.FindNode(o.no) == 0)                 // daha once sayilmadiysa
+12          s = 1
+13          if (alm.Ara(o.no) != NULL)  s = s + 1
+14          Kaydet(o, s)
+15  while (G.isEmpty() == false)
+16      tarih.push(G.pop())
+17  o = alm.IlkOgrenci()                             // 3. kisim: Almanca
+18  while (o != NULL)
+19      if (cog.FindNode(o.no) == 0 && YigindaVarMi(tarih, o.no) == false)
+20          Kaydet(o, 1)
+21      o = alm.SonrakiOgrenci(o)
+22  d = S.head                                       // 4. kisim: yazma
+23  while (d != NULL)
+24      if (d->s == enCok)
+25          Yaz(d->ogr)
+26      d = d->next
+
+Kaydet(o, s)
+ 1  S.InsertNode(0, (o, s))                          // basa ekle
+ 2  if (s > enCok)
+ 3      enCok = s
+\end{lstlisting}
+
+\akisbaslik{1. kısım, Coğrafya}
+\begin{center}\sigdir{\frag{d08_akis_t7a}}\end{center}
+
+\akisbaslik{2. kısım, Tarih}
+\begin{center}\sigdir{\frag{d08_akis_t7b}}\end{center}
+
+\akisbaslik{3. kısım, Almanca}
+\begin{center}\sigdir{\frag{d08_akis_t7c}}\end{center}
+
+\akisbaslik{4. kısım, yazma}
+\begin{center}\sigdir{\frag{d08_akis_t7d}}\end{center}
+
+\par\needspace{20\baselineskip}
+\subsubsection*{Adım adım}
+
+\begin{center}\small
+\frag{d08_iz7}
+\end{center}
+
+Üç gezmenin sonunda \texttt{S} listesi böyledir. Başa eklediğimiz için son kaydedilen en öndedir:
+
+\begin{center}\small
+\frag{d08_S7}
+\end{center}
+
+\texttt{enCok} 3 oldu. Ekran: \textbf{\frag{d08_iz7_son}}. 21 numara hiç olmasaydı en büyük sayı 2 olurdu ve \textbf{aynı kod} \frag{d08_encok_21siz}~yazardı. ``Üç dersi de alanlar''dan farkı budur: Tip 3 o durumda kimseyi yazmazdı.
+
+\viz{farz}{tip:encok;liste/Coğrafya:15,27,24,21;yigin/Tarih:12,15,18,21;bplus/Almanca:21,18,33,24}
+
+\subsubsection*{Yürütme zamanı}
+
+$g$: Coğrafya, $t$: Tarih, $b$: Almanca. Başa ekleme 13 işlemdir (Bölüm 4).
+
+\begin{center}\small
+\begin{tabular}{l l}
+\toprule Kısım & En çok\\\midrule
+1. Coğrafya'yı gezme & $\frag{d08_T_encok1}$ ve $c\,g\log b$\\
+2. Tarih'i gezme & $\frag{d08_T_encok2}$ ve $c\,t\log b$\\
+3. Almanca'yı gezme & $\frag{d08_T_encok3}$\\
+4. \texttt{S}'yi yazma & $\frag{d08_T_encok4}$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T\le \frag{d08_T_encok}\quad\Rightarrow\quad O(gt+bg+bt)\]
+Hepsi $n$ ise $O(n^2)$.
+
+% =====================================================================
+\subsection{Bir koşul daha eklenirse: aynı şehirde oturanlar}
+
+Kayıtlarda koşulu öğrencinin \emph{başka bir bilgisine} bağlayan iki soru var: ``aynı şehirde yaşayıp en az iki ders alanlar'' ve ``soyadı aynı olanlar''. İkisi de aynı yolla çözülür:
+
+\begin{enumerate}
+\item Önce şehre bakmadan en az iki ders alanları bul (Tip 5). Ama ekrana yazma, \texttt{S} listesine koy.
+\item Sonra \texttt{S}'nin içinde her öğrenci için şehri aynı olan \emph{başka biri} var mı diye bak.
+\end{enumerate}
+
+\begin{soru}[Öğrenci aktarımı. 2024--2025 Bütünleme, Soru 3]
+Kimya dersini alanlar \textbf{yığında}, Grafik dersini alanlar \textbf{kuyrukta}, Tasarım dersini alanlar \textbf{B+ ağacında} tutuluyor. Öğrenciler numara, ad, soyad ve yaşadığı şehir bilgileriyle depolanıyor.\\
+a) \textbf{Aynı şehirde yaşayıp en az iki ders alan} öğrencileri bulan kod\quad b) akış diyagramı ve açıklaması\quad c) en iyi ve en kötü durum.
+\end{soru}
+
+Elimizde soru kâğıdı değil, bir öğrencinin sınavdan sonra yazdığı not var. Ağacın neye göre indekslendiği yazmıyor.
+
+\begin{cevap}
+\textbf{Varsayımlar.} B+ ağacı numaraya göre indeksli. ``Aynı şehirde yaşayıp'' sözünü şöyle anlıyoruz: en az iki ders alan öğrencilerden, şehri en az iki ders alan \emph{başka bir} öğrenciyle aynı olanlar.
+
+\textbf{a) Kaba kod}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AyniSehirEnAzIkiDers(Stack kimya, Queue grafik, BPlus tasarim)
+    List S;  Stack G
+ 1  while (kimya.isEmpty() == false)            // 1. kisim: Kimya alanlar
+ 2      o = kimya.pop();  G.push(o)
+ 3      v1 = KuyruktaVarMi(grafik, o.no)
+ 4      v2 = (tasarim.Ara(o.no) != NULL)
+ 5      if (v1 == true || v2 == true)
+ 6          S.InsertNode(0, o)
+ 7  while (G.isEmpty() == false)
+ 8      kimya.push(G.pop())
+ 9  n = grafik.size()                           // 2. kisim: Kimya almayanlar
+10  for (i = 0; i < n; i++)
+11      o = grafik.dequeue()
+12      if (YigindaVarMi(kimya, o.no) == false && tasarim.Ara(o.no) != NULL)
+13          S.InsertNode(0, o)
+14      grafik.enqueue(o)
+15  d = S.head                                  // 3. kisim: ayni sehir
+16  while (d != NULL)
+17      bulundu = false;  e = S.head
+18      while (e != NULL)
+19          if (e != d && e->ogr.sehir == d->ogr.sehir)
+20              bulundu = true
+21          e = e->next
+22      if (bulundu == true)
+23          Yaz(d->ogr)
+24      d = d->next
+\end{lstlisting}
+
+\textbf{b) Akış diyagramı ve açıklama.} 1. ve 2. kısım Tip 5'tir, tek farkı \texttt{Yaz} yerine \texttt{S}'ye ekliyoruz.
+\begin{center}\sigdir{\frag{d08_akis_sehira}}\end{center}
+
+2. kısım Tip 6'daki kuyruk döngüsüyle aynı şekildedir: karar kutusunda ``Kimya'da yok ve Tasarım'da var mı?'', evet kolunda \texttt{S.InsertNode(0, o)}. 3. kısımda iç içe iki döngü var. İçteki \texttt{e != d} koşulu öğrencinin \emph{kendisiyle} eşleşmesini önler:
+\begin{center}\sigdir{\frag{d08_akis_sehirb}}\end{center}
+
+\textbf{Küçük sınıfımızla deneme.} Kimya A, Grafik B, Tasarım C dersinin öğrencileri olsun.
+\begin{center}\small
+\frag{d08_iz_but24}
+\end{center}
+\texttt{S}: \frag{d08_sehir_S}. Şimdi şehirlere bakıyoruz:
+\begin{center}\small
+\frag{d08_sehir_tab}
+\end{center}
+Ekran: \textbf{\frag{d08_sehir_son}}. 27 de Konya'da ama tek ders alıyor, \texttt{S}'ye hiç girmedi.
+
+\textbf{c) En iyi ve en kötü durum.} $y$: Kimya, $k$: Grafik, $b$: Tasarım, $p$: \texttt{S}'deki öğrenci sayısı.
+\[T\le 12yk+17y+11k+12p+5+c(y+k)\log b+(5p^2+6p+2)\]
+\begin{itemize}
+\item \textbf{En kötü:} herkes birden fazla ders alıyor, $p$ büyüyor, 3. kısım da $p^2$ sürüyor. Hepsi $n$ ise $O(n^2)$.
+\item \textbf{En iyi:} hiç ortak öğrenci yok, $p=0$ ve 3. kısım hemen bitiyor. Ama kuyruk ve yığın yine her öğrenci için baştan sona dolaşılıyor: $\Omega(y\cdot k)$, hepsi $n$ ise $\Omega(n^2)$.
+\end{itemize}
+İkisinin derecesi aynı olduğu için $\Theta(n^2)$.
+\end{cevap}
+
+\begin{bilgi}[Başka bir anlama gelebilir mi?]
+Soruyu ``şehri belli, mesela Konya'da oturanlar'' diye anlarsanız 3. kısım gerekmez. Tip 5'in koşuluna \texttt{o.sehir == sehir} eklenir ve şehir fonksiyona parametre olarak verilir. Sınavda sorun ya da hangisini seçtiğinizi yazın.
+\end{bilgi}
+
+\textbf{Soyadı aynı olanlar} için 19. satırda \texttt{sehir} yerine \texttt{soyad} yazmak yeter. ``Sadece Fizik ve Biyoloji alıp soyadı aynı olanlar'' diye bir öğrenci çözümü dolaşıyor ama sorunun aslını bulamadık.
+
+% =====================================================================
+\subsection{Karmaşıklık özeti}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l l}
+\toprule Tip & Yukarıda çözdüğümüz yapılar & En kötü durum & Hepsi $n$ ise\\\midrule
+1. her iki ders & yığını gez, listede ara & $O(yn)$ & $O(n^2)$\\
+2. sadece A & kuyruğu gez, listede ara & $O(mn)$ & $O(n^2)$\\
+3. üç ders de & yığını gez, AVL ve kuyrukta ara & $O(yk+y\log a)$ & $O(n^2)$\\
+4. sadece bir ders & AVL, yığın, listeyi gez & $O(al+ay+yl)$ & $O(n^2)$\\
+5. iki veya fazlası & B+ ve yığını gez & $O(fm+fk+mk)$ & $\Theta(n^2)$\\
+6. sadece iki & kuyruk ve yığını gez & $O(ky+(k+y)\log b)$ & $\Theta(n^2)$\\
+7. en çok & üçünü de gez, \texttt{S}'yi yaz & $O(gt+bg+bt)$ & $O(n^2)$\\\midrule
+ağaçla iki ders & yığını gez, AVL'de ara & $O(y\log a)$ & $O(n\log n)$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Karmaşıklığı hızlı bulmanın yolu:} gezdiğiniz yapının boyutunu, içeride yaptığınız aramanın bedeliyle çarpın. Birden fazla gezme varsa toplayın. İçeride liste, yığın ya da kuyruk araması varsa sonuç $n^2$'dir. Yalnız ağaçta arıyorsanız $n\log n$'dir.
+
+Geçici yığın gezdiğiniz yığın kadar ek yer ister. Kuyruğu döndürmek ek yer istemez.
+
+% =====================================================================
+\subsection{Hoca, tahta ve slayt nerede ayrılıyor?}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.5cm} X X >{\raggedright\arraybackslash}p{3.7cm}}
+\toprule Konu & Slayt & Hoca & Sınavda\\\midrule
+Kodun biçimi & C++ sınıfları & Kaba kod yeter, mantık önemli \zd{16 01:51} & Kaba kod, girintili ve satır numaralı\\
+Düğümde ne var? & Tek sayı: \texttt{data} & Öğrenci: numara, ad, soyad \zd{16 31:10} & \texttt{o.no}, \texttt{d->ogr.no}\\
+\texttt{Dequeue} & Değeri parametreye yazar: \texttt{Dequeue(x)} & Tahtada \texttt{B = K.dequeue()} & \texttt{o = K.dequeue()}\\
+Eleman sayısı & Sınıfta \texttt{counter} var, \texttt{size()} yok & Tahtada \texttt{Size(kuyruk)} & \texttt{s = K.size()} döngüden önce, ``eleman sayısını verir'' notuyla\\
+Ağaçta arama & \texttt{find(x, t)} & Tahtada \texttt{AVL.find(a)} & \texttt{find(no)} ya da \texttt{Ara(no)}\\
+Yığını koruma & Bu konu yok & Yedekle ya da başka yere push et \zd{16 26:00} & Geçici yığın\\
+\texttt{for} başlığı & $1+(n+1)+n=2n+2$ & Tahtada $2n+3$ okunuyor & $2n+2$. Sabit fark, derece aynı\\\bottomrule
+\end{tabularx}
+\end{center}
+
+``Yedekle'' yolu için \texttt{Y.copy()} yazan bir tahta fotoğrafı da var. Bir öğrenci ise kopyalamanın kabul edilmediğini aktarıyor. Geçici yığın yolu hocanın iki kaynağında da geçtiği için \textbf{onu yazın}.
+
+% =====================================================================
+\subsection{Sık yapılan hatalar}
+
+\begin{itemize}
+\item \textbf{Yığına ya da kuyruğa indisle erişmek.} \texttt{yigin[i]}, \texttt{queue.pop[j]} diye bir şey yok. Veri \texttt{pop} ve \texttt{dequeue} ile alınır.
+\item \textbf{\texttt{push} ile veri okumaya çalışmak.} \texttt{push} koyar, \texttt{pop} alır.
+\item \textbf{Yapıyı boş bırakmak.} Yığını geri yüklemeyi unutmak Not2'yi bozar.
+\item \textbf{\texttt{enqueue}'yu \texttt{if}'in içine yazmak.} O zaman yalnız yazılan öğrenci kuyruğa döner, ötekiler kaybolur.
+\item \textbf{İçeride ``değilse yaz'' demek.} Tip 2'deki hata. ``Yok'' kararı arama bitince verilir.
+\item \textbf{Gezdiğiniz yapının içinde aynı öğrenciyi aramak.} Yığını gezerken \texttt{YigindaVarMi} ile yine o yığına bakarsanız ``yok'' cevabı alırsınız, çünkü öğrenciyi az önce çıkardınız.
+\item \textbf{Aynı kişiyi iki kez yazmak.} Tip 5'te ikinci kısma ``A'da yok'' koşulunu koymazsanız üç dersi de alan tekrar yazılır.
+\item \textbf{Adla karşılaştırmak.} Aynı adda iki öğrenci olabilir.
+\item \textbf{Ada göre kurulmuş ağaçta numarayla inmek.} Yol yanlış çıkar, var olan öğrenci bulunmaz.
+\item \textbf{Boyutu bilinen sabit saymak.} \texttt{ogrsayi} diye tanımsız bir şey yazmayın. \texttt{size()} ya da \texttt{isEmpty()} kullanın.
+\item \textbf{Soruda olmayan yapıyı katmak} \zd{16 27:23}.
+\item \textbf{Yardımcı fonksiyonun kodunu yazmamak.} \texttt{KuyruktaVarMi} hazır bir işlem değildir, kodunu da verin.
+\end{itemize}
+
+``Farz edin ki Soruları'' adlı PDF bir öğrenci derlemesidir ve bu hataların birkaçını içerir. İçeride ``değilse yaz'' yazar, veriyi de \texttt{stack.push[j]} ve \texttt{queue.pop[j]} ile okur. Oradan çalışmayın.
+
+% =====================================================================
+\subsection{Sınavda nasıl çözeriz?}
+
+\begin{enumerate}
+\item \textbf{Altını çizin:} hangi ders hangi yapıda, ağaç neye göre, kim isteniyor.
+\item \textbf{Halka çizin.} İki ya da üç halka, istenen bölgeyi tarayın. Kodun tipini şekil söyler.
+\item \textbf{Varsayımları yazın.}
+\item \textbf{Gezilecek yapıyı seçin.} ``Sadece A'' ise A. Serbestseniz sırasız olanı gezin, ağaçta arayın.
+\item \textbf{Yardımcı fonksiyonları yazın:} \texttt{YigindaVarMi}, \texttt{KuyruktaVarMi}.
+\item \textbf{Ana kodu yazın.} Önce gezme döngüsü, sonra içine koşul, sonra geri yükleme.
+\item \textbf{Üç öğrenciyle deneyin:} biri tek, biri iki, biri üç ders alsın. Doğru kişi yazılıyor mu? Yapı eski haline döndü mü?
+\item \textbf{Mantığı maddeleyin.} Her blok için bir cümle.
+\item \textbf{Akış diyagramını çizin.} Fonksiyon çağrısı çift kenarlı kutu, ekrana yazma göz şekli \zd{2 06:36–06:53}, \texttt{for} altıgen.
+\item \textbf{Süreyi hesaplayın.} Harfleri tanımlayın, satır satır tablo yapın, toplamı ve $O(\cdot)$'yu yazın.
+\end{enumerate}
+
+\subsubsection*{Kâğıda yazılacak varsayımlar}
+
+Soruda yazmayan ama çözümün dayandığı her şeyi başa yazın. Uyanları seçin:
+
+\begin{itemize}
+\item Öğrenci numarası tektir. Numarası aynı olan öğrenciler aynı kişidir.
+\item (Yazmıyorsa) AVL ya da B+ ağacı öğrenci numarasına göre indekslidir.
+\item \texttt{size()} yapıdaki eleman sayısını verir.
+\item \texttt{SonrakiOgrenci}, B+ yapraklarını soldan sağa okur. Bittiyse NULL döner.
+\item ``Birden fazla'' en az iki demektir. ``Sadece iki'', üç dersi de alanı içermez.
+\item ``En çok ders alan'', ders sayısı en büyük olan öğrencilerdir.
+\item Değişken tanımları işlem sayımına katılmamıştır.
+\end{itemize}
+
+\subsubsection*{Hazır şablon}
+
+Köşeli parantezleri doldurun, kalanı aynen durabilir.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Fonksiyon([gezilen yapi], [aranan yapilar])
+
+  Gezilen YIGIN ise          KUYRUK ise                 LISTE ise
+  -----------------          ----------                 ---------
+  while (Y.isEmpty()==false) s = K.size()               d = L.head
+    o = Y.pop(); G.push(o)   for (i = 0; i < s; i++)    while (d != NULL)
+    if ([KOSUL])               o = K.dequeue()            if ([KOSUL])
+      Yaz(o)                   if ([KOSUL])                 Yaz(d->ogr)
+  while (G.isEmpty()==false)     Yaz(o)                   d = d->next
+    Y.push(G.pop())            K.enqueue(o)
+
+  Gezilen AVL ise            B+ ise
+  ---------------            ------
+  Gez(d)                     o = B.IlkOgrenci()
+    if (d == NULL) return    while (o != NULL)
+    Gez(d->sol)                if ([KOSUL])
+    if ([KOSUL])                 Yaz(o)
+      Yaz(d->ogr)              o = B.SonrakiOgrenci(o)
+    Gez(d->sag)
+\end{lstlisting}
+
+\texttt{[KOSUL]} yerine gelecek parçalar:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule Aranan yapı & ``O derste \textbf{var}'' & ``O derste \textbf{yok}''\\\midrule
+Liste & \texttt{L.FindNode(o.no) > 0} & \texttt{L.FindNode(o.no) == 0}\\
+Yığın & \texttt{YigindaVarMi(Y, o.no) == true} & \texttt{YigindaVarMi(Y, o.no) == false}\\
+Kuyruk & \texttt{KuyruktaVarMi(K, o.no) == true} & \texttt{KuyruktaVarMi(K, o.no) == false}\\
+AVL, B+ & \texttt{A.Ara(o.no) != NULL} & \texttt{A.Ara(o.no) == NULL}\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Mantık bölümü için cümleler:}
+
+\begin{itemize}
+\item ``İstenen öğrenciler [A]'da bulunup [B]'de bulunmayan öğrencilerdir. Bu yüzden [A]'yı geziyoruz.''
+\item ``[Yığın]dan veri yalnız \texttt{pop} ile alınır. Çıkan öğrenciyi geçici yığın \texttt{G}'ye \texttt{push} ediyoruz.''
+\item ``Öğrencinin numarasını [B]'de arıyoruz. [Ağaç] numaraya göre indeksli olduğu için arama $O(\log n)$'dir.''
+\item ``Koşul sağlanırsa öğrenci ekrana yazılır.''
+\item ``Sonunda \texttt{G}'dekiler geri aktarılır. Sınıf listeleri değişmemiş olur (Not2).''
+\end{itemize}
+
+\textbf{Yürütme zamanı için:} gezilen yapı $m$ kişiyse
+\[T=m\cdot(\text{gezme bedeli}+\text{arama bedelleri})+\text{sabit}\]
+
+Öğrenciler hocanın ayrıntılı açıklama istediğini ve sayfa düzenine baktığını aktarıyor: \emph{``sayfa düzeni olmalı yoksa gene okumuyor karışık olduğunu düşünürse''}. Hocanın kendi sözü de aynı yönde \zd{16 01:10–01:37}. Akış diyagramındaki kutuların yanına kısa açıklama yazın.
+
+% =====================================================================
+\subsection{Çıkmış sorular, tiplerine göre}
+
+Kayıtlarda bulduğumuz bütün farz edin ki soruları. ``Vize çözümleri'', sitedeki Vize Çözümleri sayfasıdır.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.7cm} X >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}p{3.1cm}}
+\toprule Sınav & Yapılar & İstenen & Çözüm nerede?\\\midrule
+\multicolumn{4}{l}{\textbf{Tip 1. Her iki ders}}\\
+2021 Yaz Vize & kuyruk Kimya, yığın Fizik, ikili arama ağacı Biyoloji (ada göre) & Biyoloji ve Fizik & Vize çözümleri, Bölüm 5\\
+Örnek sorular, 6 & liste Veri Yapıları, kuyruk Programlama & ikisi de & Vize çözümleri, Bölüm 4\\\midrule
+\multicolumn{4}{l}{\textbf{Tip 2. Sadece bir dersi alanlar}}\\
+2020 Güz Vize & liste İstatistik, B+ Matematik (no) & sadece Matematik & Vize çözümleri, Bölüm 4\\
+2020 Güz Final & liste Programlama, AVL Fizik (no) & sadece Fizik & \textbf{aşağıda}\\
+2020 Güz Büt & liste İstatistik, B+ Bilgisayar Ağları (soyad), AVL Dif. Denk. (no) & sadece Ağlar & \textbf{aşağıda}\\\midrule
+\multicolumn{4}{l}{\textbf{Tip 3. Üç ders de}}\\
+2021 Yaz Final & B+ Programlama (ada göre), liste Ayrık Mat., yığın Matematik & üçü de & \textbf{aşağıda}\\
+Yılı yazmayan final & liste Veritabanı, yığın Matematik, kuyruk Programlama & üçü de & \textbf{aşağıda}\\
+Derste, tahtada & yığın Matematik, AVL Hayat Bilgisi, kuyruk Türkçe & üçü de & Tip 3, Vize çözümleri\\\midrule
+\multicolumn{4}{l}{\textbf{Tip 4. Sadece bir ders}}\\
+2024--25 Vize & AVL Lojik, yığın Olasılık, liste İngilizce & sadece bir ders & Tip 4, Vize çözümleri\\\midrule
+\multicolumn{4}{l}{\textbf{Tip 5. İki veya daha fazla}}\\
+2026--27 Vize & B+ Fizik, yığın Müzik, kuyruk Matematik & en az iki & Tip 5, Vize çözümleri\\
+2025--26 Vize$^*$ & liste, kuyruk, AVL & birden fazla & Vize çözümleri\\
+2024--25 Büt$^*$ & yığın Kimya, kuyruk Grafik, B+ Tasarım & en az iki, aynı şehir & yukarıda\\\midrule
+\multicolumn{4}{l}{\textbf{Tip 7. En çok}}\\
+2025--26 Final$^*$ & liste Coğrafya, yığın Tarih, B+ Almanca (no) & en çok ders alanlar & Tip 7\\\bottomrule
+\end{tabularx}
+\end{center}
+
+$^*$ Soru kâğıdı elimizde yok, öğrenci aktarımı. Tip 6'nın sorulduğu bir kâğıt bulamadık, yalnız 2024--2025 finali için ``üç dersten ikisini alanlar'' aktarımı var.
+
+\par\needspace{30\baselineskip}
+\subsubsection*{2020 Güz Final, şablonla baştan sona}
+
+\begin{soru}[Çıkmış soru 1. 2020 Güz Final, Soru 4]
+Farz edin ki bir \textbf{bağlantılı listede} Programlama dersini alan öğrenciler ve bir \textbf{AVL ağacında} Fizik dersini alan öğrenciler tutulmaktadır (numara, ad, soyad). AVL ağacında indeksleme öğrenci \emph{numarasına} göredir. \textbf{Sadece Fizik} dersini alan öğrencileri listeleyen fonksiyonun a) kaba kodu, b) mantığı, c) akış diyagramı, d) yürütme zamanı ve zaman karmaşıklığı.\\
+\emph{Not1: Bağlantılı listede öğrenciler sıralı değildir. Not2: Sınıf listeleri değişmeyecektir.}
+\end{soru}
+
+\begin{cevap}
+\textbf{Varsayımlar.} Öğrenci numarası tektir. Değişken tanımları sayılmamıştır.
+
+\textbf{a) Kaba kod.} İlk çağrı \texttt{SadeceFizik(fizik.kok, prog)}.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceFizik(Node* d, List prog)
+ 1  if (d == NULL)  return
+ 2  SadeceFizik(d->sol, prog)
+ 3  if (prog.FindNode(d->ogr.no) == 0)
+ 4      Yaz(d->ogr)
+ 5  SadeceFizik(d->sag, prog)
+\end{lstlisting}
+
+\textbf{b) Mantık.}
+\begin{itemize}
+\item İstenenler Fizik'te bulunup Programlama'da bulunmayanlardır. Hepsi AVL ağacındadır, bu yüzden ağacı geziyoruz.
+\item Ağacı içkök geziyoruz: önce sol alt ağaç, sonra düğümün kendisi, sonra sağ alt ağaç. Her öğrenciye bir kez bakılır.
+\item Öğrencinin numarasını listede \texttt{FindNode} ile arıyoruz. Liste sıralı olmadığı için gerekirse sonuna kadar gidilir. 0 dönerse öğrenci Programlama almıyordur, yazdırıyoruz.
+\item Ağaçtan ve listeden hiçbir şey silinmez. Not2 sağlanır.
+\end{itemize}
+
+\textbf{c) Akış diyagramı}
+\begin{center}\sigdir{\frag{d04_akis_final2020}}\end{center}
+
+\textbf{Küçük sınıfımızla deneme.} Fizik C, Programlama B dersinin öğrencileri olsun.
+\begin{center}\small
+\frag{d08_iz_fin20}
+\end{center}
+
+\textbf{d) Yürütme zamanı.} $a$: Fizik, $n$: Programlama öğrenci sayısı. Fonksiyon $a$ düğüm ve $a+1$ boş uç için çağrılır.
+\begin{center}\small
+\begin{tabular}{c l l}
+\toprule Satır & İş & En kötü\\\midrule
+1 & Kontrol ve boş uçta \texttt{return} & $(2a+1)+(a+1)$\\
+2, 5 & Özyinelemeli çağrılar & $2a$\\
+3 & Karşılaştırma ve \texttt{FindNode} & $a(1+4n+6)$\\
+4 & Yazma & $a$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T(a,n)=\frag{d08_T_final2020}\quad\Rightarrow\quad O(a\cdot n)\]
+En kötü durumda hiç ortak öğrenci yoktur. İki sınıf da $n$ kişiyse $O(n^2)$. AVL'nin hızlı araması burada işe yaramaz, çünkü ağaçta aramıyor, ağacı \emph{geziyoruz}.
+\end{cevap}
+
+\subsubsection*{2020 Güz Bütünleme: anahtar soyad}
+
+\begin{soru}[Çıkmış soru 2. 2020 Güz Bütünleme, Soru 4]
+Farz edin ki bir \textbf{bağlantılı listede} İstatistik, bir \textbf{B+ ağacında} Bilgisayar Ağları, bir \textbf{AVL ağacında} Diferansiyel Denklemler dersini alan öğrenciler tutulmaktadır. B+ ağacında indeksleme öğrenci \emph{soyadına}, AVL ağacında öğrenci \emph{numarasına} göredir. \textbf{Sadece Bilgisayar Ağları} dersini alan öğrencileri listeleyen fonksiyonun a) akış diyagramı, b) kaba kodu, c) mantığı, d) yürütme zamanı ve zaman karmaşıklığı.
+\end{soru}
+
+\begin{cevap}
+Bu kâğıtta önce akış diyagramı isteniyor, sıraya dikkat edin.
+
+\textbf{a) Akış diyagramı}
+\begin{center}\sigdir{\frag{d04_akis_but2020}}\end{center}
+
+\textbf{b) Kaba kod}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceAglar(BPlus ag, List ist, AVL dif)
+ 1  o = ag.IlkOgrenci()
+ 2  while (o != NULL)
+ 3      if (ist.FindNode(o.no) == 0 && dif.Ara(o.no) == NULL)
+ 4          Yaz(o)
+ 5      o = ag.SonrakiOgrenci(o)
+\end{lstlisting}
+
+\textbf{c) Mantık.} İstenenlerin hepsi B+ ağacındadır, onu geziyoruz. Ağaç soyada göre kurulu ama bu bizi etkilemez, çünkü içinde \emph{arama yapmıyoruz}. Öğrenciyi listede ve AVL'de \textbf{numarasıyla} arıyoruz. AVL numaraya göre indeksli olduğu için orada arama hızlıdır. İki yerde de yoksa yazıyoruz.
+
+\textbf{Küçük sınıfımızla deneme.} Ağlar C, İstatistik B, Dif. Denk. A dersinin öğrencileri. Yapraklar soyad sırasıyla okunur: Demir, Kaya, Polat, Usta.
+\begin{center}\small
+\frag{d08_iz_but20}
+\end{center}
+
+\textbf{d) Yürütme zamanı.} $b$: Ağlar, $n$: İstatistik, $d$: Diferansiyel öğrenci sayısı.
+\[T=\frag{d08_T_but2020}\quad\Rightarrow\quad O(b\cdot n+b\log d)\]
+Üç sınıf da $n$ kişiyse listede arama baskındır: $O(n^2)$. AVL koşulunu öne almak ortak öğrencilerde listede aramayı azaltır, en kötü durumu değiştirmez.
+\end{cevap}
+
+\par\needspace{30\baselineskip}
+\subsubsection*{2021 Yaz Final: anahtar ad}
+
+\begin{soru}[Çıkmış soru 3. 2021 Yaz Final, Soru 4]
+Farz edin ki bir \textbf{B+ ağacında} Programlama, bir \textbf{bağlantılı listede} Ayrık Matematik, bir \textbf{yığında} Matematik dersini alan öğrenciler tutulmaktadır. B+ ağacı öğrenci \emph{adına} göre indekslidir. \textbf{Her üç dersi de alan} öğrencileri listeleyen fonksiyonun a) kaba kodu, b) mantığı, c) akış diyagramı, d) yürütme zamanı ve zaman karmaşıklığı.
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Kaba kod.} \texttt{YigindaVarMi}'nin kodu da kâğıda yazılır.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(BPlus prog, List ayrik, Stack mat)
+ 1  o = prog.IlkOgrenci()
+ 2  while (o != NULL)
+ 3      if (ayrik.FindNode(o.no) > 0 && YigindaVarMi(mat, o.no) == true)
+ 4          Yaz(o)
+ 5      o = prog.SonrakiOgrenci(o)
+\end{lstlisting}
+
+\textbf{b) Mantık.} Üç dersten hangisini gezsek olur. ``Ağaçta ara'' kuralını burada uygulamıyoruz, çünkü ağaç ada göre: numarayla inilemez, adla inilse aynı adlı başka biri çıkabilir. Bu yüzden ağacı \textbf{geziyor}, listede ve yığında numarayla arıyoruz. Liste aramasını öne yazdık, orada olmayan için yığın dökülmez. \texttt{YigindaVarMi} yığını eski haline getirir.
+
+\textbf{c) Akış diyagramı}
+\begin{center}\sigdir{\frag{d04_akis_final2021}}\end{center}
+
+\textbf{Küçük sınıfımızla deneme.} Programlama C, Ayrık B, Matematik A. Yapraklar ad sırasıyla okunur: Ece, Efe, Nil, Oya.
+\begin{center}\small
+\frag{d08_iz_fin21}
+\end{center}
+
+\textbf{d) Yürütme zamanı.} $b$: Programlama, $v$: Ayrık Matematik, $y$: Matematik öğrenci sayısı.
+\[T\le\frag{d08_T_final2021}\quad\Rightarrow\quad O(b\cdot v+b\cdot y)\]
+Üç sınıf da $n$ kişiyse $O(n^2)$.
+\end{cevap}
+
+\par\needspace{30\baselineskip}
+\subsubsection*{Yılı yazmayan final}
+
+\begin{soru}[Çıkmış soru 4. Fotoğraf, Soru 5]
+Farz edin ki bir \textbf{bağlantılı listede} Veritabanı, bir \textbf{yığında} Matematik, bir \textbf{kuyrukta} Programlama dersini alan öğrencilerin \emph{numaraları} tutulmaktadır. a) \textbf{Üç dersi de alan} öğrencilerin numaralarını bulan fonksiyonun kaba kodunu yazınız.\quad b) Mantığını açıklayınız.\quad c) Akış diyagramını çiziniz.
+\end{soru}
+
+\begin{cevap}
+\textbf{a) Kaba kod.} Yapılarda yalnız numara var, bu yüzden \texttt{d->no}.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(List vt, Stack mat, Queue prog)
+ 1  d = vt.head
+ 2  while (d != NULL)
+ 3      if (YigindaVarMi(mat, d->no) == true && KuyruktaVarMi(prog, d->no) == true)
+ 4          Yaz(d->no)
+ 5      d = d->next
+\end{lstlisting}
+
+\textbf{b) Mantık.} Ağaç yok, üç yapıda da arama $O(n)$. O zaman gezmesi en kolay olanı, listeyi geziyoruz. Her numarayı yığında ve kuyrukta arıyoruz. İki yardımcı fonksiyon da yapıyı eski haline getirir.
+
+\textbf{c) Akış diyagramı}
+\begin{center}\sigdir{\frag{d04_akis_foto}}\end{center}
+
+\textbf{Küçük sınıfımızla deneme.} Veritabanı B, Matematik A, Programlama C.
+\begin{center}\small
+\frag{d08_iz_foto}
+\end{center}
+
+Yürütme zamanı sorulmamış. $v$, $y$, $q$ sınıf boyutlarıysa $T\le\frag{d08_T_foto}$, yani $O(v\cdot y+v\cdot q)$.
+\end{cevap}
+
+\subsubsection*{2025--2026 Final ve Bütünleme}
+
+\textbf{Final.} Aktarıma göre Coğrafya listede, Tarih yığında, Almanca numaraya göre kurulmuş B+ ağacında. İstenen ``her bölümde en çok ders alanlar'' diye aktarılmış. Tip 7'yi tam bu yapılarla çözdük. ``Her bölümde'' sözünün ne demek olduğunu kâğıdı görmeden bilemiyoruz.
+
+\textbf{Bütünleme (20 Ocak 2026).} Yapılar yığın, kuyruk ve AVL. İstenen konusunda üç öğrenci üç ayrı şey söylüyor: ``en az iki'', ``en fazla iki'' ve ``hepsini alanlar''. Soruyu uydurmamak için tek bir çözüm vermiyoruz:
+
+\begin{itemize}
+\item ``Hepsini alanlar'' ise çözüm Tip 3'ün aynısıdır, yapılar bile aynı.
+\item ``En az iki'' ise Tip 5'in kalıbı: yığını gez, kuyrukta \emph{veya} AVL'de varsa yaz. Sonra kuyruğu gez, yığında yok ama AVL'de varsa yaz. Süre $\frag{d08_T_but2026}$, yani $O(y\cdot k)$.
+\end{itemize}
+
+\subsubsection*{Aslını bulamadıklarımız}
+
+\begin{itemize}
+\item \textbf{2024--2025 Final.} ``Üç dersten ikisini alanlar.'' Hangi dersin hangi yapıda olduğu bilinmiyor. Kalıbı Tip 6, ``en az iki'' kastedildiyse Tip 5.
+\item \textbf{Yılı bilinmeyen vize.} Yığın, kuyruk ve AVL geçiyor, kimin istendiği yazmıyor.
+\item \textbf{2024--2025 Mazeret.} Yalnız ``farz edin ki çok karışıktı'' denmiş.
+\item \textbf{Fizik ve Biyoloji alıp soyadı aynı olanlar.} Yalnız bir öğrenci çözümü var.
+\end{itemize}
+
+% =====================================================================
+\subsection{Kendiniz deneyin}
+
+\begin{enumerate}
+\item Tip 1'i listeyi gezerek yeniden yazın. Yığını geri yükleme satırları nereye gitti?
+\item Listede A, kuyrukta B, AVL'de C dersi var. En az iki ders alanları bulun. Küçük sınıfımızla ekrana sırasıyla ne yazılır?
+\item Tip 6'nın kodunda \texttt{v1 != v2} yerine \texttt{v1 == true || v2 == true} yazılırsa ekrana fazladan kim gelir?
+\item Yığında ada göre değil numaraya göre arıyoruz. Ağaç ada göre kurulu bir ikili arama ağacıysa ve ``her iki dersi alanlar'' isteniyorsa hangisini gezersiniz?
+\end{enumerate}
+
+\begin{cevap}[Cevaplar]
+\begin{enumerate}
+\item \texttt{YigindaVarMi}'nin içine. Ekran \frag{d08_iz1ters_son}.
+\item Listeyi gez, B veya C'de varsa yaz. Sonra kuyruğu gez, listede yok ama AVL'de varsa yaz. Ekran \textbf{\frag{d08_iz5b_son}}. Akış diyagramları aşağıda.
+\item 21. Üç dersi de aldığı için \texttt{v1} ve \texttt{v2} doğrudur. Soru Tip 5'e dönmüş olur.
+\item Ağacı gezmek güvenlidir, yığında numarayla aranır: $O(n^2)$. Yığını gezip ağaçta \emph{adla} inmek daha hızlıdır ama numarayı da karşılaştırmak gerekir. 2021 yaz vizesi bu yolla Bölüm 5'te çözüldü.
+\end{enumerate}
+
+2. sorunun iki kısmı:
+\begin{center}
+\begin{minipage}{.49\linewidth}\centering
+\sigdir{\frag{d08_akis_v25a}}
+\end{minipage}\hfill
+\begin{minipage}{.49\linewidth}\centering
+\sigdir{\frag{d08_akis_v25b}}
+\end{minipage}
+\end{center}
+\end{cevap}

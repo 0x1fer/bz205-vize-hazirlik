@@ -1,0 +1,14 @@
+\begin{tabularx}{\linewidth}{l c l X}
+\toprule Komut & top & values[0..top] & Ne oldu?\\\midrule
+\texttt{Stack stack(5)} & $-1$ & boş & maxTop $=4$, 5 hücre ayrıldı\\
+\texttt{Push(5.0)} & $0$ & 5 & 0. hücreye yazıldı\\
+\texttt{Push(6.5)} & $1$ & 5, 6.5 & \\
+\texttt{Push(-3.0)} & $2$ & 5, 6.5, $-3$ & \\
+\texttt{Push(-8.0)} & $3$ & 5, 6.5, $-3$, $-8$ & 1 hücre boş kaldı\\
+\texttt{DisplayStack()} & $3$ & 5, 6.5, $-3$, $-8$ & ekran, tepeden aşağı: $-8$, $-3$, 6.5, 5\\
+\texttt{Top()} & $3$ & 5, 6.5, $-3$, $-8$ & ekran: \texttt{Top: -8}, silinmez\\
+\texttt{Pop()} & $2$ & 5, 6.5, $-3$ & $-8$ çıktı\\
+\texttt{Top()} & $2$ & 5, 6.5, $-3$ & ekran: \texttt{Top: -3}\\
+\texttt{while (!IsEmpty()) Pop()} & $-1$ & boş & $-3$, 6.5, 5 sırayla çıktı\\
+\texttt{DisplayStack()} & $-1$ & boş & yalnız \texttt{top -->} ve alt çizgi\\
+\bottomrule\end{tabularx}

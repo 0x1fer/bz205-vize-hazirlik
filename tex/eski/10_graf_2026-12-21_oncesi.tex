@@ -1,0 +1,851 @@
+\section{Graflar}
+
+Bir graf, nesneleri \textbf{düğüm}, aralarındaki ilişkileri \textbf{kenar} olarak modeller. Bu bölüm bir başlangıç düğümünden hangi düğümlere ulaşılabildiğini, en az kaç kenar geçildiğini ve önkoşulların hangi sırayla tamamlanabileceğini inceliyor.
+
+\subsection{Derslerin haritası}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Video & Dakika & Konu\\\midrule
+18 & 17:55--19:51 & Grafa giriş, ağaçla karşılaştırma, birden çok yol\\
+18 & 19:51--22:01 & Harita ve arkadaşlık ağı, düğüm ve kenar\\
+18 & 22:01 ve sonrası & Uçuş ve aktarma, ağırlık, komşuluk listesi ve matrisi, yol ve döngü\\
+19 & 00:02--08:16 & Başlangıç düğümü, BFS katmanları, DFS ve geri dönüş\\
+19 & 08:36--15:50 & 1'den başlayan örnek, BFS'nin kuyrukla kaba kodu\\
+19 & 16:29--30:13 & 2'den başlayan BFS adımları, erişilemeyen 10, yürütme zamanı\\
+19 & 30:13--46:26 & Önceki düğüm, en kısa yollar, eşit uzunlukta yollar ve BFS ağacı\\
+19 & 46:54 ve sonrası & Özyinelemeli DFS, öncekök, sonrakök ve DFS ağacı\\
+20 & 00:02--06:07 & Bağlantılı bileşen, ulaşım ağları, altgraf, ağaç ve orman\\
+20 & 06:07--13:49 & Yönlü graf, gelen ve giden derece, ders önkoşulu, yükseklik benzetmesi\\
+20 & 14:03--17:17 & Gelen derece ve kuyrukla topolojik sıralamanın kaba kodu\\
+20 & 17:17--26:28 & Sayılı örnek, kuyruk ve derece tablosu, eşit öncelik\\
+20 & 26:28--30:33 & Birden çok başlangıç, döngü, kısmi çıktı ve karmaşıklık\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Düğüm, kenar, yol ve döngü}
+
+$G=(V,E)$ gösteriminde $V$ düğüm kümesi, $E$ kenar kümesidir. $n=|V|$ düğüm, $m=|E|$ kenar sayısı olsun. \textbf{Yönsüz} $A$--$B$ kenarı iki yönde de geçilebilir. \textbf{Yönlü} $A\to B$ kenarı $A$'dan $B$'ye geçiş verir. Dönüş için $B\to A$ da gerekir. \textbf{Ağırlıklı} grafta her kenarın mesafe, süre veya başka bir maliyet değeri vardır.
+
+\zd{18 22:01} Yönsüz $\{A,B\}$ bir kümedir. $\{A,B\}=\{B,A\}$ olduğu için uçların sırası önemsizdir. Yönlü $(A,B)$ bir sıralı ikilidir. İlk öğe kaynak, ikincisi hedeftir ve $(B,A)$ ters yönde ayrı bir oktur. Özgün bir gösterim örneğinde $V=\{A,B,C\}$ için $E=\{\{A,B\},\{B,C\}\}$ iki yönsüz kenarı, $E=\{(A,B),(B,C)\}$ iki yönlü kenarı gösterir.
+
+\begin{dikkat}
+\textbf{Hocanın sınav kuralı.} \zd{18 22:01} \alinti{En az bir kenarda yön varsa} hoca çizimi yönlendirilmiş graf olarak okuyor. Rotayı çıkarırken mevcut ok yönlerine uyun.
+
+\textbf{Neden tanımı açmak gerekir?} Yönlü grafın kenar kümesi sıralı ikililerden oluşur. Aynı çizimde yönlü ve yönsüz kenarlar bulunduğunda iki türü birlikte gösterebilir veya her yönsüz $\{u,v\}$ kenarını $(u,v)$ ve $(v,u)$ oklarıyla ifade edebiliriz.
+\end{dikkat}
+
+\begin{hoca}
+\zd{18 19:16} \alinti{Grafta bir yerden bir yere gitmenin birden fazla yolu varsa orada graf kullanılıyor.} Ağaçta iki düğüm arasında tam bir basit yol bulunur. Genel bir grafta iki düğüm arasında sıfır, bir veya birden çok basit yol olabilir.
+\end{hoca}
+
+\begin{itemize}
+\item Ulaşım ağında şehirler düğüm, şehir çiftleri arasındaki yollar kenardır. Tek yönlü bir sokak için bir ok, çift yönlü sokak için iki karşılıklı ok kullanılabilir.
+\item Arkadaşlık karşılıklıysa yönsüz bir kenarla, tek taraflı takip yönlü bir kenarla gösterilebilir.
+\item Uçuş ağında havalimanları düğüm, seferler yönlü kenardır. Uçuş süreleri ağırlıksa aktarma sayısı ile toplam süre farklı ölçütlerdir.
+\item Kablosuz ağda cihazlar düğümdür. Doğrudan haberleşebilen iki cihaz arasında kenar vardır. Doğrudan erişim yoksa ara cihazlardan geçen bir rota aranır.
+\end{itemize}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=7mm,inner sep=1pt}, thick]
+\node (D) at (0,1.6) {D};
+\node (A) at (0,0) {A};
+\node (C) at (1.35,.8) {C};
+\node (E) at (2.8,1.6) {E};
+\node (B) at (2.8,0) {B};
+\node (F) at (4.15,1.6) {F};
+\draw (D)--(A)--(C)--(D)--(E)--(C);
+\draw (A)--(B)--(C)--(F)--(E);
+\end{tikzpicture}}
+\end{center}
+
+Bir kenarın iki ucu \textbf{komşudur}. Yönsüz grafta bir düğümün \textbf{derecesi} ona değen kenar sayısıdır. Altgraflar slaytından alınan bu çizimde $d(E)=3$ ve $d(F)=2$ olur. Her kenar iki uca birer katkı yaptığı için derecelerin toplamı $2m$'dir. Kenarı bulunmayan düğüm \textbf{yalıtıktır} ve derecesi sıfırdır. Basit yönsüz grafta aynı uç çifti en çok bir kenarla bağlanır, öz döngü yoktur ve en çok $n(n-1)/2$ kenar vardır. Örneğin altı şehrin her çifti arasında bir yol varsa 15 kenar gerekir.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[thick, every node/.style={font=\small},
+dugum/.style={circle,draw,fill=ana!7,minimum size=7mm,inner sep=1pt}]
+\node[dugum] (a) at (0,1) {A};
+\node[dugum] (b) at (1.4,2) {B};
+\node[dugum] (c) at (1.4,0) {C};
+\node[dugum] (d) at (2.8,1) {D};
+\draw (a)--node[above left]{10}(b)--node[above right]{5}(d);
+\draw (a)--node[below left]{20}(c)--node[below right]{30}(d);
+\end{tikzpicture}}
+\end{center}
+
+\textbf{Özgün ağırlık örneğinde} $A$--$B$--$D$ ve $A$--$C$--$D$ ikişer kenar kullanır. Ağırlık toplamları sırasıyla $10+5=15$ ve $20+30=50$'dir. \textbf{Ağırlıksız} uzunluk kenar sayısıdır. Başlangıçtan kendisine sıfır kenarla ulaşılır. Ağırlıklı bir en kısa yol sorusunda hangi maliyetin kullanılacağını önce belirleyin.
+
+\subsubsection*{Slayttaki yolları kenar kenar okuyalım}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=7mm,inner sep=1pt},thick]
+\node (a) at (0,1) {A}; \node (b) at (1.5,2) {B}; \node (c) at (1.5,0) {C};
+\node (d) at (3,1) {D}; \node (e) at (4.5,2) {E}; \node (f) at (4.5,0) {F};
+\draw (a)--(b)--(d)--(c)--(a);
+\draw (b)--(e)--(f)--(c);
+\end{tikzpicture}}
+\end{center}
+
+Ardışık düğümler arasında geçerli kenar bulunan dizi bir \textbf{yürüyüştür}. Yönlü grafta her adım okun yönünü izler. \textbf{Basit yol} düğüm tekrarı içermez. Başlangıcına dönen bir yürüyüş \textbf{kapalıdır}. Başlangıç ve bitiş dışında düğüm tekrarı olmayan, kenarları farklı kapalı yürüyüş bir \textbf{basit döngüdür}. Öz döngüye izin verilen bir yönlü grafta $A\to A$ da döngüdür.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c X}
+\toprule Dizi & Kenar sayısı & Okuma\\\midrule
+$A,C,F,E$ & 3 & Basit yol\\
+$A,B,D,C,F,E$ & 5 & Basit yol\\
+$A,C,D,B,D,C,F,E$ & 7 & Tekrarlı yürüyüş. $D$--$B$ üzerinden hemen geri dönülür.\\
+$A,C,D,B,A$ & 4 & Basit döngü\\
+$A,C,F,E,B,D,C,A$ & 7 & Kapalı yürüyüş. $C,F,E,B,D,C$ bir basit döngüdür.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{dikkat}
+\textbf{Hocanın sınav kuralı.} \zd{18 22:01} Hoca slayttaki 3., 4. ve 5. dizileri döngü örneği sayar. 3. dizide $D$ ve $C$ tekrar eder. 4. dizide başlangıç ve bitiş $A$'dır. 5. dizide hem uçlarda $A$ hem içeride $C$ tekrar eder. Hoca bu dizileri, slaytta küme ayracıyla yazılsalar bile, sırayla okur.
+
+\textbf{Neden kesin değil?} Düğüm tekrarı tek başına basit döngü kanıtı değildir. 3. dizideki $D,B,D$, aynı yönsüz kenarın üzerinden geri dönüştür. Basit yönsüz grafta bir basit döngü için en az üç ayrı kenar gerekir. 4. dizi basit döngüdür. 5. dizi, içinde bir basit döngü bulunan kapalı yürüyüştür.
+\end{dikkat}
+
+\subsection{Komşuluk matrisi ve komşuluk listesi}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=7mm,inner sep=1pt},thick]
+\node (a) at (0,1) {A}; \node (b) at (4,1) {B};
+\node (c) at (1.35,2) {C}; \node (d) at (1.35,0) {D};
+\node (e) at (2.7,1) {E};
+\draw (a)--(c)--(e)--(d)--(a)--(e);
+\end{tikzpicture}}
+\end{center}
+
+Matrisin $u$ satırı, $v$ sütunu $u$'dan $v$'ye kenar olup olmadığını gösterir. Ağırlıksız grafta 1 kenar var, 0 kenar yok demektir. Yönsüz grafın matrisi simetriktir. Ağırlıklı gösterimde 0 geçerli bir ağırlıksa kenar yokluğu için ayrı bir değer kullanılır.
+
+\begin{center}\small
+\begin{tabular}{c c c c c c l}
+\toprule & A & B & C & D & E & Komşuluk listesi\\\midrule
+A & 0 & 0 & 1 & 1 & 1 & C, D, E\\
+B & 0 & 0 & 0 & 0 & 0 & boş\\
+C & 1 & 0 & 0 & 0 & 1 & A, E\\
+D & 1 & 0 & 0 & 0 & 1 & A, E\\
+E & 1 & 0 & 1 & 1 & 0 & A, C, D\\\bottomrule
+\end{tabular}
+\end{center}
+
+Matris $A$--$E$ var mı sorusunu tek hücreye bakarak yanıtlar. $A$'nın komşularını bulmak için beş hücrelik satır taranır. Listede $A$'nın üç komşusu doğrudan okunur. $B$'nin de bir liste başı vardır. Bu örnekte matris 25 hücre, liste 5 baş ve 10 komşu kaydı kullanır. Yönsüz her kenar iki listede, yönlü kenar yalnız kaynak düğümün çıkış listesinde tutulur.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c X}
+\toprule Gösterim & Saklama & Kenar sorgusu & $u$'nun komşularını tarama\\\midrule
+Matris & $\Theta(n^2)$ & $\Theta(1)$ & $\Theta(n)$\\
+Liste & $\Theta(n+m)$ & $O(1+d(u))$ & $\Theta(1+d(u))$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Yönlü liste için $d(u)$ yerine giden dereceyi kullanın. Az kenarlı, yani \textbf{seyrek} grafta liste yer kazandırır. Ortalama derecesi 4 olan 1000 düğümlü yönsüz grafta 4000 komşu kaydı varken matris bir milyon hücre tutar. \zd{18 22:01} Hoca, yoğun grafta komşu listelerinin de uzayacağına ve iki düğüm arasında kenar olup olmadığının matristen hızlı okunacağına dikkat çeker. $m=\Theta(n^2)$ olacak kadar yoğun bir grafta ikisinin de alanı $\Theta(n^2)$ düzeyindedir. Matrisin kenar sorgusu tek hücre erişimiyle $\Theta(1)$ sürer.
+
+\subsection{Aramada başlangıç ve öncelik}
+
+Hoca BFS'nin ağırlıksız grafta en kısa yol bulduğunu \zd{19 01:22}, DFS'nin topolojik sıralamada ve sıkı bağlı bileşenleri bulmada kullanıldığını \zd{19 01:44} \zd{19 01:59} söyler. Yönlü döngüsüz bir grafta bütün düğümlere DFS uygulayıp sonrakök sırasını ters çevirmek bir topolojik sıra verir. Güçlü bağlantılı bileşenlerde ise DFS, karşılıklı erişilebilirliği ortaya çıkaran bir algoritmanın parçası olarak kullanılır.
+
+\begin{hoca}
+\zd{19 02:46} \alinti{Hangi düğümün başlangıç olacağını bizim vermemiz lazım.}
+\zd{19 17:23} \alinti{Bize liste verilirse arkadaşlar bu listeye göre hareket etmemiz lazım.}
+\end{hoca}
+
+Soruda komşu seçme kuralı varsa ilgili komşuları o kuralla değerlendirin. Algoritmaya sıralı bir komşuluk listesi verilmişse, ayrıca bir öncelik istenmediğinde listede verilen sırayı kullanın. Türkçe ve İngilizce harfler birlikte kullanıldığında sıra şöyledir.
+
+\begin{center}
+\textbf{A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z}
+\end{center}
+
+Kelimeleri ilk ayrılan harfte karşılaştırın. Bir kelime diğerinin tam önekiyse kısa olan öndedir. Örneğin $I$ harfli IŞIK, $İ$ harfli İNCİ'den önce gelir. “Alfabetik olarak sonda olan önce” deniyorsa önce İNCİ seçilir. Kuyruğa eklenen düğümleri sonradan topluca yeniden sıralamayın.
+
+\subsection{Genişlik öncelikli arama (BFS)}
+
+BFS, başlangıçtan uzaklığı 0 olan düğümü, sonra uzaklığı 1 olanları, sonra 2 olanları işler. Hocanın arkadaşlık ağı benzetmesinde ilk katman doğrudan arkadaşları, ikinci katman iki bağlantıyla ilk kez ulaşılan kişileri gösterir. \textbf{İlk giren ilk çıkar (FIFO)} kuyruğu bu katman düzenini sağlar. Bir düğüm keşfedildiği anda işaretlenip kuyruğa konur. İşaretleme kuyruğa eklerken yapılırsa iki ayrı komşu aynı düğümü ikinci kez kuyruğa alamaz. Kuyruğun solu baştır.
+
+\begin{hoca}
+\zd{19 03:18} \alinti{Katman katman gidiyor.} Aynı katmanda birden çok düğüm varsa keşif sıralarını kuyruk korur.
+\end{hoca}
+
+\akisbaslik{genişlik öncelikli arama (BFS) -- kuyruk ile}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BFS(G, s)
+  her u icin u.ziyaret = false
+  s.ziyaret = true;  Q.enqueue(s)
+  while (!Q.isEmpty())
+     u = Q.dequeue();  Yaz(u)
+     for (her komsu v, oncelik sirasiyla)
+        if (v.ziyaret == false)
+           v.ziyaret = true
+           Q.enqueue(v)
+\end{lstlisting}
+\begin{center}\sigdir{\akBFS}\end{center}
+
+\subsubsection*{Sayılı slayt örneği}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=7mm,inner sep=1pt},thick]
+\node (n0) at (-1.4,1.1) {0}; \node (n1) at (1,1.1) {1};
+\node (n2) at (1,2.6) {2}; \node (n3) at (3,1.1) {3};
+\node (n4) at (3,2.6) {4}; \node (n5) at (4.7,1.1) {5};
+\node (n6) at (4.7,-.3) {6}; \node (n7) at (3,-.3) {7};
+\node (n8) at (-.5,2.6) {8}; \node (n9) at (-.5,1.1) {9};
+\draw (n0)--(n8)--(n2)--(n4)--(n3)--(n5)--(n6)--(n7)--(n1)--(n3);
+\draw (n2)--(n1)--(n9)--(n8);
+\end{tikzpicture}}
+\end{center}
+
+Bu graf 10 düğüm ve 12 kenar içerir. Komşuluk matrisindeki 100 hücrenin 24’ü 1, 76’sı 0’dır.
+
+\zd{19 08:36} 1'den başlanırsa katmanlar $\{1\}$, $\{2,3,7,9\}$, $\{4,5,6,8\}$ ve $\{0\}$ olur. Her yeni katman, bir önceki katmanda bulunan düğümlerin henüz işaretlenmemiş komşularından oluşur. Örneğin 0'a ancak üçüncü adımda, 8 üzerinden ulaşılır. Katman kümesi, kendi içindeki ziyaret sırasını belirtmez. Hocanın \zd{19 09:07} değişikliğinde 1--2 kenarı $2\to1$ yapılırsa 2 artık ilk katmanda değildir. 1'den 2'ye $1,3,4,2$ yolu hâlâ vardır.
+
+2'den başlayan yürütmede slayttaki işlem sırası kullanılır. Komşuluk listesi çizimin başka bir yerinde farklı sırayla yazılabilir. Bu yürütmeyi yeniden üretmek için aşağıdaki listeyi soldan sağa okuyun.
+
+\begin{center}\small
+\begin{tabular}{c l c l}
+\toprule Düğüm & Komşular & Düğüm & Komşular\\\midrule
+0 & 8 & 5 & 3, 6\\
+1 & 3, 7, 9, 2 & 6 & 5, 7\\
+2 & 8, 1, 4 & 7 & 1, 6\\
+3 & 4, 5, 1 & 8 & 2, 0, 9\\
+4 & 2, 3 & 9 & 1, 8\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c l l X}
+\toprule Çıkan & Yeni keşifler & İşlem sonundaki kuyruk & Açıklama\\\midrule
+-- & 2 & $[2]$ & Başlangıç işaretlenir.\\
+2 & 8, 1, 4 & $[8,1,4]$ & Uzaklığı 1 olan üç düğüm eklenir.\\
+8 & 0, 9 & $[1,4,0,9]$ & 2 daha önce işaretlendi.\\
+1 & 3, 7 & $[4,0,9,3,7]$ & 9 zaten kuyrukta.\\
+4 & -- & $[0,9,3,7]$ & 3, 1 üzerinden keşfedilmişti.\\
+0 & -- & $[9,3,7]$ & Tek komşusu 8 işaretli.\\
+9 & -- & $[3,7]$ & 1 ve 8 işaretli.\\
+3 & 5 & $[7,5]$ & 5, uzaklığı 3 olan ilk keşif.\\
+7 & 6 & $[5,6]$ & 6 da uzaklığı 3 olan bir düğüm.\\
+5 & -- & $[6]$ & 6 yeniden eklenmez.\\
+6 & -- & $[\,]$ & Kuyruk boşalır.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+BFS sırası \textbf{2, 8, 1, 4, 0, 9, 3, 7, 5, 6} olur. Yalıtık 10 düğümü eklenseydi kuyrukta hiç görünmezdi. Hocanın ikinci değişikliğinde 10'dan 5 ve 6'ya yalnız \textbf{giden} iki ok var. 2'den 10'a hâlâ gidilemez, çünkü iki ok da 10'dan dışarı yönelir.
+
+\subsubsection*{Ağırlıksız grafta en kısa yol ve BFS ağacı}
+
+Kuyrukta $k$ uzaklığındaki düğümler, $k+1$ uzaklığındakilerin önündedir. $u$ işlenirken ilk kez keşfedilen $v$ için $d(v)=d(u)+1$ olur. Daha kısa bir yol bulunsaydı $v$, daha erken işlenen bir düğümün komşusu olarak keşfedilirdi. Bu nedenle her düğümün \textbf{ilk} keşfindeki kenarı saklamak yeterlidir. Bu kenarın başlangıcı, \texttt{onceki[v]} olur.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BFS_EN_KISA_YOLLAR(G, s)
+  for (her u)
+     uzaklik[u] = sonsuz
+     onceki[u] = -1
+  uzaklik[s] = 0
+  Q.enqueue(s)
+  while (!Q.isEmpty())
+     u = Q.dequeue()
+     for (her komsu v, oncelik sirasiyla)
+        if (uzaklik[v] == sonsuz)
+           uzaklik[v] = uzaklik[u] + 1
+           onceki[v] = u
+           Q.enqueue(v)
+
+YOL(s, hedef, uzaklik, onceki)
+  if (uzaklik[hedef] == sonsuz)
+     don "yol yok"
+  yigin = bos
+  u = hedef
+  while (u != s)
+     yigin.push(u)
+     u = onceki[u]
+  yigin.push(s)
+  don yigini tepeden tabana oku
+\end{lstlisting}
+
+BFS akışında ilk işaretleme kutusuna $d(s)=0$, komşu işaretleme kutusuna $d(v)=d(u)+1$ ve $\mathrm{onceki}[v]=u$ eklenir. Aşağıdaki diyagram bu dizilerle tek bir hedefe yolun nasıl çıkarıldığını gösterir.
+
+\akisbaslik{BFS'nin önceki düğüm dizisinden yolu çıkarma}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (b) {Başla};
+\node[karar,below=of b] (er) {Hedef erişilebilir mi?};
+\node[islem,below=of er] (init) {$u\gets$ hedef\\ Yığını boşalt};
+\node[karar,below=of init] (w) {$u\ne s$ mi?};
+\node[islem,right=12mm of w] (prev) {$u$'yu yığına koy\\ $u\gets\mathrm{onceki}[u]$};
+\node[ekran,below=of w] (c) {$s$'yi koy, yığını tepeden tabana yaz};
+\node[dur,below=of c] (d) {Bitir};
+\node[ekran,left=12mm of er] (y) {Yol yok};
+\draw[ok] (b)--(er);
+\draw[ok] (er)--node[right]{Evet}(init);
+\draw[ok] (er)--node[above]{Hayır}(y);
+\draw[ok] (init)--(w);
+\draw[ok] (w)--node[above]{Evet}(prev);
+\draw[ok] (prev.north) |- ([yshift=3mm]w.north) -- (w.north);
+\draw[ok] (w)--node[right]{Hayır}(c);
+\draw[ok] (y.south) |- (d.west);
+\draw[ok] (c)--(d);
+\end{tikzpicture}}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{c c c l}
+\toprule Hedef & Uzaklık & Önceki & 2'den bir en kısa yol\\\midrule
+0 & 2 & 8 & $2\to8\to0$\\
+1 & 1 & 2 & $2\to1$\\
+2 & 0 & $-1$ & $2$\\
+3 & 2 & 1 & $2\to1\to3$\\
+4 & 1 & 2 & $2\to4$\\
+5 & 3 & 3 & $2\to1\to3\to5$\\
+6 & 3 & 7 & $2\to1\to7\to6$\\
+7 & 2 & 1 & $2\to1\to7$\\
+8 & 1 & 2 & $2\to8$\\
+9 & 2 & 8 & $2\to8\to9$\\
+10 & $\infty$ & $-1$ & yol yok\\\bottomrule
+\end{tabular}
+\end{center}
+
+6'dan önceki düğümleri izleyince $6,7,1,2$ bulunur. Diziyi ters okuyunca yol $2,1,7,6$ olur. Başlangıcın ve erişilemeyen düğümün önceki değeri $-1$ olabilir. Uzaklık değerleri bunları ayırır.
+
+\begin{dikkat}
+\zd{19 10:43} \zd{19 20:21} \zd{19 40:03} Başlangıç düğümü değişirse eski BFS uzaklıkları, önceki tablosu ve BFS ağacı yeni kaynak için kullanılamaz. Örneğin 2 yerine 9'dan başlamak için BFS'yi 9'u kaynak alarak yeniden çalıştırın. Hoca 81 ilin her biri için ayrı arama yapılabileceğini anlatır. Kayseri kaynaklı ağaç Kayseri'den başlayan yolları verir. Antalya'dan Eskişehir'e yol sorulursa Antalya kaynaklı ağaç gerekir. \zd{19 45:50} \zd{19 46:26}
+\end{dikkat}
+
+Etkileşimli örnekte 2'den 6'ya giden yolu, keşif sırasında dolan uzaklık ve önceki tablosundan izleyin. Araç, girilen kenar sırasıyla metindeki 2 kaynaklı keşif sırasını üretir. Başlangıcı veya hedefi değiştirerek yeni bir yol sorgulayabilirsiniz.
+
+\viz{graf}{bfs:2:6;2-8,2-1,2-4,8-0,8-9,1-3,1-7,1-9,4-3,3-5,7-6,5-6}
+
+\begin{center}
+\sigdir{\begin{forest} ag [2 [8 [0] [9]] [1 [3 [5]] [7 [6]]] [4]] \end{forest}}
+\end{center}
+
+BFS ağacında kök 2'dir ve her düğümün derinliği en kısa yol uzunluğudur. Yalnız ilk keşif kenarları çizilir. Örneğin $4$--$3$ grafın kenarıdır ve BFS ağacında yer almaz.
+
+\begin{hoca}
+\zd{19 38:42} \alinti{Hangisini önce işlerse o yol doğru.} 3'e hem $2,1,3$ hem $2,4,3$ ile iki kenarda ulaşılır. Bu yürütmede 1 önce işlendiği için önceki değer 1'dir. 2'nin listesini $4,1,8$ yaparsak 3'ü önce 4 bulur ve uzaklık yine 2 kalır.
+\end{hoca}
+
+\subsection{Derinlik öncelikli arama (DFS)}
+
+DFS, işaretlenmemiş komşuların hepsini kuyruğa koymak yerine sıradaki tek komşuya iner. O çağrı döndükten sonra bulunduğu düğümün sıradaki komşusunu tarar. \textbf{Öncekök} ilk giriş sırasıdır. \textbf{Sonrakök (postorder)} komşu taraması ve ondan açılan bütün çağrılar tamamlandığında yazılan çıkış sırasıdır.
+
+\begin{hoca}
+\zd{19 07:47} \alinti{Bu durumda arkadaşlar geri gider.} Geri dönüşte program önceki çağrıya devam eder. Yönlü grafta bu dönüş ters yönde bir kenar olduğunu göstermez.
+\end{hoca}
+
+\zd{19 06:30} ile \zd{19 08:16} arasında hoca tahtadaki grafa birkaç yön ekleyip bir düğümün hiç ziyaret edilmediğini gösterir. Aynı fikri aşağıdaki \textbf{özgün S, A, B, C örneğinde} izleyelim. S'den A ve sonra B ziyaret edilir. B'de çıkış olmadığından çağrı A'ya döner. C'den A'ya ok gelse de S'den C'ye yol yoktur. Öncekök \textbf{S, A, B}, sonrakök \textbf{B, A, S} olur.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=6mm,inner sep=1pt},>=Stealth,thick]
+\node (s) at (0,0) {S}; \node (a) at (1.4,0) {A};
+\node (b) at (2.8,0) {B}; \node (c) at (1.4,1) {C};
+\draw[->] (s)--(a); \draw[->] (a)--(b); \draw[->] (c)--(a);
+\end{tikzpicture}}
+\end{center}
+
+\akisbaslik{derinlik öncelikli arama (DFS) ve sonrakök sırası}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+DFS(u)
+  u.ziyaret = true
+  Yaz(u)            // oncekok sirasi
+  for (her komsu v, oncelik sirasiyla)
+     if (v.ziyaret == false)
+        DFS(v)
+  Yaz(u)            // sonrakok sirasi
+\end{lstlisting}
+\begin{center}\sigdir{\akDFS}\end{center}
+
+Tek bir kaynaktan aramadan önce tüm ziyaret işaretleri temizlenip \texttt{DFS(s)} çağrılır. İlk \texttt{Yaz} öncekök listesini, ikinci \texttt{Yaz} sonrakök listesini üretir. DFS ağacını çizmek için, \texttt{DFS(v)} çağrısından hemen önce \texttt{onceki[v] = u} yazılır. Özyineleme yerine açık yığın kullanılırsa her çerçeve düğümle birlikte \textbf{sıradaki komşunun konumunu} tutar. Tepedeki düğümün komşuları bitince düğüm sonraköke eklenir ve çerçeve çıkarılır. Böylece çağrı sürümüyle aynı sıra elde edilir.
+
+\subsubsection*{Slayttaki grafın 2'den DFS izi}
+
+2'nin komşuları yine $8,1,4$ sırasıyla ele alınır. 8'den 0'a gidilir ve 0 hemen biter. 8'in sıradaki komşusu 9'dur. 9 üzerinden 1'e ulaşınca 1'in ilk uygun komşusu 3 seçilir. Tabloda yığının tepesi sağdadır.
+
+\begin{center}\small
+\begin{tabular}{l l c c}
+\toprule Olay & Olaydan sonraki çağrı yığını & Önceköke ekle & Sonraköke ekle\\\midrule
+2'ye gir & $[2]$ & 2 & --\\
+8'e gir & $[2,8]$ & 8 & --\\
+0'a gir & $[2,8,0]$ & 0 & --\\
+0'dan dön & $[2,8]$ & -- & 0\\
+9'a gir & $[2,8,9]$ & 9 & --\\
+1'e gir & $[2,8,9,1]$ & 1 & --\\
+3'e gir & $[2,8,9,1,3]$ & 3 & --\\
+4'e gir & $[2,8,9,1,3,4]$ & 4 & --\\
+4'ten dön & $[2,8,9,1,3]$ & -- & 4\\
+5'e gir & $[2,8,9,1,3,5]$ & 5 & --\\
+6'ya gir & $[2,8,9,1,3,5,6]$ & 6 & --\\
+7'ye gir & $[2,8,9,1,3,5,6,7]$ & 7 & --\\
+7'den dön & $[2,8,9,1,3,5,6]$ & -- & 7\\
+6'dan dön & $[2,8,9,1,3,5]$ & -- & 6\\
+5'ten dön & $[2,8,9,1,3]$ & -- & 5\\
+3'ten dön & $[2,8,9,1]$ & -- & 3\\
+1'den dön & $[2,8,9]$ & -- & 1\\
+9'dan dön & $[2,8]$ & -- & 9\\
+8'den dön & $[2]$ & -- & 8\\
+2'den dön & $[\,]$ & -- & 2\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Öncekök} $2,8,0,9,1,3,4,5,6,7$.
+
+\textbf{Sonrakök} $0,4,7,6,5,3,1,9,8,2$.
+
+\begin{center}
+\sigdir{\begin{forest} ag [2 [8 [0] [9 [1 [3 [4] [5 [6 [7]]]]]]]] \end{forest}}
+\end{center}
+
+DFS ağacında 6'ya giden $2,8,9,1,3,5,6$ zinciri 6 kenarlıdır. BFS aynı hedefe 3 kenarda ulaşmıştı. DFS ağacı erişilen düğümleri ve keşif kenarlarını gösterir. Bir ağaç kenarı her yeni düğümün ilk girişinde oluşturulur. Önceki düğümleri izleyerek 0 için $2,8,0$, 7 için $2,8,9,1,3,5,6,7$ yolları da elde edilir.
+
+DFS döngüleri de tanımaya yarar. Yönlü grafta $u$'dan, çağrı yığınında hâlâ açık olan bir $v$'ye ok bulursak $v$'den $u$'ya keşif yolu ile $u\to v$ oku bir döngü oluşturur. Yönsüz basit grafta ebeveyne geri bakan kenarı atlayın. Açık yığındaki başka bir ataya giden kenar döngü verir.
+
+\subsubsection*{Beş düğümde BFS, DFS ve sonrakök}
+
+A'dan başlayıp alfabetik olarak önde olan komşuya öncelik verelim. Grafın kenarları $A$--$C$, $A$--$D$, $A$--$E$, $C$--$E$, $D$--$E$’dir. $B$ yalıtık düğümdür.
+
+\viz{graf}{A-C,A-D,A-E,C-E,D-E,B}
+\frag{k_graf}
+
+\subsubsection*{Arama algoritmalarının maliyeti}
+
+\begin{hoca}
+\zd{19 29:33} \alinti{Kenar sayısı artı düğüm sayısı.} Komşuluk listesinde her düğüm bir kez işaretlenir. Yönsüz her kenarın iki liste kaydı, yönlü her kenarın bir liste kaydı vardır.
+\end{hoca}
+
+Aşağıdaki tabloda tüm $n$ işaret başta hazırlanır. Bu nedenle başlangıç yalıtık olsa da $\Theta(n)$ zaman harcanır. Ulaşılabilen düğüm sayısı $r$, bunların listelerindeki komşu kayıtlarının toplamı $a_R$ ise listeli bir tek kaynak araması $\Theta(n+r+a_R)$, matrisli arama $\Theta(n+rn)$ sürer. Komşulukları sıralama maliyeti tabloya dahil değildir. Girdi, istenen sırada verilmiş kabul edilir.
+
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}
+\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+BFS (komşuluk listesi) & $\Theta(n)$ & $\Theta(n+m)$ & $O(n)$ & Her düğüm kuyruğa en çok bir kez girer.\\
+DFS ve sonrakök (liste) & $\Theta(n)$ & $\Theta(n+m)$ & $O(n)$ & Çağrı yığını en çok $n$ derine iner.\\
+BFS veya DFS (matris) & $\Theta(n)$ & $\Theta(n^2)$ & $O(n)$ & Her erişilen düğüm için bir matris satırı taranır.\\
+BFS uzaklık ve önceki & $\Theta(n)$ & $\Theta(n+m)$ & $O(n)$ & Komşuluk listesinde her keşfe sabit ek iş.\\
+Bir BFS yolunu çıkarma & $\Theta(1)$ & $\Theta(n)$ & $O(n)$ & $k$ kenarlı yol için $\Theta(k+1)$ zaman ve alan.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Graftaki bütün düğümlere ulaşılırsa listedeki aramalar $\Theta(n+m)$, matrisli aramalar $\Theta(n^2)$ sürer. Matrisin kendisi $\Theta(n^2)$ girdi alanı kullanır. Ek alan sütununda kuyruk, yığın ve diziler yer alır.
+
+\subsection{Altgraf, bağlantılı bileşen ve orman}
+
+Bir \textbf{altgraf}, asıl grafın düğümlerinin ve kenarlarının bir alt kümesinden oluşur. Seçilen her kenarın iki ucu da altgrafta bulunur. Örneğin $A,B,C$ düğümleri ile yalnız $A$--$C$ kenarı aşağıdaki grafın bir altgrafını oluşturur. $B$ bu altgrafta yalıtıktır. Seçilen düğümler arasındaki \emph{bütün} mevcut kenarlar da alınırsa seçimin \textbf{indüklediği altgraf} elde edilir.
+
+Yönsüz grafın her düğüm çifti arasında yol varsa graf \textbf{bağlantılıdır}. \textbf{Bağlantılı bileşen}, bağlantılı kalacak şekilde daha fazla büyütülemeyen düğüm kümesidir. Kümeyi bağlantılı kalacak biçimde genişletememek \textbf{maksimal} olma anlamına gelir. \zd{20 05:34} Hoca maksimal kavramını geçer. Slayttaki tanımı tamamlamak için her bileşenin kendi başına maksimal olduğunu ve bileşenlerin büyüklüklerinin farklı olabileceğini göz önünde bulundurun. \emph{Maksimum} büyüklük ise yalnız en çok düğümlü olan bileşenlerin özelliğidir.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=6mm,inner sep=1pt},thick]
+\node (d) at (0,1.5) {D}; \node (a) at (0,0) {A};
+\node (c) at (1.1,.75) {C}; \node (e) at (2.2,1.5) {E};
+\node (b) at (2.2,0) {B}; \node (f) at (3.2,1.5) {F};
+\draw (a)--(d)--(e)--(f)--(c)--(b)--(a)--(c)--(d);
+\draw (c)--(e);
+\node (g) at (4.2,0) {G}; \node (h) at (5.7,0) {H}; \node (k) at (4.95,1.5) {K};
+\draw (g)--(h)--(k)--(g);
+\node (l) at (6.7,1.5) {L}; \node (m) at (6.7,0) {M};
+\node (n) at (7.7,.75) {N}; \node (o) at (8.7,.75) {O};
+\node (p) at (8.7,1.85) {P}; \node (q) at (9.9,1.5) {Q};
+\node (r) at (9.9,0) {R}; \node (s) at (8.7,-.35) {S};
+\draw (l)--(n)--(m);
+\draw (n)--(o)--(p) (o)--(q) (o)--(r) (o)--(s);
+\end{tikzpicture}}
+\end{center}
+
+Bu özgün bileşen örneğinin solundaki altı düğüm altgraf slaytından alınmıştır. A'dan $A,B,C,D,E,F$ kümesinin hepsine ulaşılır. Örneğin $A,C,E,F$ bir yoldur. L'den K'ye yol yoktur. K, $G,H,K$ bileşeninde, L ise $L,M,N,O,P,Q,R,S$ bileşenindedir. Her düğüm ve kenar tam bir bileşende yer alır. Yalıtık bir düğüm kendi başına bileşendir.
+
+\begin{bilgi}
+\zd{20 02:24} Bir ulaşım çiziminde otobüs durakları ve metro istasyonları ayrı katmanlarda bulunabilir. İki katmanı birleştiren yaya aktarma kenarı varsa otobüs durağından bir metro istasyonuna yol oluşabilir. İki ayrı çizim katmanı, iki ayrı bağlantılı bileşen anlamına gelmez.
+\end{bilgi}
+
+Bir yönsüz grafın bağlantılılığını sınamak için herhangi bir düğümden BFS veya DFS başlatın. Arama bütün düğümleri işaretliyorsa graf bağlantılıdır. Bir bileşen her seferinde yeniden başlangıç seçerek gezildiğinde, BFS'de de her bileşen için bir keşif ağacı elde edilir.
+
+Bağlantılı ve döngüsüz yönsüz graf \textbf{ağaçtır}. $n$ düğümlü bir ağaç $n-1$ kenar içerir. Döngüsüz bir yönsüz grafın her bileşeni bir ağaçtır ve grafın tamamı bir \textbf{orman} oluşturur. Düğümlere kök seçilirse ebeveyn ve çocuk ilişkisi bu kökten itibaren belirlenir. BFS ve DFS'nin keşif kenarları da her başlangıç için bir ağaç oluşturur. Yönsüz grafta şu üç önerme denktir. Graf bir ağaçtır, graf bağlantılıdır ve $n-1$ kenarı vardır, graf döngüsüzdür ve $n-1$ kenarı vardır.
+
+\begin{center}
+\sigdir{\begin{forest} ag, for tree={edge={->}} [15 [6 [3] [8]] [18 [30 [16]]]] \end{forest}}
+\end{center}
+
+Slayttaki ebeveynden çocuğa yöneltilen ağaç 7 düğüm, 6 ok içerir. 15'ten 16'ya $15,18,30,16$ yolu vardır. Oklar kökten uzaklaştığı için yönlü döngü oluşamaz.
+
+\subsubsection*{Bileşenleri aramayla etiketleme}
+
+\zd{20 04:46} Hoca altgrafı tanıtıyor. \zd{20 05:34} Bileşen bulmanın kaba kodunu atlayacağını söylüyor. Aşağıdaki kod, slayttaki DFS ile bileşen bulma fikrini örnek üzerinde gösterir. Uygulamada bir arama bütün bir bileşeni işaretler. Ardından düğüm listesindeki ilk etiketsiz düğüm seçilir. Dış döngü başlamadan tüm etiketler 0 yapılır ve aramalar arasında korunur.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BILESENLER(G)
+  etiket dizisini 0 ile doldur
+  bilesen = 0
+  for (her dugum u)
+     if (etiket[u] == 0)
+        bilesen = bilesen + 1
+        ETIKETLE(u, bilesen)
+  don etiket, bilesen
+
+ETIKETLE(u, bilesen)
+  etiket[u] = bilesen
+  for (her komsu v)
+     if (etiket[v] == 0)
+        ETIKETLE(v, bilesen)
+\end{lstlisting}
+
+\akisbaslik{dış döngüyle bağlantılı bileşenleri bulma}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (b) {Başla};
+\node[islem,below=of b] (i) {Etiketleri sıfırla\\ $k\gets0$};
+\node[dongu,below=of i] (f) {Her düğüm $u$};
+\node[karar,below=of f] (z) {$u$ etiketsiz mi?};
+\node[islem,below=of z] (art) {$k\gets k+1$};
+\node[fonk,below=of art] (dfs) {DFS ile erişilenlere\\ $k$ etiketi ver};
+\node[ekran,right=14mm of f] (c) {$k$ ve etiketler};
+\node[dur,below=of c] (d) {Bitir};
+\coordinate[left=18mm of z] (sol);
+\draw[ok] (b)--(i);
+\draw[ok] (i)--(f);
+\draw[ok] (f)--node[right]{Var}(z);
+\draw[ok] (f)--node[above]{Bitti}(c);
+\draw[ok] (c)--(d);
+\draw[ok] (z)--node[right]{Evet}(art);
+\draw[ok] (art)--(dfs);
+\draw[ok] (z.west)--node[above]{Hayır}(sol) |- (f.west);
+\draw[ok] (dfs.west) -| (sol);
+\end{tikzpicture}}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c l X}
+\toprule Bileşen etiketi & Yeni DFS kökü & İlk defa etiketlenenler\\\midrule
+1 & A & A, B, C, D, E, F\\
+2 & G & G, H, K\\
+3 & L & L, M, N, O, P, Q, R, S\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\par\needspace{7\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}
+\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Bileşenler (liste) & $\Theta(n+m)$ & $\Theta(n+m)$ & $O(n)$ & Aramalar birlikte bütün liste kayıtlarını tarar.\\
+Bileşenler (matris) & $\Theta(n^2)$ & $\Theta(n^2)$ & $O(n)$ & Her düğümün satırı bir kez taranır.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+$i$'inci bileşen $n_i$ düğüm ve $m_i$ kenar içeriyorsa toplam liste taraması $\sum_i(n_i+m_i)=n+m$ olur. Dış döngüde yeni bir arama başlatmak, önceki aramaların işaretlerini temizlemeyi gerektirmez.
+
+\subsection{Yönlü graflar ve gelen derece}
+
+Yönlü kenar $(u,v)$, $u$'dan $v$'ye gider. \textbf{Gelen derece} $d^-(v)$, $v$'de biten okların sayısıdır. \textbf{Giden derece} $d^+(v)$, $v$'den çıkan okların sayısıdır. Gelen derecelerin toplamı ve giden derecelerin toplamı ayrı ayrı $m$ eder. Örneğin $A\to C$, $C\to E$, $D\to A$, $E\to A$, $E\to D$ için A'nın gelen derecesi 2, giden derecesi 1'dir. Matrisin A satırında bir, A sütununda iki tane 1 bulunur.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=6mm,inner sep=1pt},>=Stealth,thick]
+\node (a) at (0,1) {A}; \node (c) at (1.4,2) {C}; \node (e) at (2.8,1) {E};
+\node (d) at (1.4,0) {D}; \node (b) at (4,1) {B};
+\draw[->] (a)--(c); \draw[->] (c)--(e); \draw[->] (e)--(a);
+\draw[->] (e)--(d); \draw[->] (d)--(a);
+\end{tikzpicture}}
+\end{center}
+
+Bu çizimin komşuluk listesi A için C, B için boş, C için E, D için A ve E için A ile D'dir. Örneğin matrisin $(A,C)$ hücresi 1, $(C,A)$ hücresi 0'dır.
+
+Bir düğümün giden derecesini çıkış listesinin uzunluğundan buluruz. Yalnız çıkış listeleri tutuluyorsa bütün gelen dereceler bir geçişte hesaplanır. Her $u\to v$ kaydı, $u$'nun giden ve $v$'nin gelen derecesine bir katkı verir.
+
+Bir yönde yol bulunması geri yönde de yol olduğu anlamına gelmez. Yönlü grafta \textbf{güçlü bağlantılı bileşen} içindeki her düğüm diğerlerinden erişilebilen maksimal bir kümedir. Ok yönleri yok sayılarak bulunan kümelere \textbf{zayıf bağlantılı bileşen} denir. Yönsüz graf için yazılan etiketleme kodu, yönlü grafta güçlü bağlantılı bileşenleri hesaplamaz.
+
+\begin{bilgi}
+\zd{20 08:42} Hoca okları önkoşuldan açılan derse doğru okur. $104\to171$ kenarı, 104'ün 171'den önce tamamlanması gerektiği anlamına gelir. Slayttaki üniversite örneğinde 171'in gelen derecesi 1, giden derecesi 7'dir. \zd{20 09:06} \zd{20 09:23} Bu dereceler sırasıyla 171'in doğrudan önkoşul sayısını ve 171'i doğrudan önkoşul kabul eden ders sayısını verir.
+\end{bilgi}
+
+\subsection{Topolojik sıralama}
+
+Topolojik sıra, \textbf{her} $u\to v$ kenarında $u$'yu $v$'den önce yazan bir tam düğüm dizisidir. Sıra, yönlü döngüsüz graflarda (\textbf{DAG}) bulunabilir. İki düğüm arasında öncelik zorunluluğu yoksa birden çok doğru sıra çıkabilir.
+
+\zd{20 09:39} ile \zd{20 13:49} arasında hoca Erciyes'teki yükselti kademelerini ve akrabalıkta göbek sırasını benzetme olarak kullanır. Önkoşul grafına uygularsak, bir dersin iki önkoşulu varsa ikisinin de tamamlanması beklenir. BFS'de bir komşunun ilk keşfi yeterlidir. Topolojik sıralamada ise bir düğüm, \textbf{bütün} gelen kenarlarının kaynakları sıralamaya girdikten sonra hazır olur.
+
+\begin{hoca}
+\zd{20 15:05} BFS ve DFS'den farklı olarak topolojik sıralamada başlangıç düğümü verilmez. Sıfır gelen dereceli bütün düğümler grafın içinden bulunur. \zd{20 16:11} Hoca bu adayları kuyruğa alır. \zd{20 25:13} \alinti{Şu çıktıyı bizim göstermemiz lazım.} Sınavda sonuç sırasıyla birlikte hangi düğümün ne zaman hazır olduğunu gösterin.
+\end{hoca}
+
+\subsubsection*{Gelen dereceleri azaltma (Kahn yöntemi)}
+
+Önce bütün gelen dereceler hesaplanır. Gelen derecesi sıfır olanlar aday kuyruğuna girer. Çıkarılan $u$ sonuç dizisine yazılır. $u$'nun her $u\to v$ kenarı için $v$'nin kalan gelen derecesi bir azaltılır. Tam o anda sıfıra inen düğüm hazırdır ve kuyruğun sonuna eklenir. \zd{20 15:38} Hoca bu işlemi \alinti{O düğümü graftan siliyorum.} diye anlatır. Kaba kodda silme mantıksaldır. Çıkarılan düğüm çıktı dizisinde, silinen okların etkisi ise kalan gelen derecelerde tutulur.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+TOPOLOJIK_SIRALA(G)
+  giren dizisini 0 ile doldur
+  for (her u -> v kenari)
+     giren[v] = giren[v] + 1
+  for (her dugum u, verilen sirada)
+     if (giren[u] == 0)
+        Q.enqueue(u)
+  sira = bos
+  while (!Q.isEmpty())
+     u = Q.dequeue()
+     sira.append(u)
+     for (her u -> v cikis kenari, verilen sirada)
+        giren[v] = giren[v] - 1
+        if (giren[v] == 0)
+           Q.enqueue(v)
+  if (sira.uzunluk != n)
+     don "dongu var, tam sira yok", sira
+  don sira
+\end{lstlisting}
+
+\akisbaslik{gelen dereceyle topolojik sıralama}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (b) at (0,0) {Başla};
+\node[islem] (i) at (0,-1.15) {Dereceleri sıfırla\\ Kuyruğu ve çıktıyı boşalt};
+\node[dongu] (e) at (0,-2.5) {Her $u\to v$ kenarı};
+\node[islem,text width=22mm] (plus) at (3.85,-2.5) {$d^-(v)$ değerini artır};
+\node[dongu] (f) at (0,-4.05) {Her düğüm $u$};
+\node[karar] (zero) at (3.85,-4.05) {$d^-(u)=0$ mı?};
+\node[islem,text width=22mm] (add) at (3.85,-5.45) {$u$'yu kuyruğa ekle};
+\node[etiket] (g) at (0,-6.25) {1};
+\coordinate (er) at (0,-1.95);
+\coordinate (fr) at (0,-3.35);
+\coordinate (zr) at (5.65,-4.05);
+\draw[ok] (b)--(i);
+\draw[ok] (i)--(e);
+\draw[ok] (e)--node[above]{Var}(plus);
+\draw[ok] (plus.north) |- (er);
+\draw[ok] (e)--node[left]{Bitti}(f);
+\draw[ok] (f)--node[above]{Var}(zero);
+\draw[ok] (zero)--node[left]{Evet}(add);
+\draw[ok] (zero.east)--node[above,font=\footnotesize]{Hayır}(zr) |- (fr);
+\draw[ok] (add.east) -| (zr);
+\draw[ok] (f)--node[left]{Bitti}(g);
+
+\begin{scope}[xshift=9.4cm]
+\node[etiket] (start) at (0,0) {1};
+\node[karar] (w) at (0,-1.2) {Kuyruk boş mu?};
+\node[islem] (pop) at (0,-2.5) {$u$'yu çıkar ve yaz};
+\node[dongu] (out) at (0,-4.35) {Her $u\to v$ çıkış kenarı};
+\node[islem] (dec) at (0,-5.5) {$d^-(v)$ değerini azalt};
+\node[karar] (test) at (0,-6.75) {$d^-(v)=0$ mı?};
+\node[islem,text width=22mm] (enq) at (3.75,-6.75) {$v$'yi kuyruğa ekle};
+\node[karar] (size) at (4.8,-1.2) {Çıktı $n$ düğüm mü?};
+\node[ekran] (yes) at (3.6,-2.65) {Tam sıra};
+\node[ekran] (no) at (6,-2.65) {Döngü var};
+\node[dur] (end) at (4.8,-3.45) {Bitir};
+\coordinate (wr) at (0,-.55);
+\coordinate (outr) at (0,-3.86);
+\coordinate (tr) at (5.65,-7.85);
+\coordinate (tl) at (0,-7.85);
+\draw[ok] (start)--(w);
+\draw[ok] (w)--node[above]{Evet}(size);
+\draw[ok] (w)--node[right]{Hayır}(pop);
+\draw[ok] (size.south west) -- node[left,font=\footnotesize]{Evet} (yes.north);
+\draw[ok] (size.south east) -- node[right,font=\footnotesize]{Hayır} (no.north);
+\draw[ok] (yes.south) |- (end.west);
+\draw[ok] (no.south) |- (end.east);
+\draw[ok] (pop)--(out);
+\draw[ok] (out)--node[right]{Var}(dec);
+\draw[ok] (out.west) -- ++(-9mm,0) node[above,font=\footnotesize]{Bitti} |- (wr);
+\draw[ok] (dec)--(test);
+\draw[ok] (test)--node[above]{Evet}(enq);
+\draw[ok] (test.south) -- (tl) -- node[below,font=\footnotesize]{Hayır}(tr) |- (outr);
+\draw[ok] (enq.south) |- (tr);
+\end{scope}
+\end{tikzpicture}}
+\end{center}
+
+\subsubsection*{Hocanın on düğümlü önkoşul grafı}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=7mm,inner sep=1pt},>=Stealth,thick]
+\node (n0) at (0,1.4) {0};
+\node (n6) at (1.6,2.6) {6}; \node (n1) at (1.6,1.4) {1}; \node (n4) at (1.6,0) {4};
+\node (n3) at (3.4,2.6) {3}; \node (n2) at (3.4,1.4) {2};
+\node (n7) at (5.1,1.4) {7}; \node (n5) at (5.1,0) {5};
+\node (n8) at (6.8,2.6) {8}; \node (n9) at (8.35,1.4) {9};
+\draw[->] (n0)--(n6); \draw[->] (n0)--(n1); \draw[->] (n0)--(n4);
+\draw[->] (n6)--(n3); \draw[->] (n6)--(n2); \draw[->] (n1)--(n2);
+\draw[->] (n2)--(n7); \draw[->] (n2)--(n5); \draw[->] (n4)--(n5);
+\draw[->] (n3)--(n8); \draw[->] (n7)--(n8);
+\draw[->] (n5)--(n9); \draw[->] (n8)--(n9);
+\end{tikzpicture}}
+\end{center}
+
+Örneğin 2'ye 1 ve 6'dan ok gelir. 2'den 5 ve 7'ye ok çıkar. Dolayısıyla $d^-(2)=d^+(2)=2$. 0'ın gelen derecesi 0, giden derecesi 3'tür. Toplamda 13 ok vardır. 0'dan 9'a başlangıç gelen dereceleri sırasıyla $0,1,2,1,1,2,1,1,2,2$'dir. 0'ın çıkışları $6,1,4$, 2'nin çıkışları $5,7$ sırasıyla ele alınır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c X l l}
+\toprule Çıkan & Azaltılan kalan gelen dereceler & Yeni hazır & Kuyruk\\\midrule
+-- & Başlangıç dereceleri & 0 & $[0]$\\
+0 & $6:1\to0,\ 1:1\to0,\ 4:1\to0$ & 6, 1, 4 & $[6,1,4]$\\
+6 & $3:1\to0,\ 2:2\to1$ & 3 & $[1,4,3]$\\
+1 & $2:1\to0$ & 2 & $[4,3,2]$\\
+4 & $5:2\to1$ & -- & $[3,2]$\\
+3 & $8:2\to1$ & -- & $[2]$\\
+2 & $5:1\to0,\ 7:1\to0$ & 5, 7 & $[5,7]$\\
+5 & $9:2\to1$ & -- & $[7]$\\
+7 & $8:1\to0$ & 8 & $[8]$\\
+8 & $9:1\to0$ & 9 & $[9]$\\
+9 & Çıkış kenarı yok & -- & $[\,]$\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Bulunan sıra \textbf{0, 6, 1, 4, 3, 2, 5, 7, 8, 9}. Örneğin 2 hem 6'dan hem 1'den sonra, 9 hem 5'ten hem 8'den sonra yazıldı. 0'ın çıkışları $1,4,6$ sırasıyla işlenirse $0,1,4,6,3,2,5,7,8,9$ da geçerlidir. FIFO kullanırken, önceden kuyrukta bekleyen 4, yeni hazır 3'ten önce çıkar. Her adımda \emph{tüm hazır düğümler} arasından alfabetik ilk aday isteniyorsa seçim o kümeye uygulanır.
+
+\zd{20 23:18} ile \zd{20 24:58} arasında hoca, komşuluk sırası verilmezse $6,1,4$ adaylarının $6,1,4$, $6,4,1$, $1,6,4$, $1,4,6$, $4,1,6$ ve $4,6,1$ biçiminde altı sıraya girebildiğini sayar. 2'nin çıkışlarında da $5,7$ ile $7,5$ olasılıklarını tartışır. Bu iki komşuluk listesinin sırası değişip öteki kurallar aynı kalırsa $6\cdot2=12$ farklı FIFO çıktısı oluşur. Hoca 12 ve daha fazla sıra olabileceğini kabaca söyler. Tüm geçerli topolojik sıraları saymak için her adımda o anda hazır olan adayları dallandırın. Aday sayısı önceki seçimlere göre değişebilir.
+
+Etkileşimli örnekte her ok işlendikçe hedefin gelen derecesinin nasıl azaldığını ve sıfıra inen düğümün kuyruğa nasıl eklendiğini izleyin.
+
+\viz{graf}{topo;0>6,0>1,0>4,1>2,2>5,2>7,3>8,4>5,5>9,6>3,6>2,7>8,8>9}
+
+\subsubsection*{Birden çok başlangıç ve döngü testi}
+
+\zd{20 26:28} Hoca tahtaya gelen derecesi sıfır olan 10'u ekler. 0 ve 10 başlangıç adaylarıdır. \zd{20 26:44} Kuyruğa ekleme sırasına göre ilk iki çıktı $0,10$ veya $10,0$ olur.
+
+\begin{dikkat}
+\textbf{Hocanın sınav kuralı.} \zd{20 14:18} Hoca sıfır gelen dereceli başlangıç yoksa sıralama yapılamayacağını söyler. \zd{20 22:15} \alinti{Giriş derecesi sıfır olan düğüm varsa sıralanabilir.} Bu kurala göre tahtadaki 11 örneğinde sıralama yapılabilir ve 11 yazılmaz. \zd{20 28:16} Yine bu kurala göre, A'dan oklar çıkan ve geride karşılıklı okların kaldığı örnekte graf sıralanabilir ve yalnız A yazılır. \zd{20 28:59} \zd{20 29:44}
+
+\textbf{Neden kesin değil?} Sıfır gelen derece, algoritmanın başlayabileceğini gösterir. Tam bir topolojik sıra için kuyruk boşalana kadar bütün düğümler yazılmalıdır. Bir düğümün 0'dan erişilememesi tek başına engel oluşturmaz, çünkü algoritma tüm başlangıç adaylarını işler. Tamamlanmış yürütmede 11 veya başka bir düğüm dışarıda kalıyorsa elde edilen sıra kısmi çıktıdır.
+\end{dikkat}
+
+A'nın çıkarılmasını gösteren aşağıdaki şema, tahtadaki sözlü anlatımı iki karşılıklı düğümle modeller.
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={circle,draw,fill=ana!7,minimum size=7mm,inner sep=1pt},>=Stealth,thick]
+\node (a) at (1.75,1.5) {A}; \node (b) at (0,0) {B}; \node (c) at (3.5,0) {C};
+\draw[->] (a)--(b); \draw[->] (a)--(c);
+\draw[->] (b) to[bend left=22] (c);
+\draw[->] (c) to[bend left=22] (b);
+\end{tikzpicture}}
+\end{center}
+
+Bu şemada gelen dereceler sırasıyla $0,2,2$ ve ilk kuyruk $[A]$'dır. A yazılınca B ve C'nin derecesi 2'den 1'e düşer. İkisi de kuyruğa giremez. Karşılıklı oklar, B'nin C'den önce ve C'nin B'den önce yazılmasını aynı anda gerektirir. Bu nedenle A çıktısı \textbf{kısmi çıktıdır} ve tüm grafı kapsayan sıra yoktur. Kalan düğümlerin her birinin kalan altgrafta en az bir gelen kenarı vardır. Bu kenarları geriye doğru izlersek sonlu sayıda düğüm içinde bir düğüm tekrar eder ve döngü bulunur. Döngünün açılmasını bekleyen başka düğümler de yazılmadan kalabilir.
+
+\par\needspace{7\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}
+\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Topolojik sıra (liste) & $\Theta(n+m)$ & $\Theta(n+m)$ & $O(n)$ & İlk derece hesabı bütün kenarları görür. Bir düğüm en çok bir kez sıraya girer.\\
+Topolojik sıra (matris) & $\Theta(n^2)$ & $\Theta(n^2)$ & $O(n)$ & İlk derece hesabında bütün matris taranır.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\zd{20 29:44} Hoca maliyeti \alinti{Düğüm ve kenar sayılarının toplamı} olarak verir. Komşuluk listesinde ilk geçiş bütün gelen dereceleri hesaplar. Sonraki geçişte her işlenen düğümün çıkışları üzerinden aynı kenarlar en çok bir kez daha taranır. Böylece toplam maliyet $\Theta(n+m)$ olur.
+
+\subsection{Sınav için: hocanın beklentileri}
+
+\begin{itemize}
+\item \textbf{Yönü, kaynağı ve önceliği işaretleyin.} 2024 vizede ŞAL'dan, mazerette TORQ'dan başlayan BFS ve sonrakök için alfabetik olarak sonda olan komşu öncelikliydi. Çözüm derlemesinin Örnek 3'ünde alfabetik olarak önde olan komşu öncelikliydi.
+\item \textbf{Bir ziyaret sırasını ara durumlarla destekleyin.} BFS için kuyruktan çıkanı ve yeni eklenenleri yazın. DFS'de bir düğümün ilk girişini ve işinin bittiği dönüşü ayrı kaydedin. 2021 Yaz Finali DFS ağacı ve sonrakökü birlikte sordu.
+\item \textbf{Yol sorusunda sonucu hedef hedef yazın.} 2020 Güz Finali BFS ile en kısa yolları ve topolojik sıra olup olmadığını sordu. Yolun düğüm dizisini ve kenar sayısını belirtin. Bir hedefe ulaşılamıyorsa bunu satırında gösterin.
+\item \textbf{Algoritmanın adını koruyun.} 2020 Güz Bütünlemesi PSA'dan sonrakök ve ardından birim ağırlıklarla Dijkstra istedi. Birim ağırlıkta BFS aynı uzaklıkları üretir. Dijkstra istenirse kesinleşen düğümleri ve uzaklık güncellemelerini Dijkstra adımlarıyla verin.
+\item \textbf{Akış diyagramında sınamaları ve dönüş oklarını çizin.} 2025--26 Finali BFS diyagramı ve karmaşıklığı sordu. Kuyruğun boşluk testi \texttt{while} karar elması, komşu taraması \texttt{for} döngü altıgenidir. Düğümü eklemeden önce işaretleyin. Karmaşıklığı graf gösterimini ve ek alanı belirterek yazın.
+\end{itemize}
+
+\begin{soru}
+\textbf{Özgün örnek 1. BFS ile en kısa yollar ve topolojik sıralama.}
+Bir atölyedeki işler ÇAM, DAL, IŞIK, İNCİ, ŞAL, ÜZÜM ve YOL'dur. ÇAM tamamlanınca DAL ve IŞIK yapılabilir. İNCİ ile ŞAL'ın her biri için hem DAL hem IŞIK gereklidir. ÜZÜM için İNCİ, ŞAL ve YOL gereklidir. Oklar önkoşuldan ilgili işe doğru ve birim uzunluktadır.
+
+ÇAM'dan BFS uygulayıp her hedefe bir en kısa yol verin. Sonra sıfır gelen dereceli düğümleri kuyrukla işleyerek bir topolojik sıra bulun ve kaç farklı topolojik sıra olduğunu hesaplayın. Başlangıç adaylarını ve aynı adımda eklenen komşuları alfabetik önde önceliğiyle ele alın.
+\end{soru}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[every node/.style={draw,rounded corners=2pt,fill=ana!7,minimum height=6mm,inner sep=3pt,font=\small},>=Stealth,thick]
+\node (c) at (0,0) {ÇAM};
+\node (d) at (2,1) {DAL}; \node (i) at (2,-1) {IŞIK};
+\node (j) at (4,1) {İNCİ}; \node (s) at (4,-1) {ŞAL};
+\node (u) at (6,0) {ÜZÜM}; \node (y) at (6,1.5) {YOL};
+\draw[->] (c)--(d); \draw[->] (c)--(i);
+\draw[->] (d)--(j); \draw[->] (d)--(s);
+\draw[->] (i)--(j); \draw[->] (i)--(s);
+\draw[->] (j)--(u); \draw[->] (s)--(u); \draw[->] (y)--(u);
+\end{tikzpicture}}
+\end{center}
+
+\begin{cevap}
+BFS kuyruğu \textbf{[ÇAM]} ile başlar. YOL'a ÇAM'dan okları izleyerek ulaşılamaz. ÜZÜM'e ulaşmak için graf üzerinde bir yol yeterlidir. İşleri tamamlamanın önkoşulları ikinci hesapta uygulanır.
+
+\smallskip
+{\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule Kuyruktan çıkan & İlk bulunan & İşlem sonundaki BFS kuyruğu\\\midrule
+ÇAM & DAL, IŞIK & [DAL, IŞIK]\\
+DAL & İNCİ, ŞAL & [IŞIK, İNCİ, ŞAL]\\
+IŞIK & -- & [İNCİ, ŞAL]\\
+İNCİ & ÜZÜM & [ŞAL, ÜZÜM]\\
+ŞAL & -- & [ÜZÜM]\\
+ÜZÜM & -- & boş\\\bottomrule
+\end{tabularx}
+
+\smallskip
+\begin{tabularx}{\linewidth}{l c l X}
+\toprule Hedef & Uzaklık & Önceki & En kısa yol\\\midrule
+ÇAM & 0 & -- & ÇAM\\
+DAL & 1 & ÇAM & ÇAM, DAL\\
+IŞIK & 1 & ÇAM & ÇAM, IŞIK\\
+İNCİ & 2 & DAL & ÇAM, DAL, İNCİ\\
+ŞAL & 2 & DAL & ÇAM, DAL, ŞAL\\
+ÜZÜM & 3 & İNCİ & ÇAM, DAL, İNCİ, ÜZÜM\\
+YOL & $\infty$ & -- & yol yok\\\bottomrule
+\end{tabularx}
+}
+\end{cevap}
+
+\begin{cevap}
+Topolojik sıralamada başlangıç dereceleri ÇAM ve YOL için 0, DAL ve IŞIK için 1, İNCİ ve ŞAL için 2, ÜZÜM için 3'tür.
+
+\smallskip
+{\small
+\begin{tabular}{l l l}
+\toprule Çıkan & Kalan derecelerde değişim & İşlem sonundaki kuyruk\\\midrule
+-- & Başlangıç & [ÇAM, YOL]\\
+ÇAM & DAL ve IŞIK $1\to0$ & [YOL, DAL, IŞIK]\\
+YOL & ÜZÜM $3\to2$ & [DAL, IŞIK]\\
+DAL & İNCİ ve ŞAL $2\to1$ & [IŞIK]\\
+IŞIK & İNCİ ve ŞAL $1\to0$ & [İNCİ, ŞAL]\\
+İNCİ & ÜZÜM $2\to1$ & [ŞAL]\\
+ŞAL & ÜZÜM $1\to0$ & [ÜZÜM]\\
+ÜZÜM & Çıkış kenarı yok & boş\\\bottomrule
+\end{tabular}
+}
+
+FIFO ile \textbf{ÇAM, YOL, DAL, IŞIK, İNCİ, ŞAL, ÜZÜM} elde edilir. Tüm geçerli sıraları saymak için önce YOL'u çıkarın. Geriye ÇAM, DAL ile IŞIK'ın herhangi bir sırası, İNCİ ile ŞAL'ın herhangi bir sırası ve en sonda ÜZÜM kalır. YOL, ÜZÜM'den önce olmak koşuluyla ÇAM'dan önce, ilk beş düğümün aralarındaki dört konumdan birinde veya ÜZÜM'ün hemen önünde yer alabilir. Toplam $2\cdot2\cdot6=24$ geçerli sıra vardır.
+\end{cevap}
+
+\begin{soru}
+\textbf{Özgün örnek 2. DFS ağacı ve sonrakök.}
+Yönlü bir grafta ŞAL'dan ÜZÜM, İNCİ ve IŞIK'a ok vardır. ÜZÜM'den ÖYKÜ ve ÇAM'a gidilir. ÖYKÜ'den ŞAL ve IŞIK'a, IŞIK'tan ŞAL'a gidilir. Ayrıca ÇAM'dan DAL'a, DAL'dan İNCİ'ye, İNCİ'den ÜZÜM'e ve ZİL'den ŞAL'a ok vardır.
+
+ŞAL'dan DFS yapın. Her adımda alfabetik olarak \textbf{sonda} olan işaretlenmemiş çıkış komşusunu önce seçin. DFS ağacını, öncekök ve sonrakök sıralarını yazın.
+\end{soru}
+
+\begin{cevap}
+ŞAL, önce ÜZÜM'ü seçer. ÜZÜM'de ÖYKÜ, ÇAM'dan sonra geldiği için önce ÖYKÜ'ye gidilir. ÖYKÜ'nün ŞAL oku daha önce ziyaret edilen bir düğüme çıkar. Sıradaki IŞIK'a inilir. IŞIK'ın tek çıkış komşusu ŞAL zaten işaretlidir. Sonraköke ilk IŞIK yazılır. ÖYKÜ bitince yürütme ÜZÜM'e döner ve ÇAM koluna iner.
+
+\smallskip
+{\small
+\begin{tabular}{l l l}
+\toprule Olay & Çağrı yığını (tepe sağda) & Yeni sonrakök\\\midrule
+ŞAL'a gir & [ŞAL] & --\\
+ÜZÜM'e gir & [ŞAL, ÜZÜM] & --\\
+ÖYKÜ'ye gir & [ŞAL, ÜZÜM, ÖYKÜ] & --\\
+IŞIK'a gir & [ŞAL, ÜZÜM, ÖYKÜ, IŞIK] & --\\
+IŞIK biter & [ŞAL, ÜZÜM, ÖYKÜ] & IŞIK\\
+ÖYKÜ biter & [ŞAL, ÜZÜM] & ÖYKÜ\\
+ÇAM'a gir & [ŞAL, ÜZÜM, ÇAM] & --\\
+DAL'a gir & [ŞAL, ÜZÜM, ÇAM, DAL] & --\\
+İNCİ'ye gir & [ŞAL, ÜZÜM, ÇAM, DAL, İNCİ] & --\\
+İNCİ biter & [ŞAL, ÜZÜM, ÇAM, DAL] & İNCİ\\
+DAL biter & [ŞAL, ÜZÜM, ÇAM] & DAL\\
+ÇAM biter & [ŞAL, ÜZÜM] & ÇAM\\
+ÜZÜM biter & [ŞAL] & ÜZÜM\\
+ŞAL biter & boş & ŞAL\\\bottomrule
+\end{tabular}
+}
+
+\textbf{Öncekök} ŞAL, ÜZÜM, ÖYKÜ, IŞIK, ÇAM, DAL, İNCİ.
+
+\textbf{Sonrakök} IŞIK, ÖYKÜ, İNCİ, DAL, ÇAM, ÜZÜM, ŞAL.
+
+ŞAL'a geri dönülünce İNCİ ve IŞIK zaten işaretlidir. ZİL'in ŞAL'a giden oku ters yönde izlenemediği için ŞAL köklü ağaçta ZİL yer almaz.
+\end{cevap}
+
+\begin{center}
+\sigdir{\begin{forest} ag [ŞAL [ÜZÜM [ÖYKÜ [IŞIK]] [ÇAM [DAL [İNCİ]]]]] \end{forest}}
+\end{center}

@@ -1,0 +1,20 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\draw[fill=acik] (-7.07,7.07) arc[start angle=135,end angle=45,radius=10mm]--(12.73,12.73) arc[start angle=45,end angle=135,radius=18mm]--cycle;
+\node[text=gri,font=\tiny] at (0,8) {0};
+\node at (0,14) {9};
+\draw[fill=white] (7.07,7.07) arc[start angle=45,end angle=-45,radius=10mm]--(12.73,-12.73) arc[start angle=-45,end angle=45,radius=18mm]--cycle;
+\node[text=gri,font=\tiny] at (8,0) {1};
+\node[text=gri!55] at (14,0) {8};
+\draw[fill=acik] (7.07,-7.07) arc[start angle=-45,end angle=-135,radius=10mm]--(-12.73,-12.73) arc[start angle=-135,end angle=-45,radius=18mm]--cycle;
+\node[text=gri,font=\tiny] at (0,-8) {2};
+\node at (0,-14) {3};
+\draw[fill=acik] (-7.07,-7.07) arc[start angle=-135,end angle=-225,radius=10mm]--(-12.73,12.73) arc[start angle=-225,end angle=-135,radius=18mm]--cycle;
+\node[text=gri,font=\tiny] at (-8,-0) {3};
+\node at (-14,-0) {6};
+\draw[->,ana,very thick] (0,-23.5)--(0,-18.5);
+\node[text=ana,font=\scriptsize\bfseries,anchor=north] at (0,-24.6) {front};
+\draw[->,turuncu,very thick] (0,23.5)--(0,18.5);
+\node[text=turuncu,font=\scriptsize\bfseries,anchor=south] at (0,24.6) {rear};
+\node[align=center,font=\scriptsize] at (0,0) {3 eleman};
+\node[align=center,anchor=north] at (0,-31) {son durum};
+\end{tikzpicture}

@@ -1,0 +1,280 @@
+\section{En Kısa Yol Problemi ve Dijkstra Algoritması}
+
+\subsection{Dersin haritası}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule
+Ders 21 & Konu\\\midrule
+00:02--06:22 & Ağırlıklı graf, maliyet, kaynak ve tek kaynaktan en kısa yol\\
+06:46--11:33 & İlklendirme, geçici ve kalıcı etiketler, şu anki düğüm\\
+11:49--17:42 & Gevşetme, $J$ içinden seçim ve durma koşulu\\
+17:59--35:31 & Slayt grafında 1'den başlayan adımlar ve yolların çıkarılması\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Ağırlıklı graf ve tek kaynaktan en kısa yol}
+$G=(V,E,C)$ gösteriminde $V$ düğümler, $E$ kenarlar, $C$ ise kenar maliyetleridir. $c_{ij}$, $i$'den $j$'ye giden kenarın ağırlığıdır. Yönlü grafta okları izleriz; yönsüz kenarı iki yönde kullanabiliriz. Yolun maliyeti üzerindeki kenar ağırlıklarının toplamıdır. Kaynak (başlangıç) düğümü $s$ verildiğinde \vurg{bir düğümden bütün düğümlere} problemi her $v$ için en küçük yol maliyetini ister. Graf gösterimleri, BFS ve DFS için Bölüm 10'a bak.
+
+\begin{hoca}
+\zd{21 00:18} \alinti{Genişlik öncelikli arama \ldots ağırlıklandırılmamış graftaki en kısa yolu buluyordu.}
+Tüm kenarlar eşit birim maliyetliyse kenar sayısını en aza indiren BFS yeterlidir. Ağırlıklar farklıysa az kenarlı bir yol daha pahalı olabilir.
+\end{hoca}
+
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak,every node/.style={font=\small}]
+\tikzset{dugum/.style={circle,draw,fill=ana!8,minimum size=7mm,inner sep=1pt}}
+\node[dugum] (a) at (0,0) {1};
+\node[dugum] (b) at (2,1.5) {2};
+\node[dugum] (c) at (3.8,0) {3};
+\node[dugum] (d) at (2,-1.5) {4};
+\node[dugum] (e) at (6,0) {5};
+\draw[ok] (a) -- node[above left]{20} (b);
+\draw[ok] (a) -- node[above]{30} (c);
+\draw[ok] (a) -- node[below left]{10} (d);
+\draw[ok] (b) -- node[above right]{40} (c);
+\draw[ok] (b) to[bend left=12] node[above]{30} (e);
+\draw[ok] (d) to[bend left=16] node[left]{5} (c);
+\draw[ok] (c) to[bend left=16] node[right]{10} (d);
+\draw[ok] (c) -- node[above]{20} (e);
+\draw[ok] (d) to[bend right=12] node[below]{20} (e);
+\end{tikzpicture}}\\
+\small Slayttaki ağırlıklı yönlü graf. 1'den 3'e doğrudan gitmek 30, 4 üzerinden gitmek 15 tutar.
+\end{center}
+
+\begin{dikkat}
+Dijkstra için $c_{ij}\geq 0$ olmalı. Örneğin $A\to B$ maliyeti 2, $A\to C$ maliyeti 5, $C\to B$ maliyeti $-4$ ise algoritma $B$'yi 2 ile erken kesinleştirir; gerçek en kısa yolun maliyeti $5-4=1$'dir. Tek kaynakta negatif kenarlar için Bellman--Ford, bütün çiftler için Floyd--Warshall kullanılabilir. Bir yol üzerinde erişilebilen negatif çevrim, ilgili en kısa yolun sonlu olmasını engeller.
+\end{dikkat}
+
+Hoca, negatif ağırlıkların kullanılabildiği Bellman--Ford için oyunda puan ve ceza vermeyi, sosyal ağda bağlantılara artı veya eksi değer atamayı örnek verir. \zd{21 03:52} \zd{21 04:28} Floyd--Warshall'ın tüm çiftler yaklaşımını ise bir devre kartında direnç, bobin ve kapasitörler arasındaki yolları bulmayla açıklar. \zd{21 05:03} \zd{21 05:50} Bu çalıştırmalarda graf sabit kabul edilir. Düğüm, kenar veya maliyet değişirse yeni graf üzerinde hesap baştan yapılır. \zd{21 06:06} \zd{21 06:22}
+
+Kayseri'den Ankara'ya yol örneği alt yolların birleştirilmesini gösterir. Örneğin en kısa güzergâh Kırşehir'den geçiyorsa Kayseri--Kırşehir ve Kırşehir--Ankara parçaları da kendi uçları arasında en kısa olmalıdır. Daha kısa bir parça bulunsaydı bütün güzergâh kısalırdı. \zd{21 08:10} \zd{21 08:42}
+
+\subsection{Mesafe, önceki düğüm ve durum etiketi}
+\begin{hoca}
+\zd{21 12:25} \alinti{Başlangıç düğümünün kendine mesafesi sıfırdır.}
+\end{hoca}
+\begin{itemize}
+\item $d[v]$: $s$'den $v$'ye o ana dek bulunan en küçük maliyet. Başta $d[s]=0$, diğerleri $\infty$.
+\item $\mathrm{onceki}[v]$: $d[v]$'yi veren yolda $v$'den bir önce gelen düğüm. Hoca bunu bazı kaynaklarda kullanılan isteğe bağlı bir kayıt olarak gösterir. Slayttaki durum etiketi zaten mesafeyi ve kalıcılığı gösterir. Yolun kendisini geri okumak için burada önceki sütununu tutuyoruz. Başta hepsi boş. \zd{21 23:12} \zd{21 23:27}
+\item $\mathrm{bilinen}[v]$: Kalıcı etiket $p$, geçici etiket $t$. Slaytta durum $(d_v,p)$ veya $(d_v,t)$ biçiminde yazılır. Şu anki düğüm $u$, çıkışları incelenen düğümdür.
+\end{itemize}
+
+\subsubsection*{Slaytta ve derste anlatılan $J$ kuralı}
+\begin{enumerate}
+\item Kaynağa $(0,p)$, diğerlerine $(\infty,t)$ ver. Kaynağı şu anki düğüm yap.
+\item Şu anki $u$ düğümünden bir çıkış kenarıyla gidilen geçici komşuları $J$ kümesine al. Her $v\in J$ için $d[v]\gets\min\{d[v],d[u]+c_{uv}\}$. Aday daha küçükse önceki sütununa $u$ yaz. Bu işleme \vurg{gevşetme} denir. Ardından \vurg{yalnız $J$ içinden} en küçük mesafeli düğümü seç, $p$ yap ve onunla devam et. \zd{21 15:39} \zd{21 15:58} \zd{21 24:44}
+\item Slaytın bitiş koşulu, kaynaktan ulaşılabilen her düğümün kalıcı olmasıdır. Gerçekten ulaşılamayanlar $(\infty,t)$ iken $(\infty,p)$ olarak işaretlenir. Hoca kopuk bir adayı ve sonradan çizdiği 7 numaralı düğümü örnek verir. \zd{21 17:25} \zd{21 33:50} \zd{21 34:19}
+\end{enumerate}
+Örneklerde eşit mesafeli adaylardan etiketi büyük olanı seçiyoruz. Eşit maliyetli yeni bir yol bulunduğunda mevcut önceki düğümü koruyoruz.
+\begin{hoca}
+\zd{21 15:39} \alinti{Elimizdeki \ldots mesafesinden daha kısa bir değer çıkarsa o zaman onunla güncellemiş oluyorum.}
+\zd{21 33:36} \alinti{Bazen geri gidip acaba gözümüzden kaçan yollar var mı} diyerek başka dalları inceleme ihtimalini anıyor.
+\end{hoca}
+\begin{dikkat}
+Standart Dijkstra, $J$'yi gevşetme için kullanır ve bir sonraki düğümü \vurg{bütün sonlu mesafeli geçicilerden} seçer. $J$ kuralı bir düğümü erken kalıcı yapabilir veya ulaşılabilir düğümler varken ilerleyemez.
+
+$A\to B$ maliyeti 1, $A\to C$ maliyeti 2, $B\to D$ maliyeti 10, $C\to D$ maliyeti 1 olsun. $A$'dan sonra iki kural da $B$'yi seçer. $B$'den sonra $J=\{D\}$ olduğundan slayt kuralı $D$'yi 11 ile kalıcı yapar. $D$'nin çıkışı yoktur; $C$ hâlâ $(2,t)$ olarak bekler. Standart kural $B$'den sonra önce $C$'yi seçer ve $A\to C\to D$ yoluyla $D$'yi $2+1=3$ ile kesinleştirir. $J$ boşaldığı anda bekleyen $(\infty,t)$ değerlerini ulaşılamaz saymak da güvenilir değildir.
+\end{dikkat}
+\viz{dijkstra}{A;A>B:1,A>C:2,B>D:10,C>D:1}
+
+Seçim \textbf{açgözlüdür}. Geçici bir düğüme daha ucuz bir yol olduğunu varsayalım. Bu yolun üzerindeki ilk geçici düğüm, bir kalıcı düğümün komşusu olarak zaten gevşetilmiştir. Kenarlar negatif olmadığından yolun bu ilk parçası toplamdan pahalı olamaz. Bu, seçilen en küçük geçici mesafeden küçük bir geçici değer bulunduğu anlamına gelir ve seçimle çelişir. Bu yüzden seçilen düğümün mesafesi kalıcı yapılabilir.
+
+Standart kuralda en küçük geçici değer $\infty$ ise kalanlara ulaşılamaz. Slayt gösterimiyle $(\infty,p)$ yazılır, önceki sütunları boş kalır. Tek bir hedef istenmişse, standart kuralda hedefin mesafesi kesinleştiğinde durulabilir.
+
+\subsection{Kaba kod ve akış}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Dijkstra(G, s)
+  for (her dugum v)
+    d[v] = sonsuz; onceki[v] = bos; bilinen[v] = false
+  d[s] = 0
+  while (sonlu mesafeli gecici dugum var)
+    u = geciciler arasindan en kucuk d degerli dugum
+    bilinen[u] = true
+    for (u'dan cikan her (u,v,w) kenari)
+      if (!bilinen[v] && d[u] + w < d[v])
+        d[v] = d[u] + w; onceki[v] = u
+  return d, onceki
+
+Yol(s, hedef, d, onceki)
+  if (d[hedef] == sonsuz) return ulasilamaz
+  yol = bos liste; v = hedef
+  while (v != bos)
+    yol.sonaEkle(v)
+    v = onceki[v]
+  return tersCevir(yol)
+\end{lstlisting}
+\akisbaslik{standart Dijkstra ile mesafeleri kesinleştirme}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (bas) at (0,0) {Başla};
+\node[dongu] (init) at (0,-0.9) {Her $v$: $d=\infty$, önceki boş, geçici};
+\node[islem] (kay) at (0,-1.8) {$d[s]\gets 0$};
+\node[karar] (var) at (0,-2.9) {Sonlu geçici var mı?};
+\node[islem] (secim) at (0,-4.15) {En küçük $d$'li $u$'yu kalıcı yap};
+\node[dongu] (ken) at (0,-5.45) {Her çıkış kenarı $(u,v)$};
+\node[karar] (kucuk) at (0,-6.65) {$v$ geçici ve\\ aday $<d[v]$ mi?};
+\node[islem] (yaz) at (0,-7.95) {$d[v]\gets d[u]+c_{uv}$\\ önceki $[v]\gets u$};
+\node[ekran] (sonuc) at (5,-2.9) {Tabloları ver};
+\node[dur] (son) at (5,-4.15) {Bitir};
+\draw[ok] (bas) -- (init);
+\draw[ok] (init) -- (kay);
+\draw[ok] (kay) -- (var);
+\draw[ok] (var) -- node[above]{Hayır} (sonuc);
+\draw[ok] (sonuc) -- (son);
+\draw[ok] (var) -- node[right]{Evet} (secim);
+\draw[ok] (secim) -- (ken);
+\draw[ok] (ken) -- node[right]{Sıradaki} (kucuk);
+\draw[ok] (ken.west) -- node[above]{Bitti} (-4.1,-5.45) |- (var.west);
+\draw[ok] (kucuk) -- node[right]{Evet} (yaz);
+\draw[ok] (kucuk.east) -- node[above]{Hayır} (3.4,-6.65) |- (ken.east);
+\draw[ok] (yaz.east) -| (3.4,-6.65);
+\end{tikzpicture}}
+\end{center}
+
+\akisbaslik{önceki düğümlerden yolu çıkarma}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\node[basla] (bas) at (0,0) {Başla};
+\node[karar] (eri) at (0,-1) {$d[h]=\infty$ mi?};
+\node[islem] (bashe) at (0,-2.1) {$v\gets h$, yol boş};
+\node[karar] (dol) at (0,-3.2) {$v$ boş mu?};
+\node[islem] (it) at (0,-4.45) {$v$'yi sona ekle\\ $v\gets$ önceki $[v]$};
+\node[ekran] (yok) at (4.1,-1) {Ulaşılamaz};
+\node[ekran] (yol) at (4.1,-3.2) {Ters çevrilmiş yol};
+\node[dur] (son) at (7,-3.2) {Bitir};
+\draw[ok] (bas) -- (eri);
+\draw[ok] (eri) -- node[above]{Evet} (yok);
+\draw[ok] (eri) -- node[right]{Hayır} (bashe);
+\draw[ok] (bashe) -- (dol);
+\draw[ok] (dol) -- node[above]{Evet} (yol);
+\draw[ok] (dol) -- node[right]{Hayır} (it);
+\draw[ok] (it.west) -- (-2.45,-4.45) |- (dol.west);
+\draw[ok] (yol) -- (son);
+\draw[ok] (yok.east) -| (son.north);
+\end{tikzpicture}}
+\end{center}
+
+\subsection{Ders örneği: 1'den bütün düğümlere}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak]
+\tikzset{dugum/.style={circle,draw,fill=ana!8,minimum size=7mm,inner sep=1pt}}
+\node[dugum] (a) at (0,0) {1}; \node[dugum] (b) at (2,1.6) {2};
+\node[dugum] (c) at (3.2,0) {3}; \node[dugum] (d) at (5,1.6) {4};
+\node[dugum] (e) at (6.5,0) {5}; \node[dugum] (f) at (3.2,-1.6) {6};
+\draw[ok] (a) -- node[above left]{7} (b);
+\draw[ok] (a) -- node[above]{9} (c);
+\draw[ok] (a) -- node[below left]{14} (f);
+\draw[ok] (b) -- node[left]{10} (c);
+\draw[ok] (b) -- node[above]{15} (d);
+\draw[ok] (c) -- node[below right]{11} (d);
+\draw[ok] (c) -- node[right]{2} (f);
+\draw[ok] (f) -- node[below right]{9} (e);
+\draw[ok] (d) -- node[above right]{6} (e);
+\end{tikzpicture}}
+\end{center}
+Düğümler $1,2,3,4,5,6$ sırasında yazılmıştır. Bilinen sütunundakiler $p$, diğerleri $t$ etiketini taşır. İlk satırda kaynak $(0,p)$'dir. Sonraki satırlar ilgili düğümün çıkışları işlendikten sonraki durumu gösterir. 6'dan sonra slayt $J=\{5\}$ olduğu için 5'i seçer. \zd{21 32:54} Standart kural 4 ile 5'in mesafelerini karşılaştırır ve bu örnekte eşitliği büyük etiketten yana bozarak yine 5'i seçer. Sonra 5 için $J=\varnothing$ olduğundan yerel seçim durur. 4'ün mesafesi 20 olarak bulunmuştur ve $(20,t)$ kalır. Son satır standart kuralın 4'ü ayrıca kalıcı yaptığını gösterir. \zd{21 33:36}
+\begin{center}\small
+\begin{tabular}{c l l l}\toprule
+İşlenen & Bilinen & Mesafe & Önceki\\\midrule
+Başlangıç & 1 & $0,\infty,\infty,\infty,\infty,\infty$ & --,--,--,--,--,--\\
+1 & 1 & $0,7,9,\infty,\infty,14$ & --,1,1,--,--,1\\
+2 & 1,2 & $0,7,9,22,\infty,14$ & --,1,1,2,--,1\\
+3 & 1,2,3 & $0,7,9,20,\infty,11$ & --,1,1,3,--,3\\
+6 & 1,2,3,6 & $0,7,9,20,20,11$ & --,1,1,3,6,3\\
+5 & 1,2,3,6,5 & $0,7,9,20,20,11$ & --,1,1,3,6,3\\
+4 & 1,2,3,6,5,4 & $0,7,9,20,20,11$ & --,1,1,3,6,3\\\bottomrule
+\end{tabular}
+\end{center}
+1, 2, 3 sırasıyla işlenirken 2'nin 3'e önerisi $7+10=17$ elenir, 4'ün değeri 22'den $9+11=20$'ye, 6'nınki 14'ten $9+2=11$'e düşer. 6, 5'e $11+9=20$ maliyetini verir. 5 ve 4, 20 ile eşittir; 4 üzerinden 5'e gitmek $20+6=26$ tutar. 4'e başka bir yol olan $1\to2\to3\to4$ ise $7+10+11=28$ tutar.
+
+Geri okuma için 5'ten başla. Önceki sütunu $5\gets6\gets3\gets1$ zincirini verir. Ters sırada yol $1\to3\to6\to5$ ve maliyeti 20'dir. Diğer yollar $1\to2$, $1\to3$, $1\to3\to4$ ve $1\to3\to6$.
+\viz{dijkstra}{1;1>2:7,1>3:9,1>6:14,2>3:10,2>4:15,3>4:11,3>6:2,6>5:9,4>5:6}
+
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule
+İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+Dijkstra, doğrusal seçim & $\Theta(V)$ & $O(V^2)$ & $O(V)$ & Tüm düğümler erişilirse seçim taramaları $\Theta(V^2)$\\
+Dijkstra, ikili min-yığın & $\Theta(V)$ & $O((V+E)\log V)$ & $O(V)$ & Komşuluk listesi ve anahtar azaltma ile\\
+Öncekilerden yolu çıkarma & $\Theta(1)$ & $\Theta(V)$ & $O(V)$ & Yol uzunluğu kadar düğüm yazılır\\\bottomrule
+\end{tabularx}
+\end{center}
+Ek alan grafın kendisini dışarıda bırakır. Komşuluk listesi $O(V+E)$, komşuluk matrisi $O(V^2)$ yer kaplar. Standart kuralın doğrusal seçiminde her turda bütün geçicilere bakılır; yığın bu seçimi hızlandırır.
+
+\subsection{Sınav için: hocanın beklentileri}
+\begin{soru}
+2020 Güz Bütünleme'deki Dijkstra sorusundan uyarlama. Sınavdaki PSA ve JU düğümleri burada $A$ ve $F$, on kelime ise sırayla $B,C,D,E,G,H,I,J,K,L$. Graf yönlü, tüm okların ağırlığı 1. Eşit mesafede alfabetik olarak sonda olan düğümü önce seç. Kaynak $A$ için iki seçim kuralıyla da her adımda bilinen, mesafe ve önceki sütunlarını doldur. $L$'ye yolu çıkar.
+\end{soru}
+\begin{center}
+\sigdir{\begin{tikzpicture}[ak,every node/.style={circle,draw,fill=ana!8,minimum size=6mm,inner sep=1pt,font=\small}]
+\node (B) at (0,3) {B}; \node (A) at (2.1,3) {A};
+\node (C) at (4.2,3) {C}; \node (D) at (6.3,3) {D};
+\node (E) at (0,1.5) {E}; \node (F) at (2.1,1.5) {F};
+\node (G) at (4.2,1.5) {G}; \node (H) at (6.3,1.5) {H};
+\node (I) at (0,0) {I}; \node (J) at (2.1,0) {J};
+\node (K) at (4.2,0) {K}; \node (L) at (6.3,0) {L};
+\draw[ok] (A) edge (B) edge (C) edge (F) edge (G);
+\draw[ok] (B) edge (E) edge (F);
+\draw[ok] (C) -- (H);
+\draw[ok] (D) -- (C);
+\draw[ok] (E) -- (F);
+\draw[ok] (F) edge (G) edge (J);
+\draw[ok] (G) edge (C) edge (K);
+\draw[ok] (H) edge (D) edge (G) edge (L);
+\draw[ok] (I) edge (E) edge (F) edge (J);
+\draw[ok] (J) edge (G) edge (K);
+\draw[ok] (K) -- (H);
+\draw[ok] (L) -- (K);
+\end{tikzpicture}}
+\end{center}
+\begin{cevap}
+Dizilerin sırası $A,B,C,D,E,F,G,H,I,J,K,L$. Bilinen sütunu kalıcı düğümleri işlem sırasıyla gösterir. Mesafe ile bu sütun beraber okunur. Örneğin başlangıçta $A$ için $(0,p)$, kalanlar için $(\infty,t)$ yazılır.
+
+\textbf{Standart kural.} Her satır işlenen düğümün çıkışları gevşetildikten sonraki durumdur.
+\begin{center}\scriptsize
+\begin{tabular}{c l l l}\toprule
+İşlenen & Bilinen & Mesafe & Önceki\\\midrule
+Başlangıç & A & $0,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty$ & --,--,--,--,--,--,--,--,--,--,--,--\\
+A & A & $0,1,1,\infty,\infty,1,1,\infty,\infty,\infty,\infty,\infty$ & --,A,A,--,--,A,A,--,--,--,--,--\\
+G & AG & $0,1,1,\infty,\infty,1,1,\infty,\infty,\infty,2,\infty$ & --,A,A,--,--,A,A,--,--,--,G,--\\
+F & AGF & $0,1,1,\infty,\infty,1,1,\infty,\infty,2,2,\infty$ & --,A,A,--,--,A,A,--,--,F,G,--\\
+C & AGFC & $0,1,1,\infty,\infty,1,1,2,\infty,2,2,\infty$ & --,A,A,--,--,A,A,C,--,F,G,--\\
+B & AGFCB & $0,1,1,\infty,2,1,1,2,\infty,2,2,\infty$ & --,A,A,--,B,A,A,C,--,F,G,--\\
+K & AGFCBK & $0,1,1,\infty,2,1,1,2,\infty,2,2,\infty$ & --,A,A,--,B,A,A,C,--,F,G,--\\
+J & AGFCBKJ & $0,1,1,\infty,2,1,1,2,\infty,2,2,\infty$ & --,A,A,--,B,A,A,C,--,F,G,--\\
+H & AGFCBKJH & $0,1,1,3,2,1,1,2,\infty,2,2,3$ & --,A,A,H,B,A,A,C,--,F,G,H\\
+E & AGFCBKJHE & $0,1,1,3,2,1,1,2,\infty,2,2,3$ & --,A,A,H,B,A,A,C,--,F,G,H\\
+L & AGFCBKJHEL & $0,1,1,3,2,1,1,2,\infty,2,2,3$ & --,A,A,H,B,A,A,C,--,F,G,H\\
+D & AGFCBKJHELD & $0,1,1,3,2,1,1,2,\infty,2,2,3$ & --,A,A,H,B,A,A,C,--,F,G,H\\\bottomrule
+\end{tabular}
+\end{center}
+$L$'den geriye $L,H,C,A$ okunur. Yol $A\to C\to H\to L$, mesafe 3. $I$ için sonuç $(\infty,p)$ olur, öncekisi boştur.
+Diğer yollar önceki sütunundan aynı biçimde çıkar. Kaynaktan kendisine yol $A$'dır. Bir kenarlı yollar $A\to B$, $A\to C$, $A\to F$ ve $A\to G$'dir. İki kenarlı yollar $A\to B\to E$, $A\to C\to H$, $A\to F\to J$ ve $A\to G\to K$'dir. $D$'ye yol $A\to C\to H\to D$'dir.
+
+\textbf{Slayttaki $J$ kuralı.} Başlangıç yukarıdakiyle aynıdır. Küme sütunu o adımın geçici komşularını gösterir. Sınav grafında ayrıca $J$ adlı bir düğüm vardır.
+\begin{center}\scriptsize
+\begin{tabular}{c c l l l}\toprule
+İşlenen & Küme $J$ & Bilinen & Mesafe & Önceki\\\midrule
+A & $\{B,C,F,G\}$ & A & $0,1,1,\infty,\infty,1,1,\infty,\infty,\infty,\infty,\infty$ & --,A,A,--,--,A,A,--,--,--,--,--\\
+G & $\{C,K\}$ & AG & $0,1,1,\infty,\infty,1,1,\infty,\infty,\infty,2,\infty$ & --,A,A,--,--,A,A,--,--,--,G,--\\
+C & $\{H\}$ & AGC & $0,1,1,\infty,\infty,1,1,2,\infty,\infty,2,\infty$ & --,A,A,--,--,A,A,C,--,--,G,--\\
+H & $\{D,L\}$ & AGCH & $0,1,1,3,\infty,1,1,2,\infty,\infty,2,3$ & --,A,A,H,--,A,A,C,--,--,G,H\\
+L & $\{K\}$ & AGCHL & $0,1,1,3,\infty,1,1,2,\infty,\infty,2,3$ & --,A,A,H,--,A,A,C,--,--,G,H\\
+K & $\varnothing$ & AGCHLK & $0,1,1,3,\infty,1,1,2,\infty,\infty,2,3$ & --,A,A,H,--,A,A,C,--,--,G,H\\\bottomrule
+\end{tabular}
+\end{center}
+$L$'nin önceki zinciri yine $L,H,C,A$ ve maliyet 3'tür. $K$'dan sonra $H$ kalıcı olduğu için $J$ boştur. Buna rağmen $B,F,D$'nin sonlu geçici değerleri vardır. $E$ ve harfli $J$ düğümlerine ulaşılabilir, fakat bu yürütme onları keşfetmeden takılır.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}\toprule
+Karşılaştırma & Standart & Slayttaki $J$ kuralı\\\midrule
+İşlem sırası & $A,G,F,C,B,K,J,H,E,L,D$ & $A,G,C,H,L,K$\\
+$B,F,D$ & $(1,p),(1,p),(3,p)$ & $(1,t),(1,t),(3,t)$\\
+$E$ ve harfli $J$ & $(2,p),(2,p)$ & $(\infty,t),(\infty,t)$\\
+$I$ & $(\infty,p)$ & $(\infty,t)$, yürütme yarıda kaldı\\\bottomrule
+\end{tabularx}
+\end{center}
+\end{cevap}
+Çıkmış soruda sonrakök dolaşımı da ayrı istenmiştir. Ziyaret ve yazma kuralları için Bölüm 10'a bak.
+\begin{bilgi}
+\textbf{Sınavda ne yazmalı?} Öneri olarak, tabloyu slayttaki $(d,p)$ ve $(d,t)$ notasyonuyla kur. Seçimi bütün geçicilerden yap ve $J$ kuralından ayrıldığın adımı bir cümleyle açıkla. Bu örnekte $G$'den sonra $J=\{C,K\}$ iken $F$ de en küçük geçici mesafe 1'e sahiptir. Eşitlik önceliğiyle $F$ seçilir. Kaynak, ok yönü, eşitlik önceliği ve satırın ne zaman kaydedildiği başta yazılabilir.
+\end{bilgi}

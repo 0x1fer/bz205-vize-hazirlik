@@ -1,0 +1,29 @@
+\textbf{Pivot kuralı:} dizinin (alt dizinin) EN SONUNDAKİ eleman pivot seçilir; bu kural \emph{her adımda} aynen uygulanır. Pivottan büyükler sağa, küçükler sola geçer. Yer değiştirme hocanın tek dizi yöntemiyle yapılır: eleman pivotun yerine yazılır, pivotun yanındaki eleman boşalan yere yazılır, pivot bir birim kayar.\par
+Başlangıç: 7, 3, 5, 8, 2, 9, 4, 15, 6\par
+\medskip\noindent\textbf{Alt dizi [0..8]}, pivot = \vurg{6}\par
+\quad 7 > 6 olduğundan pivotun sağına: \; 15, 3, 5, 8, 2, 9, 4, \textbf{\color{vurgu}6}, 7\par
+\quad 15 > 6 olduğundan pivotun sağına: \; 4, 3, 5, 8, 2, 9, \textbf{\color{vurgu}6}, 15, 7\par
+\quad 8 > 6 olduğundan pivotun sağına: \; 4, 3, 5, 9, 2, \textbf{\color{vurgu}6}, 8, 15, 7\par
+\quad 9 > 6 olduğundan pivotun sağına: \; 4, 3, 5, 2, \textbf{\color{vurgu}6}, 9, 8, 15, 7\par
+\quad Sonuç: [4, 3, 5, 2] \; \vurg{6} \; [9, 8, 15, 7] \;$\Rightarrow$ 6 sıralamadaki yerini buldu (indis 4).\par
+\medskip\noindent\textbf{Alt dizi [0..3]}, pivot = \vurg{2}\par
+\quad 4 > 2 olduğundan pivotun sağına: \; 5, 3, \textbf{\color{vurgu}2}, 4\par
+\quad 5 > 2 olduğundan pivotun sağına: \; 3, \textbf{\color{vurgu}2}, 5, 4\par
+\quad 3 > 2 olduğundan pivotun sağına: \; \textbf{\color{vurgu}2}, 3, 5, 4\par
+\quad Sonuç: [] \; \vurg{2} \; [3, 5, 4] \;$\Rightarrow$ 2 sıralamadaki yerini buldu (indis 0).\par
+\medskip\noindent\textbf{Alt dizi [1..3]}, pivot = \vurg{4}\par
+\quad 5 > 4 olduğundan pivotun sağına: \; 3, \textbf{\color{vurgu}4}, 5\par
+\quad Sonuç: [3] \; \vurg{4} \; [5] \;$\Rightarrow$ 4 sıralamadaki yerini buldu (indis 2).\par
+\noindent$\triangleright$ [1..1] alt dizisinde tek eleman (3) kaldı $\Rightarrow$ yerini buldu.\par
+\noindent$\triangleright$ [3..3] alt dizisinde tek eleman (5) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\noindent\textbf{Alt dizi [5..8]}, pivot = \vurg{7}\par
+\quad 9 > 7 olduğundan pivotun sağına: \; 15, 8, \textbf{\color{vurgu}7}, 9\par
+\quad 15 > 7 olduğundan pivotun sağına: \; 8, \textbf{\color{vurgu}7}, 15, 9\par
+\quad 8 > 7 olduğundan pivotun sağına: \; \textbf{\color{vurgu}7}, 8, 15, 9\par
+\quad Sonuç: [] \; \vurg{7} \; [8, 15, 9] \;$\Rightarrow$ 7 sıralamadaki yerini buldu (indis 5).\par
+\medskip\noindent\textbf{Alt dizi [6..8]}, pivot = \vurg{9}\par
+\quad 15 > 9 olduğundan pivotun sağına: \; 8, \textbf{\color{vurgu}9}, 15\par
+\quad Sonuç: [8] \; \vurg{9} \; [15] \;$\Rightarrow$ 9 sıralamadaki yerini buldu (indis 7).\par
+\noindent$\triangleright$ [6..6] alt dizisinde tek eleman (8) kaldı $\Rightarrow$ yerini buldu.\par
+\noindent$\triangleright$ [8..8] alt dizisinde tek eleman (15) kaldı $\Rightarrow$ yerini buldu.\par
+\medskip\textbf{Sıralı dizi:} 2, 3, 4, 5, 6, 7, 8, 9, 15

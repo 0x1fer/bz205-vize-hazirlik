@@ -1,0 +1,13 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {UcDersiAlanlar(prog, ayrik, mat)};
+\node[islem,below=of b,text width=44mm] (i) {o = prog.IlkOgrenci()};\draw[ok] (b)--(i);
+\node[karar,below=of i] (k) {o != NULL ?};
+\node[karar,below=9mm of k,aspect=2.8] (s) {ayrik.FindNode(o.no) $>$ 0 ve\\ YigindaVarMi(mat, o.no) ?};
+\draw[ok] (k)--node[right]{Evet}(s);
+\node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
+\node[islem,below=8mm of y,text width=44mm] (n) {o = prog.SonrakiOgrenci(o)};\draw[ok] (y)--(n);
+\coordinate (R) at ($(s.east)+(6mm,0)$);\draw[ok] (s.east)--node[above]{Hayır}(R)|-(n.east);
+\node[fit=(k)(s)(n),inner sep=0pt] (F) {};\coordinate (S) at ($(F.west)+(-6mm,0)$);
+\draw[ok] (n.west)-|(S |- k.west)--(k.west);
+\node[dur,right=14mm of k] (d) {Bitir};\draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {genelAra(x, t)};
+\node[karar,below=of b] (k1) {t == NULL ?};
+\node[karar,below=8mm of k1] (k2) {t$\to$ad == x ?};
+\node[fonk,below=8mm of k2,text width=40mm] (f1) {a = genelAra(x, t$\to$left)};
+\node[karar,below=of f1] (k3) {a $\neq$ NULL ?};
+\node[fonk,below=8mm of k3,text width=44mm] (f2) {return genelAra(x, t$\to$right)};
+\node[dur,right=12mm of k1] (r1) {return NULL};
+\node[dur,right=12mm of k2] (r2) {return t};
+\node[dur,right=12mm of k3] (r3) {return a};
+\draw[ok] (b)--(k1); \draw[ok] (k1)--node[above]{Evet}(r1); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[above]{Evet}(r2); \draw[ok] (k2)--node[right]{Hayır}(f1); \draw[ok] (f1)--(k3);
+\draw[ok] (k3)--node[above]{Evet}(r3); \draw[ok] (k3)--node[right]{Hayır}(f2);
+\end{tikzpicture}

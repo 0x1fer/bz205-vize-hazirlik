@@ -1,0 +1,11 @@
+\begin{tabular}{c l r r}
+\toprule Satır & İşlem & Dönüş yok & Çift dönüş\\\midrule
+1 & t boş mu? & $k+1$ & $k+1$\\
+2 & yeni düğüm, return & 1 & 1\\
+3 & x küçük mü? & $k$ & $k$\\
+4 veya 6 & çağrı, bağla & $k$ & $k$\\
+7 & balance çağrısı & $k$ & $k$\\
+ & balance içi: her düğümde 5 & $5k$ & $5k$\\
+ & bir düzeltme: en çok 15 işlem & $0$ & $15$\\\midrule
+ & \textbf{Toplam} & $9k+2$ & $9k+17$\\\bottomrule
+\end{tabular}

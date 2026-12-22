@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},every node/.style={font=\footnotesize,inner sep=0pt}]
+\draw[thick] (9,0)--(0,-9);
+\draw[thick,very thick,turuncu] (9,0)--(27,-9);
+\draw[thick,very thick,turuncu] (27,-9)--(18,-18);
+\node[circle,draw,thick,fill=yellow!45,minimum size=7mm] at (9,0) {21};
+\node[circle,draw,thick,fill=acik,minimum size=7mm] at (0,-9) {18};
+\node[circle,draw,thick,fill=yellow!45,minimum size=7mm] at (27,-9) {33};
+\node[circle,draw,thick,fill=yesil!30,minimum size=7mm] at (18,-18) {24};
+\node[text=ana,font=\footnotesize\bfseries] at (13.5,-24.6) {24 var mı? 21, 33, \textbf{24}: var};
+\draw[thick,very thick,turuncu] (67,0)--(58,-9);
+\draw[thick] (67,0)--(85,-9);
+\draw[thick] (85,-9)--(76,-18);
+\node[circle,draw,thick,fill=yellow!45,minimum size=7mm] at (67,0) {21};
+\node[circle,draw,thick,fill=yellow!45,minimum size=7mm] at (58,-9) {18};
+\node[circle,draw,thick,fill=acik,minimum size=7mm] at (85,-9) {33};
+\node[circle,draw,thick,fill=acik,minimum size=7mm] at (76,-18) {24};
+\node[text=ana,font=\footnotesize\bfseries] at (71.5,-24.6) {15 var mı? 21, 18, NULL: \textbf{yok}};
+\end{tikzpicture}

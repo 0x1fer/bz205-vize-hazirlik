@@ -1,0 +1,14 @@
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{1. adım: KL}\\ {\scriptsize kök. Denge var}\\[3pt]\sigdir{\scalebox{0.95}{\begin{forest} ag [KL,yeni] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{2. adım: LKM}\\ {\scriptsize KL'nin sağı. Denge var}\\[3pt]\sigdir{\scalebox{0.95}{\begin{forest} ag [KL,label={[font=\scriptsize,text=gri,inner sep=1pt]right:0$|$1} [,phantom] [LKM,yeni]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{3. adım: H}\\ {\scriptsize KL'nin solu. Denge var}\\[3pt]\sigdir{\scalebox{0.95}{\begin{forest} ag [KL,label={[font=\scriptsize,text=gri,inner sep=1pt]right:1$|$1} [H,yeni] [LKM]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{4. adım: MLK}\\ {\scriptsize LKM'nin sağı. Denge var}\\[3pt]\sigdir{\scalebox{0.95}{\begin{forest} ag [KL,label={[font=\scriptsize,text=gri,inner sep=1pt]right:1$|$2} [H] [LKM,label={[font=\scriptsize,text=gri,inner sep=1pt]right:0$|$1} [,phantom] [MLK,yeni]]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{5. adım: HB}\\ {\scriptsize H'nin sağı. Denge var}\\[3pt]\sigdir{\scalebox{0.95}{\begin{forest} ag [KL,label={[font=\scriptsize,text=gri,inner sep=1pt]right:2$|$2},s sep=20pt [H,label={[font=\scriptsize,text=gri,inner sep=1pt]right:0$|$1} [,phantom] [HB,yeni]] [LKM [,phantom] [MLK]]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{6. adım: Z}\\ {\scriptsize MLK'nin sağı. LKM'de $0|2$: sağ-sağ}\\[3pt]\sigdir{\scalebox{0.95}{\begin{forest} ag [KL [H [,phantom] [HB]] [LKM,fill=red!25,draw=vurgu,very thick,label={[font=\scriptsize\bfseries,text=vurgu,inner sep=1pt]right:0$|$2} [,phantom] [MLK,fill=orange!38,draw=turuncu,very thick,label={[font=\scriptsize,text=gri,inner sep=1pt]right:0$|$1} [,phantom] [Z,fill=black!13,draw=black!55,draw=yesil,line width=1.7pt]]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{Tek dönüş}\\ {\scriptsize LKM'den sola}\\[3pt]\sigdir{\scalebox{0.95}{\begin{forest} ag [KL,label={[font=\scriptsize,text=gri,inner sep=1pt]right:2$|$2} [H [,phantom] [HB]] [MLK,fill=orange!38,draw=turuncu,very thick,label={[font=\scriptsize,text=gri,inner sep=1pt]right:1$|$1} [LKM,fill=red!25,draw=vurgu,very thick] [Z,fill=black!13,draw=black!55,draw=yesil,line width=1.7pt]]] \end{forest}}}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\mbox{}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\mbox{}\end{minipage}
+\par\medskip
+\end{center}

@@ -1,0 +1,13 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {KuyruktaVarMi(Q, no)};
+\node[islem,below=of b,text width=44mm] (i) {var = false;\; s = Q.size()\\ i = 0};
+\node[karar,below=of i] (k) {i $<$ s ?};
+\node[islem,below=9mm of k] (c) {o = Q.dequeue()};
+\node[karar,below=of c] (a) {o.no == no ?};
+\node[islem,below=9mm of a,text width=24mm] (v) {var = true};
+\node[islem,below=10mm of v] (e) {Q.enqueue(o);\; i++};
+\node[dur,right=16mm of k] (d) {return var};
+\coordinate (L) at ($(e.west)+(-6mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k); \draw[ok] (k)--node[right]{Evet}(c); \draw[ok] (c)--(a); \draw[ok] (a)--node[right]{Evet}(v); \draw[ok] (v)--(e);
+\draw[ok] (a.east)--node[above]{Hayır}++(10mm,0)|-(e.east); \draw[ok] (e.west)-|(L |- k.west)--(k.west); \draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}

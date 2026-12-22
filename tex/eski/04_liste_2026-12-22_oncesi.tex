@@ -1,0 +1,435 @@
+\section{Listeler ve Bağlantılı Listeler}
+Konu üç derste anlatıldı: \textbf{8 Sıralama 5} (son yarım saat: soyut veri tipi, liste işlemleri, dizi ile gerçekleştirme), \textbf{9 Liste 1} (bağlantılı listenin yapısı, \texttt{Node}/\texttt{List} sınıfları, \texttt{InsertNode}, \texttt{FindNode}) ve \textbf{10 Liste 2} (\texttt{DeleteNode}, \texttt{DisplayList}, yıkıcı, \texttt{main}, liste çeşitleri, polinom; yaklaşık 42. dakikadan sonrası yığın konusudur). Aşağıdaki video dakikaları bu derslere aittir.
+
+\subsection{Veri yapısı ve soyut veri tipi}
+Hocaya göre veri yapısı aslında bir \textbf{depolama ünitesidir}. Bir veri yapısı tanımlarken iki şey belirlenir:
+\begin{enumerate}
+\item \textbf{Nesneler kümesi:} ne depolanacak? (\texttt{int} tam sayı, \texttt{float} ondalık, \texttt{char} karakter, öğrenci kaydı\dots)
+\item \textbf{İşlemler kümesi:} bu veriler üzerinde hangi işlemler yapılacak? \texttt{int} için toplama, çıkarma, çarpma, bölme. \texttt{char} için ``a + b'' toplama değil, yan yana koyma (``ab'') olabilir; ``$-$'' de iki kelimenin harf farkı olabilir.
+\end{enumerate}
+\textbf{Soyut veri tipi (SVT) = soyut veri yapısı (SVY)}: dildeki temel tipleri kullanarak \emph{kendi} oluşturduğumuz, davranışını da kendimizin programladığı yeni tiptir. Dizi, string, char, byte gibi yapılar eskiden soyuttu; artık kütüphanede hazır geldikleri için \emph{temel veri yapısı} sayılıyor.
+\begin{hoca}[{\zd{8 Sıralama 5 30:52}}]
+\alinti{Soyut veri yapısıyla soyut veri tipi aynı şey.} Slaytların bir kısmında SVY, bir kısmında SVT geçer.
+\end{hoca}
+\begin{itemize}
+\item \textbf{Benzetme} \zd{8 Sıralama 5 43:01}: inşaat mühendisliğinde kum, çimento ve tutkal temel malzemedir; birleşince beton olur. Bitler birleşip byte'ı, byte'lar birleşip string ve dizileri oluşturur.
+\item \textbf{Soyutlama:} \texttt{x + y} yazarken toplamanın nasıl yapıldığını düşünmeyiz; biri yazıp kütüphaneye koymuş. SVT de bunu sağlar.
+\item \textbf{class -- struct farkı:} class içinde değişkenler \emph{ve} fonksiyonlar tanımlanabilir (fonksiyonu sadece sınıf içindekiler kullanır); struct'ta fonksiyonlar dışarıda tanımlanır ve başkası da kullanabilir (\textbf{risk}). Bu yüzden SVT C++'ta \texttt{class} ile tanımlanır; işlemler üye fonksiyon olur.
+\item \textbf{SVT örnekleri:} küme (birleşim, kesişim, boyut, tersini alma), kuyruk (oluştur, ekle, incele, sil, yok et). \emph{Adları aynı olsa da iki SVY aynı değildir}; arkadaki fonksiyonlar farklı olabilir.
+\item \textbf{Avantajlar:} \emph{modülerlik} (hoca: \alinti{bir şirkete gittiğimizde bir iki ay kütüphanelerimizi incele derler} \zd{8 Sıralama 5 39:18}; debug kolaylaşır, birden çok kişi aynı anda çalışır), \emph{bilgi gizleme}, \emph{hızlı prototipleme}.
+\item \textbf{Dezavantajı, verimlilik kaybı:} tarih-saat yapısı yazılmış, siz yalnız tarihi kullanıyorsunuz ama saat kısmı da arkada yüklü \zd{8 Sıralama 5 41:22}.
+\end{itemize}
+
+\subsection{Liste SVT ve temel işlemler}
+Liste $A_1, A_2, \dots, A_N$ biçiminde art arda dizilmiş elemanlardır: $N$ uzunluk, $A_1$ ilk, $A_N$ son eleman; $N=0$ ise \textbf{boş liste}. $A_i$, $A_{i+1}$'den önce gelir ve $A_{i-1}$'i takip eder. \textbf{Sıralı olması gerekmez.} Slayt örneği: \textbf{34, 12, 52, 16, 12} (öğrenci numarası gibi düşünün).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule İşlem & Sonuç & Açıklama\\\midrule
+\texttt{printList} & -- & listeyi ekrana yaz (sınıf listesinin çıktısı)\\
+\texttt{makeEmpty} & -- & listeyi boşalt (\alinti{dönem bitti, sınıf listesini boşaltmam lazım})\\
+\texttt{find(52)} & 3 & \emph{konumu} döner; sıralı olmadığı için baştan tek tek bakılır; yoksa 0/NULL\\
+\texttt{insert(3, x)} & 34, 12, 52, \textbf{x}, 16, 12 & 3. elemandan \emph{sonra} ekle: trende 3. vagondan sonra makaslayıp araya vagon koymak\\
+\texttt{remove(52)} & 34, 12, x, 16, 12 & bul ve çıkar; öndeki ve arkadaki vagonu birbirine bağla\\
+\texttt{findKth(5)} & 12 & baştan 5. eleman; $k$'yı kullanıcı verir (\alinti{kura çektik, 60. kişi ödül alacak} \zd{8 Sıralama 5 48:06})\\\bottomrule
+\end{tabularx}\end{center}
+\emph{Ders varsayımı: her veriden bir tane vardır} (birden fazla olsaydı fonksiyonlar değiştirilmeliydi).
+\begin{hoca}[{Sayma neden 1'den başlıyor? \zd{8 Sıralama 5 45:49}}]
+Öğrenci sorusu: \alinti{Hocam neden sıfırdan başlamıyor?} Cevap: bağlantılı listede \alinti{head'i sıfır kabul ettiği için birden başlar.} Düğümler 1, 2, 3\dots\ diye sayılır; \texttt{InsertNode(0, x)} ``head'den hemen sonra'' demektir.
+\end{hoca}
+SVT iki şekilde gerçekleştirilir: \textbf{dizi tabanlı} ve \textbf{bağlantılı liste tabanlı}.
+
+\subsection{Dizi ile gerçekleştirme}
+Bağlantılı liste, dizinin şu dört dezavantajını ortadan kaldırmak için önerilmiştir:
+\begin{enumerate}
+\item \textbf{Sabit boyut:} boyut derleme zamanında verilir; 10'luk diziye 11. eleman eklenemez (hata verir ya da eklenmez).
+\item \textbf{Blok hafıza:} 6'lık dizi için hafızada \emph{art arda} 6 boş hücre gerekir; bir sürü 5'lik boşluk olsa da dizi oraya sığmaz \zd{8 Sıralama 5 28:05}.
+\item \textbf{Tek tip veri:} dizi \texttt{int} ise her hücresi \texttt{int}'tir.
+\item \textbf{Hücrede tek veri:} öğrencinin no, ad ve soyadı için 3 ayrı dizi gerekir; ``1. hücreler aynı öğrencinin'' eşleşmesini yalnız programcı bilir.
+\end{enumerate}
+\textbf{Ekleme/silme:} sona ekleme veya sondan silme sorunsuzdur. \emph{Başa} ekleme yer açmak için tüm elemanları bir hücre aşağı kaydırır; baştan silme boş hücre kalmasın diye tüm elemanları yukarı kaydırır. Ortalamada listenin yarısı yer değiştirir.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c X}\toprule İşlem & Dizide & Neden\\\midrule
+\texttt{printList} & $O(n)$ & $n$ elemanın hepsi yazılır\\
+\texttt{find} & $O(n)$ & aranan en sonda olabilir\\
+\texttt{findKth} & $O(c)$, sabit & \texttt{dizi[k]} ile doğrudan gidilir\\
+\texttt{insert} & $O(n)$ & başa eklemede $n-1$ eleman kayar\\
+\texttt{remove} & $O(n)$ & baştan silmede kalan elemanlar yukarı kayar\\\bottomrule
+\end{tabularx}\end{center}
+\begin{hoca}[{\zd{8 Sıralama 5 55:21 ve 56:16}}]
+Maksimum boyut önceden bilinmelidir; aksi hâlde yer israfı olur: \alinti{kontenjanla 40 kişi} açılan seçmeli derse 20 kişi yazılırsa 20 hücre boşa durur. \texttt{findKth} karmaşıklığını hoca önce farklı söyledi, bir öğrenci sabit olduğunu belirtti; hoca \alinti{doğru söylüyorsun} dedi.
+\end{hoca}
+
+\subsection{Bağlantılı listenin kavramsal yapısı}
+Elemanların hafızada art arda durması gerekmez: hafızanın neresine düşerse düşsün, her elemandan \emph{sonrakine} bir bağlantı atılır. Hoca bunu \textbf{tren} ile anlatır:
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  v/.style={draw,minimum width=9mm,minimum height=6mm,inner sep=0pt,font=\small},
+  p/.style={draw,minimum width=5mm,minimum height=6mm,inner sep=0pt}]
+\node[p,fill=acik] (h) at (0,0) {}; \fill (h.center) circle (0.7);
+\node[font=\scriptsize,above=0.5mm of h] {head};
+\foreach \v [count=\i] in {7,4,52,5} {
+  \node[v] (d\i) at (\i*22-8,0) {\v};
+  \node[p,anchor=west] (p\i) at (d\i.east) {}; \fill (p\i.center) circle (0.7);
+  \node[font=\scriptsize,above=0.5mm of d\i] {düğüm \i};}
+\draw[->,thick] (h.center) -- (d1.west);
+\foreach \i/\j in {1/2,2/3,3/4} \draw[->,thick] (p\i.center) -- (d\j.west);
+\node[font=\small] (n) at (100,0) {NULL};
+\draw[->,thick] (p4.center) -- (n.west);
+\node[font=\scriptsize,below=0.5mm of d1] {veri};
+\node[font=\scriptsize,below=0.5mm of p1] {adres};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item \textbf{head (baş, lider) = lokomotif:} listenin başlangıcını gösterir, \textbf{içinde veri yoktur} (\alinti{lokomotifte verinin olmaması gibi} \zd{9 Liste 1 13:01}).
+\item \textbf{Düğüm (node) = vagon:} veri + \emph{sonraki düğümün adresi} (işaretçi). 1. düğümde 2'nin adresi, 2'de 3'ün adresi vardır. Veri kısmında \emph{birden fazla ve farklı tipte} veri olabilir (no, ad, soyad, okul\dots).
+\item \textbf{Son düğümün işaretçisi NULL'dır.} Tahtada topraklama sembolü (veya boş küme işareti) ile çizilir: \alinti{topraklama sembolü programlamada NULL'a denk gelir} \zd{9 Liste 1 06:56}. Aramada NULL'ı görünce durulur; 3 elemanlı listeye \texttt{insert(5, x)} denirse NULL görülür ve kullanıcıya hata verilir.
+\item \textbf{Diziden farkı:} dizide işaretçi yoktur, başlangıcı bilmek yeter (\texttt{int} 4 byte ise ilk 4 byte 1. hücredir).
+\item \textbf{Dezavantajı, işaretçi için ek yer} \zd{9 Liste 1 10:40}: veri 1 MB, işaretçi 16 KB ise ihmal edilir; ama veri küçükse işaretçiler çok yer kaplar ve tek avantaj veriyi dağınık tutabilmek kalır.
+\item \textbf{Bağlantı koparsa} \zd{9 Liste 1 12:09}: vagonlar arasındaki bağlantıyı kaybetmek gibi, \alinti{bağlantılı listenin arasındaki verileri de kaybederiz}; hafızada hiçbir yere bağlı olmayan serseri veri kalır.
+\end{itemize}
+
+\subsection{Dizi ile bağlantılı liste karşılaştırması}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}\toprule & Dizi & Bağlantılı liste\\\midrule
+Boyut & \emph{Statik}: sabit, derleme anında verilir & \emph{Dinamik}: teoride sınırsız, pratikte bellek kadar\\
+Bellek & Ardışık \emph{blok} hafıza gerekir (6'lık dizi 5'lik boşluklara sığmaz) & Düğümler bellekte dağınık olabilir, bağlantılarla birleşir\\
+Veri tipi & Tek tip, hücrede tek veri (öğrenci için 3 ayrı dizi: no, ad, soyad) & Düğümde birden çok/farklı tipte veri (no, ad, soyad birlikte)\\
+Ek yer & Yok & Her düğümde işaretçi\\
+Başa ekleme/silme & Tüm elemanlar kayar: $O(n)$ & Yalnız işaretçiler değişir: $O(1)$\\
+$k$. eleman (findKth) & Sabit: $O(1)$ & Baştan gezilir: $O(n)$\\
+Bulma, yazdırma & $O(n)$ & $O(n)$\\\bottomrule
+\end{tabularx}\end{center}
+Bağlantılı listeyi kodlamak ve yönetmek diziden zordur, ama ekleme/silme kolay ve hızlıdır.
+
+\subsection{Bağlantılı liste gerçekleştirmesi (C++)}
+Önce kavramsal yapı kâğıt kalemle tasarlanır, sonra \textbf{iki sınıfla} programlanır: \texttt{Node} düğümü, \texttt{List} listeyi ve işlemlerini tanımlar.
+\begin{lstlisting}
+class Node {
+public:
+    double data;      // veri (ogrenci icin no, ad, soyad olabilir)
+    Node*  next;      // sonraki dugume isaretci
+};
+class List {
+public:
+    List(void) { head = NULL; }             // yapici: bos liste
+    ~List(void);                            // yikici
+    bool  IsEmpty() { return head == NULL; }
+    Node* InsertNode(int index, double x);
+    int   FindNode(double x);
+    int   DeleteNode(double x);
+    void  DisplayList(void);
+private:
+    Node* head;       // ilk dugumu gosterir; verisi yok (lokomotif)
+};
+\end{lstlisting}
+\begin{itemize}
+\item \texttt{data}: anlatım basit olsun diye tek bir \texttt{double}. İstenirse \texttt{int ogrNo;}, \texttt{string ad;}, \texttt{string soyad;}, \texttt{int bolumKodu;} gibi alanlarla genişletilir.
+\item \texttt{next}: sonraki eleman da bir \texttt{Node} olduğu için işaretçi \emph{kendi cinsinden} bir adresi tutar: \texttt{Node*}.
+\item \textbf{public / private} \zd{9 Liste 1 19:05}: public her yerden erişilir (\texttt{Node}'un \texttt{data} ve \texttt{next}'ine dışarıdan yazılabilir); private'a yalnız sınıfın kendi fonksiyonları erişir. \texttt{protected} ders kapsamında değil. \texttt{head} \emph{private}'tır: listenin başlangıcını dışarıdan kimse değiştirememeli. head de bir \texttt{Node*}'dır ama verisi yoktur.
+\item \textbf{Yapıcı (constructor)} \zd{9 Liste 1 23:19}: sınıfla aynı isimde, girdisi \texttt{void}; değişken tanımlandığı anda \emph{otomatik} çalışır. Hoca: \texttt{int x;} satırını gören derleyici hafızada yer ayırıp ``x burası'' der; \texttt{List ogrenciListesi;} satırını görünce de yapıcı çalışır, head'i oluşturur, NULL atar ve bekler. Kalıtım detayları kapsam dışı.
+\item \textbf{Yıkıcı (destructor)} \zd{9 Liste 1 26:03}: \alinti{tilda işareti olumsuzluk ekidir.} Kapsam (scope, ör.\ \texttt{main}'in kapanış parantezi) bitince otomatik çalışır ve hafızayı bırakır; yoksa orası bloklu kalır. Gövdesi uzun olduğu için sınıfın dışında yazılır.
+\item \texttt{IsEmpty} \zd{9 Liste 1 29:10}: \texttt{==} mantıksal karşılaştırmadır; head NULL'ı gösteriyorsa true. En önemli kullanımı \emph{silme}: liste boşsa silinecek bir şey yoktur.
+\end{itemize}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}\toprule Fonksiyon & Girdi & Dönüş\\\midrule
+\texttt{InsertNode(index, x)} & index'inci düğümden \emph{sonra} x'i ekle & eklenen düğümün \emph{adresi} (\texttt{Node*}); başarısızsa NULL\\
+\texttt{FindNode(x)} & x'i ara & \emph{konumu} (3, 5, 7\dots); yoksa 0\\
+\texttt{DeleteNode(x)} & x'i bul ve sil & sildiği düğümün konumu; yoksa 0\\
+\texttt{DisplayList()} & yok & yok (\texttt{void})\\\bottomrule
+\end{tabularx}\end{center}
+Remove ile delete aynı şeydir; karışmasın diye hepsinin sonuna ``Node'' eklenmiştir. Parametreler \texttt{double}'dır çünkü \texttt{data} double; birden fazla veri olsaydı \texttt{FindNode(ogrNo)}, \texttt{DeleteNode(ogrNo)} gibi yazılırdı.
+\begin{hoca}[{\zd{9 Liste 1 35:18}}]
+\alinti{Bir çözüm anlatacağız ama farklı çözümler de var literatürde. Haberiniz olsun.} Tek doğru illa bu değil; ama ders kapsamında bu kod üzerinden gidilir.
+\end{hoca}
+
+\subsubsection*{InsertNode -- belirtilen konumdan sonra ekleme}
+Mantık: index'inci düğüm bulunur, oradaki bağlantı koparılıp araya ``kaynak yapılır''. Hoca bunu \textbf{dört adımda} anlatır \zd{9 Liste 1 36:38} (önceki düğüm A, sonraki B, yeni düğüm Y):
+\begin{enumerate}
+\item index'inci elemanı \textbf{bul}; bulunamazsa hata ver ve çık.
+\item Yeni düğüm için \textbf{yer aç} (\texttt{new Node}) ve x'i içine kopyala (hafıza doluysa düğüm oluşturulamaz).
+\item \textbf{Yeni düğüm sonrakini göstersin:} A'nın next'indeki B adresi Y'nin next'ine kopyalanır.
+\item \textbf{Önceki düğüm yeni düğümü göstersin:} Y'nin adresi A'nın next'ine yazılır.
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  v/.style={draw,minimum width=9mm,minimum height=6mm,inner sep=0pt,font=\small},
+  p/.style={draw,minimum width=5mm,minimum height=6mm,inner sep=0pt}]
+\node[v] (a) at (0,0) {A}; \node[p,anchor=west] (pa) at (a.east) {}; \fill (pa.center) circle (0.7);
+\node[v] (b) at (50,0) {B}; \node[p,anchor=west] (pb) at (b.east) {}; \fill (pb.center) circle (0.7);
+\node[v,fill=acik] (y) at (25,-14) {Y}; \node[p,anchor=west,fill=acik] (py) at (y.east) {}; \fill (py.center) circle (0.7);
+\draw[->,thick,dashed,gri] (pa.center) -- node[above,font=\scriptsize]{eski bağlantı} (b.west);
+\draw[->,thick,vurgu] (py.center) -- node[right,font=\scriptsize]{(3)} (b.south west);
+\draw[->,thick,ana] (pa.center) |- node[pos=0.25,left,font=\scriptsize]{(4)} (y.west);
+\draw[->,thick] (pb.center) -- ++(10,0) node[right,font=\scriptsize]{\dots};
+\end{tikzpicture}
+\end{center}
+\textbf{Dört durum}, kodda \textbf{iki grup}: (1) boş listeye ekleme, (2) en öne ekleme $\Rightarrow$ ikisi de \emph{head'den hemen sonra} (\texttt{index == 0}); (3) sona ekleme (yeni düğüm artık NULL'ı gösterir), (4) ortaya ekleme $\Rightarrow$ \texttt{else} kolu.
+\begin{hoca}[{\zd{9 Liste 1 42:11}}]
+\alinti{Head değişmiyor arkadaşlar. Dikkat edin. Head hiçbir zaman değişmeyecek.} Lokomotif aynı kalır, vagonlar değişir. head değişkeni yapıcıda bir kez oluşturulur; başa eklemede değişen şey yalnız \emph{head'in tuttuğu adrestir} (\texttt{head = newNode}). Veriye ihtiyaç olunca head'in gösterdiği düğümden başlanır.
+\end{hoca}
+\begin{lstlisting}
+Node* List::InsertNode(int index, double x) {
+    if (index < 0) return NULL;                       // 1. hata kontrolu
+    int currIndex = 1;
+    Node* currNode = head;
+    while (currNode && index > currIndex) {           // ADIM 1: bul
+        currNode = currNode->next;
+        currIndex++;
+    }
+    if (index > 0 && currNode == NULL) return NULL;   // 2. hata kontrolu
+    Node* newNode = new Node;                         // ADIM 2
+    newNode->data = x;
+    if (index == 0) {                                 // head'den hemen sonra
+        newNode->next = head;                         // ADIM 3
+        head = newNode;                               // ADIM 4
+    } else {                                          // ortaya / sona
+        newNode->next = currNode->next;               // ADIM 3
+        currNode->next = newNode;                     // ADIM 4
+    }
+    return newNode;
+}
+\end{lstlisting}
+\begin{itemize}
+\item \texttt{List::} fonksiyonun List sınıfına ait olduğunu söyler (sınıf dışında yazıldığı için).
+\item \textbf{1. hata kontrolü:} head 0. eleman olduğu için negatif indeksten sonra ekleme olamaz; NULL ``eklenemedi'' demektir.
+\item \texttt{currIndex = 1}, \texttt{currNode = head}: ``şu an 1 numaralı düğümdeyim''.
+\item \textbf{while'da iki kriter} \texttt{\&\&} ile bağlıdır, ikisi de doğru olmalı: \texttt{currNode} NULL değil (liste bitmedi) \emph{ve} \texttt{index > currIndex} (aranan yere gelinmedi). Gövde bir sonraki düğüme zıplar ve indeksi artırır.
+\item \textbf{2. hata kontrolü:} index $>0$ olduğu hâlde currNode NULL olduysa öyle bir konum yoktur (ör.\ 4 düğümlü listeye \texttt{InsertNode(10, 25)}).
+\item \texttt{index == 0} kolunda head'in eski bağlantısı üzerine yazıldığı için kendiliğinden kopar.
+\item \textbf{İşaretçi nedir?} Hoca \zd{9 Liste 1 60:15}: \alinti{Bizim bir evimiz var, evin adresi var; her yere evi taşımaya gerek yok, o adrese posta gelir.}
+\end{itemize}
+\begin{dikkat}[Bağlantı sırası]
+Araya eklemede önce \texttt{newNode->next = currNode->next}, \emph{sonra} \texttt{currNode->next = newNode} yapılır. Ters sırada yapılırsa B'nin adresi kaybolur ve listenin geri kalanı serseri veri olur.
+\end{dikkat}
+\noindent\textbf{Hocanın izlemesi: 4 düğümlü listede \texttt{InsertNode(3, 25)}} \zd{9 Liste 1 50:20 civarı}
+\begin{center}\small
+\begin{tabular}{l c c c c l}\toprule Adım & currNode & currIndex & \texttt{currNode} $\ne$ NULL & $3 >$ currIndex & Sonuç\\\midrule
+ilk değer & A1 & 1 & \checkmark & $3>1$ \checkmark & döngü, zıpla\\
+1. tur sonu & A2 & 2 & \checkmark & $3>2$ \checkmark & döngü, zıpla\\
+2. tur sonu & A3 & 3 & \checkmark & $3>3$ $\times$ & çık: 3. düğüm bulundu\\\bottomrule
+\end{tabular}\end{center}
+2. hata kontrolü geçilir, 25'li düğüm oluşturulur ve \texttt{else} kolu 3. ile 4. düğüm arasına ekler.
+\begin{center}\scalebox{0.8}{\akisInsert}\end{center}
+\textbf{Yürütme zamanı} (çıkmış soru: \alinti{bağlantılı liste ekleme akış diyagramı, karmaşıklığı}). En kötü durum sona eklemedir (index $= n$): while başlığı $n$ kez kontrol edilir, gövde $n-1$ kez çalışır. Hoca iki kriterli koşulu (\texttt{\&\&}) \textbf{2 işlem} sayar \zd{5 Sıralama 2 33:49}:
+\begin{center}\small
+\begin{tabular}{l c c}\toprule Satır & En kötü (sona ekleme) & En iyi (\texttt{index} $=0$)\\\midrule
+\texttt{if (index < 0)} & 1 & 1\\
+\texttt{currIndex = 1; currNode = head} & 2 & 2\\
+\texttt{while (\dots\ \&\& \dots)} & $2n$ & 2\\
+gövde (2 satır) & $2(n-1)$ & 0\\
+\texttt{if (index > 0 \&\& \dots)} & 2 & 2\\
+\texttt{new Node; data = x} & 2 & 2\\
+\texttt{if (index == 0)} & 1 & 1\\
+iki bağlantı ataması & 2 & 2\\
+\texttt{return newNode} & 1 & 1\\\midrule
+\textbf{Toplam} & $\mathbf{T(n)=4n+9 \Rightarrow O(n)}$ & $\mathbf{13 \Rightarrow \Omega(1)}$\\\bottomrule
+\end{tabular}\end{center}
+\texttt{\&\&} 1 işlem sayılırsa $3n+8$ ve 11 çıkar (çözüm dosyasındaki tablo); her iki sayımda da sonuç $O(n)$ ve $\Omega(1)$'dir. Dereceler farklı olduğu için $\Theta$ verilmez. Dizide başa ekleme $O(n)$ idi; bağlantılı listede sabittir.
+
+\subsubsection*{FindNode -- arama}
+Hoca: \texttt{InsertNode}'daki while'ı \emph{modifiye ediyoruz}; ikinci kriter \texttt{currNode->data != x} olur.
+\begin{lstlisting}
+int List::FindNode(double x) {
+    Node* currNode = head;
+    int currIndex = 1;
+    while (currNode && currNode->data != x) {
+        currNode = currNode->next;
+        currIndex++;
+    }
+    if (currNode) return currIndex;            // bulundu: konumu
+    return 0;                                  // bulunamadi
+}
+\end{lstlisting}
+\noindent\textbf{Hocanın izlemesi: 5 $\to$ 10 $\to$ 52 $\to$ 3 listesinde \texttt{FindNode(52)}} \zd{9 Liste 1 65:22}
+\begin{center}\small
+\begin{tabular}{c c c c l}\toprule currNode & data & currIndex & data $=52$? & Sonuç\\\midrule
+1. düğüm & 5 & 1 & hayır & döngü, zıpla\\
+2. düğüm & 10 & 2 & hayır & döngü, zıpla\\
+3. düğüm & 52 & 3 & \textbf{evet} & çık, \texttt{currNode} dolu $\Rightarrow$ \textbf{3} döner\\\bottomrule
+\end{tabular}\end{center}
+currNode NULL ise sona gelinmiş, bulunamamıştır ve 0 döner.
+\begin{hoca}[{\zd{9 Liste 1 65:03}}]
+x'ten birden fazla varsa? \alinti{İlk bulduğu X'i bize döndürecek. İlk bulduğundan sonra başka eleman varsa bu kod çalışmaz.} Hepsini bulmak için döngü listenin sonuna kadar çalıştırılmalıdır.
+\end{hoca}
+\akisbaslik{FindNode (listede arama)}
+\begin{center}\sigdir{\akFindNode}\end{center}
+Farz edin ki sorularında listede öğrenci aramanın kalıbıdır.
+
+\subsubsection*{DeleteNode -- silme}
+InsertNode ile hemen hemen aynı mantık: (1) silinecek düğümü bul, (2) düğümü sil, (3) silinen düğümün \emph{öncesini} ve \emph{sonrasını} bağla (trenden vagon çıkarmak). İki durum vardır: \emph{ilk düğümü} (head'den hemen sonrakini) silmek ve \emph{ortadan/sondan} silmek. Önceki düğümün next'i değişeceği için \textbf{\texttt{prevNode}} (previous node) tutulur; FindNode'a göre while'a eklenen tek satır budur.
+\begin{lstlisting}
+int List::DeleteNode(double x) {
+    Node* prevNode = NULL;
+    Node* currNode = head;
+    int currIndex = 1;
+    while (currNode && currNode->data != x) {
+        prevNode = currNode;                   // oncekini kaybetme
+        currNode = currNode->next;
+        currIndex++;
+    }
+    if (currNode) {                            // bulundu
+        if (prevNode) {                        // ortadan / sondan sil
+            prevNode->next = currNode->next;
+            delete currNode;
+        } else {                               // ilk dugumu sil
+            head = currNode->next;
+            delete currNode;
+        }
+        return currIndex;
+    }
+    return 0;                                  // bulunamadi
+}
+\end{lstlisting}
+\noindent\textbf{Hocanın izlemesi: 7 $\to$ 4 $\to$ 52 $\to$ 5 listesinde \texttt{DeleteNode(52)}} (PN = prevNode, CN = currNode, CI = currIndex)
+\begin{center}\small
+\begin{tabular}{l c c c l}\toprule Adım & PN & CN & CI & CN.data $=52$?\\\midrule
+ilk değer & NULL & A1 & 1 & 7, hayır $\Rightarrow$ döngü\\
+1. tur sonu & A1 & A2 & 2 & 4, hayır $\Rightarrow$ döngü\\
+2. tur sonu & A2 & A3 & 3 & 52, \textbf{evet} $\Rightarrow$ çık\\\bottomrule
+\end{tabular}\end{center}
+CN dolu (bulundu), PN dolu (ortadan silme): A3'ün next'indeki adres A2'nin next'ine kopyalanır, A3 silinir, \textbf{3} döner.
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  v/.style={draw,minimum width=9mm,minimum height=6mm,inner sep=0pt,font=\small},
+  p/.style={draw,minimum width=5mm,minimum height=6mm,inner sep=0pt}]
+\foreach \v/\i in {4/2,52/3,5/4} {
+  \node[v] (d\i) at (\i*24,0) {\v};
+  \node[p,anchor=west] (p\i) at (d\i.east) {}; \fill (p\i.center) circle (0.7);
+  \node[font=\scriptsize,below=0.5mm of d\i] {A\i};}
+\node[font=\scriptsize,above=0.5mm of d2] {prevNode};
+\node[font=\scriptsize,below=4mm of d3] {currNode (silinir)};
+\draw[->,thick,dashed,gri] (p2.center) -- (d3.west);
+\draw[->,thick,dashed,gri] (p3.center) -- (d4.west);
+\draw[->,thick,vurgu] (p2.center) to[out=60,in=120] node[above,font=\scriptsize]{bypass} (d4.north west);
+\draw[gri,thick] (d3.north west) -- (p3.south east) (d3.south west) -- (p3.north east);
+\end{tikzpicture}
+\end{center}
+\begin{hoca}[{\zd{10 Liste 2 14:37 ve 16:42}}]
+\alinti{Bypass yapıyorum. Yani aslında bir bypass ameliyatı gerçekleştirmiş oluyorum.} \\
+Öğrenci: \texttt{delete currNode} yazmasak olmaz mı, zaten erişilemiyor? Cevap: düğüm \alinti{garbage değer oluyor}; başka bir program ``hafıza boşsa yaz'' dediğinde orayı dolu görür. Java'da garbage collector var; biz risk almayıp kendimiz sileriz.
+\end{hoca}
+\textbf{İlk düğümü silme (\texttt{else}):} döngüye hiç girilmediği için prevNode NULL kalmıştır. Bu durumda \texttt{head = currNode->next} ataması ile head'den bypass yapılır, sonra düğüm silinir. (Derste hoca bir an ``currNode'da NULL var'' dedi; kodda NULL olan \texttt{prevNode}'dur.)
+\begin{bilgi}[Tek elemanlı liste: Yunus'un sorusu \zd{10 Liste 2 17:08}]
+head $\to$ [52] $\to$ NULL, \texttt{DeleteNode(52)}: PN = NULL, CN = A1, CI = 1. Veri 52 olduğu için döngüye girilmez. \texttt{if (currNode)} sağlanır, \texttt{if (prevNode)} sağlanmaz $\Rightarrow$ \texttt{else}: \texttt{head = currNode->next} = NULL, düğüm silinir. Geriye yalnız NULL'ı gösteren head kalır; fonksiyon \textbf{1} döndürür.
+\end{bilgi}
+\akisbaslik{DeleteNode (listeden silme)}
+\begin{center}\sigdir{\akDeleteNode}\end{center}
+Akış diyagramında iki koldaki \texttt{delete currNode} tek kutuda birleştirilmiştir; davranış aynıdır.
+
+\subsubsection*{DisplayList ve yıkıcı}
+\begin{lstlisting}
+void List::DisplayList() {
+    int num = 0;                               // kac dugum yazildi (istege bagli)
+    Node* currNode = head;
+    while (currNode != NULL) {
+        cout << currNode->data << endl;        // printf de olurdu
+        currNode = currNode->next;
+        num++;
+    }
+    cout << "Number of nodes in the list: " << num << endl;
+}
+List::~List(void) {
+    Node* currNode = head, *nextNode = NULL;
+    while (currNode != NULL) {
+        nextNode = currNode->next;             // listenin ucunu tut
+        delete currNode;
+        currNode = nextNode;
+    }
+}
+\end{lstlisting}
+\textbf{DisplayList} (D1 $\to$ D2 $\to$ D3): CN = A1 $\to$ D1 yazılır, num = 1; A2 $\to$ D2, num = 2; A3 $\to$ D3, num = 3; CN = NULL olunca döngüden çıkılır ve düğüm sayısı yazılır. \texttt{endl} yüzünden veriler alt alta çıkar.
+
+\textbf{Yıkıcı} 3 düğümde: CN = A1, NN = A2, A1 silinir, CN = A2; NN = A3, A2 silinir, CN = A3; NN = NULL, A3 silinir, CN = NULL $\Rightarrow$ bütün liste baştan sona silinmiştir.
+\begin{hoca}[{\zd{10 Liste 2 26:26}}]
+\texttt{nextNode} geçici değişkendir: \alinti{listenin ucunu tutuyor, ucunu bırakmıyor.} Önce silip sonra next'e bakmaya kalkarsak silinmiş düğümün next'ine erişemeyiz.
+\end{hoca}
+\akisbaslik{listeyi baştan sona gezme (DisplayList kalıbı)}
+\begin{center}\sigdir{\akListeGez}\end{center}
+
+\subsubsection*{Kullanım: \texttt{main}}
+\begin{lstlisting}
+int main(void) {
+    List list;                     // yapici calisir: head = NULL
+    list.InsertNode(0, 7.0);       // basarili
+    list.InsertNode(1, 5.0);       // basarili
+    list.InsertNode(-1, 5.0);      // basarisiz
+    list.InsertNode(0, 6.0);       // basarili
+    list.InsertNode(8, 4.0);       // basarisiz
+    list.DisplayList();
+    if (list.FindNode(5.0) > 0) cout << "5.0 found" << endl;
+    else                        cout << "5.0 not found" << endl;
+    if (list.FindNode(4.5) > 0) cout << "4.5 found" << endl;
+    else                        cout << "4.5 not found" << endl;
+    list.DeleteNode(7.0);
+    list.DisplayList();
+    return 0;                      // kapsam biter: yikici calisir
+}
+\end{lstlisting}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}\toprule Komut & Sonuç & Liste\\\midrule
+\texttt{List list;} & yapıcı: head oluşur, NULL atanır & (boş)\\
+\texttt{InsertNode(0, 7.0)} & head'den sonra & 7\\
+\texttt{InsertNode(1, 5.0)} & 1. düğümden sonra & 7, 5\\
+\texttt{InsertNode(-1, 5.0)} & \textbf{başarısız}: negatif indeks & 7, 5\\
+\texttt{InsertNode(0, 6.0)} & head'den sonra araya kaynak & 6, 7, 5\\
+\texttt{InsertNode(8, 4.0)} & \textbf{başarısız}: 3. düğümden sonra NULL görülür & 6, 7, 5\\
+\texttt{DisplayList()} & 6 7 5, ``Number of nodes in the list: 3'' & \\
+\texttt{FindNode(5.0)} & 3 döner, $>0$ $\Rightarrow$ ``5.0 found'' & \\
+\texttt{FindNode(4.5)} & 0 döner $\Rightarrow$ ``4.5 not found'' & \\
+\texttt{DeleteNode(7.0)} & 7 bypass edilip silinir & 6, 5\\
+\texttt{DisplayList()} & 6 5, ``Number of nodes in the list: 2'' & \\
+\texttt{return 0;} & kapsam biter, yıkıcı listeyi temizler & \\\bottomrule
+\end{tabularx}\end{center}
+\begin{hoca}[{\zd{10 Liste 2 29:51}}]
+Sınıf ve fonksiyon tanımları \textbf{\texttt{main}'in içinde yapılmaz}; ya \texttt{main}'den önce yazılır ya da bir kütüphaneye konup \texttt{\#include} ile eklenir (öğrencilerin sık yaptığı hata). Fonksiyonlar nokta ile çağrılır; değişken adı serbesttir (\texttt{List veriYapilariOgrenciListesi;} de olur).
+\end{hoca}
+\viz{liste}{34,12,52,16,12}
+\par\needspace{8\baselineskip}\noindent\textbf{Zaman ve alan karmaşıklığı}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+\texttt{InsertNode} (konum $k$) & $\Omega(1)$ & $O(n)$ & $O(1)$ & en iyi başa ekleme; en kötü sona ekleme, $T(n)=4n+9$ (\texttt{\&\&} 1 sayılırsa $3n+8$)\\
+\texttt{FindNode} & $\Omega(1)$ & $O(n)$ & $O(1)$ & en iyi aranan ilk düğümde; en kötü sonda veya yok\\
+\texttt{DeleteNode} & $\Omega(1)$ & $O(n)$ & $O(1)$ & silinecek düğüm önce aranır; bağlantıyı değiştirmek sabit\\
+\texttt{DisplayList} & $\Theta(n)$ & $\Theta(n)$ & $O(1)$ & her düğüm bir kez yazılır\\
+\texttt{findKth}($k$) & $\Omega(1)$ & $O(n)$ & $O(1)$ & dizide $O(1)$; listede baştan $k$ düğüm gezilir\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Liste çeşitleri}
+\begin{itemize}
+\item \textbf{Dairesel (çevrimsel) bağlantılı liste} \zd{10 Liste 2 35:30}: son düğüm NULL yerine \emph{ilk düğümü} gösterir; head ile içeri girilip içeride dönülür. Gezmeyi ne zaman bitireceğiz? NULL hiç gelmez; \texttt{currNode}'un yeniden başa (head'in gösterdiği düğüme) gelip gelmediği kontrol edilir.
+\item \textbf{Çift yönlü bağlantılı liste} \zd{10 Liste 2 36:24}: her düğümde \texttt{next} ve \texttt{prev} vardır; sağa ve sola gidilebilir, \textbf{iki NULL} bulunur (ilk düğümün prev'i, son düğümün next'i). Bir elemanı bulduktan sonra bir öncekine gitmek için tek yönlü listede \emph{yine baştan başlamak} gerekir; çift yönlüde tek adım geri gidilir. Silmede önceki düğümü ayrıca tutmaya gerek kalmaz.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  v/.style={draw,minimum width=8mm,minimum height=6mm,inner sep=0pt,font=\small}]
+\node[font=\scriptsize] (h) at (-8,0) {head};
+\foreach \v [count=\i] in {A,B,C} \node[v] (c\i) at (\i*14,0) {\v};
+\draw[->,thick] (h) -- (c1);
+\draw[->,thick] (c1) -- (c2); \draw[->,thick] (c2) -- (c3);
+\draw[->,thick,vurgu] (c3.south) -- ++(0,-6) -| (c1.south);
+\node[font=\scriptsize,below=7mm of c2] {dairesel};
+\begin{scope}[xshift=62mm]
+\node[font=\scriptsize] (n0) at (6,0) {NULL};
+\foreach \v [count=\i] in {A,B,C} \node[v] (e\i) at (\i*16+6,0) {\v};
+\node[font=\scriptsize] (n1) at (70,0) {NULL};
+\draw[->,thick] (e1.north east) ++(0,-1.5) -- ([yshift=-1.5mm]e2.north west);
+\draw[->,thick] (e2.north east) ++(0,-1.5) -- ([yshift=-1.5mm]e3.north west);
+\draw[->,thick,vurgu] (e2.south west) ++(0,1.5) -- ([yshift=1.5mm]e1.south east);
+\draw[->,thick,vurgu] (e3.south west) ++(0,1.5) -- ([yshift=1.5mm]e2.south east);
+\draw[->,thick] (e3) -- (n1); \draw[->,thick,vurgu] (e1) -- (n0);
+\node[font=\scriptsize,below=7mm of e2] {çift yönlü (siyah next, kırmızı prev)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Uygulama: polinom SVT}
+$f(x)=\sum a_i x^i$. \textbf{Dizi ile} $a_i$ katsayısı $i$'nci hücreye konur; katsayılar art arda doluysa sorun yoktur. Ama
+\[P_1(x)=10x^{1000}+5x^{14}+1,\qquad P_2(x)=3x^{1990}-2x^{1492}+11x+5\]
+için $P_1$ 1001 hücre ister ve yalnız 3'ü dolar (hoca derste ``997 tane boş'' dedi \zd{10 Liste 2 39:51}; tam sayı 998). Bu iki polinomu çarparken zamanın çoğu \emph{sıfırların çarpımına} gider. \textbf{Bağlantılı liste ile} her düğümde \textbf{katsayı} ve \textbf{üs} tutulur, terimler üslerin \emph{azalan} sırasıyla dizilir:
+\begin{center}\small
+$P_1$: [10 | 1000] $\to$ [5 | 14] $\to$ [1 | 0] $\to$ NULL \quad (3 düğüm)\\[2pt]
+$P_2$: [3 | 1990] $\to$ [$-2$ | 1492] $\to$ [11 | 1] $\to$ [5 | 0] $\to$ NULL \quad (4 düğüm)
+\end{center}
+
+\begin{bilgi}[Sınav bağlantısı]
+Farz edin ki sorularında liste gezme kalıbı: \texttt{d = liste.head; while (d != NULL) \{ \dots d = d->next; \}}. Hocanın kabul ettiği temel işlemler: \texttt{head}, \texttt{next}, \texttt{FindNode/find}, \texttt{InsertNode}, \texttt{DeleteNode}. Yılı bilinmeyen bir vizede \alinti{bağlantılı liste ekleme akış diyagramı, karmaşıklığı} soruldu ve fonksiyonu öğrencinin yazması istendi.
+\end{bilgi}

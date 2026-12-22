@@ -1,0 +1,10 @@
+\par\needspace{9\baselineskip}
+\textbf{92 ekle.} [92, 94, 95, 96, 97]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [92, 94], sağda 3 [95, 96, 97]. 95 yukarı \emph{kopyalanır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{10\bpa 20\bpa 30\bpa 80},icdugum[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt][{35\bpa 42\bpa 50\bpa 65},icdugum[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey][{51\\52\\56\\60},yaprak,dikey][{68\\69\\70\\79},yaprak,dikey]][{90\bpa \textcolor{yesil}{\textbf{95}}\bpa 98},icdugum[{81\\82},yaprak,dikey][{92\\94},yaprak,dikey,yeni][{95\\96\\97},yaprak,dikey,yeni][{98\\99\\100\\105},yaprak,dikey]]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{72 ekle.} [68, 69, 70, 72, 79]: 5 veri, en çok 4 olabilir. \textbf{Yaprak bölünür:} solda 2 [68, 69], sağda 3 [70, 72, 79]. 70 yukarı \emph{kopyalanır}. Üstteki iç düğüm [35, 42, 50, 65, 70]: 5 anahtar, en çok 4 olabilir. \textbf{İç düğüm bölünür:} solda [35, 42], sağda [65, 70], 50 yukarı \emph{taşınır}. Üstteki iç düğüm [10, 20, 30, 50, 80]: 5 anahtar, en çok 4 olabilir. \textbf{İç düğüm bölünür:} solda [10, 20], sağda [50, 80], 30 yukarı \emph{taşınır}. Bölünen kök olduğu için [30] \textbf{yeni kök} olur.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{30}}},yeni[{10\bpa 20},yeni[A,ucgen=\phantom{0},inner sep=0pt][B,ucgen=\phantom{0},inner sep=0pt][C,ucgen=\phantom{0},inner sep=0pt]][{50\bpa 80},yeni[{35\bpa 42},icdugum[{30\\31},yaprak,dikey][{36\\38},yaprak,dikey][{42\\43},yaprak,dikey]][{65\bpa 70},icdugum[{51\\52\\56\\60},yaprak,dikey][{68\\69},yaprak,dikey][{70\\72\\79},yaprak,dikey]][{90\bpa 95\bpa 98},icdugum[{81\\82},yaprak,dikey][{92\\94},yaprak,dikey][{95\\96\\97},yaprak,dikey][{98\\99\\100\\105},yaprak,dikey]]]]
+\end{forest}}\end{center}

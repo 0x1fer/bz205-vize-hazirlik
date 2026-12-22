@@ -1,0 +1,12 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {FindNode(x)};
+\node[islem,below=of b,text width=42mm] (i) {currNode = head\\ currIndex = 1};
+\node[karar,below=of i,aspect=2.6] (w) {currNode != NULL ve\\ currNode$\to$data != x ?};
+\node[islem,right=12mm of w,text width=52mm] (g) {currNode = currNode$\to$next\\ currIndex++};
+\node[karar,below=9mm of w] (k) {currNode != NULL ?};
+\node[dur] (r1) at (g |- k) {return currIndex};
+\node[dur,below=9mm of k] (r2) {return 0};
+\coordinate (J) at ($(w.north)+(0,4mm)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(w); \draw[ok] (w)--node[above]{Evet}(g); \draw[ok] (g.north)|-(J);
+\draw[ok] (w)--node[right]{Hayır}(k); \draw[ok] (k)--node[above]{Evet}(r1); \draw[ok] (k)--node[right]{Hayır}(r2);
+\end{tikzpicture}

@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage{ortak}
+\title{\color{ana}\textbf{BZ205 Veri Yapıları ve Algoritmalar}\\[4pt]\Large Vize Soru Analizi, Konu Dağılımı ve Hocanın Vurguları}
+\author{Kaynak: 21 ders videosu transkripti, 16 slayt, 10 sınav PDF'i,\\ $\sim$250 fotoğraf, 1830 mesajlık WhatsApp grubu}
+\date{27 Ekim 2026}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\tableofcontents
+
+%=====================================================================
+\section{İncelenen kaynaklar}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule
+Kaynak & İçerik / kullanım \\\midrule
+Videolar + transkriptler (21 ders) & Giriş, akış diyagramı, karmaşıklık, sıralama (5 ders), liste (2), yığın-kuyruk, ikili ağaçlar, AVL (2), B+ (4), graf (3), Dijkstra-hashing. $\approx$171 bin kelime; vize kapsamındaki 1--14 tamamen okundu, B+/graf dersleri kural çıkarımı için tarandı. \\
+Slaytlar (16) & Ders kodları (List/Node, Stack/Queue, İAA, AVL, B+), algoritma tanımları. \\
+Çıkmış sınavlar & 2020 Güz vize/final/büt, 2021 Yaz vize (+ öğrenci çözümü)/final, örnek sınav soruları (2 sürüm), fotoğraflardan 2024--25 vize, 2024--25 mazeret, bir final; öğrenci aktarımlarından 2024--25 büt, 2025--26 vize/final/büt ve yılı bilinmeyen iki vize; \textbf{2026--27 Güz vize (7.11.2026, PDF)}. \\
+WhatsApp grubu (2025--26) & Vize öncesi tahminler, sınav sonrası soru aktarımları, hocanın derste söyledikleri, not dağılımları. \\
+Öğrenci notları/kodlar & Akış diyagramı denemeleri, farz edin ki çözüm denemeleri, AVL/B+/heap el çözümleri. \\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{bilgi}[Vize kapsamı yıllara göre]
+\begin{itemize}
+\item \textbf{2020 Güz:} sıralama, AVL, \textbf{B+} dahil. \quad \textbf{2021 Yaz:} sıralama, ikili arama ağacı, ifade ağacı/yığın (video 12'de hoca: \alinti{ikili ağaçlara kadar... sınava dahil}).
+\item \textbf{2024 Güz:} \alinti{geçen sene vizede konuları bitirmişti} $\Rightarrow$ graf (BFS), hızlı sıralama, B+, farz edin ki.
+\item \textbf{2025 Güz:} \alinti{AVL dahil}, \alinti{B+ yok} (WhatsApp, 3.11.2025). Hızlı sıralama, İAA silme, farz edin ki, AVL.
+\item \textbf{2026 Güz} (7.11.2026, PDF): kümeleme sıralama (akış + en iyi/en kötü karmaşıklık), farz edin ki (B+ + yığın + kuyruk), AVL silme akışı + hızlı sıralama, AVL ekleme + sonrakök + iki kez kök silme. B+ yalnızca farz edin ki içinde.
+\item \textbf{Sonuç:} Vize kapsamı genelde \emph{akış diyagramı $\to$ karmaşıklık $\to$ sıralama $\to$ liste $\to$ yığın/kuyruk $\to$ ikili ağaç $\to$ AVL} aralığıdır; hoca hızlı ilerlediği yıllarda B+ ve graf da girer.
+\end{itemize}
+\end{bilgi}
+
+%=====================================================================
+\section{Sınav -- konu matrisi (vize ve vize formatındaki sınavlar)}
+\begin{center}\footnotesize
+\begin{tabular}{l c c c c c c c c}\toprule
+Sınav & Sıralama & Farz edin ki & AVL & İAA & İfade ağ./yığın & B+ & Graf & Bağl.\ liste \\\midrule
+2020 Güz Vize & \checkmark\ (heap+quick) & \checkmark & \checkmark & & & \checkmark & & \\
+2021 Yaz Vize & \checkmark\ (bubble+radix) & \checkmark & & \checkmark & \checkmark & & & \\
+2024 Güz Vize & \checkmark\ (quick) & \checkmark & & & & \checkmark & \checkmark & \\
+2025 Güz Vize & \checkmark\ (quick) & \checkmark & \checkmark & \checkmark & & & & \\
+Bilinmeyen yıl & \checkmark\ (quick) & \checkmark & \checkmark & & & & & \checkmark \\
+2026 Güz Vize & \checkmark\ (heap+quick) & \checkmark & \checkmark\ (2 soru) & & & & & \\\midrule
+\textbf{Toplam (6 sınav)} & \textbf{6} & \textbf{6} & \textbf{4} & \textbf{2} & \textbf{1} & \textbf{2} & \textbf{1} & \textbf{1} \\\bottomrule
+\end{tabular}\end{center}
+2024--25 mazeret sınavında görülen iki soru (kod verip yürütme zamanı + graf BFS/postorder) ve hocanın örnek sınav soruları (AVL$\times$3, graf, postfix, farz edin ki) bu tabloya katılmamış, aşağıda ayrıca yorumlanmıştır.
+
+\begin{bilgi}[Sonradan bulunan iki aktarım (tabloya ve yüzdelere katılmadı)]
+\begin{itemize}
+\item \textbf{Yılı bilinmeyen ikinci bir vize} (öğrenci mesajı, kâğıdın aslı yok): hızlı sıralama ve akışı, farz edin ki, ikili arama ağacı, önek ifadesi ve yığın, \textbf{bağlantılı listeye ekleme (\texttt{InsertNode}) akış diyagramı ve karmaşıklığı}. Böylece \texttt{InsertNode} iki ayrı vize aktarımında geçiyor. Beş soruluk olduğu ve puanları bilinmediği için yüzdelere katılmadı.
+\item \textbf{2024--25 bütünleme, Soru 1} (öğrenci notu, kelime listesi eksik olabilir): \textbf{radiks sıralama} kaba kodu, akış diyagramı, en iyi ve en kötü karmaşıklık, 11 kelimeyi sıralama. Vize olmadığı için bu tabloda yok, aşağıdaki sıralama tablosunda ``Final/Bütte'' sütununda sayılıyor.
+\end{itemize}
+İki sorunun çözümü de Vize Çözümleri sayfasında.
+\end{bilgi}
+
+%=====================================================================
+\section{Konuların vizelerde sorulma oranı}
+\subsection{Puan ağırlığına göre (6 vize $\times$ 4 soru $\times$ 25 puan = 600 puan)}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.82\linewidth,height=7.2cm,bar width=11pt,xmin=0,xmax=32,
+  xlabel={Toplam puan içindeki pay (\%)},symbolic y coords={Bağlantılı liste ekleme,Graf BFS-DFS,İfade ağacı + yığın,B+ ağacı,İkili arama ağacı,AVL ağacı,Farz edin ki,Sıralama algoritmaları},
+  ytick=data,nodes near coords,nodes near coords style={font=\small},every axis plot/.append style={fill=ana!70,draw=ana},
+  yticklabel style={font=\small},enlarge y limits=0.08]
+\addplot coordinates {(27,Sıralama algoritmaları) (25,Farz edin ki) (19,AVL ağacı) (8,İkili arama ağacı) (8,B+ ağacı) (4,İfade ağacı + yığın) (4,Graf BFS-DFS) (4,Bağlantılı liste ekleme)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{bilgi}[Yorum]
+\begin{itemize}
+\item \textbf{Sıralama (\%27) ve Farz edin ki (\%25) her vizede vardır} -- notun yarısı bu iki sorudan gelir. (2026 vizesinde Soru 3 iki konuya bölündüğü için yarım soru = 12,5 puan sayıldı; yüzdeler yuvarlanmıştır.)
+\item \textbf{Ağaçlar toplamı \%39:} AVL \%19 + İAA \%8 + B+ \%8 + ifade ağacı \%4. Vize B+'dan önce biterse ağaç sorusu AVL ve/veya İAA olur (2025: ikisi birden; 2026: AVL bir buçuk soru).
+\item Ayrıca farz edin ki sorularının \emph{hepsinde} bağlantılı liste/yığın/kuyruk/ağaç işlemleri kullanıldığı için liste--yığın--kuyruk bilgisi dolaylı olarak notun \%25'ini daha etkiler.
+\end{itemize}
+\end{bilgi}
+
+\subsection{Sınavda çıkma olasılığına göre (6 vizenin kaçında var?)}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[ybar,width=0.95\linewidth,height=6.2cm,bar width=16pt,ymin=0,ymax=110,ylabel={Vizelerin yüzdesi},
+  symbolic x coords={Sıralama,Farz edin ki,AVL,İAA,B+,İfade ağ.,Graf,Liste ekl.},xtick=data,
+  nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},nodes near coords style={font=\scriptsize},
+  every axis plot/.append style={fill=vurgu!65,draw=vurgu},x tick label style={font=\small}]
+\addplot coordinates {(Sıralama,100) (Farz edin ki,100) (AVL,67) (İAA,33) (B+,33) (İfade ağ.,17) (Graf,17) (Liste ekl.,17)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Hangi sıralama algoritması?}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l >{\raggedright}p{3.2cm} >{\raggedright}p{3cm} X}\toprule Algoritma & Vizelerde & Final/Bütte & Not\\\midrule
+\textbf{Hızlı sıralama (quick)} & \textbf{5} (2020, 2024, 2025, 2026, bilinmeyen) & 0 & Son 3 yıl üst üste; 2026'da yalnızca kelimelerle sıralama (pivot verilmedi)\\
+Kümeleme (heap) & 2 (2020, 2026) & 3 (2020 büt, 2021 final, \dots) & 2026 vize: akış diyagramı + en iyi/en kötü karmaşıklık (sıralama istenmedi)\\
+Kabarcık (bubble) & 1 (2021) & 1 (2020 final) & ``vize büt final bubble sormuştu'' (2024 ayrık)\\
+Radiks (radix) & 1 (2021) & 1 (2024--25 büt) & ``geçen sene radixin kodunu da istemişti''; bütte kod, akış, karmaşıklık ve 11 kelime\\
+Seçmeli (selection) & 0 & 1 (2020 final) & Tahminlerde sık geçiyor\\
+Birleşmeli (merge) & 0 & 1 (bir final) & Akış diyagramı + sıralama\\
+Araya sokma (insertion) & 0 & 0 & Hiç sorulmamış\\\bottomrule
+\end{tabularx}\end{center}
+\begin{dikkat}[Öğrenci gözlemi]
+\alinti{Son yıllarda hızlı ve radiks çok sordu. Bir kere de heapsort sorduğunu gördüm.} \quad \alinti{İşlem adımları uzun süren şeyler sormayı seviyor.} \quad \alinti{Bence ne soracağı sürpriz, tahminler boşa.} Kelimelerin alfabeye göre sıralanması istendiği için her algoritmayı \emph{kelimelerle} çalışın.
+\end{dikkat}
+
+\subsection{Soruların içindeki ``şıklar'' -- hangi beceri ne sıklıkla isteniyor?}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.8\linewidth,height=5.6cm,bar width=11pt,xmin=0,xmax=100,xlabel={24 vize sorusunun yüzdesi},
+  symbolic y coords={Kaba kod yazma,Yürütme zamanı + zaman karmaşıklığı,Akış diyagramı,Adım adım uygulama},
+  ytick=data,nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},every axis plot/.append style={fill=yesil!60,draw=yesil},
+  yticklabel style={font=\small,text width=4.2cm,align=right},enlarge y limits=0.15]
+\addplot coordinates {(71,Adım adım uygulama) (50,Akış diyagramı) (46,Yürütme zamanı + zaman karmaşıklığı) (33,Kaba kod yazma)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{hoca}[-- eğilim]
+2020--2021 sınavlarında akış diyagramı ve yürütme zamanı \emph{sadece} farz edin ki sorusunda vardı. Öğrenci: \alinti{22'den sonra sormaya başladı}, \alinti{A, B, C gibi şıklı oluyor sorular. Bir şıkta sıralamayı uygulamayı, birinde karmaşıklık analizini, birinde kodunu soruyor}. 2025 vizesinde: \alinti{Yürütme zamanı/karmaşıklık analizi hemen her soruda soruluyor.} Yani 2026'da her soru için \textbf{(1) uygulama, (2) akış diyagramı, (3) kaba kod, (4) yürütme zamanı + karmaşıklık} hazırlığı yapılmalı.
+\end{hoca}
+
+%=====================================================================
+\section{Farz edin ki soruları -- ayrıntılı analiz}
+\begin{itemize}
+\item \textbf{Her sınavda (vize, final, büt) 1 soru = 25 puan.} 14 farklı varyant bulundu (bkz.\ soru arşivi).
+\item \textbf{Kullanılan yapılar:} bağlantılı liste (en sık), yığın, kuyruk, AVL, B+, İAA. Ağaçlarda indeksleme alanı (numara/ad/soyad) her zaman verilir.
+\item \textbf{İstenen küme:} ``sadece X'' (fark), ``hem X hem Y'' (kesişim), ``üçünü de'' , ``sadece bir ders'', ``en az iki / birden fazla / en çok ders''.
+\item \textbf{Şıklar:} a) kaba kod (temel işlemlerle), b) mantık açıklaması, c) akış diyagramı, d) yürütme zamanı + zaman karmaşıklığı.
+\item \textbf{Değişmez koşullar:} Not1 -- yapılar sırasız; Not2 -- fonksiyon sonunda sınıf listeleri değişmeyecek (yığın/kuyruk için geçici yapı veya döndürme şart).
+\end{itemize}
+\begin{dikkat}[Puanlama hakkında öğrenci tecrübeleri]
+\begin{itemize}
+\item \alinti{Bu soruda asıl ölçülen şey istenen veri yapılarının doğru işlemlerinin bilinip bilinmediği. Örneğin stackte push pop kullanmayı bilip bilmediği... temel işlemleri kullanarak çok basit bir algoritma.}
+\item \alinti{Her şeyi ayrıntılı açıklama olarak istiyor yoksa puan vermez... yaptığınız her işleme açıklama yazın.} \alinti{Sayfa düzeni olmalı, karışık olduğunu düşünürse okumuyor.}
+\item \alinti{Hoca ezber sevmiyor, mantıklı gittiğiniz sürece...} \alinti{Farz edin ki sorusunu kendi mantığınızla çözün; hoca ezber farz edin ki kodlarını biliyor.}
+\item Yığından veri alırken \texttt{pop} kullanılır (\texttt{push} ile kontrol yapan çözümler hatalı). Tahta fotoğrafındaki bir çözümde \texttt{copy()} okunuyor ama yazanın hoca olduğu doğrulanamadı; bir öğrenci mesajı kopyalamanın kabul edilmediğini söylüyor. \textbf{Kopyalamak yerine geçici yığın ve kuyruğu döndürme yolunu yazın.}
+\end{itemize}
+\end{dikkat}
+
+%=====================================================================
+\section{Hocanın ders videolarında vurguladığı noktalar (zaman damgalı)}
+\begin{longtable}{p{3.2cm} p{12cm}}\toprule Video [dakika] & Vurgu \\\midrule\endhead
+1 Giriş [03:03] & \alinti{Sınavlarda program kodu sormuyorum genelde... Ya kaba kodu ya da akış diyagramı şeklinde olacak.} \\
+1 Giriş [04:36] & \alinti{Sınavlarda derste anlatılanlardan ve slaytlardan sorumlusunuz.} \\
+1 Giriş [06:08] & Farklı şekilde çözenlere \alinti{doğru olduğunu düşündüğüm kadar puan verdim}. \\
+2 Akış [07:43] & \alinti{Akış diyagramını çizdikten sonra kodu yazmamız lazım... kodu bir web sitesine döküp akış diyagramını çıkarttırıyorsunuz ki bu tamamen yanlış.} \\
+2 Akış [08:46] & \alinti{Ok işareti önemli arkadaşlar. Ok algoritmanın akış yönünü gösteriyor.} \\
+2 Akış [14:32] & \alinti{Tek doğru akış diyagramı budur diye bir kural yok. Mantık doğru olduğu sürece.} \\
+2 Akış [16:04] & Sınavda \alinti{bir kod verdik veya sözel bir ifade verdim, bunun akış diyagramını çizin diyebiliriz veya kabarcık sıralamanın akış diyagramını çiziniz diyebiliriz}. \\
+2 Akış [31:27] & for kompakt gösteriminde \alinti{sıra önemli: başlangıç, koşul, artım}. \\
+2 Akış [56:49] & Ekrana yazma için \alinti{biz yine göz sembolüne sadık kalacağız}. \\
+3 Karmaşıklık [06:09] & \alinti{Sınavlarda en çok karıştırdığımız şey bu: yürütme zamanı ile zaman karmaşıklığı. Karıştırılırsa bu konuyu bilmiyorsunuz demektir.} \\
+3 Karmaşıklık [22:52] & \alinti{Soruda karmaşıklık analizini yapın derse en kötü durumu soruyor demektir.} \\
+3 Karmaşıklık [41:28] & \alinti{Bir kısmınız O = O(n²) yazıyor. Öyle bir şey olmaz.} \\
+3 Karmaşıklık [43:03] & Değişken atamaları ihmal edilir; \alinti{ihmal edilmiştir diye not düşün}. \\
+3 Karmaşıklık [47:43] & \alinti{Bu basit algoritmaları anlamadığımız için çok fazla yanlış yapılıyor.} \\
+4 Sıralama [56:17] & \alinti{\textbf{Sınavlarda genelde alfabe üzerinden soruyorum. Alfabeyi öğrenelim.}} \\
+5 Sıralama [37:43] & Araya sokmada tüm elemanlar eşitse de en kötü durum (\texttt{ekle <= D[k]}). \\
+5 Sıralama [59:12] & Seçmelide en iyi/kötü durum \alinti{verilen koda göre} belirlenir (hocanın kodunda başlangıç en küçüğü \emph{en sondaki} eleman). \\
+6 Sıralama [44:25] & Heapsort: \alinti{Bir kısmınız ağacı oluşturuyor ve bırakıyor. Sıralama işlemini gerçekleştirmiyor. O doğru cevap değil.} \\
+6 Sıralama [45:58] & Heap ağacını ikili arama ağacıyla karıştırmayın. \\
+6 Sıralama [58:13] & Koparılanı kenara yazın; \alinti{büyük olan çocukla yer değiştirecek. Bir kısmınız küçükle yer değiştiriyor. Yanlış.} \\
+7 Sıralama [17:08] & Hızlı sıralamada pivot kuralını biz belirleriz ama \alinti{genel geçer bir kural belirleyip bütün adımlarda uygulamamız lazım}. \\
+7 Sıralama [01:08] & \alinti{Hızlı sıralamanın en kötü durum karmaşıklığı n²'dir} (en büyük/en küçük pivot). \\
+8 Sıralama [22:15] & Türkçe+İngilizce birleşik alfabe; \alinti{İngilizce-Türkçe olduğu için sıralanamaz diye sınav kağıtlarında yazıyorlar} -- yanlış; programın Ç, Ğ, Ö, Ü'yü Z'den sonra koyması da yanlış. \\
+10 Liste [01:03] & \alinti{Pratik yapmanız önemli. Sınavda bir şeyi anlayıp çözmeye çalışırsanız yetiştiremezsiniz.} \\
+12 Ağaç [43:31] & İAA silme: \alinti{Sağ taraftaki minimum eleman silinecek düğümün yerine geçer.} \\
+12 Ağaç [01:13] & Geçen dönemin vize sorusunu paylaşıp \alinti{sınav formatına nasıl sorulduğuna bir bakın}. \\
+13 AVL [45:18] & \alinti{Aradaki fark 2 olduğunda düzeltmezsen o ağaç yanlış... geri kalan işlemleri doğru yapsak da fark etmez, puan alamaz.} \\
+14 AVL [25:06] & \alinti{Denge bozulduysa dengeyi düzeltmeden bir sonraki adıma geçmiyoruz. Aynı şey silme için de geçerli.} \\
+14 AVL [38:38] & Silmede iki problem birden varsa \alinti{çift dönüşlü olanı tercih ediyoruz}. \\
+14 AVL [01:24] & \alinti{En sonda son halini görmeyi beklerim}; ara adımlarda değişmeyen alt ağaçları numarayla kısaltabilirsiniz. \alinti{Ben çözdüğüm zaman ezberlemeye çalışıyorsunuz.} \\
+16 B+ [10:15] & \alinti{B şıkkını yanlış yaparsanız C şıkkı da otomatikman yanlış olacak.} \\
+\bottomrule
+\end{longtable}
+
+%=====================================================================
+\section{Sınav koşulları ve taktikler}
+\begin{itemize}
+\item \textbf{Süre:} 2025: 90 dk, A3 kâğıt, 4 soru. \alinti{Ne kağıt yetiyor ne süre.} Önce emin olduğunuz uygulama şıklarını (sıralama adımları, AVL) yapın; farz edin ki için şablonu ezbere değil \emph{mantıkla} hazırlayın.
+\item \textbf{Not dağılımı (2025 vize, 50 üzerinden):} çoğunluk 20--45; sadece sıralama + ağaç sorusunu tam yapan $\approx$35--38 aldı. \alinti{Dersi geçmenin tek yolu vizeden min 45 almak galiba.}
+\item \textbf{Kelimeleri sayıya çevirmeyin} (sınav kâğıdında yasak; öğrenci: \alinti{puan vermiyor}).
+\item \textbf{Adımların hepsini gösterin:} \alinti{Yine de tüm adımları tek tek gösterin dedi.} AVL'de her eklemeden sonra ağacı çizin; değişmeyen alt ağaçlar için kısaltma kullanılabilir.
+\item \textbf{Silmede hocanın kuralı:} sağ alt ağacın en küçüğü. Radikste A \emph{sona} eklenir. Hızlı sıralamada soruda verilen pivot kuralına (baştaki/sondaki) uyun.
+\item \textbf{Akış diyagramında:} başla/dur elipsi, giriş paralelkenarı, ekran çıktısı ``göz'' sembolü, fonksiyon çağrısı çift kenarlı dikdörtgen, oklar mutlaka. Kendi yazdığınız alt fonksiyonun akışını ayrıca çizin.
+\item \textbf{Karmaşıklıkta:} $T(n)$'i satır satır tablo halinde gösterin, sonra $O(\cdot)$; \emph{asla} ``$O = O(n^2)$'' yazmayın; en iyi/en kötü durumların hangi girdide oluştuğunu söyleyin.
+\end{itemize}
+
+%=====================================================================
+\section{2026 Güz vizesi için tahmin}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{X l X}\toprule Konu & Olasılık & Beklenen şıklar\\\midrule
+Farz edin ki (liste/yığın/kuyruk/AVL) & Çok yüksek & kaba kod, mantık, akış, $T(n)$\\
+Sıralama (quick / radix / heap / selection) & Çok yüksek & akış, $T(n)$+karmaşıklık, kelimelerle sıralama\\
+AVL (ekleme + 2 kök silme + gezinme) & Yüksek & tüm adımlar, dönüş türü, gezme sırası\\
+İAA (ekleme/silme/arama; akış + kod + karmaşıklık) & Orta--yüksek & silme/ekleme/arama fonksiyonu\\
+Bağlantılı liste fonksiyonu (insert/delete/find) & Orta & akış diyagramı + $T(n)$\\
+İfade ağacı + yığın (postfix/prefix) & Orta & ağaç, yığın adımları, prefix/infix\\
+B+ / graf & Düşük (konu yetişirse orta) & ekleme/silme; BFS/postorder\\\bottomrule
+\end{tabularx}\end{center}
+Hızlı sıralama son iki vizede üst üste sorulduğu için hoca bu yıl \textbf{radiks, kümeleme veya seçmeli} sıralamaya dönebilir; hepsinin kodu/akışı/karmaşıklığı hazırlanmalıdır.
+\begin{bilgi}[Gerçekleşen: 2026--27 Güz vizesi (7 Kasım 2026)]
+\begin{itemize}
+\item \textbf{Soru 1:} kümeleme sıralamanın akış diyagramı + en iyi/en kötü durum karmaşıklığı (tahmindeki ``kümeleme'' çıktı).
+\item \textbf{Soru 2:} farz edin ki -- B+ (Fizik), yığın (Müzik), kuyruk (Matematik); 2 veya daha fazla ders alanlar; kod + her bölümün açıklaması + akış + karmaşıklık.
+\item \textbf{Soru 3:} AVL'den silmenin akış diyagramı + verilen kelimelerle hızlı sıralama (hızlı sıralama dördüncü kez üst üste).
+\item \textbf{Soru 4:} aynı kelimelerle AVL ekleme, sonrakök ile yazdırma, kökü iki kez silme.
+\end{itemize}
+Tahmin tablosundaki ilk üç satır (farz edin ki, sıralama, AVL) çıktı; İAA, liste ve ifade ağacı gelmedi. Yeni olan: \textbf{AVL silmenin akış diyagramı} (önceki vizelerde AVL yalnızca adım adım uygulama olarak sorulmuştu). Çözümler: \texttt{02\_Vize\_Cozumleri.pdf}, ``2026--2027 Güz Dönemi Vize Sınavı''.
+\end{bilgi}
+\end{document}

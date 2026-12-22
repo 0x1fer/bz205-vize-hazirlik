@@ -1,0 +1,14 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {2. kısım: Olasılık};
+\node[karar,below=of b] (k) {olas.isEmpty() == false ?};
+\node[islem,below=8mm of k,text width=44mm] (g0) {o = olas.pop()};
+\draw[ok] (k)--node[right]{Evet}(g0);
+\node[karar,below=5mm of g0,aspect=2.8] (s) {lojik.Ara(o.no) == NULL ve\\ ing.FindNode(o.no) == 0 ?};
+\draw[ok] (g0)--(s);
+\node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
+\node[islem,below=8mm of y,text width=44mm] (n) {G.push(o)};\draw[ok] (y)--(n);
+\coordinate (R) at ($(s.east)+(6mm,0)$);\draw[ok] (s.east)--node[above]{Hayır}(R)|-(n.east);
+\node[fit=(k)(s)(n),inner sep=0pt] (F) {};\coordinate (S) at ($(F.west)+(-6mm,0)$);
+\draw[ok] (n.west)-|(S |- k.west)--(k.west);
+\node[islem,text width=36mm,right=14mm of k] (d) {G boşalana kadar\\ olas.push(G.pop())};\draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}

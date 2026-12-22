@@ -1,0 +1,23 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {Ara(x)};
+\node[islem,below=of b] (k) {d = kök};
+\node[karar,below=8mm of k] (y) {d yaprak mı?};
+\node[islem,below=9mm of y] (i) {i = 1};
+\node[karar,below=9mm of i] (w) {i. anahtar var ve\\ x $\geq$ i. anahtar mı?};
+\node[islem,below=9mm of w] (n) {d = d'nin i. çocuğu};
+\node[islem,right=12mm of w,text width=20mm] (p) {i = i + 1};
+\node[dongu] (f) at ($(i.east)+(76mm,0)$) {j = 1, \dots, veri sayısı};
+\node[karar,below=9mm of f] (e) {j. veri = x mi?};
+\node[ekran,below=9mm of e] (v) {x bulundu};
+\node[ekran,right=12mm of f] (yok) {x ağaçta yok};
+\node[dur] (d) at (yok |- v) {Bitir};
+\coordinate (R) at ($(f.west)+(-6mm,0)$);
+\draw[ok] (b)--(k); \draw[ok] (k)--(y); \draw[ok] (y)--node[right]{Hayır}(i); \draw[ok] (i)--(w);
+\draw[ok] (w)--node[right]{Hayır}(n); \draw[ok] (w)--node[above]{Evet}(p);
+\draw[ok] (p.north)|-($(w.north)+(0,4mm)$);
+\draw[ok] (n.west)-|($(w.west)+(-6mm,0)$)|-(y.west);
+\draw[ok] (y.east)-|node[above,pos=.1]{Evet}(f.north); \draw[ok] (f)--node[right]{Evet}(e);
+\draw[ok] (e)--node[right]{Evet}(v);
+\draw[ok] (e.west)-|(R)--(f.west); \node[above left] at (e.west) {Hayır};
+\draw[ok] (f)--node[above]{Hayır}(yok); \draw[ok] (yok)--(d); \draw[ok] (v)--(d);
+\end{tikzpicture}

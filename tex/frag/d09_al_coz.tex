@@ -1,0 +1,25 @@
+\par\needspace{9\baselineskip}
+\textbf{10 sil.} Yaprakta [5] kaldı. En az 2 olmalı, eksik. Sağ kardeş [15, 20]. Kardeşte fazla yok. \textbf{Yapraklar birleşir:} [5, 15, 20], aradaki 15 anahtarı silinir.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{25},icdugum[{5\\15\\20},yaprak,dikey,yeni][{25\\30\\35\\40},yaprak,dikey]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{40 sil.} Yaprakta [25, 30, 35] kaldı. En az 2 veri şartı sağlanıyor, \textbf{direkt silindi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{25},icdugum[{5\\15\\20},yaprak,dikey][{25\\30\\35},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{30 sil.} Yaprakta [25, 35] kaldı. En az 2 veri şartı sağlanıyor, \textbf{direkt silindi}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{25},icdugum[{5\\15\\20},yaprak,dikey][{25\\35},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{35 sil.} Yaprakta [25] kaldı. En az 2 olmalı, eksik. Sol kardeş [5, 15, 20]. \textbf{Birleştir-böl:} [5, 15] ve [20, 25], aradaki anahtar 20.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{\textcolor{yesil}{\textbf{20}}},icdugum[{5\\15},yaprak,dikey,yeni][{20\\25},yaprak,dikey,yeni]]
+\end{forest}}\end{center}
+\par\needspace{9\baselineskip}
+\textbf{25 sil.} Yaprakta [20] kaldı. En az 2 olmalı, eksik. Sol kardeş [5, 15]. Kardeşte fazla yok. \textbf{Yapraklar birleşir:} [5, 15, 20], aradaki 20 anahtarı silinir. Kökte anahtar kalmadı, kök silinir ve \textbf{yükseklik 1 azalır}.
+\begin{center}\sigdir{\begin{forest} bpb,for tree={anchor=north,parent anchor=south,child anchor=north}
+[{5\\15\\20},yaprak,dikey,yeni]
+\end{forest}}\end{center}

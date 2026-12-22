@@ -1,0 +1,32 @@
+\subsection{Sınavda istenen akış diyagramları ve nerede oldukları}
+Vizelerde doğrudan sorulan veya farz edin ki sorularının içinde kullanılan bütün akış diyagramları, kaba kodları ve karmaşıklıklarıyla birlikte \textbf{ait oldukları konunun içinde}, algoritmanın anlatıldığı yerde verilmiştir (ör.\ kabarcık sıralamanın akış diyagramı Sıralama bölümündeki kabarcık sıralama başlığındadır). Diyagramlar derste gösterilen standart sembollerle çizilmiştir: \textbf{elips} başla/dur, \textbf{paralelkenar} giriş, \textbf{göz sembolü} ekrana yazma, \textbf{dikdörtgen} işlem, \textbf{çift kenarlı dikdörtgen} fonksiyon çağrısı, \textbf{baklava} koşul. \texttt{for} döngüleri derste gösterilen \textbf{altıgen döngü sembolüyle} çizilmiştir: başlangıç, koşul ve artım tek kutuda yazılır (\texttt{i = 0; i < n; i++}), gövdenin sonundan altıgene geri ok döner, döngü bitince altıgenin ``Hayır'' çıkışından devam edilir. \texttt{while} döngüleri baklava (koşul) ile gösterilir.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l}\toprule
+Diyagram & Sınavda istendiği yer & Bulunduğu konu \\\midrule
+Hızlı sıralama + bölümleme & 2024--25 vize, 2025--26 vize, yılı bilinmeyen vize & 3 Sıralama \\
+Kümeleme sıralama & 2020 büt, 2021 final, \textbf{2026--27 vize} & 3 Sıralama \\
+Birleşmeli sıralama & bir final & 3 Sıralama \\
+Radiks sıralama & ``muhtemel vize'' listesi; öğrenci: ``radixin kodunu da istemişti'' & 3 Sıralama \\
+Kabarcık, seçmeli, araya sokma & hocanın derste verdiği örnek: ``kabarcık sıralamanın akış diyagramını çiziniz diyebiliriz'' & 3 Sıralama \\
+Doğrusal / ikili arama, en küçük eleman & derste analiz edilen örnekler & 2 Karmaşıklık \\
+Bağlantılı listeye ekleme, silme, gezme & yılı bilinmeyen vize; hocanın derste verdiği ödev & 4 Listeler \\
+Push/Pop, Enqueue/Dequeue, parantez kontrolü, postfix, bozmadan gezme & 2021 vizesi (postfix); farz edin ki soruları & 5 Yığın ve kuyruk \\
+İkili ağaçta arama, İAA ekleme/silme, gezmeler & hocanın ödevi (video 2, 55:51); 2025--26 vize (silme, sonrakök) & 6 Ağaçlar \\
+AVL ağacına ekleme & AVL sorularının kodu & 7 AVL \\
+AVL ağacından silme & \textbf{2026--27 vize} (Soru 3a) & 7 AVL \\
+Farz edin ki fonksiyonu & bütün vize, final ve bütlerde (her seferinde; 2026--27 vize: B+ + yığın + kuyruk) & 8 Farz edin ki \\
+BFS, DFS, B+ ekleme & 2025--26 final & 9 B+ ağaçları, 10 Graflar \\\bottomrule
+\end{tabularx}\end{center}
+\begin{hoca}[{\zd{2 Akış Diyagramı 16:04 ve 14:32}}]
+\alinti{Bir kod verdik veya böyle bir sözel bir ifade verdim, bunun akış diyagramını çizin diyebiliriz veya işte kabarcık sıralamanın akış diyagramını çiziniz diyebiliriz... Mantığı çözmemiz lazım.} \alinti{Tek doğru akış diyagramı budur diye bir kural yok. Sizinki de mantık doğru olduğu sürece farklı şekiller kullanabilirsiniz.}
+\end{hoca}
+\begin{dikkat}[Ezberlemeden çizme yöntemi]
+\begin{enumerate}
+\item Önce kaba kodu yaz (satır satır).
+\item Her atama/işlem satırı $\to$ dikdörtgen; ardışık atamalar tek kutuda birleşebilir.
+\item Her \texttt{if}/\texttt{while} koşulu $\to$ baklava; her \texttt{for} $\to$ altıgen döngü sembolü (başlangıç; koşul; artım).
+\item Döngü gövdesinin sonundan koşula \emph{ok ile} dön; ``Hayır'' çıkışını döngüden sonraki ilk kutuya bağla.
+\item Fonksiyon çağrıları (özyineleme dahil) çift kenarlı kutu; o fonksiyonun diyagramını ayrıca çiz.
+\end{enumerate}
+\end{dikkat}

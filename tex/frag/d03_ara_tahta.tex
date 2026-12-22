@@ -1,0 +1,12 @@
+\begin{center}\footnotesize
+\begin{tabular}{c c c l l l}\toprule $i$ & \texttt{ekle} & $k$ & Koşul & Yapılan & Dizi\\\midrule
+1 & 6 & 0 & $6\le 7$ evet & \texttt{D[1] = 7} & 7, 7, 4, 5\\
+ &  & $-1$ & \texttt{k >= 0} hayır & dur, \texttt{D[0] = 6} & 6, 7, 4, 5\\
+2 & 4 & 1 & $4\le 7$ evet & \texttt{D[2] = 7} & 6, 7, 7, 5\\
+ &  & 0 & $4\le 6$ evet & \texttt{D[1] = 6} & 6, 6, 7, 5\\
+ &  & $-1$ & \texttt{k >= 0} hayır & dur, \texttt{D[0] = 4} & 4, 6, 7, 5\\
+3 & 5 & 2 & $5\le 7$ evet & \texttt{D[3] = 7} & 4, 6, 7, 7\\
+ &  & 1 & $5\le 6$ evet & \texttt{D[2] = 6} & 4, 6, 6, 7\\
+ &  & 0 & $5\le 4$ hayır & dur, \texttt{D[1] = 5} & 4, 5, 6, 7\\\bottomrule
+\end{tabular}
+\end{center}

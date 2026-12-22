@@ -1,0 +1,33 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {remove(x, t)};
+\node[karar,below=of b] (k0) {t == NULL ?};
+\node[karar,below=8mm of k0] (k1) {x $<$ t$\to$element ?};
+\node[karar,below=8mm of k1] (k2) {x $>$ t$\to$element ?};
+\node[karar,below=8mm of k2] (k3) {t$\to$left == NULL ve\\ t$\to$right == NULL ?};
+\node[karar,below=8mm of k3] (k4) {t$\to$left == NULL ?};
+\node[karar,below=8mm of k4] (k5) {t$\to$right == NULL ?};
+\node[islem,below=8mm of k5,text width=54mm] (m) {m = findMin(t$\to$right)\\ t$\to$element = m$\to$element};
+\node[fonk,below=of m,text width=54mm] (mr) {t$\to$right =\\ remove(m$\to$element, t$\to$right)};
+\node[fonk,below=9mm of mr,text width=54mm] (ba) {t = balance(t)};
+\node[dur,below=of ba] (d) {return t};
+\node[dur,right=14mm of k0] (d0) {return NULL (x yok)};
+\node[fonk,right=14mm of k1,text width=40mm] (s1) {t$\to$left =\\ remove(x, t$\to$left)};
+\node[fonk,right=14mm of k2,text width=40mm] (s2) {t$\to$right =\\ remove(x, t$\to$right)};
+\node[dur,align=center,left=14mm of k3] (y3) {delete t\\ return NULL};
+\node[dur,align=center,left=14mm of k4] (y4) {c = t$\to$right; delete t\\ return c};
+\node[dur,align=center,left=14mm of k5] (y5) {c = t$\to$left; delete t\\ return c};
+\coordinate (R) at ($(s1.east)+(6mm,0)$);
+\draw[ok] (b)--(k0); \draw[ok] (k0)--node[above]{Evet}(d0); \draw[ok] (k0)--node[right]{Hayır}(k1);
+\draw[ok] (k1)--node[above]{Evet}(s1); \draw[ok] (k1)--node[right]{Hayır}(k2);
+\draw[ok] (k2)--node[above]{Evet}(s2); \draw[ok] (k2)--node[right]{Hayır}(k3);
+\draw[ok] (k3)--node[above]{Evet}(y3); \draw[ok] (k3)--node[right]{Hayır}(k4);
+\draw[ok] (k4)--node[above]{Evet}(y4); \draw[ok] (k4)--node[right]{Hayır}(k5);
+\draw[ok] (k5)--node[above]{Evet}(y5); \draw[ok] (k5)--node[right]{Hayır}(m);
+\draw[ok] (m)--(mr); \draw[ok] (mr)--(ba); \draw[ok] (ba)--(d);
+\draw[thick] (s2.east)--(R|-s2.east); \draw[ok] (s1.east)--(R)|-(ba.east);
+\node[right=1mm of ba,yshift=-5mm,font=\small\bfseries,text=vurgu] {denge kontrolü};
+\node[above=0.5mm of y3,font=\small\bfseries] {Durum 1};
+\node[above=0.5mm of y4,font=\small\bfseries] {Durum 2};
+\node[above=0.5mm of y5,font=\small\bfseries] {Durum 2};
+\node[right,font=\small\bfseries,align=left] at ($(m.north east)+(1mm,-3mm)$) {Durum 3};
+\end{tikzpicture}

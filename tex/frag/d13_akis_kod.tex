@@ -1,0 +1,10 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {KodYaz(d, yol)};
+\node[karar,below=8mm of b] (k) {d yaprak mı?};
+\node[islem,below=9mm of k,text width=46mm] (y) {kod[d.karakter] = yol};
+\node[fonk,right=20mm of k,text width=46mm] (l) {KodYaz(d.sol, yol + ``0'')};
+\node[fonk,below=7mm of l,text width=46mm] (r) {KodYaz(d.sağ, yol + ``1'')};
+\node[dur,below=of y] (s) {Dön};
+\draw[ok] (b)--(k); \draw[ok] (k)--node[right]{Evet}(y); \draw[ok] (y)--(s);
+\draw[ok] (k)--node[above]{Hayır}(l); \draw[ok] (l)--(r); \draw[ok] (r.south)|-(s.east);
+\end{tikzpicture}

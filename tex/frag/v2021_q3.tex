@@ -1,0 +1,17 @@
+\textbf{a) İfade ağacı} (sonek: sol--sağ--kök; sayılar yapraklarda):\begin{center}\begin{forest} ag [- [+ [0] [$\times$ [5] [1]]] [$\times$ [+ [2] [- [5] [4]]] [5]]] \end{forest}\end{center}
+\textbf{b) Yığınla hesaplama} (sayı gelince push; işlem gelince iki pop, ilk çıkan SAĞ işlenen):\par{\footnotesize\begin{longtable}{c p{6.5cm} p{5cm}}\toprule Adım & İşlem & Yığın (alt $\rightarrow$ tepe)\\\midrule
+1 & 0 ekle (push) & 0\\
+2 & 5 ekle (push) & 0, 5\\
+3 & 1 ekle (push) & 0, 5, 1\\
+4 & 1 ve 5 çıkar (pop), $5 \times 1 = 5$ ekle & 0, 5\\
+5 & 5 ve 0 çıkar (pop), $0 + 5 = 5$ ekle & 5\\
+6 & 2 ekle (push) & 5, 2\\
+7 & 5 ekle (push) & 5, 2, 5\\
+8 & 4 ekle (push) & 5, 2, 5, 4\\
+9 & 4 ve 5 çıkar (pop), $5 - 4 = 1$ ekle & 5, 2, 1\\
+10 & 1 ve 2 çıkar (pop), $2 + 1 = 3$ ekle & 5, 3\\
+11 & 5 ekle (push) & 5, 3, 5\\
+12 & 5 ve 3 çıkar (pop), $3 \times 5 = 15$ ekle & 5, 15\\
+13 & 15 ve 5 çıkar (pop), $5 - 15 = -10$ ekle & -10\\
+\bottomrule\end{longtable}}
+\textbf{Sonuç:} -10\par\textbf{c) Öncekök (prefix) ifadesi:} \texttt{- + 0 × 5 1 × + 2 - 5 4 5}\par İçkök (infix) karşılığı: \texttt{((0 + (5 × 1)) - ((2 + (5 - 4)) × 5))}

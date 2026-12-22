@@ -1,0 +1,34 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=7mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},w/.style={fill=white,inner sep=1.2pt,font=\footnotesize},>=Stealth,semithick]
+\begin{scope}[xshift=0cm]
+\node[font=\small\bfseries] at (1.9,3.35) {Yalnız $J$'den seçince};
+\node[c] (A0) at (0,1) {A};
+\node[d] (B0) at (1.9,2) {B};
+\node[d] (C0) at (1.9,0) {C};
+\node[d] (D0) at (3.8,1) {D};
+\draw[->,ultra thick,vurgu] (A0)--node[w,text=black]{1}(B0);
+\draw[->,ultra thick,vurgu] (A0)--node[w,text=black]{2}(C0);
+\draw[->,ultra thick,vurgu] (B0)--node[w,text=black]{10}(D0);
+\draw[->,gri!80] (C0)--node[w,text=black]{1}(D0);
+\node[below=.6mm of A0,text=vurgu] {$(0,p)$};
+\node[above=.6mm of B0,text=vurgu] {$(1,p),\,A$};
+\node[below=.6mm of C0,text=vurgu] {$(2,p),\,A$};
+\node[below=.6mm of D0,text=vurgu] {$(11,p),\,B$};
+\node at (1.9,-1.35) {Sıra: A, B, D, C};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\node[font=\small\bfseries] at (1.9,3.35) {Bütün geçicilerden seçince};
+\node[c] (A7) at (0,1) {A};
+\node[d] (B7) at (1.9,2) {B};
+\node[d] (C7) at (1.9,0) {C};
+\node[d] (D7) at (3.8,1) {D};
+\draw[->,ultra thick,yesil] (A7)--node[w,text=black]{1}(B7);
+\draw[->,ultra thick,yesil] (A7)--node[w,text=black]{2}(C7);
+\draw[->,gri!80] (B7)--node[w,text=black]{10}(D7);
+\draw[->,ultra thick,yesil] (C7)--node[w,text=black]{1}(D7);
+\node[below=.6mm of A7,text=vurgu] {$(0,p)$};
+\node[above=.6mm of B7,text=vurgu] {$(1,p),\,A$};
+\node[below=.6mm of C7,text=vurgu] {$(2,p),\,A$};
+\node[below=.6mm of D7,text=vurgu] {$(3,p),\,C$};
+\node at (1.9,-1.35) {Sıra: A, B, C, D};
+\end{scope}
+\end{tikzpicture}}

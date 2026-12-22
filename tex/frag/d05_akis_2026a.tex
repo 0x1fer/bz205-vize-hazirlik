@@ -1,0 +1,16 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {1. bölüm: Fizik};
+\node[islem,below=of b,text width=52mm] (i) {o = fizik.IlkOgrenci()};\draw[ok] (b)--(i);
+\node[karar,below=of i] (k) {o != NULL ?};\draw[ok] (i)--(k);
+\node[islem,below=8mm of k,text width=52mm] (g0) {m = YigindaVarMi(muzik, o.no)\\ k = KuyruktaVarMi(mat, o.no)};
+\draw[ok] (k)--node[right]{Evet}(g0);
+\node[karar,below=5mm of g0,aspect=2.8] (s) {m == true veya k == true ?};
+\draw[ok] (g0)--(s);
+\node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
+\coordinate[below=5mm of y] (J);
+\node[islem,below=8mm of y,text width=52mm] (n) {o = fizik.SonrakiOgrenci(o)};\draw[ok] (y)--(n);
+\coordinate (R) at ($(s.east)+(6mm,0)$);\draw[ok] (s.east)--node[above]{Hayır}(R)|-(n.east);
+\node[fit=(k)(s)(n),inner sep=0pt] (F) {};\coordinate (S) at ($(F.west)+(-6mm,0)$);
+\draw[ok] (n.west)-|(S |- k.west)--(k.west);
+\node[islem,text width=36mm,right=14mm of k] (d) {2. bölüme geç};\draw[ok] (k)--node[above]{Hayır}(d);
+\end{tikzpicture}

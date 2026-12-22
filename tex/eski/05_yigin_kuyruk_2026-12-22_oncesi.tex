@@ -1,0 +1,818 @@
+\section{Yığın (Stack) ve Kuyruk (Queue)}
+Konu iki derste anlatıldı: \textbf{10 Liste 2}'nin son yirmi dakikası (yaklaşık 42:00--61:00: yığının tanımı, dizi ile gerçekleştirilmesi, \texttt{Stack} sınıfı ve \texttt{main}) ve \textbf{11 Yığın-Kuyruk}'un tamamı (yığının bağlantılı liste ile gerçekleştirilmesi, parantez kontrolü, sonek ifadeler, kuyruk ve bütün gerçekleştirmeleri). Aşağıdaki video dakikaları bu iki derse aittir. Slayt: \texttt{4-stack-queue\_tr.pdf} (44 sayfa).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule Video ve dakika & Hocanın sırasıyla anlatılanlar\\\midrule
+10 Liste 2, 42:00--47:00 & Yığın SVT: bir ucu kapalı yapı, push/pop, LIFO, top değişkeni, push A, push B, pop örneği\\
+10 Liste 2, 47:00--49:00 & Dizi mi, bağlantılı liste mi; dizi ile push/pop mantığı; karmaşıklık sabit\\
+10 Liste 2, 49:00--61:00 & \texttt{Stack} sınıfı: yapıcı, yıkıcı, IsEmpty, IsFull, Push, Pop, Top, DisplayStack, \texttt{main}\\
+11 Yığın-Kuyruk, 00:00--04:00 & Önceki dersin hızlı tekrarı\\
+11 Yığın-Kuyruk, 04:00--16:00 & Yığının bağlantılı liste ile gerçekleştirilmesi: \texttt{friend class}, \texttt{public List}, Top, Push, Pop\\
+11 Yığın-Kuyruk, 16:00--19:00 & Uygulama 1: derleyicide parantez kontrolü\\
+11 Yığın-Kuyruk, 19:00--28:00 & Uygulama 2: sonek (postfix) ifadenin yığınla hesaplanması, \texttt{6 5 2 3 + 8 * + 3 + *}\\
+11 Yığın-Kuyruk, 28:00--31:00 & Kuyruk SVT: iki ucu açık yapı, FIFO, enqueue/dequeue, örnekler\\
+11 Yığın-Kuyruk, 31:00--47:00 & Dizi ile kuyruğun adım adım tasarımı: toy yaklaşım, iki indeks hareketli, dairesel dizi, boş/dolu sorunu ve sayaç\\
+11 Yığın-Kuyruk, 47:00--57:00 & \texttt{Queue} sınıfı (dairesel dizi): yapıcı, IsEmpty, IsFull, Enqueue, Dequeue, DisplayQueue, \texttt{main}\\
+11 Yığın-Kuyruk, 57:00--65:00 & Kuyruğun bağlantılı liste ile gerçekleştirilmesi; dizi ile bağlantılı listenin karşılaştırılması\\\bottomrule
+\end{tabularx}\end{center}
+
+% =====================================================================
+\subsection{Yığın SVT: tanım ve çalışma mantığı}
+Yığın, listeden sonra gördüğümüz yeni bir \textbf{soyut veri tipidir}. Hocanın tanımı \zd{10 Liste 2 42:44}: \alinti{bir ucu kapalı, bir ucu açık bir yapı.} Slayttaki tanım: yığın \textbf{kısıtlanmış bir listedir}; ekleme ve silme yalnızca listenin \textbf{tepesinden (top)} yapılır, diğer uca \textbf{alt (bottom)} denir.
+\begin{itemize}
+\item \textbf{İki temel işlem vardır} \zd{10 Liste 2 43:13}:
+  \begin{itemize}
+  \item \textbf{Push} (itmek): \alinti{bir torbanın üstüne bir şeyi itmek gibi düşünün.} Ekleme işlemidir; listedeki \texttt{insert} fonksiyonuna denk gelir.
+  \item \textbf{Pop} (zıplatmak): silme işlemidir; tepedeki eleman zıplatılıp çıkarılır.
+  \end{itemize}
+\item \textbf{Nereye eklenecek, ne silinecek söylenmez} \zd{10 Liste 2 43:50}. Bağlantılı listede \alinti{3 numaralı indeksten sonra ekle} diye yer gösteriyorduk; yığında yalnız \texttt{push(x)} denir ve x en üste eklenir. Pop'ta da \alinti{3'ü sil diyemiyorum}; sadece \texttt{pop()} denir, en üstte ne varsa o silinir.
+\item \textbf{LIFO} (Last In, First Out): son giren ilk çıkar. Eklenen en son eleman, her zaman çağrılan ilk eleman olur.
+\item \textbf{top değişkeni} \zd{10 Liste 2 44:47}: yığının seviyesini gösterir, \alinti{benzin depolarındaki seviye sensörü gibi düşünebilirsiniz.} En son eklenen elemanın konumunu tutar; yığında kaç eleman olduğu da bununla kontrol edilir. top belli bir değerde ise (C/C++'ta $-1$) yığın \textbf{boş}, belli bir değere gelmişse \textbf{dolu} demektir.
+\item \textbf{Esnekliği sınırlıdır} \zd{10 Liste 2 45:29}: bağlantılı listedeki gibi araya ekleme veya aradan silme yapılamaz. Slayt: esnekliği sınırlı \emph{fakat uygulaması daha etkili ve kolaydır.}
+\end{itemize}
+\noindent\textbf{Hocanın örneği} \zd{10 Liste 2 46:00}: boş yığında top $=-1$. \texttt{push A} denince A en üste eklenir. \texttt{push B} denince B \emph{mecburen} A'nın üstüne eklenir. \texttt{pop} denince (\texttt{pop B} demeye gerek yok) en üstteki B silinir.
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  c/.style={draw,fill=acik,minimum width=11mm,minimum height=6mm,inner sep=0pt,font=\small}]
+\foreach \X/\baslik in {0/boş yığın,30/push A,60/push B,90/pop} {
+  \draw[thick] (\X,22) -- (\X,0) -- (\X+15,0) -- (\X+15,22);
+  \node[font=\scriptsize] at (\X+7.5,-4) {\baslik};}
+\node[font=\scriptsize] at (7.5,3) {top $=-1$};
+\node[c] at (37.5,4) {A}; \draw[<-,thick,vurgu] (46,4) -- (52,4) node[right,font=\scriptsize]{top};
+\node[c] at (67.5,4) {A}; \node[c] at (67.5,11) {B}; \draw[<-,thick,vurgu] (76,11) -- (82,11) node[right,font=\scriptsize]{top};
+\node[c] at (97.5,4) {A}; \draw[<-,thick,vurgu] (106,4) -- (112,4) node[right,font=\scriptsize]{top};
+\node[c,dashed,fill=none,text=gri] (bb) at (97.5,28) {B}; \draw[->,thick,gri] (97.5,12) -- (bb.south);
+\end{tikzpicture}
+\end{center}
+
+\subsubsection*{Dizi ile mi, bağlantılı liste ile mi?}
+Bir yığını gerçekleştirmek için herhangi bir liste gerçekleştirmesi kullanılabilir \zd{10 Liste 2 46:50}:
+\begin{itemize}
+\item \textbf{Dizi ile (statik):} yığının boyutu en başta verilmelidir, yığının belli bir kapasitesi olur.
+\item \textbf{Bağlantılı liste ile (dinamik):} \alinti{asla dolmaz}, sürekli üst üste eklenir. Pratikte hafıza kadar veri alır: \alinti{teorikte asla dolmaz mantığı var} \zd{10 Liste 2 47:05}.
+\end{itemize}
+Dizinin ve bağlantılı listenin bütün avantaj ve dezavantajları burada da geçerlidir \zd{11 Yığın-Kuyruk 01:00}.
+
+% =====================================================================
+\subsection{Yığının dizi ile gerçekleştirilmesi}
+\subsubsection*{Önce mantık}
+Slayt ve hoca \zd{10 Liste 2 47:30}: dizi boyutu en başta belirtilir ve her yığında \textbf{TopOfStack} bilgisi tutulur. Hoca: \alinti{top ile top of stack aynı şey.} Boş bir yığın için TopOfStack $=-1$.
+\begin{center}\small
+\begin{tabular}{l l l}\toprule & 1. adım & 2. adım\\\midrule
+\textbf{Push(X)} & TopOfStack değerini 1 artır & \texttt{Yığın[TopOfStack] = X}\\
+\textbf{Pop()} & \texttt{Yığın[TopOfStack]} değerini döndür & TopOfStack değerini 1 azalt\\\bottomrule
+\end{tabular}\end{center}
+\begin{itemize}
+\item \textbf{Push:} ibre bir birim artırılır, sonra artırılan hücreye x yazılır.
+\item \textbf{Pop:} tepedeki eleman alınıp bir değişkene atılır (yığından çıkarılır), \emph{sonra} ibre bir birim düşürülür. Hücre ayrıca silinmez: \alinti{silmesek bile o serseri veri gibi kalıyor} \zd{10 Liste 2 48:34}. Bir sonraki push zaten üzerine yazar.
+\item \textbf{Karmaşıklık sabit} \zd{10 Liste 2 48:40}: \alinti{eklemenin zaman karmaşıklığı sabit, order of C.} \alinti{İstersen yığında 100 tane veri olsun, fark etmez; en başa ekler, en baştan siler.} Ekleme de silme de $O(c)=O(1)$.
+\end{itemize}
+
+\subsubsection*{Stack sınıfı}
+\begin{lstlisting}
+class Stack {
+public:
+    Stack(int size = 10);               // yapici (constructor)
+    ~Stack() { delete [] values; }      // yikici (destructor)
+    bool IsEmpty() { return top == -1; }
+    bool IsFull()  { return top == maxTop; }
+    double Top();
+    void Push(const double x);
+    double Pop();
+    void DisplayStack();
+private:
+    int maxTop;       // en buyuk indis = size - 1
+    int top;          // su anki tepe indisi
+    double* values;   // elemanlari tutan dizi
+};
+\end{lstlisting}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X}\toprule Üye & Hocanın açıklaması\\\midrule
+\texttt{Stack(int size = 10)} & Yapıcı. Boyut verilmezse varsayılan (default) 10 alınır: \alinti{kullanıcı bir boyut girmezse sıkıntı çıkar, derleyici hata verir}; 20 girerse 20'lik yığın oluşur \zd{10 Liste 2 49:34}. Varsayılan değer sadece kullanıcının hata yapmasını önlemek içindir.\\
+\texttt{\textasciitilde Stack()} & Yıkıcı. \alinti{Tek satırmış, direkt sildi}: işimiz bitince ortalığı temizler, diziyi hafızadan bırakır \zd{10 Liste 2 50:00}.\\
+\texttt{IsEmpty()} & top $=-1$ ise \texttt{true}, değilse \texttt{false}. \alinti{C'de dizinin sıfırıncı elemanında veri vardır}; bu yüzden boşluk $-1$ ile kontrol edilir \zd{10 Liste 2 50:38}.\\
+\texttt{IsFull()} & İbre, dizinin alabileceği en büyük indise (\texttt{maxTop}) eşitse dolu.\\
+\texttt{Top()} & Tepedeki elemanı \emph{silmeden} döndürür.\\
+\texttt{Push(const double x)} & x'i tepeye ekler. Nereye ekleneceği verilmez, yalnız veri gönderilir. (\texttt{const} ayrıntısına hoca girmedi.)\\
+\texttt{Pop()} & Tepedekini siler; hiçbir girdi almaz. Çıkardığı veri \texttt{double} olduğu için \texttt{double} döndürür.\\
+\texttt{DisplayStack()} & Bütün elemanları ekrana yazar.\\
+\texttt{maxTop}, \texttt{top}, \texttt{values} & \textbf{private}: dışarıdan erişilemez. \texttt{values} dizinin ilk adresini tutan işaretçidir; dizi yapıcıda oluşturulur.\\\bottomrule
+\end{tabularx}\end{center}
+Kısa fonksiyonlar (\texttt{IsEmpty}, \texttt{IsFull} ve yıkıcı) sınıfın içinde yazılmıştır: \alinti{parantezler arasında bu iş bitmiş} \zd{10 Liste 2 51:00}. Diğerleri sınıfın dışında \texttt{Stack::} ile yazılır.
+
+\subsubsection*{Yapıcı: yığın oluşturma}
+\begin{lstlisting}
+Stack::Stack(int size /* = 10 */) {
+    maxTop = size - 1;              // 0'dan basladigi icin bir eksigi
+    values = new double[size];      // size kadar hucre ayir
+    top    = -1;                    // bos yigin
+}
+\end{lstlisting}
+Hoca \zd{10 Liste 2 54:00}: \texttt{maxTop} \alinti{bize verilen boyutun bir eksiği olacak, çünkü sıfırıncı elemandan itibaren veri tutuyor.} \texttt{values} verilen boyut kadar dizi oluşturur, \texttt{top} $-1$ yapılır: \alinti{hazırladık, bekliyoruz.} Değişken tanımlandığı anda arka planda otomatik çalışır.
+\begin{dikkat}[Slayttaki not]
+Yapıcı diziye \emph{dinamik} olarak (\texttt{new}) yer ayırsa da yığın \textbf{hâlâ statiktir}: dizi boyutu başlatıldıktan sonra sabitlenir.
+\end{dikkat}
+
+\subsubsection*{Push: yığına ekleme}
+\begin{lstlisting}
+void Stack::Push(const double x) {
+    if (IsFull())
+        cout << "Error: the stack is full." << endl;
+    else
+        values[++top] = x;          // ONCE top artar, SONRA yazilir
+}
+\end{lstlisting}
+Hoca \zd{10 Liste 2 55:00}: önce dolu mu diye bakılır. \texttt{IsFull()} \texttt{true} dönerse hata mesajı verilip çıkılır, ekleme yapılmaz. \texttt{false} dönerse alttaki satır çalışır: \alinti{top 5 ise önce 6 yapar}, sonra dizinin 6. hücresine x kopyalanır. \texttt{++}'nın \textbf{önde} olması \alinti{bir birim artır} demektir; artırma, atamadan önce yapılır.
+
+\subsubsection*{Pop: yığından silme}
+\begin{lstlisting}
+double Stack::Pop() {
+    if (IsEmpty()) {
+        cout << "Error: the stack is empty." << endl;
+        return -1;                  // -1: silme yapilmadi
+    }
+    else
+        return values[top--];       // ONCE deger gonderilir, SONRA top azalir
+}
+\end{lstlisting}
+Hoca \zd{10 Liste 2 56:00}: en tepedekini sileceği için hiçbir veri girmesine gerek yoktur. Önce boş mu diye bakılır; boşsa \alinti{silecek bir şey yok}, $-1$ döndürülüp çıkılır (slayt: bu durumda dönen değer faydasızdır). Boş değilse \textbf{1. adım}: dizinin tepedeki değeri döndürülür; \textbf{2. adım}: top bir azaltılır. \alinti{Top değeri buradaysa ve şurada x varsa, önce x'i bana döndürdü, sonra ibreyi bir birim aşağıya çekti.} \texttt{--}'nin \textbf{sonda} olması \alinti{önce top'u çalıştır, sonra top'un değerini bir azalt} demektir \zd{10 Liste 2 57:00}.
+\begin{dikkat}[\texttt{++top} ile \texttt{top--} yer değiştirmez]
+Push'ta \texttt{values[top++] = x} yazılırsa, boş yığında top $=-1$ iken \texttt{values[-1]}'e yazılır (hata). Pop'ta \texttt{values[--top]} yazılırsa tepedeki değil, bir altındaki eleman döner. Kural: \textbf{push'ta önce artır, pop'ta önce oku.}
+\end{dikkat}
+
+\subsubsection*{Top ve DisplayStack}
+\begin{lstlisting}
+double Stack::Top() {
+    if (IsEmpty()) {
+        cout << "Error: the stack is empty." << endl;
+        return -1;
+    }
+    else
+        return values[top];         // top degismez
+}
+void Stack::DisplayStack() {
+    cout << "top -->";
+    for (int i = top; i >= 0; i--)
+        cout << "\t|\t" << values[i] << "\t|" << endl;
+    cout << "\t|---------------|" << endl;
+}
+\end{lstlisting}
+\begin{itemize}
+\item \textbf{Top} \zd{10 Liste 2 57:20}: \alinti{biraz önceki pop'un aynısı, sadece şu eksi eksi yok.} Tepedeki elemanı gösterir ama silmez.
+\item \textbf{DisplayStack} \zd{10 Liste 2 57:40}: en tepeden (top'tan) başlayıp 0'a kadar teker teker aşağı doğru yazar. top 9 ise önce 9., sonra 8., 7., \dots\ hücre yazılır. \texttt{\textbackslash t}, \texttt{|} ve çizgiler \alinti{işin süs kısmı}; önemli olan \texttt{for} döngüsüdür.
+\end{itemize}
+
+\subsubsection*{Kullanım: \texttt{main}}
+\begin{lstlisting}
+int main(void) {
+    Stack stack(5);                 // 5'lik yigin (bos birakilsa 10)
+    stack.Push(5.0);
+    stack.Push(6.5);
+    stack.Push(-3.0);
+    stack.Push(-8.0);
+    stack.DisplayStack();
+    cout << "Top: " << stack.Top() << endl;
+    stack.Pop();
+    cout << "Top: " << stack.Top() << endl;
+    while (!stack.IsEmpty()) stack.Pop();
+    stack.DisplayStack();
+    return 0;
+}
+\end{lstlisting}
+Hoca \zd{10 Liste 2 58:30}: bütün sınıf ve fonksiyon tanımları \texttt{main}'den önce yazılır ya da bir kütüphaneye konup \texttt{\#include} ile eklenir. \texttt{stack} yerine istenen isim verilebilir (\alinti{veri yapıları dersi yığını} gibi). Ertesi derste ekledi \zd{11 Yığın-Kuyruk 03:55}: \alinti{Ben int 5 dediğim zaman integer klasını bir daha tanımlıyor muyum? Tanımlamıyorum}; sınıf da bir kez yazılır, her \texttt{main}'de yeniden yazılmaz.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c l X}\toprule Komut & top & values[0..top] & Ekran / açıklama\\\midrule
+\texttt{Stack stack(5)} & $-1$ & (boş) & maxTop $=4$, 5 hücre ayrıldı\\
+\texttt{Push(5.0)} & 0 & 5 & ilk eleman\\
+\texttt{Push(6.5)} & 1 & 5, 6.5 & \\
+\texttt{Push(-3.0)} & 2 & 5, 6.5, $-3$ & \\
+\texttt{Push(-8.0)} & 3 & 5, 6.5, $-3$, $-8$ & \\
+\texttt{DisplayStack()} & 3 & & tepeden aşağı: $-8$, $-3$, 6.5, 5\\
+\texttt{Top()} & 3 & & \texttt{Top: -8} (silinmez)\\
+\texttt{Pop()} & 2 & 5, 6.5, $-3$ & $-8$ çıkarıldı\\
+\texttt{Top()} & 2 & & \texttt{Top: -3}\\
+\texttt{while (!IsEmpty()) Pop()} & $-1$ & (boş) & $-3$, 6.5, 5 sırayla çıkar\\
+\texttt{DisplayStack()} & $-1$ & & döngü hiç dönmez: yalnız \texttt{top -->} ve alt çizgi\\\bottomrule
+\end{tabularx}\end{center}
+\akisbaslik{Push ve Pop (dizi ile)}
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\sigdir{\akPush}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\sigdir{\akPop}\end{minipage}
+\end{center}
+\viz{yigin}{5}
+
+% =====================================================================
+\subsection{Yığının bağlantılı liste ile gerçekleştirilmesi}
+Hoca \zd{11 Yığın-Kuyruk 04:00}: bağlantılı listede \texttt{InsertNode}, \texttt{DeleteNode}, \texttt{FindNode} gibi fonksiyonları zaten yazdık; \alinti{bunları kullanacağım, bir daha sıfırdan yazmayacağım.} Amaç \alinti{maksimum derecede bağlantılı liste komutlarını kullanmak} \zd{11 Yığın-Kuyruk 16:06}.
+
+\subsubsection*{İki şart: \texttt{friend class} ve \texttt{public List}}
+\begin{enumerate}
+\item \textbf{List sınıfında \texttt{friend class Stack;}} \zd{11 Yığın-Kuyruk 05:22}: Stack, List'in \emph{arkadaş sınıfı} olur. \alinti{Arkadaşın bana ait olan her şeyi kullanabilir mantığı var.} Böylece Stack, List'in \textbf{private} üyesi \texttt{head}'e de erişir.
+\item \textbf{\texttt{class Stack : public List}} \zd{11 Yığın-Kuyruk 06:32}: Stack, List'ten \textbf{kalıtım} (inheritance) alır; List'in bütün fonksiyonları Stack'te kullanılabilir. \alinti{Çok detayına girmeyeceğim bu kalıtım meselesine}; nesne yönelimli programlama dersinin konusu.
+\end{enumerate}
+\begin{lstlisting}
+class List {
+public:
+    List(void) { head = NULL; }         // yapici
+    ~List(void);                        // yikici
+    bool IsEmpty() { return head == NULL; }
+    Node* InsertNode(int index, double x);
+    int FindNode(double x);
+    int DeleteNode(double x);
+    void DisplayList(void);
+private:
+    Node* head;
+    friend class Stack;                 // 1. sart
+};
+class Stack : public List {             // 2. sart
+public:
+    Stack() {}                          // List'in yapicisi calisir
+    ~Stack() {}                         // List'in yikicisi calisir
+    double Top() {
+        if (head == NULL) {
+            cout << "Error: the stack is empty." << endl;
+            return -1;
+        }
+        else
+            return head->data;
+    }
+    void Push(const double x) { InsertNode(0, x); }
+    double Pop() {
+        if (head == NULL) {
+            cout << "Error: the stack is empty." << endl;
+            return -1;
+        }
+        else {
+            double val = head->data;
+            DeleteNode(val);
+            return val;
+        }
+    }
+    void DisplayStack() { DisplayList(); }
+};
+\end{lstlisting}
+
+\subsubsection*{Kavramsal yapı}
+Hoca tahtada yığının içine bağlantılı listeyi koydu \zd{11 Yığın-Kuyruk 08:20}: \textbf{listenin başı yığının tepesi}, \textbf{listenin sonu (NULL, topraklama sembolü) yığının dibi} olur. head yığının dışında çizilir. Aşağıdaki şekil \texttt{main}'deki dört push'tan sonraki durumdur.
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  v/.style={draw,fill=acik,minimum width=10mm,minimum height=6mm,inner sep=0pt,font=\small},
+  p/.style={draw,minimum width=5mm,minimum height=6mm,inner sep=0pt}]
+\draw[thick] (0,46) -- (0,-6) -- (24,-6) -- (24,46);
+\foreach \v/\y in {-8/36,-3/24,6.5/12,5/0} {
+  \node[v] (d\y) at (8,\y) {$\v$};
+  \node[p,anchor=west] (p\y) at (d\y.east) {}; \fill (p\y.center) circle (0.7);}
+\draw[->,thick] (p36.center) |- ++(0,-5) -| (d24.north);
+\draw[->,thick] (p24.center) |- ++(0,-5) -| (d12.north);
+\draw[->,thick] (p12.center) |- ++(0,-5) -| (d0.north);
+\draw[thick] (p0.center) -- ++(0,-8) coordinate (g);
+\draw[thick] ($(g)+(-2.5,0)$) -- ($(g)+(2.5,0)$) ($(g)+(-1.6,-1)$) -- ($(g)+(1.6,-1)$) ($(g)+(-0.7,-2)$) -- ($(g)+(0.7,-2)$);
+\node[draw,fill=acik,minimum width=6mm,minimum height=6mm] (h) at (-16,36) {}; \fill (h.center) circle (0.7);
+\node[font=\scriptsize,above=0.5mm of h] {head};
+\draw[->,thick,vurgu] (h.center) -- (d36.west);
+\node[font=\scriptsize,anchor=west] at (27,36) {tepe: push buraya, pop buradan};
+\node[font=\scriptsize,anchor=west] at (27,0) {dip: son düğüm, next $=$ NULL};
+\end{tikzpicture}
+\end{center}
+
+\subsubsection*{Fonksiyonlar tek tek}
+\begin{itemize}
+\item \textbf{Yapıcı ve yıkıcı boş} \zd{11 Yığın-Kuyruk 07:05}: \alinti{constructor hiçbir şey yapmadım, dikkat edin.} Parantezlerin içi boş kalınca List'in yapıcısı ve yıkıcısı devreye girer. List'in yapıcısı head'i oluşturur, NULL atar ve bekler; yıkıcısı head'den hemen sonrakinden başlayıp düğümleri teker teker siler, yani yığını \emph{yukarıdan aşağıya} temizler. \alinti{Bu iki fonksiyonu sıfırdan bir daha yazmama gerek kalmadı}; mantıksal bir hata da yoktur.
+\item \textbf{Top} \zd{11 Yığın-Kuyruk 10:00}: List'te olmadığı için yeni yazılır. head NULL'ı gösteriyorsa yığın boştur, $-1$ döner. Değilse \texttt{head->data} döner.
+\item \textbf{Push} \zd{11 Yığın-Kuyruk 13:00}: \texttt{InsertNode(0, x)}, yani \alinti{sıfırıncı düğümden sonra; sıfırıncı düğüm head'di.} x, head'den hemen sonraya, yani en tepeye eklenir. \alinti{Şu sıfır kısmı sabit}: kullanıcı konuma müdahale edemez, yalnız veriyi verir.
+\item \textbf{Pop} \zd{11 Yığın-Kuyruk 13:50}: head NULL ise silecek bir şey yoktur, mesaj verilip $-1$ döner. Değilse tepedeki veri bir değişkene (\texttt{val}) atılır, \texttt{DeleteNode(val)} çağrılır ve \texttt{val} döndürülür. Hocanın örneği: tepedeki veri 52 ise \texttt{DeleteNode(52)}; \alinti{bu ilk gördüğü 52'yi siler; ilk gördüğü 52 de zaten bağlantılı listenin en başındaki değerdir.} Yığında aynı sayıdan birden fazla olsa bile ilk bulunan tepedeki olduğu için doğru düğüm silinir.
+\item \textbf{DisplayStack} \zd{11 Yığın-Kuyruk 14:30}: \alinti{DisplayList'in aynısı, hiçbir farkı yok.} Head'den hemen sonrakinden (tepeden) başlayıp NULL'ı görene kadar sırayla yazar.
+\end{itemize}
+\begin{bilgi}[head'de veri var mı? Hocanın açıklaması \zd{11 Yığın-Kuyruk 11:44--12:55}]
+Liste konusunda head ``lokomotif'' idi ve verisi yoktu. Burada \texttt{Top} \texttt{head->data} döndürünce hoca tahtada head'i bir kez yığının içinde, bir kez dışında çizdi ve şunu söyledi: \alinti{Normalde eğer biz biraz daha iyi programlama yapmak isteseydik ilk düğümün datasını gösterecekti, head'in datasını değil.} Koddaki \texttt{head} bir \texttt{Node*} işaretçisidir ve \textbf{ilk düğümü gösterir}; \texttt{head->data}, head'in gösterdiği ilk düğümün, yani tepedeki elemanın verisidir. Sınavda şöyle düşünün: head yığının dışında, tepe head'in gösterdiği düğüm.
+\end{bilgi}
+\textbf{Aynı \texttt{main}} bağlantılı yığınla çalıştırılırsa sonuç aynıdır: dört push'tan sonra head $\to -8 \to -3 \to 6.5 \to 5 \to$ NULL, \texttt{Top: -8}, pop, \texttt{Top: -3}. Slayttaki not: \textbf{bağlantılı liste tabanlı yığın asla dolmaz}; bu yüzden \texttt{IsFull} yoktur.
+
+\textbf{Karmaşıklık:} \texttt{Push} = \texttt{InsertNode(0, x)}, eklemenin en iyi durumudur (while hiç dönmez, $13$ işlem, sabit). \texttt{Pop}'ta \texttt{DeleteNode} aradığını ilk düğümde bulur, sabit. Hoca: \alinti{baştan ekleme silmenin zaman karmaşıklığı sabit, order of C} \zd{10 Liste 2 48:40}. Push, pop, top: $O(1)$.
+
+% =====================================================================
+\subsection{Yığın uygulaması 1: sembollerin (parantezlerin) takip edilmesi}
+Hoca \zd{11 Yığın-Kuyruk 16:14}: \alinti{Yığını nerede kullanabiliriz? Derleyicilerde kullanabiliriz.} Parantez veya köşeli parantez açma, yine aynı türden kapama ile bitmelidir: \texttt{[( )]} doğru, \texttt{[( ] )} yanlış.
+\subsubsection*{Algoritma (slayt 18)}
+\begin{enumerate}
+\item Boş bir yığın yap.
+\item Dosya sonuna kadar karakterleri oku:
+  \begin{enumerate}
+  \item Karakter bir \textbf{açma} sembolü ise yığına ekle (push).
+  \item Karakter bir \textbf{kapama} sembolü ise: yığın boşsa hata rapor et; değilse yığından sil (pop). Silinen sembol bu kapamanın açma karşılığı değilse hata rapor et.
+  \end{enumerate}
+\item Dosya sonunda yığın boş değilse hata ver.
+\end{enumerate}
+(Slaytta 2.ii maddesi ``kapama sembolü ise yığını boşalt ve hata rapor et'' diye hatalı çevrilmiştir; doğrusu ``kapama sembolü gelir ve yığın boşsa hata rapor et''.)
+\begin{hoca}[{Derleyici nasıl yapar? \zd{11 Yığın-Kuyruk 17:18}}]
+\alinti{Derleyiciler teker teker gider. Ne zaman açma parantez görürsem yığına ekleyeceğim. Kapama parantez gördüğü zaman son eklenen parantezi çıkarır ve karşılaştırır: acaba bunun eşleniği mi?} Eşleniği ise çıkarılan silinmiş olur ve devam edilir. Eşleniği değilse \alinti{derleyici burada hata verir} \zd{11 Yığın-Kuyruk 18:36}. Derleme bittiğinde \alinti{yığın boş ise parantez kontrolünü geçmiş demektir} \zd{11 Yığın-Kuyruk 19:14}.
+\end{hoca}
+\noindent\textbf{Hocanın tahtadaki örneği} \zd{11 Yığın-Kuyruk 16:40}: \texttt{main} içinde bir \texttt{for} yazılmış, \texttt{for}'un gövdesi \texttt{\{} ile açılmış ama yanlışlıkla \texttt{)} ile kapatılmış (kıvrık parantezle kapatılması gerekirken):
+\begin{lstlisting}
+main() {
+    for (...) {
+        ...
+    )               // HATA: } olmaliydi
+}
+\end{lstlisting}
+\begin{center}\small
+\begin{tabular}{c l l l}\toprule Okunan & İşlem & Yığın (alt$\to$tepe) & Sonuç\\\midrule
+\texttt{(} & açma $\Rightarrow$ push & \texttt{(} & \\
+\texttt{)} & kapama $\Rightarrow$ pop \texttt{(}, karşılaştır & (boş) & eşleniği \checkmark\\
+\texttt{\{} & açma $\Rightarrow$ push & \texttt{\{} & \\
+\texttt{(} & açma $\Rightarrow$ push & \texttt{\{ (} & \\
+\texttt{)} & kapama $\Rightarrow$ pop \texttt{(} & \texttt{\{} & eşleniği \checkmark\\
+\texttt{\{} & açma $\Rightarrow$ push & \texttt{\{ \{} & \\
+\texttt{)} & kapama $\Rightarrow$ pop \texttt{\{} & \texttt{\{} & \textbf{eşleniği değil $\Rightarrow$ HATA}\\\bottomrule
+\end{tabular}\end{center}
+Hoca ardından \alinti{doğru yolda gittiğini göstereyim} diyerek hatalı \texttt{)}'yi \texttt{\}} yaptı: o zaman pop edilen \texttt{\{} ile eşleşir, yığında \texttt{\{} kalır; son \texttt{\}} gelince o da çıkar, \textbf{dosya sonunda yığın boştur} ve kontrol geçilir \zd{11 Yığın-Kuyruk 18:50}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l l X}\toprule Hata türü & Örnek & Algoritma nerede yakalar?\\\midrule
+Türü uyuşmayan kapama & \texttt{[( ] )} & \texttt{]} gelince pop edilen \texttt{(}; eşleniği değil\\
+Fazla kapama & \texttt{( ) )} & ikinci \texttt{)} geldiğinde yığın boş\\
+Kapanmamış açma & \texttt{( ( )} & dosya sonunda yığında \texttt{(} kaldı\\\bottomrule
+\end{tabularx}\end{center}
+Her karakter bir kez okunur ve yığın işlemleri sabit olduğu için karmaşıklık $O(n)$'dir.
+\akisbaslik{parantez (sembol) kontrolü}
+\begin{center}\sigdir{\akParantez}\end{center}
+\viz{parantez}{main() \{ for(i) \{ x ) \}}
+
+% =====================================================================
+\subsection{Yığın uygulaması 2: sonek (postfix) ifadelerin hesaplanması}
+\subsubsection*{Önek, araek, sonek}
+Hoca \zd{11 Yığın-Kuyruk 19:30} şu ifadeyi ele aldı: \texttt{4.99 * 1.06 + 5.99 + 6.99 * 1.06}. Bunu hesaplamak için \textbf{öncelik kurallarını} bilmek gerekir: \alinti{çarpmanın toplamaya önceliği var}; önce iki çarpma, sonra toplamalar yapılır. Aynı ifadenin \textbf{sonek} (postfix) hâli:
+\begin{center}\texttt{4.99 1.06 * 5.99 + 6.99 1.06 * +}\end{center}
+Sonek ifadede bir işlem işareti \alinti{kendisinden önceki iki sayının} işlemi demektir \zd{11 Yığın-Kuyruk 20:24}: ilk \texttt{*}, 4.99 ile 1.06'yı çarpar; \texttt{+}, bu sonuçla 5.99'u toplar; ikinci \texttt{*}, 6.99 ile 1.06'yı çarpar; son \texttt{+} iki ara sonucu toplar. Sonekte \textbf{parantez ve öncelik kuralı gerekmez}. \alinti{Eğer son ekler doğru konduysa aynı sonucu verir.} Araek (infix) ifadeyi soneke çevirme, \textbf{ikili ağaçlar} konusunda (ifade ağacı) gösterilecek \zd{11 Yığın-Kuyruk 23:10}.
+
+\subsubsection*{Kural}
+\alinti{Sayı gördüğünde yığına ekle. İşlem gördüğünde son iki sayıyı çıkar, işlemi yap, tekrar yığına ekle} \zd{11 Yığın-Kuyruk 23:20}. İfade soldan sağa okunur. \alinti{Bazı hesap makineleri} bu şekilde çalışır.
+
+\noindent\textbf{Hocanın örneği (slayt 19--20): \texttt{6 5 2 3 + 8 * + 3 + *}} \zd{11 Yığın-Kuyruk 23:30--27:10}. Araek hâli: $6\times((5+((2+3)\times 8))+3)$.
+\begin{center}\small
+\begin{tabular}{c l l}\toprule Okunan & İşlem & Yığın (alt$\to$tepe)\\\midrule
+6, 5, 2, 3 & dört sayı, sırayla push & 6, 5, 2, 3\\
+\texttt{+} & pop 3, pop 2; $2+3=5$; push & 6, 5, 5\\
+8 & push & 6, 5, 5, 8\\
+\texttt{*} & pop 8, pop 5; $5\times 8=40$; push & 6, 5, 40\\
+\texttt{+} & pop 40, pop 5; $5+40=45$; push & 6, 45\\
+3 & push & 6, 45, 3\\
+\texttt{+} & pop 3, pop 45; $45+3=48$; push & 6, 48\\
+\texttt{*} & pop 48, pop 6; $6\times 48=288$; push & \textbf{288}\\\bottomrule
+\end{tabular}\end{center}
+\begin{hoca}[{Sonuç ve hata kontrolü \zd{11 Yığın-Kuyruk 27:18}}]
+\alinti{Bütün işlemleri yaptıktan sonra yığında tek bir sayı kaldıysa bu bizim eşitliğin sonucu demektir. Eğer yığında birden fazla sayı kaldıysa bu eşitlikte bir hata var demektir.} Derleyici de böyle kontrol eder: \alinti{toplama yapmam gerekiyor ama toplayacak sayı yok} diyebilir (işlem geldiğinde yığında iki sayı yoktur) veya fazladan sayı kalmış olabilir.
+\end{hoca}
+\textbf{Karmaşıklık (slayt):} $O(N)$. Girişteki her eleman bir kez işlenir ve her işlem sabit zamanlı yığın işlemlerinden (push/pop) oluşur.
+
+\subsubsection*{Sınav örneği: \texttt{5 6 8 * + 7 6 2 / - 3 * -}}
+Hocanın örnek sınav sorusu; 2021 vizesinde de postfix soruldu.
+\begin{center}\small
+\begin{tabular}{c l l}\toprule Okunan & İşlem & Yığın (alt$\to$tepe)\\\midrule
+5, 6, 8 & push & 5, 6, 8\\ \texttt{*} & $6\times 8=48$ & 5, 48\\ \texttt{+} & $5+48=53$ & 53\\ 7, 6, 2 & push & 53, 7, 6, 2\\ \texttt{/} & $6/2=3$ & 53, 7, 3\\ \texttt{-} & $7-3=4$ & 53, 4\\ 3 & push & 53, 4, 3\\ \texttt{*} & $4\times 3=12$ & 53, 12\\ \texttt{-} & $53-12=41$ & \textbf{41}\\\bottomrule
+\end{tabular}\end{center}
+\begin{dikkat}[İşlenen sırası: ilk çıkan SAĞ işlenendir]
+Toplama ve çarpmada sıra fark etmez ama \textbf{çıkarma ve bölmede} eder: \alinti{7/5 mi yapacaksın yoksa 5/7 mi?} Yığından \emph{ilk} çıkan sayı \textbf{sağ}, \emph{ikinci} çıkan \textbf{sol} işlenendir. Yukarıda \texttt{/} gelince önce 2, sonra 6 çıkar: $6/2$, $2/6$ değil.
+\end{dikkat}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+PostfixHesapla(ifade)
+  S = bos yigin
+  for (her simge t, soldan saga)
+     if (t sayi) S.push(t)
+     else
+        b = S.pop()     // ilk cikan: sag islenen
+        a = S.pop()     // ikinci cikan: sol islenen
+        S.push(a t b)
+  Yaz(S.pop())          // yiginda tek sayi kalmali
+\end{lstlisting}
+\akisbaslik{sonek (postfix) ifadenin yığınla hesaplanması}
+\begin{center}\sigdir{\akPostfix}\end{center}
+\viz{postfix}{6 5 2 3 + 8 * + 3 + *}
+Hoca \zd{11 Yığın-Kuyruk 28:00}: \alinti{Yığınla alakalı kısım bu kadar.}
+
+% =====================================================================
+\subsection{Kuyruk SVT: tanım ve çalışma mantığı}
+Kuyruk, görülen \textbf{üçüncü veri yapısıdır}. Hoca \zd{11 Yığın-Kuyruk 28:40}: \alinti{Kuyruk dediğimiz şey iki ucu açık yığın gibi düşünebiliriz.} Slayt: yığın gibi kuyruk da bir listedir (listenin bir başka sınırlandırılmış şekli); fakat \textbf{ekleme bir uçtan, silme diğer uçtan} yapılır.
+\begin{itemize}
+\item \textbf{Enqueue} (NQ): kuyruğa eleman ekleme, \textbf{arkaya (rear)}. \textbf{Dequeue} (DQ): kuyruktan eleman silme, \textbf{önden (front)}. \alinti{Q kuyruk demek; NQ kuyruğa eklemek, DQ kuyruktan çıkarmak.}
+\item \textbf{FIFO} (First In, First Out): ilk giren ilk çıkar.
+\item \textbf{Örnekler} \zd{11 Yığın-Kuyruk 29:20}: \textbf{yazar kasa} kuyruğu (kuyruğa ilk giren, kasada işlemi ilk yapılan kişidir); \textbf{otobüs} kuyruğu (otobüse ilk binecek kişi kuyruğa ilk giren kişidir); \textbf{işletim sistemleri}: işlemci bütün işleri aynı anda işleyemez, hepsi kuyruğa konur ve işlemciye ilk giren, kuyruğa ilk gelen iştir (kesme/interrupt gelince sıra değişir ama bu ders kapsamında değil); hafızada işlenecek veriler de kuyruğa konur. \alinti{Kuyruğu biz günlük hayatımızda her yerde kullanıyoruz.}
+\item \textbf{İki indeks} \zd{11 Yığın-Kuyruk 30:30}: arka indeks (\textbf{rear} = \textbf{back} = arka) ve ön indeks (\textbf{front} = ön). \alinti{Bunları eş manada kullanacağız}; slaytların bazılarında back, bazılarında rear yazar.
+\item \textbf{Dizi ile} yapılırsa kuyruk uzunluğu sabittir ve yönetilmesi gerekir; \textbf{bağlantılı liste ile} dinamiktir, teoride hiç dolmaz, pratikte hafıza kadar \zd{11 Yığın-Kuyruk 31:00}. \alinti{Biz genelde diziye biraz ağırlık vereceğiz.}
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  c/.style={draw,fill=acik,minimum width=10mm,minimum height=7mm,inner sep=0pt,font=\small}]
+\draw[thick] (0,4) -- (60,4) (0,-4) -- (60,-4);
+\foreach \v [count=\i] in {3,8,5,7} \node[c] at (\i*12,0) {\v};
+\draw[<-,thick,vurgu] (-4,0) -- (-14,0) node[left,font=\scriptsize,align=right]{Dequeue\\(silme)};
+\draw[->,thick,ana] (76,0) -- (64,0); \node[right,font=\scriptsize,align=left] at (76,0) {Enqueue\\(ekleme)};
+\node[font=\scriptsize] at (12,-8) {ön (front)}; \node[font=\scriptsize] at (48,-8) {arka (rear)};
+\end{tikzpicture}
+\end{center}
+
+% =====================================================================
+\subsection{Kuyruğun dizi ile gerçekleştirilmesi: adım adım tasarım}
+Hoca \zd{11 Yığın-Kuyruk 31:20}: \alinti{Önce kaba bir tasarım yapacağız. Sonra diyeceğiz ki bu tasarımda bir eksiklik var. Biraz daha geliştireceğiz ve adım adım en son gelişmiş hâlini göreceğiz.}
+
+\subsubsection*{Tasarım 1: toy yaklaşım (ön sabit, arka hareketli)}
+\alinti{Naive yaklaşım dediği toy yaklaşım. Yani bodozlama diyorlar} \zd{11 Yığın-Kuyruk 38:05}. Ön indeks \textbf{hiç değişmez}; arka indeks eleman eklendikçe artar, silindikçe azalır. Hoca bunu \textbf{otobüs} ve \textbf{yazar kasa} ile anlatır \zd{11 Yığın-Kuyruk 32:52}: öndeki adam otobüse binince (veya hesabını verip gidince) arkadakilerin hepsi birer birim öne kayar, çünkü herkesin kasanın yanına gelmesi gerekir.
+\begin{center}\small
+\begin{tabular}{l c c c c c l}\toprule İşlem & [0] & [1] & [2] & front & rear & Açıklama\\\midrule
+başlangıç & & & & 0 & $-1$ & boş: front $=0$, rear $=-1$\\
+\texttt{Enqueue(3)} & 3 & & & 0 & 0 & \\
+\texttt{Enqueue(6)} & 3 & 6 & & 0 & 1 & front sabit, rear kaydı\\
+\texttt{Enqueue(9)} & 3 & 6 & 9 & 0 & 2 & kapasite 3: dolu\\
+\texttt{Enqueue(x)} & 3 & 6 & 9 & 0 & 2 & \textbf{kuyruk dolu} mesajı\\
+\texttt{Dequeue()} $\to 3$ & 6 & 9 & & 0 & 1 & 6 ve 9 birer hücre öne \textbf{kaydı}\\
+\texttt{Dequeue()} $\to 6$ & 9 & & & 0 & 0 & 9 öne kaydı\\
+\texttt{Dequeue()} $\to 9$ & & & & 0 & $-1$ & yine boş\\\bottomrule
+\end{tabular}\end{center}
+\begin{itemize}
+\item \texttt{Dequeue}'nun parantezinin içi boştur: \alinti{neyi silmesi gerektiğini söylemiyorum}, en öndekini alır \zd{11 Yığın-Kuyruk 36:40}.
+\item \textbf{Boş:} front $=0$ ve rear $=-1$ (C/C++'ta 0. hücrede veri vardır). \textbf{Dolu:} arka indeks dizinin son hücresine (kapasite $-1$) gelmiştir.
+\end{itemize}
+\begin{hoca}[{Sınıfa sorduğu soru \zd{11 Yığın-Kuyruk 35:30}}]
+\alinti{Bu kuyrukta bir ekleme işleminin zaman karmaşıklığı nedir? Evet, N diyen var.} Doğru cevap \textbf{sabit}: \alinti{eklemenin zaman karmaşıklığı order of c}, çünkü en arkaya eklenir; ne kaydırma ne baştan sona tarama vardır. \textbf{Silme} ise: \alinti{yürütme zamanı n eksi bir, dolayısıyla order of n diyebiliriz.} \alinti{n eksi bir de doğru cevaptır, yanlış kabul etmiyorum ama eksi bir genelde ihmal edilir.} Örnek: \alinti{şu kuyrukta 1000 tane veri olsa en öndekini silsem 999 tane kaydırma olacak} \zd{11 Yığın-Kuyruk 34:53}. Bu, dizi ile liste gerçekleştirirken başa silmede yaşadığımız sorunun aynısıdır.
+\end{hoca}
+\textbf{Sorun:} silmenin maliyeti çok yüksek. \alinti{Acaba bu maliyeti düşürebilir miyiz?}
+
+\subsubsection*{Tasarım 2: iki indeks de hareketli}
+\alinti{Silme maliyeti, ön indeks de hareketli olursa düşer} \zd{11 Yığın-Kuyruk 38:20}. Enqueue'da arka indeks bir ileri gider; dequeue'da \textbf{elemanlar kaydırılmaz, yalnız ön indeks bir ileri gider}. Slayt 28'in örneği (X dolu, O boş hücre):
+\begin{center}\small
+\begin{tabular}{l l}\toprule Dizi (front solda, rear sağda) & Yapılan\\\midrule
+\texttt{XXXXOOOOO} & başlangıç: 4 eleman\\
+\texttt{OXXXXOOOO} & 1 dequeue (front kaydı), 1 enqueue (rear kaydı)\\
+\texttt{OOXXXXXOO} & 1 dequeue, 2 enqueue\\
+\texttt{OOOOXXXXX} & 2 dequeue, 2 enqueue: rear dizinin son hücresinde\\\bottomrule
+\end{tabular}\end{center}
+Hoca \zd{11 Yığın-Kuyruk 39:23}: \alinti{Bunun maliyeti order of n'den order of c'ye düştü.} Artık hem ekleme hem silme sabit.
+
+\textbf{Sorun} \zd{11 Yığın-Kuyruk 40:40}: dolu mu kontrolünde \alinti{rear maksimum kapasiteye eşitse kuyruk dolu} diyorduk. Son satırda rear dizinin sonuna geldi ve kuyruk ``dolu'' görünüyor, \alinti{ama kuyruğun önü boş.} Arka indeks dizinin son hücresinden sonra ileri gidemez; \alinti{sadece arka indekse bakarak işlem yapmam mantıklı değil.} Çözüm: \alinti{burası dolu olduğu zaman şuradan itibaren devam etsin}, yani dizinin başına sarmak.
+
+\subsubsection*{Tasarım 3: dairesel dizi}
+Dairesel dizide son elemana ulaşınca dizinin başından itibaren sarmaya devam edilir \zd{11 Yığın-Kuyruk 42:00}. Slayt 29: \texttt{OOOOO7963} $\to$ \texttt{4OOOO7963}; \texttt{Enqueue(4)}'ten sonra arka indeks 3'ün bulunduğu son hücreden 4'ün eklendiği \textbf{0. hücreye} geçer. Hoca: \alinti{Artık kuyruğu maksimum kapasite kullanıyorum, şu boşluğu da kullanmaya başladım. Ekleme silme maliyetini de sabite çektim. Şu an aslında tasarımım bitti.}
+
+\noindent\textbf{Hocanın adım adım örneği (slayt 30)} \zd{11 Yığın-Kuyruk 43:00}: 10 hücreli dizi, başta kuyrukta 2 ve 4 var.
+\begin{center}\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{l *{10}{c} c c l}\toprule İşlem & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & front & back & Kuyruk (ön$\to$arka)\\\midrule
+başlangıç & & & & & & & & & 2 & 4 & 8 & 9 & 2, 4\\
+\texttt{enqueue(1)} & 1 & & & & & & & & 2 & 4 & 8 & \textbf{0} & 2, 4, 1 \quad (back sona geldi, başa sardı)\\
+\texttt{enqueue(3)} & 1 & 3 & & & & & & & 2 & 4 & 8 & 1 & 2, 4, 1, 3\\
+\texttt{dequeue()} $\to 2$ & 1 & 3 & & & & & & & {\color{gri}2} & 4 & 9 & 1 & 4, 1, 3\\
+\texttt{dequeue()} $\to 4$ & 1 & 3 & & & & & & & {\color{gri}2} & {\color{gri}4} & \textbf{0} & 1 & 1, 3 \quad (front da başa sardı)\\
+\texttt{dequeue()} $\to 1$ & {\color{gri}1} & 3 & & & & & & & {\color{gri}2} & {\color{gri}4} & 1 & 1 & 3 \quad (front $=$ back: tek eleman)\\
+\texttt{dequeue()} $\to 3$ & {\color{gri}1} & {\color{gri}3} & & & & & & & {\color{gri}2} & {\color{gri}4} & 2 & 1 & (boş)\\\bottomrule
+\end{tabular}\end{center}
+Gri sayılar silinmiş sayılır (\alinti{2 ile 4 aslında silinmiş gibi düşünün}); hücrede dursalar da kuyruğa ait değildir.
+
+\subsubsection*{Boş mu, dolu mu? Sayaç çözümü}
+Hoca \zd{11 Yığın-Kuyruk 45:00}: toy tasarımda boşluk front $=0$, back $=-1$ idi. Genelleştirirsek: \textbf{arka $=$ ön $-1$ ise kuyruk boş}. Yukarıdaki son satırda gerçekten front $=2$, back $=1$. \alinti{Buradaki diğer problemimiz: kuyruk doluyken de aynı şey olur} \zd{11 Yığın-Kuyruk 46:00}. Örneğin 10 hücrenin hepsi dolu ve front $=2$ ise back $=1$'dir: \alinti{kuyruk doluyken de boşken de şu formül geçerli.}
+\begin{bilgi}[Slayt 31: neden ayırt edilemiyor, çözümler neler?]
+$n$ hücreli dizide kuyrukta $0,1,\dots,n$ eleman olabilir: \textbf{$n+1$ farklı durum} vardır ama (front, back) farkı yalnız \textbf{$n$ farklı değer} alabilir. Bu yüzden boş ve dolu aynı görünür. Çözümler:
+\begin{enumerate}
+\item Kuyruğun boş olup olmadığını gösteren \textbf{boolean} bir değişken tutmak,
+\item Dizinin boyutunu \textbf{$n+1$} yapıp yalnız $n$ eleman depolamaya izin vermek,
+\item Kuyruktaki eleman sayısını tutan bir \textbf{sayaç} kullanmak.
+\end{enumerate}
+Hoca: \alinti{Bir sürü çözüm var arkadaşlar. Biz bu derste sayaç tutacağız} \zd{11 Yığın-Kuyruk 47:16}. Eleman eklenince sayaç bir artar, silinince bir azalır. \textbf{Sayaç $=0$ ise boş, sayaç $=$ maksimum kapasite ise dolu.}
+\end{bilgi}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c X}\toprule Tasarım & Enqueue & Dequeue & Sorunu\\\midrule
+1. Toy (ön sabit) & $O(1)$ & $O(n)$, $n-1$ kaydırma & silme pahalı\\
+2. İki indeks hareketli & $O(1)$ & $O(1)$ & rear sona gelince önde boş yer olsa da ``dolu''\\
+3. Dairesel dizi + sayaç & $O(1)$ & $O(1)$ & yok: kapasitenin tamamı kullanılır, boş/dolu sayaçla ayrılır\\\bottomrule
+\end{tabularx}\end{center}
+
+% =====================================================================
+\subsection{Queue sınıfı: dairesel dizi ile kodlama}
+\alinti{Şu an bütün mantıksal tasarımları yaptık. Artık kodlamaya geçebiliriz} \zd{11 Yığın-Kuyruk 48:00}.
+\begin{lstlisting}
+class Queue {
+public:
+    Queue(int size = 10);               // yapici
+    ~Queue() { delete [] values; }      // yikici: diziyi siler
+    bool IsEmpty(void);
+    bool IsFull(void);
+    bool Enqueue(double x);
+    bool Dequeue(double & x);
+    void DisplayQueue(void);
+private:
+    int front;        // on indeks
+    int rear;         // arka indeks
+    int counter;      // kuyruktaki eleman sayisi (sayac)
+    int maxSize;      // kuyrugun kapasitesi
+    double* values;   // elemanlari tutan dizi
+};
+\end{lstlisting}
+Ön indeks, arka indeks, sayaç, maksimum kapasite ve dizi: \alinti{bunların hepsi private, dikkat ederseniz.} Boyut verilmezse yine varsayılan 10'dur. Yıkıcı diziyi silerek kuyruğu yok eder. IsEmpty ve IsFull \texttt{true}/\texttt{false} döndürür; Enqueue x'i ekler, Dequeue silinen değeri x'e yazar.
+
+\subsubsection*{Yapıcı}
+\begin{lstlisting}
+Queue::Queue(int size /* = 10 */) {
+    values  = new double[size];
+    maxSize = size;
+    front   = 0;
+    rear    = -1;
+    counter = 0;
+}
+\end{lstlisting}
+Hoca \zd{11 Yığın-Kuyruk 49:00}: verilen boyut kadar (verilmezse 10) dizi oluşturulur; kapasite verilen boyuttur. front 0'ı, rear $-1$'i gösterir, sayaç 0'dır: \alinti{şu üçü beraber kuyruğun boş olduğunu gösteriyor. Kuyruğu boş bir hâlde hazırladı ve bekliyor.}
+
+\subsubsection*{IsEmpty ve IsFull}
+\begin{lstlisting}
+bool Queue::IsEmpty() {
+    if (counter) return false;          // sayacta deger var: bos degil
+    else         return true;
+}
+bool Queue::IsFull() {
+    if (counter < maxSize) return false;    // eklenecek yer var
+    else                   return true;
+}
+\end{lstlisting}
+Hoca \zd{11 Yığın-Kuyruk 50:00}: \alinti{Artık sayaçtan kontrol edebiliriz; hiçbir indisi kontrol etmemize gerek yok.} \texttt{if (counter)}: sayaç 0'dan farklıysa (değer varsa) \texttt{false}, yani boş değil.
+
+\subsubsection*{Enqueue ve mod (\%) işlemi}
+\begin{lstlisting}
+bool Queue::Enqueue(double x) {
+    if (IsFull()) {
+        cout << "Error: the queue is full." << endl;
+        return false;
+    }
+    else {
+        rear = (rear + 1) % maxSize;    // yeni arka konum (dairesel)
+        values[rear] = x;               // yeni elemani yaz
+        counter++;                      // sayaci guncelle
+        return true;
+    }
+}
+\end{lstlisting}
+Önce dolu mu diye bakılır; doluysa mesaj verilip \texttt{false} döner. Değilse arka indeks bir artırılır, o hücreye x yazılır ve sayaç bir artırılır. \alinti{Şu yüzde işlemi mod operatörü; dairesel dizi mantığını kullanmamızı sağlar} \zd{11 Yığın-Kuyruk 51:30}.
+\begin{hoca}[{Mod örneği \zd{11 Yığın-Kuyruk 52:00}}]
+10'luk kuyruk: hücreler 0'dan 9'a, maxSize $=10$. rear 9. hücreyi gösteriyor ve yeni eleman Y ekleniyor: $\texttt{rear} = (9+1)\ \%\ 10 = 10\ \%\ 10 = \mathbf{0}$. \alinti{O zaman arka indeks sıfıra gelir. Yani şuradaki mod işlemi dairesel dizi yapmamızı sağlıyor.} rear 9'dan küçükken mod hiçbir şeyi değiştirmez: $(3+1)\ \%\ 10 = 4$.
+\end{hoca}
+
+\subsubsection*{Dequeue ve referans parametre}
+\begin{lstlisting}
+bool Queue::Dequeue(double & x) {
+    if (IsEmpty()) {
+        cout << "Error: the queue is empty." << endl;
+        return false;
+    }
+    else {
+        x = values[front];              // ondeki elemani al
+        front = (front + 1) % maxSize;  // front'u ilerlet (dairesel)
+        counter--;                      // sayaci guncelle
+        return true;
+    }
+}
+\end{lstlisting}
+Boşsa silecek bir şey yoktur, mesaj verilip \texttt{false} döner. Değilse ön indeksin gösterdiği eleman x'e atanır. \texttt{double \& x} bir \textbf{referanstır}: \alinti{çünkü bize bir adres verilmiş, bu adrese bu değeri yazıyoruz} \zd{11 Yığın-Kuyruk 54:10}; fonksiyon \texttt{true}/\texttt{false} döndürdüğü için silinen değer çağırana bu yolla ulaşır.
+\begin{hoca}[{front'un başa sarması \zd{11 Yığın-Kuyruk 54:30}}]
+front 9. hücrede, oradaki değer S olsun. S, x'e atanıp gönderilir; sonra front bir artırılır: $9+1=10$, $10\ \%\ 10 = 0$. \alinti{Front index artık burası değildir; silme işleminden sonra 0. hücreye geçer.} Ardından sayaç bir azaltılır ve \texttt{true} döner.
+\end{hoca}
+
+\subsubsection*{DisplayQueue}
+\begin{lstlisting}
+void Queue::DisplayQueue() {
+    cout << "front -->";
+    for (int i = 0; i < counter; i++) {
+        if (i == 0) cout << "\t";
+        else        cout << "\t\t";
+        cout << values[(front + i) % maxSize];
+        if (i != counter - 1) cout << endl;
+        else                  cout << "\t<-- rear" << endl;
+    }
+}
+\end{lstlisting}
+Hoca \zd{11 Yığın-Kuyruk 55:50}: \alinti{Ekrana yazma komutunda artık sayacı kullanabilirim.} Sayaç kadar dönülür ve önce \texttt{front}, sonra \texttt{front+1}, \texttt{front+2}, \dots\ hücresi yazılır; \texttt{\% maxSize} sayesinde dizinin sonundan başına geçilir. Sekmeler ve oklar yine süs kısmıdır.
+
+\subsubsection*{Kullanım: \texttt{main} (slayt 39)}
+\begin{lstlisting}
+int main(void) {
+    Queue queue(5);
+    cout << "Enqueue 5 items." << endl;
+    for (int x = 0; x < 5; x++)
+        queue.Enqueue(x);
+    cout << "Now attempting to enqueue again..." << endl;
+    queue.Enqueue(5);
+    queue.DisplayQueue();
+    double value;
+    queue.Dequeue(value);
+    cout << "Retrieved element = " << value << endl;
+    queue.DisplayQueue();
+    queue.Enqueue(7);
+    queue.DisplayQueue();
+    return 0;
+}
+\end{lstlisting}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c l X}\toprule Komut & front & rear & counter & values[0..4] & Ekran / açıklama\\\midrule
+\texttt{Queue queue(5)} & 0 & $-1$ & 0 & -- -- -- -- -- & boş kuyruk\\
+\texttt{Enqueue(0..4)} & 0 & 4 & 5 & 0 1 2 3 4 & rear: 0, 1, 2, 3, 4\\
+\texttt{Enqueue(5)} & 0 & 4 & 5 & 0 1 2 3 4 & \texttt{Error: the queue is full.}\\
+\texttt{DisplayQueue()} & & & & & \texttt{front -->} 0 1 2 3 4 \texttt{<-- rear}\\
+\texttt{Dequeue(value)} & 1 & 4 & 4 & {\color{gri}0} 1 2 3 4 & value $=0$: \texttt{Retrieved element = 0}\\
+\texttt{DisplayQueue()} & & & & & 1 2 3 4\\
+\texttt{Enqueue(7)} & 1 & \textbf{0} & 5 & \textbf{7} 1 2 3 4 & rear $=(4+1)\ \%\ 5=0$: başa sardı\\
+\texttt{DisplayQueue()} & & & & & $(1+i)\ \%\ 5$ $\Rightarrow$ 1 2 3 4 7\\\bottomrule
+\end{tabularx}\end{center}
+Hoca: \alinti{Bu şekilde artık adım adım bu işlemleri gerçekleştirebiliyoruz} \zd{11 Yığın-Kuyruk 56:30}.
+\akisbaslik{Enqueue ve Dequeue (dizi ile dairesel)}
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\sigdir{\akEnqueue}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\sigdir{\akDequeue}\end{minipage}
+\end{center}
+\viz{kuyruk}{5}
+
+% =====================================================================
+\subsection{Kuyruğun bağlantılı liste ile gerçekleştirilmesi}
+Hoca \zd{11 Yığın-Kuyruk 57:00}: \alinti{Buraya kadar diziyle gerçekleştirmeydi. Şimdi bir de bağlantılı listeyle gerçekleştirmeye bakalım.} Burada front ve rear birer indeks değil, \textbf{düğüm işaretçisidir} (\texttt{Node*}). \alinti{Burada head'e gerek yok aslında}: listenin başını zaten front gösteriyor, \alinti{head gibi davranıyor} \zd{11 Yığın-Kuyruk 59:13}.
+\begin{lstlisting}
+class Queue {
+public:
+    Queue() {                           // yapici
+        front = rear = NULL;
+        counter = 0;
+    }
+    ~Queue() {                          // yikici
+        double value;
+        while (!IsEmpty()) Dequeue(value);
+    }
+    bool IsEmpty() {
+        if (counter) return false;
+        else         return true;
+    }
+    void Enqueue(double x);
+    bool Dequeue(double & x);
+    void DisplayQueue(void);
+private:
+    Node* front;      // ilk dugume isaretci
+    Node* rear;       // son dugume isaretci
+    int counter;      // eleman sayisi
+};
+\end{lstlisting}
+\begin{itemize}
+\item \textbf{Yapıcı:} front ve rear NULL'ı, sayaç 0'ı gösterir: kuyruk boş.
+\item \textbf{Yıkıcı} \zd{11 Yığın-Kuyruk 58:00}: \alinti{boş olmadığı sürece silme işlemini gerçekleştiriyoruz}; her \texttt{Dequeue} öndeki düğümü siler.
+\item \textbf{IsEmpty} yine sayaca bakar. \textbf{IsFull yoktur}: bağlantılı kuyruk dolmaz.
+\end{itemize}
+
+\subsubsection*{Enqueue: arkaya ekleme}
+\begin{lstlisting}
+void Queue::Enqueue(double x) {
+    Node* newNode = new Node;
+    newNode->data = x;
+    newNode->next = NULL;               // yeni dugum en sonda olacak
+    if (IsEmpty()) {                    // bos kuyruk: tek dugum
+        front = newNode;
+        rear  = newNode;
+    }
+    else {
+        rear->next = newNode;           // ONCE eski son dugume bagla
+        rear       = newNode;           // SONRA rear'i yeni dugume tasi
+    }
+    counter++;
+}
+\end{lstlisting}
+Hoca \zd{11 Yığın-Kuyruk 59:40}: yeni düğüm oluşturulur, datasına x, next'ine NULL yazılır. Kuyruk boşsa \alinti{ön ve arka indeksler aynı düğümü gösterecek.} Boş değilse yeni düğüm \alinti{rear'ın next'i olacak}: yeni düğümün adresi eski son düğümün next'ine atanır, sonra rear yeni düğüme taşınır. En sonda sayaç bir artırılır. (Hoca bir an ``en öne ekleme'' dedi, hemen \alinti{arkaya ekleyeceğim} diye düzeltti.)
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  v/.style={draw,minimum width=8mm,minimum height=6mm,inner sep=0pt,font=\small},
+  p/.style={draw,minimum width=4mm,minimum height=6mm,inner sep=0pt}]
+\foreach \v/\x in {8/0,5/18} {\node[v] (a\x) at (\x,0) {\v}; \node[p,anchor=west] (q\x) at (a\x.east) {}; \fill (q\x.center) circle (0.6);}
+\draw[->,thick] (q0.center) -- (a18.west);
+\node[v,fill=acik] (n) at (36,0) {x}; \node[p,anchor=west,fill=acik] (qn) at (n.east) {}; \node[font=\scriptsize,right=0.5mm of qn] {NULL};
+\draw[->,thick,vurgu] (q18.center) -- node[above,font=\scriptsize]{(1)} (n.west);
+\node[font=\scriptsize] (f) at (0,10) {front}; \draw[->] (f) -- (a0.north);
+\node[font=\scriptsize,gri] (r0) at (18,10) {eski rear}; \draw[->,gri,dashed] (r0) -- (a18.north);
+\node[font=\scriptsize,ana] (r1) at (38,10) {rear (2)}; \draw[->,ana,thick] (r1) -- (n.north);
+\end{tikzpicture}
+\end{center}
+
+\subsubsection*{Dequeue: önden silme}
+\begin{lstlisting}
+bool Queue::Dequeue(double & x) {
+    if (IsEmpty()) {
+        cout << "Error: the queue is empty." << endl;
+        return false;
+    }
+    else {
+        x = front->data;                // ondeki veriyi al
+        Node* nextNode = front->next;   // yeni onu kaybetme
+        delete front;
+        front = nextNode;
+        counter--;
+        return true;                    // slaytta eksik
+    }
+}
+\end{lstlisting}
+Hocanın örneği \zd{11 Yığın-Kuyruk 61:50}: kuyruk 3 $\to$ 8 $\to$ 5. Ön düğümün verisi alınır: x $=3$ (\alinti{bunu kurtardım}). Sonra front'un next'i geçici bir değişkene (\texttt{nextNode}) atılır, çünkü \alinti{yeni ön bu olacak, 8 olacak}; bu adres kaybedilmemelidir. Ön düğüm silinir, geçici değişkendeki adres front yapılır ve sayaç bir azaltılır. Sonuç: 8 $\to$ 5.
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth},
+  v/.style={draw,minimum width=8mm,minimum height=6mm,inner sep=0pt,font=\small},
+  p/.style={draw,minimum width=4mm,minimum height=6mm,inner sep=0pt}]
+\foreach \v/\x in {3/0,8/26,5/52} {\node[v] (a\x) at (\x,0) {\v}; \node[p,anchor=west] (q\x) at (a\x.east) {}; \fill (q\x.center) circle (0.6);}
+\draw[->,thick,gri,dashed] (q0.center) -- (a26.west); \draw[->,thick] (q26.center) -- (a52.west);
+\node[font=\scriptsize,right=0.5mm of q52] {NULL};
+\draw[gri,thick] (a0.north west) -- (q0.south east) (a0.south west) -- (q0.north east);
+\node[font=\scriptsize,gri] (f0) at (0,10) {eski front}; \draw[->,gri,dashed] (f0) -- (a0.north);
+\node[font=\scriptsize,ana] (f1) at (26,10) {front $=$ nextNode}; \draw[->,ana,thick] (f1) -- (a26.north);
+\node[font=\scriptsize] (r) at (52,10) {rear}; \draw[->] (r) -- (a52.north);
+\node[font=\scriptsize] at (0,-7) {x $=3$};
+\end{tikzpicture}
+\end{center}
+\begin{dikkat}[Slayttaki iki ayrıntı]
+\textbf{(1)} Slayt 42'deki \texttt{Dequeue} \texttt{bool} döndürmesi gerektiği hâlde \texttt{else} kolunda \texttt{return true;} yoktur; yukarıya eklendi. \textbf{(2)} Son düğüm silinince front NULL olur ama rear silinmiş düğümü göstermeye devam eder. Sorun çıkmaz, çünkü boşluk \texttt{counter} ile kontrol edilir ve bir sonraki \texttt{Enqueue} \texttt{IsEmpty()} koluna girip front ile rear'ı yeniden atar. Enqueue'da da sıra önemlidir: önce \texttt{rear->next = newNode}, sonra \texttt{rear = newNode}. Ters yapılırsa eski son düğümün bağlantısı kurulmaz ve kuyruk kopar.
+\end{dikkat}
+
+\subsubsection*{DisplayQueue}
+\begin{lstlisting}
+void Queue::DisplayQueue() {
+    cout << "front -->";
+    Node* currNode = front;
+    for (int i = 0; i < counter; i++) {
+        if (i == 0) cout << "\t";
+        else        cout << "\t\t";
+        cout << currNode->data;
+        if (i != counter - 1) cout << endl;
+        else                  cout << "\t<-- rear" << endl;
+        currNode = currNode->next;
+    }
+}
+\end{lstlisting}
+Hoca \zd{11 Yığın-Kuyruk 63:20}: \alinti{Bu çember gibi olmayan, bağlantılı listeyle yapılan kuyruk}; kuyruk boyutu belli değildir ve dairesel diziye (mod'a) gerek kalmaz. Yine sayaç kadar dönülür: önce üzerinde çalışılan düğümün verisi yazılır, sonra bir sonraki düğüme geçilir.
+
+\subsubsection*{Sonuç: dizi ile bağlantılı liste (slayt 44)}
+Aynı \texttt{main} iki gerçekleştirmeyle çalıştırılır. Hoca \zd{11 Yığın-Kuyruk 64:15}: \alinti{İkisi de aynı sonucu veriyor. Sadece dizide sabit, bağlantılı listede sonsuza kadar değer tutabiliriz mantığı var.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}\toprule Adım & Dizi ile (\texttt{Queue queue(5)}) & Bağlantılı liste ile\\\midrule
+\texttt{Enqueue(5)} & \texttt{Error: the queue is full.} & eklenir (dolmaz)\\
+1. \texttt{DisplayQueue} & 0 1 2 3 4 & 0 1 2 3 4 5\\
+\texttt{Dequeue} & \texttt{Retrieved element = 0} & \texttt{Retrieved element = 0}\\
+2. \texttt{DisplayQueue} & 1 2 3 4 & 1 2 3 4 5\\
+3. \texttt{DisplayQueue} (\texttt{Enqueue(7)} sonrası) & 1 2 3 4 7 & 1 2 3 4 5 7\\\bottomrule
+\end{tabularx}\end{center}
+
+% =====================================================================
+\subsection{Farz edin ki sorularında yığın ve kuyruğu bozmadan gezmek}
+\begin{dikkat}[WhatsApp'ta tespit edilen hata]
+\alinti{Drive'daki farz edin ki sorularında stack.push ile if kontrolü yapılmış... Hatalı, veri alırken pop kullanıyoruz.} Yığından eleman \emph{almak} için \texttt{pop} kullanılır; yığının elemanlarına indisle (\texttt{stack[i]}) erişilmez. Kuyruktan almak için de \texttt{dequeue} kullanılır.
+\end{dikkat}
+\begin{bilgi}[İki temel kalıp -- Not2 (``sınıf listeleri değişmeyecek'') için şart]
+\textbf{Yığın:} geçici yığına aktar, işini yap, geri aktar (iki kez ters çevrildiği için sıra korunur):
+\begin{lstlisting}
+Stack gec
+while (!Y.isEmpty())  { o = Y.pop();  gec.push(o);  ...islem... }
+while (!gec.isEmpty())  Y.push(gec.pop())
+\end{lstlisting}
+\textbf{Kuyruk:} boyutu kadar döndür (çıkar--işle--arkaya geri koy); tur bitince aynı sıra:
+\begin{lstlisting}
+n = K.size()
+for (i = 0; i < n; i++)  { o = K.dequeue();  ...islem...;  K.enqueue(o); }
+\end{lstlisting}
+Hoca derste ayrıca \texttt{yigin.clone()}, \texttt{kuyruk.clone()} ile kopya üzerinde çalıştı. Kopya fonksiyonu kullanacaksanız ne yaptığını açıklayın; geçici yapı ile geri yükleme her durumda kabul edilir.
+\end{bilgi}
+\akisbaslik{yığını bozmadan gezme}
+\begin{center}\sigdir{\akYiginGez}\end{center}
+\akisbaslik{kuyruğu döndürerek gezme}
+\begin{center}\sigdir{\akKuyrukGez}\end{center}
+
+% =====================================================================
+\subsection{Özet: karşılaştırma ve karmaşıklık}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X X}\toprule & Yığın (stack) & Kuyruk (queue)\\\midrule
+Mantık & LIFO: son giren ilk çıkar & FIFO: ilk giren ilk çıkar\\
+Uçlar & bir ucu kapalı; ekleme ve silme tepeden & iki ucu açık; ekleme arkadan, silme önden\\
+İşlemler & \texttt{Push(x)}, \texttt{Pop()}, \texttt{Top()} & \texttt{Enqueue(x)}, \texttt{Dequeue(\&x)}\\
+Dizi ile boş / dolu & top $=-1$ / top $=$ maxTop & counter $=0$ / counter $=$ maxSize\\
+Dizi ile başlangıç & top $=-1$, maxTop $=$ size$-1$ & front $=0$, rear $=-1$, counter $=0$\\
+Bağlantılı liste ile & tepe $=$ head'den sonraki ilk düğüm; Push $=$ \texttt{InsertNode(0,x)}, Pop $=$ \texttt{DeleteNode(head->data)} & front ilk, rear son düğüm; head yok; ekleme \texttt{rear->next}'e, silme front'tan\\
+Dolar mı? & dizi: evet; liste: asla & dizi: evet; liste: asla\\
+Kullanım alanı & derleyicide parantez kontrolü, sonek ifade hesabı, DFS & yazar kasa, işletim sistemi iş sırası, BFS\\\bottomrule
+\end{tabularx}\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l c c c X}\toprule İşlem & En iyi & En kötü & Ek alan & Not\\\midrule
+\texttt{Push} / \texttt{Pop} / \texttt{Top} & $\Omega(1)$ & $O(1)$ & $O(1)$ & dizi ve bağlantılı liste gerçekleştirmesinde de sabit (\alinti{order of C})\\
+\texttt{DisplayStack} & $\Theta(n)$ & $\Theta(n)$ & $O(1)$ & tepeden dibe her eleman bir kez\\
+Parantez kontrolü & $\Omega(1)$ & $O(n)$ & $O(n)$ & ilk uyuşmazlıkta durulabilir; yığında en fazla $n$ açma\\
+Postfix hesaplama & $\Theta(n)$ & $\Theta(n)$ & $O(n)$ & her simge bir kez; yığında en fazla $n$ sayı\\
+\texttt{Enqueue} (her tasarımda) & $\Omega(1)$ & $O(1)$ & $O(1)$ & arkaya ekleme, kaydırma yok\\
+\texttt{Dequeue} (toy, kaydırmalı) & $\Omega(1)$ & $O(n)$ & $O(1)$ & $n-1$ eleman öne kayar\\
+\texttt{Dequeue} (dairesel / liste) & $\Omega(1)$ & $O(1)$ & $O(1)$ & yalnız front ilerler\\
+\texttt{DisplayQueue} & $\Theta(n)$ & $\Theta(n)$ & $O(1)$ & sayaç kadar döngü\\
+Bozmadan gezme (yığın/kuyruk) & $\Theta(n)$ & $\Theta(n)$ & $O(n)$ / $O(1)$ & yığında geçici yığın $O(n)$; kuyrukta döndürme ek alan istemez\\\bottomrule
+\end{tabularx}\end{center}
+\begin{bilgi}[Sınava girmeden önce kontrol listesi]
+\begin{itemize}
+\item Push: \textbf{önce} \texttt{++top}, sonra yaz. Pop: \textbf{önce} oku, sonra \texttt{top--}. Boş yığın top $=-1$, dolu top $=$ maxTop $=$ size$-1$.
+\item Bağlantılı yığında Push $=$ \texttt{InsertNode(0, x)}; Pop tepedeki veriyi saklayıp \texttt{DeleteNode} ile siler; yapıcı/yıkıcı List'ten gelir (\texttt{friend class Stack} ve \texttt{public List}).
+\item Parantez: açma $\to$ push; kapama $\to$ pop ve eşleniği mi kontrolü; sonda yığın boş olmalı.
+\item Postfix: sayı $\to$ push; işlem $\to$ iki pop, \textbf{ilk çıkan sağ işlenen}; sonda yığında tek sayı kalmalı.
+\item Kuyruk toy yaklaşımda dequeue $O(n)$ ($n-1$ kaydırma), dairesel dizide $O(1)$. İndisler \texttt{(i + 1) \% maxSize} ile ilerler.
+\item Dairesel dizide boş ve dolu kuyrukta ikisinde de arka $=$ ön $-1$; bu yüzden \textbf{sayaç} tutulur.
+\item Yığından \texttt{pop}, kuyruktan \texttt{dequeue} ile veri alınır; \texttt{stack[i]} gibi indisle erişim yanlıştır.
+\end{itemize}
+\end{bilgi}
+\begin{hoca}[{Bu dersin sonunda sınav hakkında söyledikleri \zd{10 Liste 2 61:30--63:00}}]
+O yılın vizesi için: sınav test değil \textbf{klasik} olacak, 4 veya 5 soru. \alinti{Pratik yapmanız lazım. Sınavda şeyi anlayıp çözmeye çalışırsanız yetiştiremezsiniz.}
+\end{hoca}

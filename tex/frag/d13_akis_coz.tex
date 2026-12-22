@@ -1,0 +1,19 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {KodCoz(kök, bitler)};
+\node[islem,below=of b,text width=30mm] (i) {d = kök};
+\node[dongu,below=8mm of i] (f) {bitlerdeki her b};
+\node[karar,below=8mm of f] (k) {b = 0 mı?};
+\node[islem,below left=9mm and 7mm of k,text width=24mm] (l) {d = d.sol};
+\node[islem,below right=9mm and 7mm of k,text width=24mm] (r) {d = d.sağ};
+\node[karar,below=25mm of k] (q) {d yaprak mı?};
+\node[ekran,below=8mm of q] (y) {d.karakter'i yaz};
+\node[islem,below=6mm of y,text width=30mm] (z) {d = kök};
+\node[dur,right=26mm of f] (s) {Bitir};
+\coordinate (R) at ($(l.west |- f.west)+(-7mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(f); \draw[ok] (f)--node[right]{Evet}(k); \draw[ok] (f)--node[above]{Hayır}(s);
+\draw[ok] (k.west)-|node[above,pos=.25]{Evet}(l.north); \draw[ok] (k.east)-|node[above,pos=.25]{Hayır}(r.north);
+\draw[ok] (l.south)--++(0,-3mm)-|(q.north); \draw[ok] (r.south)--++(0,-3mm)-|(q.north);
+\draw[ok] (q)--node[right]{Evet}(y); \draw[ok] (y)--(z);
+\draw[ok] (q.west)--node[above,pos=.2]{Hayır}(q.west -| R)--(R)--(f.west);
+\draw[thick] (z.west)-|(q.west -| R);
+\end{tikzpicture}

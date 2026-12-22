@@ -1,0 +1,71 @@
+\textbf{A) Hip (kümeleme) ağacının oluşturulması} — zigzag (seviye seviye, soldan sağa) ekleme; her eklemede düğüm $\geq$ çocukları kontrolü (``büyük'' = alfabede sonra gelen):
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{SQ} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [SQ] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{RE} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [SQ [RE]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{NS} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [SQ [RE] [NS]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{AN} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [SQ [RE [AN]] [NS]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TT} eklendi; TT $\leftrightarrow$ RE, TT $\leftrightarrow$ SQ\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TT [SQ [AN] [RE]] [NS]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{AO} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TT [SQ [AN] [RE]] [NS [AO]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ŞU} eklendi; ŞU $\leftrightarrow$ NS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TT [SQ [AN] [RE]] [ŞU [AO] [NS]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÜY} eklendi; ÜY $\leftrightarrow$ AN, ÜY $\leftrightarrow$ SQ, ÜY $\leftrightarrow$ TT\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜY [TT [SQ [AN]] [RE]] [ŞU [AO] [NS]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{XH} eklendi; XH $\leftrightarrow$ SQ, XH $\leftrightarrow$ TT, XH $\leftrightarrow$ ÜY\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [XH [ÜY [TT [AN] [SQ]] [RE]] [ŞU [AO] [NS]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{PT} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [XH [ÜY [TT [AN] [SQ]] [RE [PT]]] [ŞU [AO] [NS]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\begin{center}\small\begin{tabular}{l l l}\toprule Eklenen & Yer değiştirmeler & H (zigzag sırası)\\\midrule
+SQ & -- & \texttt{SQ}\\
+RE & -- & \texttt{SQ RE}\\
+NS & -- & \texttt{SQ RE NS}\\
+AN & -- & \texttt{SQ RE NS AN}\\
+TT & TT $\leftrightarrow$ RE, TT $\leftrightarrow$ SQ & \texttt{TT SQ NS AN RE}\\
+AO & -- & \texttt{TT SQ NS AN RE AO}\\
+ŞU & ŞU $\leftrightarrow$ NS & \texttt{TT SQ ŞU AN RE AO NS}\\
+ÜY & ÜY $\leftrightarrow$ AN, ÜY $\leftrightarrow$ SQ, ÜY $\leftrightarrow$ TT & \texttt{ÜY TT ŞU SQ RE AO NS AN}\\
+XH & XH $\leftrightarrow$ SQ, XH $\leftrightarrow$ TT, XH $\leftrightarrow$ ÜY & \texttt{XH ÜY ŞU TT RE AO NS AN SQ}\\
+PT & -- & \texttt{XH ÜY ŞU TT RE AO NS AN SQ PT}\\
+\bottomrule\end{tabular}\end{center}
+\textbf{B) Sıralama (koparma) aşaması} — kök koparılıp kenara yazılır, zigzag sırasına göre en son eleman köke gelir ve \emph{büyük olan çocukla} yer değiştirerek aşağı iner:
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{XH} koparıldı, PT köke geldi; PT $\leftrightarrow$ ÜY, PT $\leftrightarrow$ TT, PT $\leftrightarrow$ SQ\\ \scriptsize Kopanlar: XH\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜY [TT [SQ [AN] [PT]] [RE]] [ŞU [AO] [NS]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÜY} koparıldı, PT köke geldi; PT $\leftrightarrow$ TT, PT $\leftrightarrow$ SQ (PT $\geq$ AN, dur)\\ \scriptsize Kopanlar: XH, ÜY\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TT [SQ [PT [AN]] [RE]] [ŞU [AO] [NS]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TT} koparıldı, AN köke geldi; AN $\leftrightarrow$ ŞU, AN $\leftrightarrow$ NS\\ \scriptsize Kopanlar: XH, ÜY, TT\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ŞU [SQ [PT] [RE]] [NS [AO] [AN]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ŞU} koparıldı, AN köke geldi; AN $\leftrightarrow$ SQ, AN $\leftrightarrow$ RE\\ \scriptsize Kopanlar: XH, ÜY, TT, ŞU\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [SQ [RE [PT] [AN]] [NS [AO]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{SQ} koparıldı, AO köke geldi; AO $\leftrightarrow$ RE, AO $\leftrightarrow$ PT\\ \scriptsize Kopanlar: XH, ÜY, TT, ŞU, SQ\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [RE [PT [AO] [AN]] [NS]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{RE} koparıldı, AN köke geldi; AN $\leftrightarrow$ PT, AN $\leftrightarrow$ AO\\ \scriptsize Kopanlar: XH, ÜY, TT, ŞU, SQ, RE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [PT [AO [AN]] [NS]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{PT} koparıldı, AN köke geldi; AN $\leftrightarrow$ NS\\ \scriptsize Kopanlar: XH, ÜY, TT, ŞU, SQ, RE, PT\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [NS [AO] [AN]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{NS} koparıldı, AN köke geldi; AN $\leftrightarrow$ AO\\ \scriptsize Kopanlar: XH, ÜY, TT, ŞU, SQ, RE, PT, NS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [AO [AN]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{AO} koparıldı, AN köke geldi\\ \scriptsize Kopanlar: XH, ÜY, TT, ŞU, SQ, RE, PT, NS, AO\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [AN] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{AN} koparıldı\\ \scriptsize Kopanlar: XH, ÜY, TT, ŞU, SQ, RE, PT, NS, AO, AN\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [$\emptyset$] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\begin{center}\small\begin{tabular}{l l l l}\toprule Koparılan & Köke gelen & Yer değiştirmeler & Kalan H\\\midrule
+XH & PT & PT $\leftrightarrow$ ÜY, PT $\leftrightarrow$ TT, PT $\leftrightarrow$ SQ & \texttt{ÜY TT ŞU SQ RE AO NS AN PT}\\
+ÜY & PT & PT $\leftrightarrow$ TT, PT $\leftrightarrow$ SQ (PT $\geq$ AN, dur) & \texttt{TT SQ ŞU PT RE AO NS AN}\\
+TT & AN & AN $\leftrightarrow$ ŞU, AN $\leftrightarrow$ NS & \texttt{ŞU SQ NS PT RE AO AN}\\
+ŞU & AN & AN $\leftrightarrow$ SQ, AN $\leftrightarrow$ RE & \texttt{SQ RE NS PT AN AO}\\
+SQ & AO & AO $\leftrightarrow$ RE, AO $\leftrightarrow$ PT & \texttt{RE PT NS AO AN}\\
+RE & AN & AN $\leftrightarrow$ PT, AN $\leftrightarrow$ AO & \texttt{PT AO NS AN}\\
+PT & AN & AN $\leftrightarrow$ NS & \texttt{NS AO AN}\\
+NS & AN & AN $\leftrightarrow$ AO & \texttt{AO AN}\\
+AO & AN & -- & \texttt{AN}\\
+AN & -- & -- & \texttt{(boş)}\\
+\bottomrule\end{tabular}\end{center}
+Koparılanlar büyükten küçüğe çıktığı için sondan başa yazılır. \textbf{Sıralı dizi:} AN, AO, NS, PT, RE, SQ, ŞU, TT, ÜY, XH

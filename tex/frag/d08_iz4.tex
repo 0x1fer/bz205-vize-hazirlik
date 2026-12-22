@@ -1,0 +1,18 @@
+\begin{tabularx}{\linewidth}{l c X l}
+\toprule Gezilen & Öğrenci & Ötekilerde arama & Karar\\\midrule
+Lojik (AVL) & 18 & Olasılık: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+ & 21 & Olasılık: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+ & 24 & Olasılık: \textcolor{vurgu}{yok}, İngilizce: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+ & 33 & Olasılık: \textcolor{vurgu}{yok}, İngilizce: \textcolor{vurgu}{yok} & \textbf{33 yazılır}\\
+\midrule
+Olasılık (yığın) & 21 & Lojik: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+ & 18 & Lojik: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+ & 15 & Lojik: \textcolor{vurgu}{yok}, İngilizce: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+ & 12 & Lojik: \textcolor{vurgu}{yok}, İngilizce: \textcolor{vurgu}{yok} & \textbf{12 yazılır}\\
+\midrule
+İngilizce (liste) & 15 & Lojik: \textcolor{vurgu}{yok}, Olasılık: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+ & 27 & Lojik: \textcolor{vurgu}{yok}, Olasılık: \textcolor{vurgu}{yok} & \textbf{27 yazılır}\\
+ & 24 & Lojik: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+ & 21 & Lojik: \textcolor{yesil}{\textbf{var}} & yazılmaz\\
+\bottomrule
+\end{tabularx}

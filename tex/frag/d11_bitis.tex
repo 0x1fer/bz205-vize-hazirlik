@@ -1,0 +1,23 @@
+\sigdir{\begin{tikzpicture}[every node/.style={font=\small},g/.style={circle,draw,fill=white,minimum size=7mm,inner sep=1pt},d/.style={g,fill=vurgu!18},q/.style={g,fill=yesil!30},c/.style={g,fill=turuncu!50,very thick},yq/.style={q,densely dashed,very thick},w/.style={fill=white,inner sep=1.2pt,font=\footnotesize},>=Stealth,semithick]
+\node[d] (6) at (0,3.5) {6};
+\node[d] (5) at (3,3.9) {5};
+\node[d] (4) at (5.4,2.5) {4};
+\node[d] (3) at (2.3,2.3) {3};
+\node[d] (1) at (-0.4,0.7) {1};
+\node[d] (2) at (2.3,0) {2};
+\draw[->,ultra thick,yesil] (1)--node[w,text=black]{7}(2);
+\draw[->,ultra thick,yesil] (1)--node[w,text=black]{9}(3);
+\draw[->,gri!80] (1)--node[w,text=black]{14}(6);
+\draw[->,gri!80] (2)--node[w,text=black]{10}(3);
+\draw[->,gri!80] (2)--node[w,text=black]{15}(4);
+\draw[->,ultra thick,yesil] (3)--node[w,text=black]{11}(4);
+\draw[->,ultra thick,yesil] (3)--node[w,text=black]{2}(6);
+\draw[->,ultra thick,yesil] (6)--node[w,text=black]{9}(5);
+\draw[->,gri!80] (4)--node[w,text=black]{6}(5);
+\node[left=1.2mm of 1,text=vurgu,font=\small] {$(0,p)$};
+\node[right=1.2mm of 2,text=vurgu,font=\small] {$(7,p),\,1$};
+\node[above right=1.2mm of 3,text=vurgu,font=\small] {$(9,p),\,1$};
+\node[right=1.2mm of 4,text=vurgu,font=\small] {$(20,p),\,3$};
+\node[right=1.2mm of 5,text=vurgu,font=\small] {$(20,p),\,6$};
+\node[left=1.2mm of 6,text=vurgu,font=\small] {$(11,p),\,3$};
+\end{tikzpicture}}

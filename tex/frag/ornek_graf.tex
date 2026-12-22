@@ -1,0 +1,45 @@
+\textbf{Komşuluk listesi} (komşular alfabetik olarak ÖNDE olan önce sıralanmış):\par
+\quad A: B, D\par
+\quad B: F\par
+\quad C: A, B, D, F\par
+\quad D: E\par
+\quad E: C, F, G, I\par
+\quad F: --\par
+\quad G: F\par
+\quad H: B, F\par
+\quad I: G, H\par
+\textbf{Genişlik öncelikli arama (BFS)} — kuyruk kullanılır:\par{\footnotesize\begin{longtable}{l p{4cm} p{3cm} p{5cm}}\toprule Çıkan & Komşular & Kuyruğa eklenen & Kuyruk\\\midrule
+A & B, D & B, D & B, D\\
+B & F & F & D, F\\
+D & E & E & F, E\\
+F & -- & -- & E\\
+E & C, F, G, I & C, G, I & C, G, I\\
+C & A, B, D, F & -- & G, I\\
+G & F & -- & I\\
+I & G, H & H & H\\
+H & B, F & -- & boş\\
+\bottomrule\end{longtable}}
+\textbf{BFS ziyaret sırası:} \vurg{A, B, D, F, E, C, G, I, H}\par
+Uzaklıklar (kenar sayısı): A=0; B=1; D=1; F=2; E=2; C=3; G=3; I=3; H=4\par
+\textbf{Derinlik öncelikli gezme ve sonrakök (postorder)} — bir düğümün bütün (ziyaret edilmemiş) komşuları bitince düğüm listeye yazılır (yığın mantığı):\par{\footnotesize
+\quad A ziyaret edildi, yığın: [A]\par
+\quad B ziyaret edildi, yığın: [A, B]\par
+\quad F ziyaret edildi, yığın: [A, B, F]\par
+\quad F \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A, B]\par
+\quad B \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A]\par
+\quad D ziyaret edildi, yığın: [A, D]\par
+\quad E ziyaret edildi, yığın: [A, D, E]\par
+\quad C ziyaret edildi, yığın: [A, D, E, C]\par
+\quad C \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A, D, E]\par
+\quad G ziyaret edildi, yığın: [A, D, E, G]\par
+\quad G \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A, D, E]\par
+\quad I ziyaret edildi, yığın: [A, D, E, I]\par
+\quad H ziyaret edildi, yığın: [A, D, E, I, H]\par
+\quad H \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A, D, E, I]\par
+\quad I \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A, D, E]\par
+\quad E \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A, D]\par
+\quad D \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: [A]\par
+\quad A \textbf{bitti} $\Rightarrow$ listeye yaz; yığın: []\par
+}
+\textbf{DFS (öncekök) ziyaret sırası:} A, B, F, D, E, C, G, I, H\par
+\textbf{Sonrakök (postorder) sırası (ek bilgi):} \vurg{F, B, C, G, H, I, E, D, A}

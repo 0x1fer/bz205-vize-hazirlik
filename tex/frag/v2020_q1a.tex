@@ -1,0 +1,47 @@
+\textbf{A) Hip (kümeleme) ağacının oluşturulması} — zigzag (seviye seviye, soldan sağa) ekleme; her eklemede düğüm $\geq$ çocukları kontrolü:
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{OWS} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [OWS] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TER} eklendi; TER $\leftrightarrow$ OWS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TER [OWS]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{NİL} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TER [OWS] [NİL]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÖRA} eklendi; ÖRA $\leftrightarrow$ OWS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TER [ÖRA [OWS]] [NİL]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÜTE} eklendi; ÜTE $\leftrightarrow$ ÖRA, ÜTE $\leftrightarrow$ TER\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜTE [TER [OWS] [ÖRA]] [NİL]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{QAE} eklendi; QAE $\leftrightarrow$ NİL\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜTE [TER [OWS] [ÖRA]] [QAE [NİL]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ŞLK} eklendi; ŞLK $\leftrightarrow$ QAE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜTE [TER [OWS] [ÖRA]] [ŞLK [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{IRY} eklendi; hip sağlanıyor\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜTE [TER [OWS [IRY]] [ÖRA]] [ŞLK [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{XHZ} eklendi; XHZ $\leftrightarrow$ OWS, XHZ $\leftrightarrow$ TER, XHZ $\leftrightarrow$ ÜTE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [XHZ [ÜTE [TER [IRY] [OWS]] [ÖRA]] [ŞLK [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TEM} eklendi; TEM $\leftrightarrow$ ÖRA\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [XHZ [ÜTE [TER [IRY] [OWS]] [TEM [ÖRA]]] [ŞLK [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+\textbf{B) Sıralama (koparma) aşaması} — kök koparılıp kenara yazılır, zigzag sırasına göre en son eleman köke gelir ve \emph{büyük olan çocukla} yer değiştirerek aşağı iner:
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{XHZ} koparıldı, ÖRA köke geldi; ÖRA $\leftrightarrow$ ÜTE, ÖRA $\leftrightarrow$ TER\\ \scriptsize Kopanlar: XHZ\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÜTE [TER [ÖRA [IRY] [OWS]] [TEM]] [ŞLK [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÜTE} koparıldı, OWS köke geldi; OWS $\leftrightarrow$ TER, OWS $\leftrightarrow$ TEM\\ \scriptsize Kopanlar: XHZ, ÜTE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TER [TEM [ÖRA [IRY]] [OWS]] [ŞLK [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TER} koparıldı, IRY köke geldi; IRY $\leftrightarrow$ TEM, IRY $\leftrightarrow$ ÖRA\\ \scriptsize Kopanlar: XHZ, ÜTE, TER\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [TEM [ÖRA [IRY] [OWS]] [ŞLK [NİL] [QAE]]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{TEM} koparıldı, QAE köke geldi; QAE $\leftrightarrow$ ŞLK\\ \scriptsize Kopanlar: XHZ, ÜTE, TER, TEM\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ŞLK [ÖRA [IRY] [OWS]] [QAE [NİL]]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ŞLK} koparıldı, NİL köke geldi; NİL $\leftrightarrow$ QAE\\ \scriptsize Kopanlar: XHZ, ÜTE, TER, TEM, ŞLK\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [QAE [ÖRA [IRY] [OWS]] [NİL]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{QAE} koparıldı, OWS köke geldi; OWS $\leftrightarrow$ ÖRA\\ \scriptsize Kopanlar: XHZ, ÜTE, TER, TEM, ŞLK, QAE\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [ÖRA [OWS [IRY]] [NİL]] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{ÖRA} koparıldı, IRY köke geldi; IRY $\leftrightarrow$ OWS\\ \scriptsize Kopanlar: XHZ, ÜTE, TER, TEM, ŞLK, QAE, ÖRA\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [OWS [IRY] [NİL]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{OWS} koparıldı, NİL köke geldi\\ \scriptsize Kopanlar: XHZ, ÜTE, TER, TEM, ŞLK, QAE, ÖRA, OWS\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [NİL [IRY]] \end{forest}}}\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{NİL} koparıldı, IRY köke geldi\\ \scriptsize Kopanlar: XHZ, ÜTE, TER, TEM, ŞLK, QAE, ÖRA, OWS, NİL\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [IRY] \end{forest}}}\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.32\linewidth}\centering\small \textbf{IRY} koparıldı\\ \scriptsize Kopanlar: XHZ, ÜTE, TER, TEM, ŞLK, QAE, ÖRA, OWS, NİL, IRY\\[2pt]\sigdir{\scalebox{0.7}{\begin{forest} ag [$\emptyset$] \end{forest}}}\end{minipage}
+\hfill
+\end{center}
+Koparılanlar büyükten küçüğe çıktığı için sondan başa yazılır. \textbf{Sıralı dizi:} IRY, NİL, OWS, ÖRA, QAE, ŞLK, TEM, TER, ÜTE, XHZ
