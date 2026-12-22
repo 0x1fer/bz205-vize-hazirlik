@@ -1539,7 +1539,7 @@
     return P;
   }
 
-  // ============================================================ İAA ve AVL (aynı motor; avl=true ise denge)
+  // ============================================================ AVL (ikili arama ağacı artık aşağıda ayrı bileşen)
   function bstWidget(box, init, avl) {
     let root = null;
     let frames = [];
@@ -1871,22 +1871,7 @@
   }
 
   const BST_CODE = {
-    ekle: ['Ekle(d, x)', '  if (d == NULL) return YeniDugum(x)', '  if (x < d->veri)  d->sol = Ekle(d->sol, x)', '  else              d->sag = Ekle(d->sag, x)   // esit: saga', '  return d'],
     ara: ['Ara(d, x)', '  if (d == NULL) return NULL', '  if (x == d->veri) return d', '  if (x < d->veri) return Ara(d->sol, x)', '  return Ara(d->sag, x)'],
-    sil: [
-      'Sil(kok, x)',
-      '  if (kok == NULL) return NULL',
-      '  if (x < kok->veri) kok->sol = Sil(kok->sol, x)',
-      '  else if (x > kok->veri) kok->sag = Sil(kok->sag, x)',
-      '  else if (iki cocugu var)',
-      '     m = EnKucuk(kok->sag)          // sagin en kucugu',
-      '     kok->veri = m->veri',
-      '     kok->sag = Sil(kok->sag, m->veri)',
-      '  else                              // yaprak / tek cocuk',
-      '     t = (sol varsa sol, yoksa sag)',
-      '     delete kok;  return t',
-      '  return kok',
-    ],
     once: ['Oncekok(d)', '  if (d == NULL) return', '  Yaz(d)', '  Oncekok(d->sol)', '  Oncekok(d->sag)'],
     ic: ['Ickok(d)', '  if (d == NULL) return', '  Ickok(d->sol)', '  Yaz(d)', '  Ickok(d->sag)'],
     sonra: ['Sonrakok(d)', '  if (d == NULL) return', '  Sonrakok(d->sol)', '  Sonrakok(d->sag)', '  Yaz(d)'],
@@ -1930,103 +1915,412 @@
     ic: BST_CODE.ic,
     sonra: BST_CODE.sonra,
   };
-  V.reg.iaa = (box, init) => bstWidget(box, init, false);
   V.reg.avl = (box, init) => bstWidget(box, init, true);
 
-  // ============================================================ ifade ağacı (sonek ifadeden) + gezmeler
+  // ============================================================ ikili arama ağacı ve gezmeler
+  // Kurallar ve adımlar tex/frag/uret_agac.py ile aynıdır (ikisi birlikte değişmeli). Kod satırları konu 6'daki kodların satırlarıdır.
+  // f.ev: betiğin adım kaydıyla karşılaştırılan özet.
+  const GEZ_AD = { once: 'Öncekök', ic: 'İçkök', sonra: 'Sonrakök' };
+  const GEZ_KOD = {
+    once: ['if (x != NULL)', '    output key(x)', '    Preorder(left(x))', '    Preorder(right(x))'],
+    ic: ['if (x != NULL)', '    Inorder(left(x))', '    output key(x)', '    Inorder(right(x))'],
+    sonra: ['if (x != NULL)', '    Postorder(left(x))', '    Postorder(right(x))', '    output key(x)'],
+  };
+  const GEZ_BASLIK = { once: 'Preorder(x)', ic: 'Inorder(x)', sonra: 'Postorder(x)' };
+  const yazim = (n) => (!n ? '-' : n.l || n.r ? `${n.t}(${yazim(n.l)},${yazim(n.r)})` : n.t);
+  // Her adım, bir düğümün başka çağrıya geçmeden yaptığı iştir: [{d, soz, satir, cikti}]
+  function gezAdimlari(kok, tur) {
+    const adim = [];
+    const cikti = [];
+    const sira = { once: 'YLR', ic: 'LYR', sonra: 'LRY' }[tur];
+    const satirNo = (h) => sira.indexOf(h) + 2;
+    const cag = (d) => {
+      let soz = [];
+      let satir = [];
+      const bitir = () => {
+        const s = soz.join(', ');
+        adim.push({ d, soz: s[0].toUpperCase() + s.slice(1), satir, cikti: cikti.slice() });
+        soz = [];
+        satir = [];
+      };
+      const yaz = () => {
+        cikti.push(d);
+        satir.push(satirNo('Y'));
+      };
+      if (!d.l && !d.r) {
+        yaz();
+        soz.push('çocuğu yok, yaz');
+        return bitir();
+      }
+      for (const h of sira) {
+        if (h === 'Y') {
+          yaz();
+          soz.push('yaz');
+          continue;
+        }
+        const c = h === 'L' ? d.l : d.r;
+        const yan = h === 'L' ? 'sol' : 'sağ';
+        satir.push(satirNo(h));
+        if (!c) {
+          soz.push(h === 'L' ? 'solu yok' : 'sağı yok');
+          continue;
+        }
+        soz.push(yan + 'a in');
+        bitir();
+        cag(c);
+        soz.push(yan + ' bitti');
+        satir.push(satirNo(h));
+      }
+      if (soz[soz.length - 1] !== 'yaz') soz.push('geri dön');
+      bitir();
+    };
+    if (kok) cag(kok);
+    return adim;
+  }
+  // Gezmenin karelerini ekle: yazılan düğümün yanında kaçıncı yazıldığı durur
+  function gezKareleri(ekle, kok, tur) {
+    const mk = {};
+    const no = {};
+    let son = [];
+    gezAdimlari(kok, tur).forEach((a) => {
+      a.cikti.forEach((n, i) => {
+        no[n.id] = i + 1;
+        mk[n.id] = 'done';
+      });
+      const yazdi = a.cikti.length > son.length;
+      son = a.cikti;
+      ekle(`${tag(a.d)}: ${a.soz}.`, a.satir, Object.assign({}, mk, yazdi ? {} : { [a.d.id]: 'cmp' }), {
+        no: Object.assign({}, no),
+        out: a.cikti.map((n) => n.t),
+        outLabel: GEZ_AD[tur],
+        ev: ['gez', a.d.t, a.soz, a.cikti.map((n) => n.t).join(' ')],
+      });
+    });
+    ekle(`<b>${GEZ_AD[tur]} bitti.</b> Düğümlerin yanındaki sayı, kaçıncı sırada yazıldığını gösterir.`, [], mk, { no, out: son.map((n) => n.t), outLabel: GEZ_AD[tur] });
+  }
+
+  const IAA_KOD = Object.assign(
+    {
+      insert: ['if (t == NULL)', '    return new BinaryNode(x)', 'if (x < t->element)', '    t->left = insert(x, t->left)', 'else', '    t->right = insert(x, t->right)   // esit: saga', 'return t'],
+      find: ['if (t == NULL)', '    return NULL                  // x yok', 'else if (x < t->element)', '    return find(x, t->left)', 'else if (t->element < x)', '    return find(x, t->right)', 'else', '    return t                     // bulundu'],
+      findMin: ['if (t == NULL)', '    return NULL', 'if (t->left == NULL)', '    return t', 'return findMin(t->left)'],
+      findMax: ['if (t == NULL)', '    return NULL', 'if (t->right == NULL)', '    return t', 'return findMax(t->right)'],
+      remove: [
+        'if (t == NULL)',
+        '    return NULL                  // x yok',
+        'if (x < t->element)',
+        '    t->left = remove(x, t->left)',
+        'else if (x > t->element)',
+        '    t->right = remove(x, t->right)',
+        'else if (t->left == NULL && t->right == NULL)',
+        '    delete t                     // Durum 1',
+        '    return NULL',
+        'else if (t->left == NULL)        // Durum 2',
+        '    c = t->right',
+        '    delete t',
+        '    return c',
+        'else if (t->right == NULL)       // Durum 2',
+        '    c = t->left',
+        '    delete t',
+        '    return c',
+        'else                             // Durum 3',
+        '    m = findMin(t->right)',
+        '    t->element = m->element',
+        '    t->right = remove(m->element, t->right)',
+        'return t',
+      ],
+    },
+    GEZ_KOD
+  );
+
+  // veri: "18,5,15"  |  "kur:15,6;ara:9,8;enk;enb;ekle:13;sil:5;silkok;once;ic;sonra"   (kur: adımları göstermeden hazırla)
+  V.reg.iaa = (box, init) => {
+    let root = null;
+    let frames = [];
+    let code = 'insert';
+    let bakma = 0;
+    const P = treeShell(box, {
+      stats: [['n', 'Düğüm'], ['h', 'Yükseklik'], ['cmp', 'Karşılaştırma']],
+      legend: [['cmp', 'Bakılan'], ['new', 'Yeni ya da yeri değişen'], ['min', 'Sağın en küçüğü'], ['del', 'Silinecek'], ['done', 'Bulundu ya da yazıldı']],
+      code: IAA_KOD,
+      codeTitles: Object.assign({ insert: 'insert(x, t)', find: 'find(x, t)', findMin: 'findMin(t)', findMax: 'findMax(t)', remove: 'remove(x, t)' }, GEZ_BASLIK),
+    });
+    const say = (n) => (n ? 1 + say(n.l) + say(n.r) : 0);
+    const boy = (n) => (n ? 1 + Math.max(boy(n.l), boy(n.r)) : -1);
+    const kare = (msg, line, mk, ek) => {
+      ek = ek || {};
+      frames.push(
+        Object.assign({ scene: V.layoutBin([root], mk || {}, ek.no ? { badge: (n) => ek.no[n.id] || null } : {}), msg, line, code, out: [], outLabel: '', st: { n: say(root), h: root ? boy(root) : '-', cmp: bakma } }, ek)
+      );
+    };
+    const isle = (yol, ek) => Object.assign(Object.fromEntries(yol.map((n) => ['e' + n.id, 'path'])), ek || {});
+    const degistir = (par, eski, yeni) => {
+      if (!par) root = yeni;
+      else if (par.l === eski) par.l = yeni;
+      else par.r = yeni;
+    };
+    const eki = (n, tur) => `${tag(n)}'${V.eks(n.t, tur)}`;
+    // Kökten x'e doğru in. esitteDur: arama ve silmede eşit olunca durulur, eklemede sağa geçilir.
+    function in_(x, esitteDur) {
+      const yol = [];
+      let d = root;
+      bakma = 0;
+      while (d) {
+        bakma++;
+        const k = C(x, d.v);
+        if (k === 0 && esitteDur) return { d, yol };
+        yol.push(d);
+        const sol = k < 0;
+        kare(`${tag(x)} ${sol ? '&lt;' : k ? '&gt;' : '='} ${tag(d)}: ${sol ? 'sola' : 'sağa'} in.`, sol ? [3, 4] : [5, 6], isle(yol, { [d.id]: 'cmp' }), { ev: ['bak', d.t, sol ? 'sol' : 'sag'] });
+        d = sol ? d.l : d.r;
+      }
+      return { d: null, yol };
+    }
+    function ekle(x) {
+      code = 'insert';
+      const { yol } = in_(x, false);
+      const n = { id: 'a' + ++nid, t: x.t, v: x, l: null, r: null };
+      const par = yol[yol.length - 1];
+      const sol = par && C(x, par.v) < 0;
+      if (!par) root = n;
+      else if (sol) par.l = n;
+      else par.r = n;
+      kare(par ? `Burası boş. ${tag(x)}, ${eki(par, 'in')} <b>${sol ? 'soluna' : 'sağına'}</b> yaprak olarak bağlandı.` : `Ağaç boştu, ${tag(x)} kök oldu.`, [1, 2], isle(yol, { [n.id]: 'new', ['e' + n.id]: 'path' }), { ev: ['ekle', yazim(root)] });
+    }
+    function ara(x) {
+      code = 'find';
+      const { d, yol } = in_(x, true);
+      if (d) kare(`${tag(x)} = ${tag(d)}: <b>bulundu</b>, ${bakma} düğüme bakıldı.`, [7, 8], isle(yol.concat(d), { [d.id]: 'done' }), { ev: ['var', d.t] });
+      else kare(`İnecek yer kalmadı (NULL): ${tag(x)} ağaçta <b>yok</b>.`, [1, 2], isle(yol), { ev: ['yok', x.t] });
+    }
+    function uc(yan) {
+      code = yan === 'l' ? 'findMin' : 'findMax';
+      bakma = 0;
+      const ad = yan === 'l' ? 'solu' : 'sağı';
+      if (!root) return kare('Ağaç boş.', [1, 2]);
+      let d = root;
+      const yol = [d];
+      while (d[yan]) {
+        kare(`${eki(d, 'in')} ${ad} var: ${yan === 'l' ? 'sola' : 'sağa'} in.`, 5, isle(yol, { [d.id]: 'cmp' }), { ev: ['git', d.t] });
+        d = d[yan];
+        yol.push(d);
+      }
+      kare(`${eki(d, 'in')} ${ad} NULL: <b>en ${yan === 'l' ? 'küçük' : 'büyük'} ${esc(d.t)}</b>.`, [3, 4], isle(yol, { [d.id]: 'done' }), { ev: ['uc', d.t] });
+    }
+    function sil(x) {
+      code = 'remove';
+      const { d, yol } = in_(x, true);
+      if (!d) return kare(`İnecek yer kalmadı (NULL): ${tag(x)} ağaçta yok, silinecek bir şey yok.`, [1, 2], isle(yol), { ev: ['yok', x.t] });
+      const par = yol[yol.length - 1] || null;
+      const iz = yol.concat(d);
+      if (d.l && d.r) {
+        kare(`${tag(d)} bulundu, <b>iki çocuğu</b> var. Durum 3: sağ alt ağacın en küçüğü yerine geçecek.`, 18, isle(iz, { [d.id]: 'del' }), { ev: ['durum', 3] });
+        const alt = [];
+        let m = d.r;
+        while (m.l) {
+          alt.push(m);
+          kare(`${eki(m, 'in')} solu var, daha küçüğü solda: sola in.`, 19, isle(iz.concat(alt), { [d.id]: 'del', [m.id]: 'cmp' }), { ev: ['git', m.t] });
+          m = m.l;
+        }
+        kare(`${eki(m, 'in')} solu NULL: sağın en küçüğü <b>${esc(m.t)}</b>.`, 19, isle(iz.concat(alt, m), { [d.id]: 'del', [m.id]: 'min' }), { ev: ['uc', m.t] });
+        const eskiAd = eki(d, 'in');
+        d.t = m.t;
+        d.v = m.v;
+        kare(`${tag(m)}, silinen ${eskiAd} yerine yazıldı. Alttaki ${tag(m)} artık fazla.`, 20, { [d.id]: 'new', [m.id]: 'del' }, { ev: ['yaz', yazim(root)] });
+        const mp = alt.length ? alt[alt.length - 1] : d;
+        const c = m.r;
+        degistir(mp, m, c);
+        kare(c ? `Alttaki ${tag(m)} silindi. Tek çocuğu ${tag(c)}, ${eki(mp, 'e')} bağlandı (Durum 2).` : `Alttaki ${tag(m)} yapraktı, doğrudan silindi (Durum 1).`, 21, c ? { [c.id]: 'new', ['e' + c.id]: 'path' } : {}, { ev: ['sil', yazim(root)] });
+        return;
+      }
+      const c = d.l || d.r;
+      kare(
+        c ? `${tag(d)} bulundu, <b>tek çocuğu</b> var: ${tag(c)}. Durum 2: çocuk ${par ? 'dedeye bağlanacak' : 'kök olacak'}.` : `${tag(d)} bulundu, <b>çocuğu yok</b>. Durum 1: doğrudan silinecek.`,
+        !c ? 7 : d.l ? 14 : 10,
+        isle(iz, Object.assign({ [d.id]: 'del' }, c ? { [c.id]: 'cmp' } : {})),
+        { ev: ['durum', c ? 2 : 1] }
+      );
+      degistir(par, d, c);
+      kare(
+        c ? `${tag(d)} silindi. ${tag(c)} ${par ? `${eki(par, 'e')} bağlandı` : 'yeni kök oldu'}.` : `${tag(d)} silindi.${root ? '' : ' Ağaç boş kaldı.'}`,
+        !c ? [8, 9] : d.l ? [15, 16, 17] : [11, 12, 13],
+        c ? { [c.id]: 'new', ['e' + c.id]: 'path' } : {},
+        { ev: ['sil', yazim(root)] }
+      );
+    }
+    function gez(tur) {
+      code = tur;
+      bakma = 0;
+      if (!root) return kare('Ağaç boş, yazılacak bir şey yok.', 1);
+      gezKareleri(kare, root, tur);
+    }
+    const YAP = { ekle, ara, sil, enk: () => uc('l'), enb: () => uc('r'), silkok: () => (root ? sil(root.v) : kare('Ağaç boş.', [1, 2], {})), once: () => gez('once'), ic: () => gez('ic'), sonra: () => gez('sonra') };
+    const KOD = { ekle: 'insert', ara: 'find', sil: 'remove', silkok: 'remove', enk: 'findMin', enb: 'findMax' };
+    const calistir = (isler, oynat, giris) => {
+      frames = [];
+      bakma = 0;
+      if (isler.length) code = KOD[isler[0][0]] || isler[0][0];
+      if (giris) kare(giris, []);
+      isler.forEach(([ad, x]) => YAP[ad](x));
+      if (isler.some((i) => i[0] === 'ekle') && isler.length > 1 && isler[isler.length - 1][0] === 'ekle')
+        kare(`Bitti. Yükseklik ${boy(root)}. İçkök okuyunca sıralı: ${gezAdimlari(root, 'ic').pop().cikti.map((n) => esc(n.t)).join(' ')}`, []);
+      if (!frames.length) kare('Ağaç boş. Bir değer ekleyin.', []);
+      P.load(frames, oynat);
+    };
+    const oku = (s) => V.parse(s, 24);
+    const yeterli = (n) => {
+      if (say(root) + n <= 40) return true;
+      frames = [];
+      kare('Ağaç doldu. Önce Boşalt düğmesine basın.', []);
+      P.load(frames, false);
+      return false;
+    };
+    const elle = (ad) => (v, inp) => {
+      const L = oku(v);
+      if (!L.length) {
+        frames = [];
+        kare('Önce kutuya bir sayı ya da kelime yazın.', []);
+        return P.load(frames, false);
+      }
+      if (ad === 'ekle' && !yeterli(L.length)) return;
+      calistir(L.map((x) => [ad, x]), true);
+      if (ad !== 'ara') inp.value = '';
+    };
+    const basla = (veri, oynat) => {
+      root = null;
+      const isler = [];
+      let hazir = false;
+      String(veri || '').split(';').forEach((p) => {
+        const i = p.indexOf(':');
+        const ad = i < 0 ? (YAP[p.trim()] ? p.trim() : 'ekle') : p.slice(0, i).trim();
+        const L = i < 0 ? (ad === 'ekle' ? oku(p) : [null]) : oku(p.slice(i + 1));
+        if (ad === 'kur') {
+          L.forEach(ekle);
+          hazir = true;
+        } else if (YAP[ad]) L.forEach((x) => isler.push([ad, x]));
+      });
+      const sinir = isler.findIndex((i) => i[0] !== 'ekle');
+      const ilk = (sinir < 0 ? isler : isler.slice(0, sinir)).map((i) => esc(i[1].t));
+      calistir(isler, oynat, hazir ? 'Ağaç hazır. Oynat ya da › ile ilerleyin.' : ilk.length ? `Ağaç boş. Sırayla eklenecek: ${ilk.join(', ')}` : '');
+    };
+    V.opsRow(P, 'Değer', 'ör. 42 ya da KAR', '', [['Ekle', elle('ekle')], ['Sil', elle('sil')], ['Ara', elle('ara')]]);
+    V.btnRow(P, 'İşlem', [
+      ['En küçük', () => calistir([['enk']], true), '', 'Hep sola in'],
+      ['En büyük', () => calistir([['enb']], true), '', 'Hep sağa in'],
+      ['Kökü sil', () => calistir([['silkok']], true), '', 'Sınavda en çok sorulan silme'],
+    ]);
+    V.btnRow(P, 'Gezme', [
+      ['Öncekök', () => calistir([['once']], true), '', 'kök, sol, sağ'],
+      ['İçkök', () => calistir([['ic']], true), '', 'sol, kök, sağ: sıralı çıkar'],
+      ['Sonrakök', () => calistir([['sonra']], true), '', 'sol, sağ, kök'],
+    ]);
+    V.btnRow(P, 'Ağaç', [
+      ['Baştan', () => basla(init, true), 'primary-soft', 'Bu örneği baştan oynat'],
+      ['Rastgele 8', () => basla(V.rnd(8, 1, 99).join(','), true)],
+      ['Sıralı 1–7', () => basla('1,2,3,4,5,6,7', true), '', 'Sıralı veri ip gibi ağaç verir'],
+      ['Boşalt', () => basla('', false)],
+    ]);
+    basla(init, false);
+  };
+
+  // ============================================================ ifade ağacı: sonekten ya da önekten kurma, sonra gezme
+  // veri: "a b c * +"  |  "onek:+ a * b c"  |  sonuna ";once;ic;sonra" eklenebilir
   V.reg.gezme = (box, init) => {
     let frames = [];
     let roots = [];
-    let out = [];
-    let outLabel = '';
-    let code = 'kur';
+    let code = 'sonek';
+    let tamam = false;
     const P = treeShell(box, {
-      stats: [['n', 'Yığındaki alt ağaç']],
-      legend: [['new', 'Yeni düğüm'], ['cmp', 'Ziyaret edilen'], ['done', 'Yazıldı']],
-      code: {
-        kur: [
-          'IfadeAgaci(sonek)',
-          '  S = bos yigin',
-          '  for (her simge t, soldan saga)',
-          '     if (t islenen)  S.push(YeniDugum(t))',
-          '     else',
-          '        sag = S.pop();  sol = S.pop()',
-          '        S.push(YeniDugum(t, sol, sag))',
-          '  return S.pop()                  // kok',
-        ],
-        once: BST_CODE.once,
-        ic: BST_CODE.ic,
-        sonra: BST_CODE.sonra,
-      },
-      codeTitles: { kur: 'İfade ağacı kurma', once: 'Oncekok', ic: 'Ickok', sonra: 'Sonrakok' },
+      stats: [['n', 'Yığındaki parça']],
+      legend: [['new', 'Yeni düğüm'], ['cmp', 'Bakılan'], ['done', 'Yazıldı']],
+      code: Object.assign(
+        {
+          sonek: ['S = bos yigin', 'for (her simge s, soldan saga)', '    if (s sayi ya da harf)', '        S.push(yaprak s)', '    else', '        sag = S.pop()', '        sol = S.pop()', '        S.push(dugum s, sol, sag)', 'return S.pop()                // kok'],
+          onek: ['s = siradaki simge', 't = yeni dugum s', 'if (s bir islem)', '    t->left = agacKur()', '    t->right = agacKur()', 'return t'],
+        },
+        GEZ_KOD
+      ),
+      codeTitles: Object.assign({ sonek: 'Sonekten ağaç', onek: 'agacKur(): önekten ağaç' }, GEZ_BASLIK),
     });
-    const snap = (msg, line, mk) =>
-      frames.push({ scene: V.layoutBin(roots, mk || {}, { gap: 18 }), msg, line, code, out: out.slice(), outLabel, st: { n: roots.length } });
-    const isOp = (t) => /^[-+*/^]$/.test(t);
-    function build(expr) {
+    const kare = (msg, line, mk, ek) => {
+      ek = ek || {};
+      frames.push(Object.assign({ scene: V.layoutBin(roots, mk || {}, Object.assign({ gap: 18 }, ek.no ? { badge: (n) => ek.no[n.id] || null } : {})), msg, line, code, out: [], outLabel: '', st: { n: roots.length } }, ek));
+    };
+    const islem = (t) => /^[-+*/×]$/.test(t);
+    const simgeler = (s) => String(s).trim().split(/\s+/).filter(Boolean).slice(0, 31).map((t) => (t === 'x' ? '×' : t));
+    const dugum = (t, l, r) => ({ id: 'x' + ++nid, t, l: l || null, r: r || null });
+    function sonek(S) {
+      code = 'sonek';
+      kare(`Sonek soldan sağa okunur: <code>${esc(S.join(' '))}</code>`, 1);
+      for (const t of S) {
+        if (!islem(t)) {
+          const n = dugum(t);
+          roots.push(n);
+          kare(`${tag(n)}: yaprak yap, yığına koy.`, [3, 4], { [n.id]: 'new' }, { ev: ['kur', t, roots.map(yazim).join(' ')] });
+          continue;
+        }
+        if (roots.length < 2) return kare(`<b>İfade hatalı:</b> ${esc(t)} için yığında iki parça yok.`, [6, 7]);
+        const r = roots.pop();
+        const l = roots.pop();
+        const n = dugum(t, l, r);
+        roots.push(n);
+        kare(`${tag(n)} işlem: ilk çıkan ${tag(r)} <b>sağa</b>, ikinci çıkan ${tag(l)} <b>sola</b> bağlandı.`, [6, 7, 8], { [n.id]: 'new', ['e' + l.id]: 'path', ['e' + r.id]: 'path' }, { ev: ['kur', t, roots.map(yazim).join(' ')] });
+      }
+      tamam = roots.length === 1;
+      kare(tamam ? 'Yığında tek parça kaldı, bu <b>ağacın kökü</b>. Şimdi gezme düğmelerini deneyin.' : `<b>İfade hatalı:</b> sonda yığında ${roots.length} parça kaldı, 1 olmalıydı.`, 9);
+    }
+    function onek(S) {
+      code = 'onek';
+      const acik = [];
+      kare(`Önek soldan sağa okunur: <code>${esc(S.join(' '))}</code>. İlk simge köktür.`, 1);
+      for (const t of S) {
+        const n = dugum(t);
+        const p = acik[acik.length - 1];
+        if (roots.length && !p) return kare(`<b>İfade hatalı:</b> ağaç doldu ama sırada ${esc(t)} var.`, 1);
+        const sol = p && !p.l;
+        if (!p) roots.push(n);
+        else if (sol) p.l = n;
+        else {
+          p.r = n;
+          acik.pop();
+        }
+        if (islem(t)) acik.push(n);
+        kare(p ? `${tag(n)}, boş yeri olan son işlemin (${tag(p)}) <b>${sol ? 'soluna' : 'sağına'}</b> kondu.` : `${tag(n)} kök oldu.`, p ? [1, 2, sol ? 4 : 5] : [1, 2], { [n.id]: 'new', ['e' + n.id]: 'path' }, { ev: ['kur', t, yazim(roots[0])] });
+      }
+      tamam = !acik.length;
+      kare(tamam ? 'Boş yer kalmadı, ağaç tamam. Öncekök gezin: verilen ifade çıkmalı.' : `<b>İfade hatalı:</b> ${tag(acik[acik.length - 1])} işleminin çocuğu eksik kaldı.`, 6);
+    }
+    const kur = (s, tur, oynat, sonra) => {
       frames = [];
       roots = [];
-      out = [];
-      code = 'kur';
-      const toks = String(expr).trim().split(/\s+/).filter(Boolean);
-      snap(`Sonek ifade soldan sağa okunur: <code>${esc(toks.join(' '))}</code>`, 1);
-      for (const t of toks) {
-        if (!isOp(t)) {
-          const n = { id: 'x' + ++nid, t, l: null, r: null };
-          roots.push(n);
-          snap(`İşlenen ${tag({ t })} → yeni yaprak, yığına push.`, 4, { [n.id]: 'new' });
-        } else {
-          if (roots.length < 2) {
-            snap(`Hata: ${esc(t)} için yığında iki alt ağaç yok. İfadeyi kontrol edin.`, 6);
-            return P.load(frames, true);
-          }
-          const sag = roots.pop();
-          const sol = roots.pop();
-          const n = { id: 'x' + ++nid, t, l: sol, r: sag };
-          roots.push(n);
-          snap(`İşlem ${tag({ t })}: önce sağ (${esc(sag.t)}), sonra sol (${esc(sol.t)}) alt ağaç pop edilir; yeni alt ağaç push.`, [6, 7], { [n.id]: 'new' });
-        }
-      }
-      if (roots.length !== 1) snap(`Uyarı: sonda yığında ${roots.length} alt ağaç kaldı; ifade eksik/fazla işlenen içeriyor.`, 8);
-      else snap('Yığında tek ağaç kaldı → <b>ifade ağacının kökü</b>. Sayılar/değişkenler yapraklarda.', 8);
-      P.load(frames, true);
-    }
-    function trav(kind) {
-      if (roots.length !== 1) return;
+      tamam = false;
+      const S = simgeler(s);
+      if (S.length) (tur === 'onek' ? onek : sonek)(S);
+      else kare('Önce kutuya bir ifade yazın, simgeleri boşlukla ayırın.', []);
+      if (tamam) (sonra || []).forEach((g) => ((code = g), gezKareleri(kare, roots[0], g)));
+      P.load(frames, oynat && S.length > 0);
+    };
+    const gez = (tur) => {
       frames = [];
-      code = kind;
-      out = [];
-      outLabel = { once: 'Öncekök (önek)', ic: 'İçkök (içek)', sonra: 'Sonrakök (sonek)' }[kind];
-      const L = { once: 3, ic: 4, sonra: 5 }[kind];
-      const done = {};
-      const rec = (d) => {
-        if (!d) return;
-        snap(`${outLabel.split(' ')[0]}(${tag(d)})`, 1, Object.assign({}, done, { [d.id]: 'cmp' }));
-        const yaz = () => {
-          out.push(d.t);
-          done[d.id] = 'done';
-          snap(`Yaz(${tag(d)})`, L, Object.assign({}, done));
-        };
-        if (kind === 'once') yaz();
-        rec(d.l);
-        if (kind === 'ic') yaz();
-        rec(d.r);
-        if (kind === 'sonra') yaz();
-      };
-      rec(roots[0]);
-      snap(`<b>${outLabel}:</b> ${out.map(esc).join(' ')}`, [], done);
-      P.load(frames, true);
-    }
-    V.opsRow(P, 'Sonek ifade', 'ör. a b c * + d e * f + g * +', 'Simgeler boşlukla ayrılır', [['Ağacı kur', (v) => v.trim() && build(v)]], init);
+      if (tamam) {
+        code = tur;
+        gezKareleri(kare, roots[0], tur);
+      } else kare('Önce hatasız bir ifadeden ağaç kurun.', []);
+      P.load(frames, tamam);
+    };
+    const [ifade, ...ek] = String(init || 'a b c * + d e * f + g * +').split(';');
+    const onekMi = /^onek:/.test(ifade);
+    const ham = ifade.replace(/^onek:/, '');
+    V.opsRow(P, 'İfade', 'ör. a b c * +', 'Boşlukla ayırın, x çarpmadır', [
+      ['Sonekten kur', (v) => kur(v, 'sonek', true)],
+      ['Önekten kur', (v) => kur(v, 'onek', true)],
+    ], ham);
     V.btnRow(P, 'Gezme', [
-      ['Öncekök', () => trav('once'), '', 'kök, sol, sağ → önek'],
-      ['İçkök', () => trav('ic'), '', 'sol, kök, sağ → içek'],
-      ['Sonrakök', () => trav('sonra'), '', 'sol, sağ, kök → sonek'],
+      ['Öncekök', () => gez('once'), '', 'kök, sol, sağ: önek çıkar'],
+      ['İçkök', () => gez('ic'), '', 'sol, kök, sağ: içek çıkar'],
+      ['Sonrakök', () => gez('sonra'), '', 'sol, sağ, kök: sonek çıkar'],
     ]);
-    build(init || 'a b c * + d e * f + g * +');
-    P.pause();
-    P.i = 0;
-    P.show(0);
+    kur(ham, onekMi ? 'onek' : 'sonek', false, ek);
   };
 
   // ============================================================ B+ ağacı
