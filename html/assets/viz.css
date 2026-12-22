@@ -124,6 +124,13 @@ svg.tv .nd.del circle, svg.tv .nd.del rect { fill: var(--v-del); stroke: var(--v
 svg.tv .nd.rot circle, svg.tv .nd.rot rect { fill: var(--v-key); stroke: var(--v-key); }
 svg.tv .nd.prob circle, svg.tv .nd.prob rect { fill: color-mix(in srgb, var(--v-del) 22%, var(--surface-2)); stroke: var(--v-del); stroke-width: 3.5; stroke-dasharray: 5 3; }
 svg.tv .nd:is(.cmp, .swap, .done, .new, .min, .del, .rot) text:not(.bd):not(.nt) { fill: #10131a; }
+/* AVL: üç düğüm (X, Y, Z) ve alt ağaçlar (A, B, B2, C); renkler PDF şekilleriyle aynı */
+.viz[data-viz="avl"] { --ax: #ff8f8f; --ay: #ffb45e; --az: #c39bf5; --aa: #8fdcf5; --ab: #d9b38f; --ab2: #cde26a; --ac: #b8bdc6; }
+svg.tv .nd.ax :is(circle, rect) { fill: var(--ax); stroke: var(--v-del); stroke-width: 3.5; } svg.tv .nd.ay :is(circle, rect) { fill: var(--ay); stroke: #e65100; stroke-width: 3; } svg.tv .nd.az :is(circle, rect) { fill: var(--az); stroke: #7b3fc4; stroke-width: 3; }
+svg.tv .nd.aA :is(circle, rect) { fill: var(--aa); stroke: var(--aa); } svg.tv .nd.aB :is(circle, rect) { fill: var(--ab); stroke: var(--ab); } svg.tv .nd.aB2 :is(circle, rect) { fill: var(--ab2); stroke: var(--ab2); } svg.tv .nd.aC :is(circle, rect) { fill: var(--ac); stroke: var(--ac); }
+svg.tv .nd:is(.ax, .ay, .az, .aA, .aB, .aB2, .aC) text:not(.bd):not(.nt) { fill: #10131a; }
+.viz[data-viz="avl"] svg.tv .bd { font: 700 14px var(--f-mono); fill: var(--text-2); }
+.sw.ax { background: var(--ax); } .sw.ay { background: var(--ay); } .sw.az { background: var(--az); } .sw.aA { background: var(--aa); } .sw.aB { background: var(--ab); } .sw.aB2 { background: var(--ab2); } .sw.aC { background: var(--ac); }
 svg.tv .bnr { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 2; }
 svg.tv .bn.leaf .bnr { fill: color-mix(in srgb, var(--v-done) 10%, var(--surface-2)); }
 svg.tv .bnd { stroke: var(--border-2); stroke-width: 1.5; }

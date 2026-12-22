@@ -1502,7 +1502,7 @@
 })();
 
 /* Ağaçlar: ikili arama ağacı, AVL, ifade ağacı + gezmeler, B+ ağacı. Hocanın kuralları:
-   eşit değer sağa; iki çocuklu silmede sağ alt ağacın en küçüğü; AVL silmede eşitlikte çift dönüş tercihi;
+   eşit değer sağa; iki çocuklu silmede sağ alt ağacın en küçüğü; AVL silmede eşitlikte çift dönüş;
    B+'ta yaprak bölünce sağın en küçüğü kopyalanır, iç düğüm bölünce ortadaki taşınır; silmede önce sağ kardeş. */
 (function () {
   'use strict';
@@ -1510,10 +1510,6 @@
   const { esc, tag } = V;
   const C = (a, b) => V.cmp(a, b);
   let nid = 0;
-  const NN = (it) => ({ id: 'n' + ++nid, t: it.t, v: it, l: null, r: null, h: 0 });
-  const H = (n) => (n ? n.h : -1);
-  const upd = (n) => (n.h = 1 + Math.max(H(n.l), H(n.r)));
-  const bf = (n) => H(n.l) - H(n.r);
 
   // ------------------------------------------------------------ ortak ağaç bileşeni
   function treeShell(box, cfg) {
@@ -1538,384 +1534,6 @@
     });
     return P;
   }
-
-  // ============================================================ AVL (ikili arama ağacı artık aşağıda ayrı bileşen)
-  function bstWidget(box, init, avl) {
-    let root = null;
-    let frames = [];
-    let out = [];
-    let outLabel = '';
-    let code = 'ekle';
-    const P = treeShell(box, {
-      stats: [['n', 'Düğüm'], ['h', 'Yükseklik'], ['cmp', 'Karşılaştırma']],
-      legend: avl
-        ? [['cmp', 'Bakılan'], ['new', 'Yeni / taşınan'], ['prob', 'Problemli düğüm'], ['rot', 'Dönüş'], ['done', 'Bulundu / yazıldı']]
-        : [['cmp', 'Bakılan'], ['new', 'Yeni / taşınan'], ['min', 'Sağın en küçüğü'], ['del', 'Silinen'], ['done', 'Bulundu / yazıldı']],
-      code: avl ? AVL_CODE : BST_CODE,
-      codeTitles: avl ? { ekle: 'AVLEkle', sil: 'AVL silme', ara: 'Ara', once: 'Oncekok', ic: 'Ickok', sonra: 'Sonrakok' } : { ekle: 'Ekle', sil: 'Sil', ara: 'Ara', once: 'Oncekok', ic: 'Ickok', sonra: 'Sonrakok' },
-    });
-    let cmpN = 0;
-    const count = (n) => (n ? 1 + count(n.l) + count(n.r) : 0);
-    const snap = (msg, line, mk, extra) => {
-      mk = mk || {};
-      frames.push(
-        Object.assign(
-          {
-            scene: V.layoutBin([root], mk, avl ? { badge: (n) => 'h' + n.h } : {}),
-            msg,
-            line,
-            code,
-            out: out.slice(),
-            outLabel,
-            st: { n: count(root), h: root ? height(root) : '-', cmp: cmpN },
-          },
-          extra || {}
-        )
-      );
-    };
-    const height = (n) => (n ? 1 + Math.max(height(n.l), height(n.r)) : -1);
-    const pathMk = (path, extra) => {
-      const mk = {};
-      path.forEach((n) => (mk['e' + n.id] = 'path'));
-      return Object.assign(mk, extra || {});
-    };
-    const relink = (par, old, neu) => {
-      if (!par) root = neu;
-      else if (par.l === old) par.l = neu;
-      else par.r = neu;
-    };
-
-    // ---- ekleme
-    function insert(it) {
-      code = 'ekle';
-      out = [];
-      const nw = NN(it);
-      if (!root) {
-        root = nw;
-        snap(`Ağaç boş → ${tag(it)} kök olarak eklendi.`, 2, { [nw.id]: 'new' });
-        return;
-      }
-      const path = [];
-      let d = root;
-      while (true) {
-        path.push(d);
-        cmpN++;
-        const left = C(it, d.v) < 0;
-        snap(`${tag(it)} < ${tag(d.v)} ? → ${left ? 'Evet, sola' : C(it, d.v) === 0 ? 'eşit → kural: sağa' : 'Hayır, sağa'}`, avl ? (left ? [3, 4] : [5, 6]) : left ? 3 : 4, pathMk(path, { [d.id]: 'cmp' }));
-        const nxt = left ? d.l : d.r;
-        if (!nxt) {
-          if (left) d.l = nw;
-          else d.r = nw;
-          break;
-        }
-        d = nxt;
-      }
-      snap(`${left0(path, it)} boş → ${tag(it)} yaprak olarak eklendi.`, 2, pathMk(path, { [nw.id]: 'new' }));
-      if (avl) rebalance(path, true, it);
-    }
-    const left0 = (path, it) => {
-      const d = path[path.length - 1];
-      return `${esc(d.t)} düğümünün ${C(it, d.v) < 0 ? 'solu' : 'sağı'}`;
-    };
-
-    // ---- AVL denge kontrolü: path aşağıdan yukarı
-    function rebalance(path, isInsert, it) {
-      code = avl ? (isInsert ? 'ekle' : 'sil') : code;
-      for (let k = path.length - 1; k >= 0; k--) {
-        const X = path[k];
-        upd(X);
-        const fk = bf(X);
-        snap(`${tag(X.v)}: h(sol) = ${H(X.l)}, h(sağ) = ${H(X.r)} → fark = <b>${fk > 0 ? '+' : ''}${fk}</b>${Math.abs(fk) < 2 ? ' (dengeli)' : ''}`, isInsert ? [7, 8] : [4, 5], { [X.id]: Math.abs(fk) >= 2 ? 'prob' : 'cmp' });
-        if (Math.abs(fk) >= 2) {
-          fix(X, k > 0 ? path[k - 1] : null, isInsert);
-          if (isInsert) {
-            snap('Eklemede tek bir (tek veya çift) dönüş ağacı dengeler; ağaç yine AVL.', 21);
-            return;
-          }
-        }
-      }
-      snap(isInsert ? 'Köke kadar bütün düğümler dengeli; ağaç AVL.' : 'Silmeden sonra köke kadar kontrol bitti; ağaç AVL.', isInsert ? 21 : 8);
-    }
-    function rotR(x) {
-      const y = x.l;
-      x.l = y.r;
-      y.r = x;
-      upd(x);
-      upd(y);
-      return y;
-    }
-    function rotL(x) {
-      const y = x.r;
-      x.r = y.l;
-      y.l = x;
-      upd(x);
-      upd(y);
-      return y;
-    }
-    const balanced = (n) => !n || (Math.abs(bf(n)) <= 1 && balanced(n.l) && balanced(n.r));
-    function fix(X, par, isInsert) {
-      const fk = bf(X);
-      const L = fk > 0;
-      const Y = L ? X.l : X.r;
-      const by = bf(Y);
-      let dbl;
-      let note = '';
-      if (L) dbl = by < 0;
-      else dbl = by > 0;
-      if (by === 0) {
-        // eşitlik (sadece silmede olur): hoca çift dönüşü tercih eder; sonuç dengesizse tek dönüş
-        const cl = V.cloneT(X);
-        const fixH = (n) => n && (fixH(n.l), fixH(n.r), upd(n));
-        fixH(cl);
-        const sub = L ? ((cl.l = rotL(cl.l)), rotR(cl)) : ((cl.r = rotR(cl.r)), rotL(cl));
-        dbl = balanced(sub) && sub.l && sub.r;
-        note = dbl
-          ? ' İki taraf eşit uzunlukta: hocanın kuralı → <b>çift dönüş</b> tercih edilir.'
-          : ' İki taraf eşit uzunlukta; çift dönüş dengeyi sağlamadığı için <b>tek dönüş</b> yapılır.';
-      }
-      const kind = L ? (dbl ? 'Sol–Sağ' : 'Sol–Sol') : dbl ? 'Sağ–Sol' : 'Sağ–Sağ';
-      const lines = isInsert ? (L ? (dbl ? [12, 13, 14] : [10, 11]) : dbl ? [18, 19, 20] : [16, 17]) : [6, 7];
-      const how = L
-        ? dbl
-          ? `önce ${esc(Y.t)}'${V.eks(Y.t, 'den')} sola, sonra ${esc(X.t)}'${V.eks(X.t, 'den')} sağa (çift dönüş)`
-          : `${esc(X.t)}'${V.eks(X.t, 'den')} sağa tek dönüş`
-        : dbl
-          ? `önce ${esc(Y.t)}'${V.eks(Y.t, 'den')} sağa, sonra ${esc(X.t)}'${V.eks(X.t, 'den')} sola (çift dönüş)`
-          : `${esc(X.t)}'${V.eks(X.t, 'den')} sola tek dönüş`;
-      snap(`Problemli düğüm ${tag(X.v)} (fark ${fk > 0 ? '+' : ''}${fk}). <b>${kind}</b> durumu → ${how}.${note}`, lines, { [X.id]: 'prob', [Y.id]: 'rot' });
-      let sub;
-      if (dbl) {
-        const Z = L ? Y.r : Y.l;
-        if (L) X.l = rotL(Y);
-        else X.r = rotR(Y);
-        upd(X);
-        snap(`1) ${esc(Y.t)}'${V.eks(Y.t, 'den')} ${L ? 'sola' : 'sağa'} dönüş: ${tag(Z.v)} yukarı çıktı.`, lines, { [X.id]: 'prob', [Z.id]: 'rot', [Y.id]: 'new' });
-        sub = L ? rotR(X) : rotL(X);
-        relink(par, X, sub);
-        snap(`2) ${esc(X.t)}'${V.eks(X.t, 'den')} ${L ? 'sağa' : 'sola'} dönüş: ortadaki değer ${tag(sub.v)} alt ağacın köküne çıktı.`, lines, { [sub.id]: 'rot', [X.id]: 'new', [Y.id]: 'new' });
-      } else {
-        sub = L ? rotR(X) : rotL(X);
-        relink(par, X, sub);
-        snap(`${L ? 'Sağa' : 'Sola'} dönüş yapıldı: ${tag(sub.v)} yukarı çıktı, ${tag(X.v)} ${L ? 'sağ' : 'sol'} çocuğu oldu.`, lines, { [sub.id]: 'rot', [X.id]: 'new' });
-      }
-      if (par) upd(par);
-    }
-
-    // ---- arama
-    function search(it) {
-      code = 'ara';
-      out = [];
-      let d = root;
-      const path = [];
-      while (d) {
-        path.push(d);
-        cmpN++;
-        if (C(it, d.v) === 0) {
-          snap(`${tag(it)} == ${tag(d.v)} → <b>bulundu</b> (${path.length} karşılaştırma).`, 3, pathMk(path, { [d.id]: 'done' }));
-          return;
-        }
-        const left = C(it, d.v) < 0;
-        snap(`${tag(it)} ≠ ${tag(d.v)}; ${left ? 'küçük → sola' : 'büyük → sağa'}.`, left ? 4 : 5, pathMk(path, { [d.id]: 'cmp' }));
-        d = left ? d.l : d.r;
-      }
-      snap(`NULL'a gelindi → ${tag(it)} ağaçta <b>yok</b>.`, 2, pathMk(path));
-    }
-
-    // ---- silme (hocanın kuralları)
-    function remove(it) {
-      code = 'sil';
-      out = [];
-      const path = [];
-      let d = root;
-      while (d && C(it, d.v) !== 0) {
-        path.push(d);
-        cmpN++;
-        const left = C(it, d.v) < 0;
-        snap(`${tag(it)} ${left ? '<' : '>'} ${tag(d.v)} → ${left ? 'sola' : 'sağa'}.`, avl ? 2 : left ? 3 : 4, pathMk(path, { [d.id]: 'cmp' }));
-        d = left ? d.l : d.r;
-      }
-      if (!d) {
-        snap(`${tag(it)} ağaçta yok; silinecek düğüm bulunamadı.`, avl ? 2 : 2, pathMk(path));
-        return;
-      }
-      const par = path[path.length - 1] || null;
-      path.push(d);
-      cmpN++;
-      snap(`Silinecek düğüm bulundu: ${tag(d.v)}.`, avl ? 2 : 4, pathMk(path, { [d.id]: 'del' }));
-      let fixPath;
-      if (d.l && d.r) {
-        snap('İki çocuklu → <b>sağ alt ağacın en küçüğü</b> yerine geçer (hocanın kuralı).', avl ? 2 : [5, 6], pathMk(path, { [d.id]: 'del' }));
-        const sp = [];
-        let m = d.r;
-        while (m.l) {
-          sp.push(m);
-          snap(`Sağ alt ağaçta sürekli sola: ${tag(m.v)} → sol.`, avl ? 2 : 6, pathMk(path.concat(sp), { [d.id]: 'del', [m.id]: 'cmp' }));
-          m = m.l;
-        }
-        snap(`Sağ alt ağacın en küçüğü: ${tag(m.v)} (solu NULL).`, avl ? 2 : 6, pathMk(path.concat(sp), { [d.id]: 'del', [m.id]: 'min' }));
-        const oldT = d.t;
-        d.t = m.t;
-        d.v = m.v;
-        snap(`${tag(m.v)} silinen ${esc(oldT)}'${V.eks(oldT, 'in')} yerine yazıldı.`, avl ? 2 : 7, { [d.id]: 'new', [m.id]: 'min' });
-        const mp = sp.length ? sp[sp.length - 1] : d;
-        relink(mp, m, m.r);
-        snap(`${tag(m.v)} eski yerinden silindi${m.r ? ` (tek çocuğu ${esc(m.r.t)} dedesine bağlandı)` : ' (yapraktı)'}.`, avl ? 2 : 8, m.r ? { [m.r.id]: 'new' } : {});
-        fixPath = path.concat(sp);
-      } else {
-        const c = d.l || d.r;
-        if (c) snap(`Tek çocuklu → çocuğu ${tag(c.v)} dedeye (${par ? esc(par.t) : 'köke'}) bağlanır.`, avl ? 2 : [9, 10], { [d.id]: 'del', [c.id]: 'new' });
-        else snap('Yaprak → doğrudan silinir.', avl ? 2 : [9, 10], { [d.id]: 'del' });
-        relink(par, d, c);
-        snap(`${tag(it)} silindi.`, avl ? 2 : 11, c ? { [c.id]: 'new' } : {});
-        fixPath = path.slice(0, -1);
-      }
-      if (avl) {
-        snap('Silinen yerden köke doğru denge kontrolü (birden fazla dönüş gerekebilir).', 3);
-        rebalance(fixPath, false, it);
-      }
-    }
-
-    // ---- gezmeler
-    function trav(kind) {
-      code = kind;
-      out = [];
-      outLabel = { once: 'Öncekök', ic: 'İçkök', sonra: 'Sonrakök' }[kind];
-      const done = {};
-      const L = { once: [3, 4, 5], ic: [4, 3, 5], sonra: [5, 3, 4] }[kind];
-      const yaz = (d) => {
-        out.push(d.t);
-        done[d.id] = 'done';
-        snap(`Yaz(${tag(d.v)})`, L[0], Object.assign({}, done, { [d.id]: 'done' }));
-      };
-      const rec = (d) => {
-        if (!d) return;
-        snap(`${outLabel}(${tag(d.v)}) çağrıldı.`, 1, Object.assign({}, done, { [d.id]: done[d.id] || 'cmp' }));
-        if (kind === 'once') yaz(d);
-        rec(d.l);
-        if (kind === 'ic') yaz(d);
-        rec(d.r);
-        if (kind === 'sonra') yaz(d);
-      };
-      if (!root) snap('Ağaç boş.', 2);
-      rec(root);
-      snap(`<b>${outLabel} sırası:</b> ${out.map(esc).join(', ')}`, [], done);
-      outLabel = '';
-    }
-
-    // ---- işlemleri çalıştır
-    const run = (ops, autoplay) => {
-      frames = [];
-      ops.forEach(([op, x]) => {
-        if (op === 'ekle') insert(x);
-        else if (op === 'sil') remove(x);
-        else if (op === 'silkok') root ? remove(root.v) : snap('Ağaç boş.', []);
-        else if (op === 'ara') search(x);
-        else trav(op);
-      });
-      if (!frames.length) snap('Ağaç boş. Bir değer ekleyin.', []);
-      P.load(frames, autoplay);
-    };
-    const vals = (s) => V.parse(s, 24);
-    V.opsRow(P, 'Değer', 'ör. KAR  ya da  42', '', [
-      ['Ekle', (v, inp) => vals(v).length && (run(vals(v).map((x) => ['ekle', x]), true), (inp.value = ''))],
-      ['Sil', (v, inp) => vals(v).length && (run([['sil', vals(v)[0]]], true), (inp.value = ''))],
-      ['Ara', (v) => vals(v).length && run([['ara', vals(v)[0]]], true)],
-    ]);
-    V.btnRow(P, 'Gezme', [
-      ['Öncekök', () => run([['once']], true), '', 'kök, sol, sağ'],
-      ['İçkök', () => run([['ic']], true), '', 'sol, kök, sağ (sıralı liste verir)'],
-      ['Sonrakök', () => run([['sonra']], true), '', 'sol, sağ, kök'],
-    ]);
-    const ders = () => {
-      root = null;
-      const ops = vals(init).map((x) => ['ekle', x]);
-      ops.push(['silkok']);
-      if (!avl) ops.push(['ekle', V.item('DAL')]);
-      run(ops, true);
-    };
-    V.btnRow(P, 'Hazır', [
-      ['Ders örneği', ders, 'primary-soft', avl ? 'Derste çözülen sıra: ekle, sonra kökü sil' : 'Ekle, kökü sil, DAL ekle'],
-      [
-        'Kökü sil',
-        () => root && run([['sil', root.v]], true),
-        '',
-        'Hocanın kuralıyla kök silme',
-      ],
-      [
-        'Rastgele 8',
-        () => {
-          root = null;
-          run(V.rnd(8, 1, 99).map((x) => ['ekle', V.item(String(x))]), true);
-        },
-      ],
-      [
-        'Sıralı 1..7',
-        () => {
-          root = null;
-          run([1, 2, 3, 4, 5, 6, 7].map((x) => ['ekle', V.item(String(x))]), true);
-        },
-        '',
-        avl ? 'AVL sıralı veride de dengeli kalır' : 'İAA sıralı veride ip gibi uzar: O(n)',
-      ],
-      [
-        'Boşalt',
-        () => {
-          root = null;
-          run([], false);
-        },
-      ],
-    ]);
-    // ilk görünüm: ders örneğinin eklemeleri hazır, oynatılmayı bekler
-    const list = vals(init);
-    run(list.map((x) => ['ekle', x]), false);
-  }
-
-  const BST_CODE = {
-    ara: ['Ara(d, x)', '  if (d == NULL) return NULL', '  if (x == d->veri) return d', '  if (x < d->veri) return Ara(d->sol, x)', '  return Ara(d->sag, x)'],
-    once: ['Oncekok(d)', '  if (d == NULL) return', '  Yaz(d)', '  Oncekok(d->sol)', '  Oncekok(d->sag)'],
-    ic: ['Ickok(d)', '  if (d == NULL) return', '  Ickok(d->sol)', '  Yaz(d)', '  Ickok(d->sag)'],
-    sonra: ['Sonrakok(d)', '  if (d == NULL) return', '  Sonrakok(d->sol)', '  Sonrakok(d->sag)', '  Yaz(d)'],
-  };
-  const AVL_CODE = {
-    ekle: [
-      'AVLEkle(d, x)',
-      '  if (d == NULL) return YeniDugum(x)',
-      '  if (x < d->veri)',
-      '     d->sol = AVLEkle(d->sol, x)',
-      '  else',
-      '     d->sag = AVLEkle(d->sag, x)',
-      '  d->h = max(h(sol), h(sag)) + 1',
-      '  fark = h(sol) - h(sag)',
-      '  if (fark == 2)',
-      '     if (x < d->sol->veri)          // SOL-SOL',
-      '        d = SagaDondur(d)',
-      '     else                           // SOL-SAG',
-      '        d->sol = SolaDondur(d->sol)',
-      '        d = SagaDondur(d)',
-      '  else if (fark == -2)',
-      '     if (x > d->sag->veri)          // SAG-SAG',
-      '        d = SolaDondur(d)',
-      '     else                           // SAG-SOL',
-      '        d->sag = SagaDondur(d->sag)',
-      '        d = SolaDondur(d)',
-      '  return d',
-    ],
-    sil: [
-      'AVLSil(kok, x)',
-      '  IAA kurallariyla sil (yaprak / tek cocuk / sagin en kucugu)',
-      '  silinen yerden koke dogru her d dugumunde:',
-      '     d->h = max(h(sol), h(sag)) + 1',
-      '     fark = h(sol) - h(sag)',
-      '     if (fark == 2 || fark == -2)    // problemli dugum',
-      '        durumu belirle (esitlikte cift donus tercih edilir)',
-      '        tek / cift donusu uygula; koke kadar devam et',
-    ],
-    ara: BST_CODE.ara,
-    once: BST_CODE.once,
-    ic: BST_CODE.ic,
-    sonra: BST_CODE.sonra,
-  };
-  V.reg.avl = (box, init) => bstWidget(box, init, true);
 
   // ============================================================ ikili arama ağacı ve gezmeler
   // Kurallar ve adımlar tex/frag/uret_agac.py ile aynıdır (ikisi birlikte değişmeli). Kod satırları konu 6'daki kodların satırlarıdır.
@@ -2218,6 +1836,341 @@
       ['Baştan', () => basla(init, true), 'primary-soft', 'Bu örneği baştan oynat'],
       ['Rastgele 8', () => basla(V.rnd(8, 1, 99).join(','), true)],
       ['Sıralı 1–7', () => basla('1,2,3,4,5,6,7', true), '', 'Sıralı veri ip gibi ağaç verir'],
+      ['Boşalt', () => basla('', false)],
+    ]);
+    basla(init, false);
+  };
+
+  // ============================================================ AVL ağacı
+  // Kurallar ve adımlar tex/frag/uret_avl.py ile aynıdır (ikisi birlikte değişmeli). Kod satırları konu 7'deki kodların satırlarıdır.
+  // Yükseklik düğüm sayısıdır: yaprak 1, boş 0. Düğümün yanındaki 3|1: solu 3, sağı 1.
+  const AVL_KOD = Object.assign(
+    {
+      insert: IAA_KOD.insert.slice(0, 6).map((k) => k.replace('BinaryNode', 'AvlNode')).concat('return balance(t)'),
+      find: IAA_KOD.find,
+      findMin: IAA_KOD.findMin,
+      remove: IAA_KOD.remove.slice(0, 21).concat('return balance(t)'),
+      balance: [
+        't->height = max(height(t->left), height(t->right)) + 1',
+        'fark = height(t->left) - height(t->right)',
+        'if (fark == 2)                   // sol uzun',
+        '    if (height(t->left->left) > height(t->left->right))',
+        '        t = rotateRight(t)               // sol-sol',
+        '    else',
+        '        t->left = rotateLeft(t->left)    // sol-sag',
+        '        t = rotateRight(t)',
+        'else if (fark == -2)             // sag uzun',
+        '    if (height(t->right->right) > height(t->right->left))',
+        '        t = rotateLeft(t)                // sag-sag',
+        '    else',
+        '        t->right = rotateRight(t->right) // sag-sol',
+        '        t = rotateLeft(t)',
+        'return t',
+      ],
+    },
+    GEZ_KOD
+  );
+
+  // veri: "3,2,1"  |  "agac:9(5(3,-),12);ekle:8;sil:12;silkok;ara:5;once;ic;sonra"   (agac: hazır ağaç, "-" boş yer)
+  V.reg.avl = (box, init) => {
+    let root = null;
+    let frames = [];
+    let code = 'insert';
+    let duzeltme = 0;
+    let et = {};
+    const P = treeShell(box, {
+      stats: [['n', 'Düğüm'], ['h', 'Yükseklik'], ['d', 'Düzeltme']],
+      legend: [['ax', 'X: bozulan'], ['ay', 'Y'], ['az', 'Z'], ['aA', 'A'], ['aB', 'B'], ['aB2', 'B₂'], ['aC', 'C'], ['cmp', 'Bakılan'], ['new', 'Yeni'], ['del', 'Silinecek']],
+      code: AVL_KOD,
+      codeTitles: Object.assign({ insert: 'insert(x, t)', find: 'find(x, t)', findMin: 'findMin(t)', remove: 'remove(x, t)', balance: 'balance(t)' }, GEZ_BASLIK),
+    });
+    const say = (n) => (n ? 1 + say(n.l) + say(n.r) : 0);
+    const boy = (n) => (n ? 1 + Math.max(boy(n.l), boy(n.r)) : 0);
+    const kare = (msg, line, mk, ek) => {
+      ek = ek || {};
+      const yan = ek.no || et;
+      frames.push(Object.assign({ scene: V.layoutBin([root], mk || {}, { gap: 14, badge: (n) => yan[n.id] || null }), msg, line, code, out: [], outLabel: '', st: { n: say(root), h: boy(root), d: duzeltme } }, ek));
+    };
+    const isle = (yol, ek) => Object.assign(Object.fromEntries(yol.map((n) => ['e' + n.id, 'path'])), ek || {});
+    const degistir = (par, eski, yeni) => {
+      if (!par) root = yeni;
+      else if (par.l === eski) par.l = yeni;
+      else par.r = yeni;
+    };
+    const ses = (t) => (/[aeıioöuü\d]/i.test(t) || /[İ]/.test(t) ? t : t.slice(-1)); // KL gibi ünlüsüz kelimede son harfin adı okunur
+    const eki = (n, tur) => `${tag(n)}'${V.eks(ses(n.t), tur)}`;
+    const adi = (n, tur) => `${esc(n.t)}'${V.eks(ses(n.t), tur)}`;
+    const yeni_ = (x) => ({ id: 'a' + ++nid, t: x.t, v: x, l: null, r: null });
+    function in_(x, esitteDur) {
+      const yol = [];
+      let d = root;
+      et = {};
+      while (d) {
+        const k = C(x, d.v);
+        if (k === 0 && esitteDur) return { d, yol };
+        yol.push(d);
+        const sol = k < 0;
+        kare(`${tag(x)} ${sol ? '&lt;' : k ? '&gt;' : '='} ${tag(d)}: ${sol ? 'sola' : 'sağa'} in.`, sol ? [3, 4] : [5, 6], isle(yol, { [d.id]: 'cmp' }), { ev: ['bak', d.t, sol ? 'sol' : 'sag'] });
+        d = sol ? d.l : d.r;
+      }
+      return { d: null, yol };
+    }
+
+    // ---- denge: yol kökten değişen yere; aşağıdan yukarı bakılır
+    const saga = (x) => {
+      const y = x.l;
+      x.l = y.r;
+      y.r = x;
+      return y;
+    };
+    const sola = (x) => {
+      const y = x.r;
+      x.r = y.l;
+      y.l = x;
+      return y;
+    };
+    function denetle(yol, taze) {
+      code = 'balance';
+      et = {};
+      let bak = [];
+      let ev = [];
+      const topla = (son) => {
+        const b = bak.map(([n, s, r]) => `${adi(n, 'de')} ${s}|${r}`).join(', ');
+        if (son) ev.push(['tamam', yazim(root)]);
+        if (!bak.length) {
+          if (son) kare(root ? 'Üstünde düğüm yok, bakılacak yer kalmadı. Denge var.' : 'Ağaç boş kaldı.', 15, {}, { ev });
+        } else
+          kare(
+            `Aşağıdan yukarı: ${b}. ${son ? '<b>Denge var.</b>' : ''}`,
+            [1, 2],
+            isle(bak.map((q) => q[0]), Object.assign(Object.fromEntries(bak.map((q) => [q[0].id, 'cmp'])), taze ? { [taze.id]: 'new' } : {})),
+            { ev }
+          );
+        bak = [];
+        ev = [];
+      };
+      for (let i = yol.length - 1; i >= 0; i--) {
+        const X = yol[i];
+        const s = boy(X.l);
+        const r = boy(X.r);
+        et[X.id] = s || r ? `${s}|${r}` : null;
+        bak.push([X, s, r]);
+        ev.push(['denge', X.t, s, r]);
+        if (Math.abs(s - r) < 2) continue;
+        topla(false);
+        const L = s > r;
+        const Y = L ? X.l : X.r;
+        const ic = L ? Y.r : Y.l;
+        const dis = L ? Y.l : Y.r;
+        const esit = boy(ic) === boy(dis);
+        const kisa = esit && boy(L ? ic.l : ic.r) < boy(dis) - 1; // çift dönüş dengeyi kuramaz
+        const cift = boy(ic) > boy(dis) || (esit && !kisa);
+        const tur = L ? (cift ? 'sol-sağ' : 'sol-sol') : cift ? 'sağ-sol' : 'sağ-sağ';
+        const Z = cift ? ic : null;
+        const renk = {};
+        const boya = (n, c) => {
+          if (!n) return;
+          renk[n.id] = c;
+          boya(n.l, c);
+          boya(n.r, c);
+        };
+        boya(L ? Y.l : X.l, 'aA');
+        boya(cift ? Z.l : ic, 'aB');
+        if (cift) boya(Z.r, 'aB2');
+        boya(L ? X.r : Y.r, 'aC');
+        renk[X.id] = 'ax';
+        renk[Y.id] = 'ay';
+        if (Z) renk[Z.id] = 'az';
+        const yon1 = L ? 'sola' : 'sağa';
+        const yon2 = L ? 'sağa' : 'sola';
+        const yol2 = isle([Y, cift ? ic : dis]);
+        const neden = kisa
+          ? `İki yan eşit uzun, ama çift dönüş burada dengeyi kurmaz: ${eki(X, 'den')} ${yon2} <b>tek dönüş</b>.`
+          : esit
+          ? `${eki(Y, 'in')} iki yanı eşit uzun. Hocanın kuralı: <b>çift dönüş</b>, önce ${eki(Y, 'den')} ${yon1}, sonra ${eki(X, 'den')} ${yon2}.`
+          : `${eki(X, 'in')} ${L ? 'solunun' : 'sağının'} ${cift === L ? 'sağı' : 'solu'} uzun: <b>${tur}</b>. ${cift ? `Önce ${eki(Y, 'den')} ${yon1}, sonra ${eki(X, 'den')} ${yon2}.` : `${eki(X, 'den')} ${yon2} tek dönüş.`}`;
+        kare(`${eki(X, 'de')} fark 2, denge bozuldu. ${neden}`, L ? [3, 4] : [9, 10], Object.assign({}, yol2, renk), { ev: ['sorun', X.t, tur, esit, kisa] });
+        et = {};
+        if (cift) {
+          const B = L ? Z.l : Z.r;
+          if (L) X.l = sola(Y);
+          else X.r = saga(Y);
+          kare(
+            `<b>1. dönüş</b>, ${eki(Y, 'den')} ${yon1}: ${tag(Z)} yukarı çıktı, ${tag(Y)} indi.${B ? ` Ortadaki ${tag(B)}${B.l || B.r ? ' alt ağacı' : ''}, ${eki(Y, 'in')} ${L ? 'sağına' : 'soluna'} geçti.` : ''} İki dönüş bitmeden dengeye bakılmaz.`,
+            L ? 7 : 13,
+            Object.assign(isle([Z, Y]), renk),
+            { ev: ['donus', Y.t, yon1, yazim(root)] }
+          );
+        }
+        const T = cift ? Z : Y;
+        const B = L ? T.r : T.l;
+        const N = L ? saga(X) : sola(X);
+        degistir(i ? yol[i - 1] : null, X, N);
+        duzeltme++;
+        [X, Y, Z].forEach((n) => {
+          if (n && (n.l || n.r)) et[n.id] = `${boy(n.l)}|${boy(n.r)}`;
+        });
+        kare(
+          `<b>${cift ? '2. dönüş' : 'Tek dönüş'}</b>, ${eki(X, 'den')} ${yon2}: ${tag(T)} yukarı çıktı, ${tag(X)} indi.${B ? ` Ortadaki ${tag(B)}${B.l || B.r ? ' alt ağacı' : ''}, ${eki(X, 'in')} ${L ? 'soluna' : 'sağına'} geçti.` : ''}`,
+          cift ? (L ? 8 : 14) : L ? 5 : 11,
+          Object.assign(isle([X, Y].filter((n) => n !== N)), renk),
+          { ev: ['donus', X.t, yon2, yazim(root)] }
+        );
+        et = {};
+        taze = null;
+      }
+      topla(true);
+    }
+
+    function ekle(x) {
+      code = 'insert';
+      const { yol } = in_(x, false);
+      const n = yeni_(x);
+      const par = yol[yol.length - 1];
+      const sol = par && C(x, par.v) < 0;
+      if (!par) root = n;
+      else if (sol) par.l = n;
+      else par.r = n;
+      kare(par ? `Burası boş. ${tag(x)}, ${eki(par, 'in')} <b>${sol ? 'soluna' : 'sağına'}</b> yaprak olarak bağlandı.` : `Ağaç boştu, ${tag(x)} kök oldu.`, [1, 2], isle(yol, { [n.id]: 'new', ['e' + n.id]: 'path' }), { ev: ['ekle', yazim(root)] });
+      denetle(yol, n);
+    }
+    function ara(x) {
+      code = 'find';
+      const { d, yol } = in_(x, true);
+      if (d) kare(`${tag(x)} = ${tag(d)}: <b>bulundu</b>, ${yol.length + 1} düğüme bakıldı.`, [7, 8], isle(yol.concat(d), { [d.id]: 'done' }), { ev: ['var', d.t] });
+      else kare(`İnecek yer kalmadı (NULL): ${tag(x)} ağaçta <b>yok</b>.`, [1, 2], isle(yol), { ev: ['yok', x.t] });
+    }
+    function sil(x) {
+      code = 'remove';
+      const { d, yol } = in_(x, true);
+      if (!d) return kare(`İnecek yer kalmadı (NULL): ${tag(x)} ağaçta yok, silinecek bir şey yok.`, [1, 2], isle(yol), { ev: ['yok', x.t] });
+      const par = yol[yol.length - 1] || null;
+      const iz = yol.concat(d);
+      if (d.l && d.r) {
+        kare(`${tag(d)} bulundu, <b>iki çocuğu</b> var. Sağ alt ağacın en küçüğü yerine geçecek.`, 18, isle(iz, { [d.id]: 'del' }), { ev: ['durum', 3] });
+        const alt = [];
+        let m = d.r;
+        while (m.l) {
+          alt.push(m);
+          kare(`${eki(m, 'in')} solu var, daha küçüğü solda: sola in.`, 19, isle(iz.concat(alt), { [d.id]: 'del', [m.id]: 'cmp' }), { ev: ['git', m.t] });
+          m = m.l;
+        }
+        kare(`${eki(m, 'in')} solu NULL: sağın en küçüğü <b>${esc(m.t)}</b>.`, 19, isle(iz.concat(alt, m), { [d.id]: 'del', [m.id]: 'min' }), { ev: ['uc', m.t] });
+        const eskiAd = eki(d, 'in');
+        d.t = m.t;
+        d.v = m.v;
+        kare(`${tag(m)}, silinen ${eskiAd} yerine yazıldı. Alttaki ${tag(m)} artık fazla.`, 20, { [d.id]: 'new', [m.id]: 'del' }, { ev: ['yaz', yazim(root)] });
+        const mp = alt.length ? alt[alt.length - 1] : d;
+        const c = m.r;
+        degistir(mp, m, c);
+        kare(c ? `Alttaki ${tag(m)} silindi. Tek çocuğu ${tag(c)}, ${eki(mp, 'e')} bağlandı.` : `Alttaki ${tag(m)} yapraktı, doğrudan silindi.`, 21, c ? { [c.id]: 'new', ['e' + c.id]: 'path' } : {}, { ev: ['sil', yazim(root)] });
+        return denetle(yol.concat(d, alt));
+      }
+      const c = d.l || d.r;
+      kare(
+        c ? `${tag(d)} bulundu, <b>tek çocuğu</b> var: ${tag(c)}. Çocuk ${par ? 'dedeye bağlanacak' : 'kök olacak'}.` : `${tag(d)} bulundu, <b>yaprak</b>. Doğrudan silinecek.`,
+        !c ? 7 : d.l ? 14 : 10,
+        isle(iz, Object.assign({ [d.id]: 'del' }, c ? { [c.id]: 'cmp' } : {})),
+        { ev: ['durum', c ? 2 : 1] }
+      );
+      degistir(par, d, c);
+      kare(
+        c ? `${tag(d)} silindi. ${tag(c)} ${par ? `${eki(par, 'e')} bağlandı` : 'yeni kök oldu'}.` : `${tag(d)} silindi.`,
+        !c ? [8, 9] : d.l ? [15, 16, 17] : [11, 12, 13],
+        c ? { [c.id]: 'new', ['e' + c.id]: 'path' } : {},
+        { ev: ['sil', yazim(root)] }
+      );
+      denetle(yol);
+    }
+    function gez(tur) {
+      code = tur;
+      et = {};
+      if (!root) return kare('Ağaç boş, yazılacak bir şey yok.', 1);
+      gezKareleri(kare, root, tur);
+    }
+    const YAP = { ekle, ara, sil, silkok: () => (root ? sil(root.v) : ((code = 'remove'), kare('Ağaç boş.', [1, 2]))), once: () => gez('once'), ic: () => gez('ic'), sonra: () => gez('sonra') };
+    const KOD = { ekle: 'insert', ara: 'find', sil: 'remove', silkok: 'remove' };
+    const calistir = (isler, oynat, giris, ev) => {
+      frames = [];
+      duzeltme = 0;
+      et = {};
+      if (isler.length) code = KOD[isler[0][0]] || isler[0][0];
+      if (giris) kare(giris, [], {}, ev ? { ev } : {});
+      isler.forEach(([ad, x]) => YAP[ad](x));
+      if (isler.length > 1 && isler[isler.length - 1][0] === 'ekle') {
+        et = {};
+        kare(`Bitti. ${say(root)} düğüm, yükseklik ${boy(root)}. İçkök okuyunca sıralı: ${gezAdimlari(root, 'ic').pop().cikti.map((n) => esc(n.t)).join(' ')}`, []);
+      }
+      if (!frames.length) kare('Ağaç boş. Bir değer ekleyin.', []);
+      P.load(frames, oynat);
+    };
+    const oku = (s) => V.parse(s, 24);
+    // "9(5(3,-),12)" yazımından ağaç
+    const agacOku = (s) => {
+      let i = 0;
+      const f = () => {
+        let ad = '';
+        while (i < s.length && !'(),'.includes(s[i])) ad += s[i++];
+        const n = ad.trim() === '-' ? null : yeni_(V.item(ad));
+        if (s[i] === '(') {
+          i++;
+          n.l = f();
+          i++;
+          n.r = f();
+          i++;
+        }
+        return n;
+      };
+      return f();
+    };
+    const yeterli = (n) => {
+      if (say(root) + n <= 40) return true;
+      frames = [];
+      kare('Ağaç doldu. Önce Boşalt düğmesine basın.', []);
+      P.load(frames, false);
+      return false;
+    };
+    const elle = (ad) => (v, inp) => {
+      const L = oku(v);
+      if (!L.length) {
+        frames = [];
+        kare('Önce kutuya bir sayı ya da kelime yazın.', []);
+        return P.load(frames, false);
+      }
+      if (ad === 'ekle' && !yeterli(L.length)) return;
+      calistir(L.map((x) => [ad, x]), true);
+      if (ad !== 'ara') inp.value = '';
+    };
+    const basla = (veri, oynat) => {
+      root = null;
+      const isler = [];
+      let hazir = false;
+      String(veri || '').split(';').forEach((p) => {
+        const i = p.indexOf(':');
+        const ad = i < 0 ? (YAP[p.trim()] ? p.trim() : 'ekle') : p.slice(0, i).trim();
+        if (ad === 'agac') {
+          root = agacOku(p.slice(i + 1));
+          hazir = true;
+          return;
+        }
+        const L = i < 0 ? (ad === 'ekle' ? oku(p) : [null]) : oku(p.slice(i + 1));
+        if (YAP[ad]) L.forEach((x) => isler.push([ad, x]));
+      });
+      const sinir = isler.findIndex((i) => i[0] !== 'ekle');
+      const ilk = (sinir < 0 ? isler : isler.slice(0, sinir)).map((i) => esc(i[1].t));
+      calistir(isler, oynat, hazir ? 'Ağaç hazır. Oynat ya da › ile ilerleyin.' : ilk.length ? `Ağaç boş. Sırayla eklenecek: ${ilk.join(', ')}` : '', hazir ? ['kur', yazim(root)] : null);
+    };
+    V.opsRow(P, 'Değer', 'ör. 42 ya da KAR', '', [['Ekle', elle('ekle')], ['Sil', elle('sil')], ['Ara', elle('ara')]]);
+    V.btnRow(P, 'İşlem', [['Kökü sil', () => calistir([['silkok']], true), '', 'Sınavda en çok sorulan silme']]);
+    V.btnRow(P, 'Gezme', [
+      ['Öncekök', () => calistir([['once']], true), '', 'kök, sol, sağ'],
+      ['İçkök', () => calistir([['ic']], true), '', 'sol, kök, sağ: sıralı çıkar'],
+      ['Sonrakök', () => calistir([['sonra']], true), '', 'sol, sağ, kök'],
+    ]);
+    V.btnRow(P, 'Ağaç', [
+      ['Baştan', () => basla(init, true), 'primary-soft', 'Bu örneği baştan oynat'],
+      ['Rastgele 8', () => basla(V.rnd(8, 1, 99).join(','), true)],
+      ['Sıralı 1–7', () => basla('1,2,3,4,5,6,7', true), '', 'Sıralı veri bile dengeli ağaç verir'],
       ['Boşalt', () => basla('', false)],
     ]);
     basla(init, false);
