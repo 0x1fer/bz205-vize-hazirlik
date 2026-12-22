@@ -2490,189 +2490,392 @@
   const C = (a, b) => V.cmp(a, b);
 
   // ============================================================ bağlantılı liste
+  // Aynı kural tex/frag/uret_liste.py içinde de var; biri değişirse öteki de değişmeli (karşılaştırma: .oturum-zinciri/karsilastir_liste.mjs).
+  // init: "7,4,52,5;ekle:3,25"  |  "bos;ekle:0,7;sil:7;yaz;yikici"  |  işlemler: ekle, ters (16-17 / 12-13 ters sırada), bul, sil, yaz, yikici
   V.reg.liste = (box, init) => {
-    let list = V.parse(init || '34,12,52,16,12', 12);
+    const BOS = '?'; // new Node'dan sonra next'e henüz bir şey yazılmadı
+    const MAX = 9;
+    const parts = String(init || '34,12,52,16,12').split(';').map((x) => x.trim());
+    let S; // { mem: {adres: {it, next}}, head, sira: [adres], v: {değişkenler}, yer, sil: [], out: [], top }
     let frames = [];
     let code = 'ins';
-    const P = new V.Player(box, {
-      stats: [['n', 'Düğüm sayısı'], ['g', 'Gezilen düğüm']],
-      legend: [['cmp', 'currNode'], ['prev', 'prevNode'], ['new', 'newNode'], ['del', 'Silinen'], ['done', 'Bulunan']],
-      stageClass: 'll-stage',
-      code: {
-        ins: [
-          'Node* InsertNode(int index, double x)',
-          '  if (index < 0) return NULL',
-          '  currIndex = 1;  currNode = head',
-          '  while (currNode && index > currIndex)',
-          '     currNode = currNode->next;  currIndex++',
-          '  if (index > 0 && currNode == NULL) return NULL',
-          '  newNode = new Node;  newNode->data = x',
-          '  if (index == 0)                          // basa ekle',
-          '     newNode->next = head;  head = newNode',
-          "  else                                     // currNode'dan sonra",
-          '     newNode->next = currNode->next       // ONCE bu',
-          '     currNode->next = newNode             // SONRA bu',
-          '  return newNode',
-        ],
-        find: [
-          'int FindNode(double x)',
-          '  currNode = head;  currIndex = 1',
-          '  while (currNode && currNode->data != x)',
-          '     currNode = currNode->next;  currIndex++',
-          '  if (currNode) return currIndex',
-          '  return 0                                 // bulunamadi',
-        ],
-        del: [
-          'int DeleteNode(double x)',
-          '  prevNode = NULL;  currNode = head;  currIndex = 1',
-          '  while (currNode && currNode->data != x)',
-          '     prevNode = currNode;  currNode = currNode->next;  currIndex++',
-          '  if (currNode)',
-          '     if (prevNode) prevNode->next = currNode->next   // aradan cikar',
-          '     else          head = currNode->next             // bastaki silindi',
-          '     delete currNode;  return currIndex',
-          '  return 0',
-        ],
-        disp: [
-          'void DisplayList()',
-          '  num = 0;  currNode = head',
-          '  while (currNode != NULL)',
-          '     cout << currNode->data',
-          '     currNode = currNode->next;  num++',
-          '  cout << "Dugum sayisi: " << num',
-        ],
-      },
-      codeTitles: { ins: 'InsertNode', find: 'FindNode', del: 'DeleteNode', disp: 'DisplayList' },
-      render(f, dur) {
-        const nodes = f.nodes
-          .map((it, i) => {
-            const tags = [];
-            if (f.cur === i) tags.push('currNode');
-            if (f.prev === i) tags.push('prevNode');
-            const cls = f.mk[it.id] || (f.cur === i ? 'cmp' : f.prev === i ? 'prev' : '');
-            return `<div class="ll-node ${cls}" data-k="${it.id}"><span class="d">${esc(it.t)}</span><span class="p"></span><em>${i + 1}</em>${tags.length ? `<b class="tg">${tags.join(' · ')}</b>` : ''}</div><span class="ll-ar">→</span>`;
-          })
-          .join('');
-        const nul = `<div class="ll-null${f.cur === -2 ? ' cmp' : ''}">NULL${f.cur === -2 ? '<b class="tg">currNode</b>' : ''}</div>`;
-        let lane = '';
-        if (f.nw) {
-          const nx = f.nw.next === undefined ? '?' : f.nw.next === null ? 'NULL' : esc(f.nw.next);
-          lane = `<div class="ll-lane"><div class="ll-node new" data-k="${f.nw.it.id}"><span class="d">${esc(f.nw.it.t)}</span><span class="p"></span><b class="tg">newNode</b></div><span class="ll-nx">next → ${nx}</span></div>`;
+    const kur = (its) => {
+      const mem = {};
+      its.forEach((it, i) => (mem['A' + (i + 1)] = { it, next: i + 1 < its.length ? 'A' + (i + 2) : null }));
+      S = { mem, head: its.length ? 'A1' : null, sira: its.map((_, i) => 'A' + (i + 1)), v: {}, yer: null, sil: [], out: [], top: 0 };
+    };
+    const zincir = (s) => {
+      const r = [];
+      for (let a = s.head; a && s.mem[a] && !r.includes(a); a = s.mem[a].next) r.push(a);
+      return r;
+    };
+    const veriler = () => zincir(S).map((a) => S.mem[a].it);
+    kur(V.parse(parts[0] === 'bos' ? '' : parts[0], MAX));
+
+    const HW = 46, DW = 42, PW = 42, GAP = 26, NW = 58, H = 34, TOP = 62, ALT = 158, YUK = 232;
+    const g = (a) => (a === null ? 'NULL' : a);
+    const cok = (a) => `<b>${a === null ? 'NULL' : esc(a)}</b>`;
+    const ciz = (f) => {
+      const s = f.s, o = f.o || s, z = zincir(s);
+      const x0 = (i) => (i === 0 ? 4 : 4 + HW + GAP + (i - 1) * (DW + PW + GAP));
+      const son = s.sira.length + 1;
+      const kon = {};
+      s.sira.forEach((a, i) => (kon[a] = i + 1));
+      const yer = {};
+      s.sira.forEach((a) => (yer[a] = [x0(kon[a]), TOP]));
+      if (s.yer !== null && s.mem.Y) yer.Y = [s.yer === 0 ? (s.sira.length ? x0(1) + 14 : 36) : x0(s.yer) + DW + PW / 2 + 16, ALT];
+      const W = Math.max(x0(son) + NW, yer.Y ? yer.Y[0] + DW + PW + 60 : 0) + 8;
+      const h = [];
+      const box2 = (x, y, w, t, cls) => `<rect x="${x}" y="${y - H / 2}" width="${w}" height="${H}" rx="5" class="${cls || ''}"/><text x="${x + w / 2}" y="${y + 5}" class="t">${esc(t)}</text>`;
+      h.push(`<g class="bl-h">${box2(x0(0), TOP, HW, s.head === null ? '∅' : s.head)}<text x="${x0(0) + HW / 2}" y="${TOP - H / 2 - 9}" class="l">head</text></g>`);
+      for (const a in yer) {
+        const [x, y] = yer[a], n = s.mem[a];
+        const sil = s.sil.includes(a), yok = f.ters && !z.includes(a) && a !== 'Y';
+        const c = sil ? 'del' : yok ? 'kay' : f.mk && f.mk[a] ? f.mk[a] : a === 'Y' ? 'new' : s.v.cn === a ? 'cmp' : s.v.pn === a ? 'pv' : s.v.nn === a ? 'nx' : '';
+        const no = z.includes(a) ? z.indexOf(a) + 1 + ') ' : '';
+        h.push(`<g class="bl-n ${c}" data-a="${a}">${box2(x, y, DW, n.it ? n.it.t : '?')}${box2(x + DW, y, PW, n.next === null ? '∅' : n.next)}` +
+          (y === TOP
+            ? `<text x="${x + (DW + PW) / 2}" y="${y - H / 2 - 9}" class="l">${yok ? 'kayıp' : no + a}</text>`
+            : `<text x="${x + DW + PW + (n.next === 'Y' ? 28 : 8)}" y="${y + 9}" class="l s">${no + a}</text>`) +
+          (sil ? `<path class="x" d="M${x} ${y - H / 2}L${x + DW + PW} ${y + H / 2}M${x} ${y + H / 2}L${x + DW + PW} ${y - H / 2}"/>` : '') + '</g>');
+      }
+      h.push(`<g class="bl-null${s.v.cn === null ? ' cmp' : ''}">${box2(x0(son), TOP, NW, 'NULL')}</g>`);
+      const sag = (i) => (i === 0 ? x0(0) + HW : x0(i) + DW + PW), ort = (i) => (i === 0 ? x0(0) + HW / 2 : x0(i) + DW + PW / 2);
+      const uc = (d, c) => h.push(`<path class="bl-ok ${c}" d="${d}" marker-end="url(#bl-${c || 'n'})"/>`);
+      const ok = (k, hed, c) => {
+        if (k === 'Y') {
+          const x = yer.Y[0] + DW + PW / 2;
+          if (hed === 'Y') uc(`M${x + PW / 2} ${ALT - 7}h18V${ALT - H / 2 - 16}H${x}v13`, c);
+          else uc(`M${x} ${ALT - H / 2}V${TOP + H / 2 + 3}`, c);
+        } else if (hed === 'Y' && !kon.Y) uc(`M${ort(k)} ${TOP + H / 2}V${ALT}H${yer.Y[0] - 3}`, c);
+        else {
+          const t = hed === null ? son : kon[hed];
+          if (t === k + 1) uc(`M${sag(k)} ${TOP}H${x0(t) - 3}`, c);
+          else uc(`M${ort(k)} ${TOP + H / 2}v44H${x0(t) + (t === son ? NW : DW) / 2}V${TOP + H / 2 + 3}`, c);
         }
-        const out = f.out && f.out.length ? `<div class="ll-out"><span>Ekran:</span>${f.out.map((t) => `<b>${esc(t)}</b>`).join('')}</div>` : '';
-        V.flip(
-          P.stage,
-          `<div class="ll-row"><div class="ll-head">head</div><span class="ll-ar">→</span>${nodes}${nul}</div>${lane}<div class="ll-vars">${f.vars || ''}</div>${out}`,
-          dur
-        );
+      };
+      const kop = (k, hed) => {
+        if (k === 'Y' || hed === BOS) return;
+        const t = hed === null ? son : kon[hed];
+        if (t !== k + 1) return;
+        h.push(`<path class="bl-ok eski" d="M${sag(k)} ${TOP}H${x0(t) - 3}"/><text class="bl-x" x="${(sag(k) + x0(t)) / 2 - 1}" y="${TOP + 6}">×</text>`);
+      };
+      const isle = (k, yeni, eski) => {
+        if (yeni === BOS) return;
+        if (yeni !== eski) kop(k, eski), ok(k, yeni, 'deg');
+        else ok(k, yeni, '');
+      };
+      isle(0, s.head, o.head);
+      for (const a in yer) if (!s.sil.includes(a)) isle(kon[a] || 'Y', s.mem[a].next, o.mem[a] ? o.mem[a].next : s.mem[a].next);
+      const alt = {};
+      [['pn', 'prevNode', 'pv'], ['cn', 'currNode', 'cmp'], ['nn', 'nextNode', 'nx'], ['nw', 'newNode', 'new']].forEach(([k, ad, c]) => {
+        if (s.v[k] !== undefined && (s.v[k] !== null || k === 'cn')) (alt[s.v[k]] = alt[s.v[k]] || []).push([ad, c]);
+      });
+      for (const a in alt) {
+        const N = a === 'null';
+        if (!N && !yer[a]) continue;
+        const x = N ? x0(son) + NW / 2 : yer[a][0] + DW / 2, y = N ? TOP : yer[a][1];
+        alt[a].forEach(([ad, c], i) => {
+          if (N) h.push(`<path class="bl-e ${c}" d="M${x} ${y - H / 2 - 13}v9" marker-end="url(#bl-${c})"/><text class="bl-t ${c}" x="${x}" y="${y - H / 2 - 18}">${ad}</text>`);
+          else h.push((i ? '' : `<path class="bl-e ${c}" d="M${x} ${y + H / 2 + 14}v-9" marker-end="url(#bl-${c})"/>`) + `<text class="bl-t ${c}" x="${x}" y="${y + H / 2 + 26 + 14 * i}">${ad}</text>`);
+        });
+      }
+      const mk = ['n', 'deg', 'cmp', 'pv', 'nx', 'new'].map((c) => `<marker id="bl-${c}" class="bl-m ${c}" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z"/></marker>`).join('');
+      const od = yer.Y && s.v.nw ? yer.Y[0] : s.v.cn && yer[s.v.cn] ? yer[s.v.cn][0] : s.v.cn === null ? x0(son) : 0;
+      return { W, od, svg: `<defs>${mk}</defs>${h.join('')}` };
+    };
+    const ADLAR = [['index', 'index'], ['x', 'x'], ['ci', 'currIndex'], ['num', 'num'], ['cn', 'currNode'], ['pn', 'prevNode'], ['nn', 'nextNode'], ['nw', 'newNode']];
+    const P = new V.Player(box, {
+      stats: [['n', 'Düğüm'], ['T', 'İşlem', 'Hocanın sayımı: her satır 1, && ile bağlı iki koşul 2 işlem']],
+      legend: [['cmp', 'currNode'], ['pv', 'prevNode'], ['nx', 'nextNode'], ['new', 'newNode'], ['deg', 'Değişen işaretçi'], ['del', 'Silinen / kayıp']],
+      stageClass: 'bl-stage',
+      code: {
+        ins: ['if (index < 0) return NULL;', 'int currIndex = 1;', 'Node* currNode = head;', 'while (currNode && index > currIndex) {', '    currNode = currNode->next;', '    currIndex++;', '}',
+          'if (index > 0 && currNode == NULL) return NULL;', 'Node* newNode = new Node;', 'newNode->data = x;', 'if (index == 0) {', '    newNode->next = head;', '    head = newNode;', '}', 'else {',
+          '    newNode->next = currNode->next;', '    currNode->next = newNode;', '}', 'return newNode;'],
+        find: ['Node* currNode = head;', 'int currIndex = 1;', 'while (currNode && currNode->data != x) {', '    currNode = currNode->next;', '    currIndex++;', '}', 'if (currNode) return currIndex;', 'return 0;'],
+        del: ['Node* prevNode = NULL;', 'Node* currNode = head;', 'int currIndex = 1;', 'while (currNode && currNode->data != x) {', '    prevNode = currNode;', '    currNode = currNode->next;', '    currIndex++;', '}',
+          'if (currNode) {', '    if (prevNode) {', '        prevNode->next = currNode->next;', '        delete currNode;', '    }', '    else {', '        head = currNode->next;', '        delete currNode;', '    }', '    return currIndex;', '}', 'return 0;'],
+        disp: ['int num = 0;', 'Node* currNode = head;', 'while (currNode != NULL) {', '    cout << currNode->data << endl;', '    currNode = currNode->next;', '    num++;', '}', 'cout << "Number of nodes in the list: " << num << endl;'],
+        yik: ['Node* currNode = head, *nextNode = NULL;', 'while (currNode != NULL) {', '    nextNode = currNode->next;', '    delete currNode;', '    currNode = nextNode;', '}'],
+      },
+      codeTitles: { ins: 'Node* InsertNode(int index, double x)', find: 'int FindNode(double x)', del: 'int DeleteNode(double x)', disp: 'void DisplayList()', yik: '~List(void)' },
+      render(f) {
+        const c = ciz(f);
+        const vars = ADLAR.filter(([k]) => f.s.v[k] !== undefined)
+          .map(([k, ad]) => `<span class="${f.o && f.o.v[k] !== f.s.v[k] ? 'on' : ''}">${ad}<b>${esc(String(g(f.s.v[k])))}</b></span>`).join('');
+        const out = f.s.out.length ? `<div class="bl-out"><i>Ekran</i>${f.s.out.map((t) => `<b>${esc(t)}</b>`).join('')}</div>` : '';
+        let sc = P.stage.querySelector('.bl-sc');
+        if (!sc) {
+          P.stage.innerHTML = '<div class="bl-sc"></div><div class="bl-alt"></div>';
+          sc = P.stage.querySelector('.bl-sc');
+        }
+        // telefonda çizim en çok %78'e küçülür, sığmazsa kutu yana kayar ve üzerinde çalışılan düğüm ortaya gelir
+        const en = P.stage.clientWidth ? P.stage.clientWidth - 24 : c.W, k = Math.min(1, Math.max(0.78, en / c.W));
+        sc.innerHTML = `<svg viewBox="0 0 ${c.W} ${YUK}" width="${c.W * k}" height="${YUK * k}" role="img" aria-label="bağlantılı liste">${c.svg}</svg>`;
+        sc.scrollLeft = c.W * k > en + 1 ? Math.max(0, (c.od + DW) * k - en / 2) : 0;
+        P.stage.querySelector('.bl-alt').innerHTML = `<div class="bl-kod">${typeof f.line === 'number' ? `<i>satır ${f.line}</i>${esc(P.cfg.code[f.code][f.line - 1].trim().replace(/->/g, '-\u2060>'))}` : ''}</div><div class="bl-vars">${vars}</div>${out}`;
       },
     });
-    const snap = (msg, line, o) =>
-      frames.push(Object.assign({ nodes: list.slice(), cur: -1, prev: -1, mk: {}, msg, line, code, st: { n: list.length, g: o && o.g != null ? o.g : 0 } }, o || {}));
-    function insertNode(index, it) {
-      code = 'ins';
-      if (index < 0) return snap('index < 0 → NULL döner.', 2);
-      let ci = 1,
-        cur = list.length ? 0 : -2;
-      snap(`InsertNode(${index}, ${esc(it.t)}): ${index === 0 ? 'başa eklenecek.' : `${index}. düğümden sonra eklenecek.`}`, 3, { cur, vars: `index = ${index} · currIndex = ${ci}` });
-      let g = list.length ? 1 : 0;
-      while (cur >= 0 && index > ci) {
-        cur = cur + 1 < list.length ? cur + 1 : -2;
-        ci++;
-        if (cur >= 0) g++;
-        snap(`index (${index}) > currIndex → bir sonraki düğüme geç.`, [4, 5], { cur, vars: `index = ${index} · currIndex = ${ci}`, g });
-      }
-      if (index > 0 && cur < 0) return snap(`currNode = NULL → listede ${index}. düğüm yok, NULL döner.`, 6, { cur, g });
-      const nw = { it, next: undefined };
-      snap(`Yeni düğüm oluşturuldu: newNode->data = ${tag(it)}.`, 7, { cur: index === 0 ? -1 : cur, nw, vars: `index = ${index} · currIndex = ${ci}`, g });
-      if (index === 0) {
-        nw.next = list.length ? list[0].t : null;
-        snap(`newNode->next = head (${list.length ? esc(list[0].t) : 'NULL'}).`, 9, { nw: { it, next: nw.next }, g });
-        list.unshift(it);
-        snap(`head = newNode → ${tag(it)} listenin başına eklendi. Sabit iş: O(1).`, 9, { mk: { [it.id]: 'new' }, g });
-      } else {
-        const nx = cur + 1 < list.length ? list[cur + 1].t : null;
-        snap(`ÖNCE newNode->next = currNode->next (${nx === null ? 'NULL' : esc(nx)}).`, 11, { cur, nw: { it, next: nx }, g });
-        list.splice(cur + 1, 0, it);
-        snap(`SONRA currNode->next = newNode → ${tag(it)} ${esc(list[cur].t)}'${V.eks(list[cur].t, 'den')} sonra bağlandı.`, 12, { cur, mk: { [it.id]: 'new' }, g });
-      }
-      snap(`newNode döner. Toplam ${g} düğüm gezildi.`, 13, { mk: { [it.id]: 'new' }, g });
-    }
-    function findNode(it, del) {
-      code = del ? 'del' : 'find';
-      let cur = list.length ? 0 : -2,
-        prev = -1,
-        ci = 1,
-        g = list.length ? 1 : 0;
-      snap(`${del ? 'DeleteNode' : 'FindNode'}(${esc(it.t)}): baştan başlanır.`, 2, { cur, prev, vars: `currIndex = ${ci}`, g });
-      while (cur >= 0 && C(list[cur], it) !== 0) {
-        snap(`${tag(list[cur])} ≠ ${tag(it)} → ${del ? 'prevNode = currNode, ' : ''}sonraki düğüm.`, del ? [3, 4] : [3, 4], { cur, prev, vars: `currIndex = ${ci}`, g });
-        prev = del ? cur : -1;
-        cur = cur + 1 < list.length ? cur + 1 : -2;
-        ci++;
-        if (cur >= 0) g++;
-      }
-      if (cur < 0) return snap(`currNode = NULL → ${tag(it)} listede yok, 0 döner (${g} düğüm gezildi).`, del ? 9 : 6, { cur, prev, vars: `currIndex = ${ci}`, g }), null;
-      if (!del) return snap(`${tag(it)} bulundu → currIndex = <b>${ci}</b> döner.`, 5, { mk: { [list[cur].id]: 'done' }, vars: `currIndex = ${ci}`, g }), cur;
-      const d = list[cur];
-      snap(`${tag(d)} bulundu (currIndex = ${ci}).`, 5, { cur, prev, mk: { [d.id]: 'del' }, vars: `currIndex = ${ci}`, g });
-      if (prev >= 0) snap(`prevNode->next = currNode->next → ${esc(list[prev].t)} artık ${cur + 1 < list.length ? esc(list[cur + 1].t) : 'NULL'}'${V.eks(cur + 1 < list.length ? list[cur + 1].t : 'NULL', 'i')} gösterir.`, 6, { cur, prev, mk: { [d.id]: 'del' }, g });
-      else snap(`Baştaki düğüm siliniyor → head = currNode->next (${cur + 1 < list.length ? esc(list[cur + 1].t) : 'NULL'}).`, 7, { cur, mk: { [d.id]: 'del' }, g });
-      list.splice(cur, 1);
-      snap(`delete currNode → ${tag(d)} silindi, ${ci} döner.`, 8, { g });
-      return cur;
-    }
-    function display() {
-      code = 'disp';
-      const out = [];
-      let cur = list.length ? 0 : -2;
-      snap('num = 0; currNode = head', 2, { cur, out: [], vars: 'num = 0' });
-      while (cur >= 0) {
-        out.push(list[cur].t);
-        snap(`Ekrana yaz: ${tag(list[cur])}`, 4, { cur, out: out.slice(), vars: `num = ${out.length - 1}`, g: out.length });
-        cur = cur + 1 < list.length ? cur + 1 : -2;
-      }
-      snap(`currNode = NULL → döngü bitti. Düğüm sayısı: ${out.length}. Her düğüm bir kez: Θ(n).`, 6, { cur, out, vars: `num = ${out.length}`, g: out.length });
-    }
-    const run = (fn, auto) => {
-      frames = [];
-      fn();
-      P.load(frames, auto !== false);
+
+    // ---- bir satırı çalıştırıp durumun kopyasını al
+    const kopya = () => {
+      const mem = {};
+      for (const a in S.mem) mem[a] = { it: S.mem[a].it, next: S.mem[a].next };
+      return { mem, head: S.head, sira: S.sira.slice(), v: Object.assign({}, S.v), yer: S.yer, sil: S.sil.slice(), out: S.out.slice(), top: S.top };
     };
-    const idxIn = { value: '' };
-    const valIn = V.opsRow(P, 'Değer', 'ör. 40', '', [
-      [
-        'InsertNode',
-        (v) => {
-          const it = V.parse(v, 1)[0] || V.item(String(V.rnd(1, 1, 99)[0]));
-          const k = parseInt(idxIn.value, 10);
-          if (list.length >= 12) return P.say('Liste en fazla 12 düğüm gösterir.');
-          run(() => insertNode(isNaN(k) ? list.length : k, it));
-          valIn.value = '';
-        },
-        'primary',
-      ],
-      ['FindNode', (v) => V.parse(v, 1).length && run(() => findNode(V.parse(v, 1)[0], false))],
-      ['DeleteNode', (v) => V.parse(v, 1).length && run(() => findNode(V.parse(v, 1)[0], true))],
-      ['DisplayList', () => run(display)],
+    let onceki = null, ters = false;
+    const d = (satir, is, msg, ek) => {
+      S.top += is;
+      const s = kopya();
+      frames.push(Object.assign({ s, o: onceki, msg, line: satir, code, ters, st: { n: zincir(s).length, T: S.top } }, ek || {}));
+      onceki = s;
+    };
+    const basla = (c) => {
+      // adresleri sıraya göre yeniden adlandır, yerel değişkenleri sıfırla
+      code = c;
+      const its = veriler();
+      kur(its);
+      ters = false;
+      onceki = null;
+    };
+    const veri = (a) => tag(S.mem[a].it);
+
+    function ekle(index, it, tr) {
+      basla('ins');
+      ters = !!tr;
+      const v = S.v, m = S.mem;
+      v.index = index;
+      v.x = it.t;
+      if (index < 0) return d(1, 2, `index ${index}, sıfırdan küçük. Eklenemez, <b>NULL</b> döner.`);
+      d(1, 1, `InsertNode(${index}, ${esc(it.t)}): ${index === 0 ? "head'den hemen sonraya" : index + '. düğümden sonraya'} eklenecek. index negatif değil, devam.`);
+      v.ci = 1;
+      d(2, 1, "Saymaya 1'den başlıyoruz.");
+      v.cn = S.head;
+      d(3, 1, S.head ? `currNode, head'in içindeki adresi aldı: ${cok(v.cn)}.` : "head NULL, currNode da NULL oldu. Liste boş.");
+      for (;;) {
+        const t1 = v.cn !== null, t2 = index > v.ci;
+        d(4, 2, t1 && t2 ? `currNode dolu ve ${index} > ${v.ci}. İkisi de doğru, döngüye gir.` : !t1 ? 'currNode NULL. Döngüden çık.' : `${index} > ${v.ci} yanlış. Döngüden çık.`);
+        if (!(t1 && t2)) break;
+        v.cn = m[v.cn].next;
+        d(5, 1, `Bir sonraki düğüme geçtik: currNode = ${cok(v.cn)}.`);
+        v.ci++;
+        d(6, 1, `currIndex = ${v.ci}.`);
+      }
+      if (index > 0 && v.cn === null) return d(8, 3, `index 0'dan büyük ama currNode NULL. Listede ${index}. düğüm yok, <b>NULL</b> döner.`);
+      d(8, 2, index > 0 ? `currNode dolu, ${index}. düğüm bulundu.` : 'index 0 olduğu için bu hata kontrolüne takılmaz.');
+      m.Y = { it: null, next: BOS };
+      S.yer = index;
+      v.nw = 'Y';
+      d(9, 1, 'Yeni düğüm için yer açıldı, adresi <b>Y</b>. Henüz listeye bağlı değil.');
+      m.Y.it = it;
+      d(10, 1, `Veri yazıldı: ${tag(it)}. next'inde ne olduğu henüz belli değil.`);
+      d(11, 1, index === 0 ? 'index 0. Değişecek işaretçi head.' : "index 0 değil, else koluna git. Değişecek işaretçi currNode'un next'i.");
+      const A = () => {
+        m.Y.next = S.head;
+        d(12, 1, tr ? "head'de artık Y yazıyor. Yeni düğüm <b>kendini</b> gösterdi." : `head'deki adres yeni düğüme kopyalandı: ${cok(m.Y.next)}.`);
+      }, B = () => {
+        const e = S.head;
+        S.head = 'Y';
+        d(13, 1, tr ? (e ? `head'in üstüne Y yazıldı. ${cok(e)} adresi başka yerde yazılı değildi, <b>eski liste kayboldu</b>.` : "head'in üstüne Y yazıldı.") : 'head artık yeni düğümü gösteriyor.');
+      }, C1 = () => {
+        m.Y.next = m[v.cn].next;
+        d(16, 1, tr ? "currNode->next'te artık Y yazıyor. Yeni düğüm <b>kendini</b> gösterdi, liste hiç bitmez." : `currNode'un next'indeki adres yeni düğüme kopyalandı: ${cok(m.Y.next)}. Yeni düğüm sonrakini gösteriyor.`);
+      }, D1 = () => {
+        const e = m[v.cn].next;
+        m[v.cn].next = 'Y';
+        d(17, 1, tr ? (e ? `currNode'un next'ine Y yazıldı. ${cok(e)} adresi silindi, <b>arkadaki düğümler kayboldu</b>.` : "currNode'un next'ine Y yazıldı, içindeki NULL silindi.") : `currNode'un next'ine Y yazıldı. ${veri(v.cn)} artık yeni düğümü gösteriyor.`);
+      };
+      (index === 0 ? (tr ? [B, A] : [A, B]) : tr ? [D1, C1] : [C1, D1]).forEach((k) => k());
+      if (!tr) {
+        S.sira.splice(index, 0, 'Y');
+        S.yer = null;
+        onceki = null; // aynı liste düz çizilir, değişen işaretçi yok
+      }
+      d(19, 1, tr ? "Fonksiyon bitti ama liste bozuk. Önce yeni düğümün next'i yazılmalıydı." : `newNode'un adresi (Y) döner. Aynı liste düz çizildi: yeni düğüm ${index + 1}. sırada.`);
+    }
+    function bul(it) {
+      basla('find');
+      const v = S.v, m = S.mem;
+      v.x = it.t;
+      v.cn = S.head;
+      d(1, 1, S.head ? `FindNode(${esc(it.t)}): ilk düğümden başla.` : 'Liste boş, currNode NULL.');
+      v.ci = 1;
+      d(2, 1, 'currIndex = 1.');
+      for (;;) {
+        const s = v.cn !== null && C(m[v.cn].it, it) !== 0;
+        d(3, 2, v.cn === null ? 'currNode NULL, liste bitti. Döngüden çık.' : s ? `${veri(v.cn)} ≠ ${tag(it)}, devam.` : `${veri(v.cn)} aranan veri. Döngüden çık.`);
+        if (!s) break;
+        v.cn = m[v.cn].next;
+        d(4, 1, `Bir sonraki düğüme geçtik: currNode = ${cok(v.cn)}.`);
+        v.ci++;
+        d(5, 1, `currIndex = ${v.ci}.`);
+      }
+      if (v.cn !== null) return d(7, 2, `currNode dolu. Konum <b>${v.ci}</b> döner.`, { mk: { [v.cn]: 'done' } });
+      d(7, 1, 'currNode NULL, bulunamadı.');
+      d(8, 1, `${tag(it)} listede yok, <b>0</b> döner.`);
+    }
+    function sil(it) {
+      basla('del');
+      const v = S.v, m = S.mem;
+      v.x = it.t;
+      v.pn = null;
+      d(1, 1, `DeleteNode(${esc(it.t)}): prevNode NULL, çünkü ilk düğümün önünde düğüm yok.`);
+      v.cn = S.head;
+      d(2, 1, S.head ? 'currNode ilk düğümde.' : 'Liste boş, currNode NULL.');
+      v.ci = 1;
+      d(3, 1, 'currIndex = 1.');
+      for (;;) {
+        const s = v.cn !== null && C(m[v.cn].it, it) !== 0;
+        d(4, 2, v.cn === null ? 'currNode NULL, liste bitti. Döngüden çık.' : s ? `${veri(v.cn)} ≠ ${tag(it)}, devam.` : `${veri(v.cn)} silinecek düğüm. Döngüden çık.`);
+        if (!s) break;
+        v.pn = v.cn;
+        d(5, 1, `Önce prevNode buraya gelir: ${cok(v.pn)}.`);
+        v.cn = m[v.cn].next;
+        d(6, 1, `Sonra currNode ilerler: ${cok(v.cn)}.`);
+        v.ci++;
+        d(7, 1, `currIndex = ${v.ci}.`);
+      }
+      d(9, 1, v.cn === null ? 'currNode NULL, bulunamadı.' : 'currNode dolu, bulundu.');
+      if (v.cn === null) return d(20, 1, `${tag(it)} listede yok, <b>0</b> döner.`);
+      const c = v.cn;
+      d(10, 1, v.pn ? 'prevNode dolu, ortadan ya da sondan siliyoruz.' : 'prevNode NULL, ilk düğümü siliyoruz.');
+      if (v.pn) {
+        m[v.pn].next = m[c].next;
+        d(11, 1, `Bypass: ${veri(v.pn)} artık ${cok(m[c].next)} adresini gösteriyor.`);
+      } else {
+        S.head = m[c].next;
+        d(15, 1, `Bypass: head artık ${cok(m[c].next)} adresini gösteriyor.`);
+      }
+      S.sil.push(c);
+      d(v.pn ? 12 : 16, 1, `${veri(c)} düğümünün hafızası geri verildi.`);
+      const ci = v.ci;
+      S.sira = S.sira.filter((a) => a !== c);
+      S.sil = [];
+      delete m[c];
+      delete v.cn;
+      delete v.pn;
+      onceki = null;
+      d(18, 1, `Silinen düğümün konumu <b>${ci}</b> döner.`);
+    }
+    function yazdir() {
+      basla('disp');
+      const v = S.v, m = S.mem;
+      v.num = 0;
+      d(1, 1, 'Sayaç sıfırlandı.');
+      v.cn = S.head;
+      d(2, 1, S.head ? 'currNode ilk düğümde.' : 'Liste boş, currNode NULL.');
+      for (;;) {
+        d(3, 1, v.cn === null ? 'currNode NULL, liste bitti.' : 'currNode dolu, döngüye gir.');
+        if (v.cn === null) break;
+        S.out.push(m[v.cn].it.t);
+        d(4, 1, `Ekrana ${veri(v.cn)} yazıldı.`);
+        v.cn = m[v.cn].next;
+        d(5, 1, `Bir sonraki düğüme geçtik: currNode = ${cok(v.cn)}.`);
+        v.num++;
+        d(6, 1, `num = ${v.num}.`);
+      }
+      S.out.push('Number of nodes in the list: ' + v.num);
+      d(8, 1, `Düğüm sayısı yazıldı: <b>${v.num}</b>.`);
+    }
+    function yikici() {
+      basla('yik');
+      const v = S.v, m = S.mem;
+      v.cn = S.head;
+      v.nn = null;
+      d(1, 2, S.head ? 'Yıkıcı çalıştı. currNode ilk düğümde, nextNode NULL.' : 'Yıkıcı çalıştı, liste zaten boş.');
+      for (;;) {
+        d(2, 1, v.cn === null ? 'currNode NULL. Bütün düğümler silindi.' : 'currNode dolu, döngüye gir.');
+        if (v.cn === null) break;
+        v.nn = m[v.cn].next;
+        d(3, 1, `Önce listenin ucunu tut: nextNode = ${cok(v.nn)}.`);
+        S.sil.push(v.cn);
+        d(4, 1, `${veri(v.cn)} silindi. Sıradakinin adresi nextNode'da.`);
+        v.cn = v.nn;
+        d(5, 1, `currNode = ${cok(v.cn)}.`);
+      }
+      kur([]);
+    }
+    const ISL = {
+      ekle: (a) => ekle(parseInt(a[0], 10), V.item(a[1])),
+      ters: (a) => ekle(parseInt(a[0], 10), V.item(a[1]), true),
+      bul: (a) => bul(V.item(a[0])),
+      sil: (a) => sil(V.item(a[0])),
+      yaz: yazdir,
+      yikici,
+    };
+    // ters sıradaki ekleme listeyi bozar: gösterimden sonra liste eski haline döner
+    const calis = (isler, auto) => {
+      frames = [];
+      isler.forEach((s) => {
+        const [ad, a] = s.split(':');
+        const its = veriler();
+        ISL[ad]((a || '').split(','));
+        if (ad === 'ters') kur(its);
+      });
+      P.load(frames, auto);
+    };
+    const goster = (msg) => {
+      frames = [];
+      basla('ins');
+      d([], 0, msg);
+      P.load(frames, false);
+    };
+
+    const sayi = () => String(V.rnd(1, 1, 99)[0]);
+    const yerVar = () => veriler().length < MAX || (P.say(`Bu çizim en çok ${MAX} düğüm gösterir.`), false);
+    const deg = (v) => (V.parse(v, 1)[0] || {}).t;
+    const iste = () => P.say('Önce Değer kutusuna bir sayı yazın.');
+    let ix;
+    const ekleDug = (tr) => (v) => {
+      if (!yerVar()) return;
+      const k = parseInt(ix.value, 10);
+      calis([`${tr ? 'ters' : 'ekle'}:${isNaN(k) ? veriler().length : k},${deg(v) || sayi()}`], true);
+    };
+    const inp = V.opsRow(P, 'Değer', 'ör. 25', '', [
+      ['InsertNode', ekleDug(false), 'primary'],
+      ['Sırayı ters yaz', ekleDug(true), 'bl-ters'],
+      ['FindNode', (v) => (deg(v) ? calis(['bul:' + deg(v)], true) : iste())],
+      ['DeleteNode', (v) => (deg(v) ? calis(['sil:' + deg(v)], true) : iste())],
+      ['DisplayList', () => calis(['yaz'], true)],
+      ['Yıkıcı', () => calis(['yikici'], true)],
     ]);
-    const row = valIn.parentNode;
-    const lab = V.el('span', 'viz-lbl', 'index');
-    const ix = V.el('input', 'viz-in sm');
+    ix = V.el('input', 'viz-in sm');
     ix.type = 'number';
-    ix.min = 0;
     ix.placeholder = 'son';
     ix.title = 'InsertNode için: kaçıncı düğümden sonra (0 = başa)';
-    valIn.after(lab, ix);
-    Object.defineProperty(idxIn, 'value', { get: () => ix.value });
-    V.btnRow(P, 'Hazır', [
-      ['Slayt örneği', () => ((list = V.parse('34,12,52,16,12')), run(() => insertNode(3, V.item('40')))), 'primary-soft', 'insert(3, x): 3. veriden sonra ekle'],
-      ['Başa ekle', () => run(() => insertNode(0, V.item(String(V.rnd(1, 1, 99)[0])))), '', 'O(1)'],
-      ['Sona ekle', () => run(() => insertNode(list.length, V.item(String(V.rnd(1, 1, 99)[0])))), '', 'En kötü durum: O(n)'],
+    inp.after(V.el('span', 'viz-lbl', 'index'), ix);
+    const lis = V.opsRow(P, 'Liste', 'ör. 7, 4, 52, 5', '', [
+      ['Listeyi kur', (v) => {
+        kur(V.parse(v, MAX));
+        goster(veriler().length ? 'Liste kuruldu. Bir işlem seçin.' : 'Liste boş: head NULL.');
+      }],
+    ], parts[0] === 'bos' ? '' : parts[0]);
+    const hazir = (l, ...is) => () => {
+      kur(V.parse(l, MAX));
+      lis.value = l.split(',').join(', ');
+      calis(is, true);
+    };
+    V.btnRow(P, 'Ekle', [
+      ['Boş listeye', hazir('', 'ekle:0,7'), 'primary-soft'],
+      ['Başa', hazir('7,5', 'ekle:0,6'), 'primary-soft'],
+      ['Ortaya', hazir('7,4,52,5', 'ekle:3,25'), 'primary-soft', 'Hocanın örneği: InsertNode(3, 25)'],
+      ['Sona', hazir('7', 'ekle:1,5'), 'primary-soft'],
+      ['Yer yok', hazir('6,7,5', 'ekle:8,4'), '', 'InsertNode(8, 4)'],
+      ['Ters sıra', hazir('7,4,52,5', 'ters:3,25'), '', "17. satır 16'dan önce çalışırsa"],
     ]);
-    frames = [];
-    snap('Bağlantılı liste: her düğüm veri ve bir sonraki düğümün adresini (next) tutar. Son düğümün next\'i NULL.', [], {});
-    P.load(frames, false);
+    V.btnRow(P, 'Sil', [
+      ['İlk düğüm', hazir('7,4,52,5', 'sil:7'), 'primary-soft'],
+      ['Ortadan', hazir('7,4,52,5', 'sil:52'), 'primary-soft', 'Hocanın örneği: DeleteNode(52)'],
+      ['Sondan', hazir('7,4,52,5', 'sil:5'), 'primary-soft'],
+      ['Tek eleman', hazir('52', 'sil:52'), 'primary-soft'],
+      ['Bulunamayan', hazir('7,4,52,5', 'sil:8')],
+    ]);
+    V.btnRow(P, 'Program', [
+      ["Slayttaki main'i çalıştır", hazir('', 'ekle:0,7', 'ekle:1,5', 'ekle:-1,5', 'ekle:0,6', 'ekle:8,4', 'yaz', 'bul:5', 'bul:4.5', 'sil:7', 'yaz', 'yikici')],
+    ]);
+    if (parts.length > 1) calis(parts.slice(1), false);
+    else goster("Her düğümde veri ve sonraki düğümün adresi var. Son düğümün next'i NULL (∅).");
   };
 
   // ============================================================ yığın (dizi ile)

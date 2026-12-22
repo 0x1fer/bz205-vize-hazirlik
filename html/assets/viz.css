@@ -162,31 +162,47 @@ svg.tv .bn text.on { fill: #10131a; }
 .bk > b { text-align: center; font: 700 12.5px var(--f-mono); color: var(--accent-text); border-top: 1px solid var(--border); padding-top: 3px; }
 
 /* ---- bağlantılı liste */
-.ll-stage { padding-top: 22px; }
-.ll-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 4px; min-height: 92px; padding-bottom: 20px; }
-.ll-head, .ll-null { font: 700 12.5px var(--f-mono); padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border-2); color: var(--text-2); position: relative; }
-.ll-head { background: color-mix(in srgb, var(--accent) 20%, var(--surface-2)); color: var(--text); }
-.ll-null { border-style: dashed; }
-.ll-null.cmp { border-color: var(--v-cmp); color: var(--v-cmp); }
-.ll-node { position: relative; display: inline-flex; border-radius: 9px; border: 1.5px solid var(--border-2); background: var(--surface-2); height: 42px; }
-.ll-node .d { display: flex; align-items: center; padding: 0 11px; font: 600 14px var(--f-mono); }
-.ll-node .p { width: 18px; border-left: 1.5px solid var(--border-2); position: relative; }
-.ll-node .p::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--text-3); }
-.ll-node em { position: absolute; top: -18px; left: 0; right: 0; text-align: center; font: 500 10.5px var(--f-mono); color: var(--text-3); font-style: normal; }
-.ll-node .tg, .ll-null .tg { position: absolute; top: 47px; left: 50%; transform: translateX(-50%); font: 700 10.5px var(--f-mono); color: var(--v-cmp); white-space: nowrap; }
-.ll-node.cmp { border-color: var(--v-cmp); box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-cmp) 28%, transparent); }
-.ll-node.prev { border-color: var(--v-held); }
-.ll-node.prev .tg { color: var(--v-held); }
-.ll-node.new { border-color: var(--v-new); background: color-mix(in srgb, var(--v-new) 22%, var(--surface-2)); }
-.ll-node.new .tg { color: var(--v-new); }
-.ll-node.del { border-color: var(--v-del); background: color-mix(in srgb, var(--v-del) 22%, var(--surface-2)); }
-.ll-node.done { border-color: var(--v-done); background: color-mix(in srgb, var(--v-done) 26%, var(--surface-2)); }
-.ll-ar { color: var(--text-3); font-size: 18px; }
-.ll-lane { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px 60px; padding-bottom: 14px; }
-.ll-nx { font: 500 13px var(--f-mono); color: var(--v-new); }
-.ll-vars { font: 500 13px var(--f-mono); color: var(--text-2); min-height: 20px; }
-.ll-out, .st-out { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--text-2); }
-.ll-out b { font: 600 13px var(--f-mono); padding: 3px 9px; border-radius: 7px; background: var(--surface-3); }
+.bl-stage { padding: 12px 12px 12px; }
+.bl-sc { overflow-x: auto; overflow-y: hidden; min-height: 180px; }
+.bl-sc svg { display: block; }
+.bl-stage rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; }
+.bl-stage text { fill: var(--text); text-anchor: middle; font: 600 14px var(--f-mono); }
+.bl-stage text.l { font-size: 12.5px; fill: var(--text-2); }
+.bl-stage text.l.s { text-anchor: start; }
+.bl-h rect { fill: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); }
+.bl-null rect { fill: none; stroke-dasharray: 5 4; }
+.bl-null text { fill: var(--text-2); }
+.bl-null.cmp rect { stroke: var(--v-cmp); }
+.bl-n.cmp rect { stroke: var(--v-cmp); fill: color-mix(in srgb, var(--v-cmp) 24%, var(--surface-2)); }
+.bl-n.pv rect { stroke: var(--v-key); fill: color-mix(in srgb, var(--v-key) 20%, var(--surface-2)); }
+.bl-n.nx rect { stroke: var(--v-held); fill: color-mix(in srgb, var(--v-held) 20%, var(--surface-2)); }
+.bl-n.new rect, .bl-n.done rect { stroke: var(--v-done); fill: color-mix(in srgb, var(--v-done) 22%, var(--surface-2)); }
+.bl-n.del rect, .bl-n.kay rect { stroke: var(--v-del); fill: color-mix(in srgb, var(--v-del) 18%, var(--surface-2)); }
+.bl-n.del rect { stroke-dasharray: 5 4; }
+.bl-n.kay text.l { fill: var(--v-del); }
+.bl-n .x { stroke: var(--v-del); stroke-width: 2; }
+.bl-ok, .bl-e { fill: none; stroke: var(--text-2); stroke-width: 1.7; }
+.bl-ok.deg { stroke: var(--v-del); stroke-width: 3; stroke-dasharray: 700; animation: bl-ciz .7s ease-out; }
+.bl-ok.eski { stroke: var(--text-3); stroke-dasharray: 4 4; }
+.bl-stage text.bl-x { fill: var(--v-del); font-size: 19px; }
+.bl-stage text.bl-t { font-size: 12.5px; font-weight: 700; }
+.bl-stage text.cmp { fill: var(--v-cmp); } .bl-stage text.pv { fill: var(--v-key); } .bl-stage text.nx { fill: var(--v-held); } .bl-stage text.new { fill: var(--v-done); }
+.bl-e.cmp { stroke: var(--v-cmp); } .bl-e.pv { stroke: var(--v-key); } .bl-e.nx { stroke: var(--v-held); } .bl-e.new { stroke: var(--v-done); }
+.bl-m path { fill: var(--text-2); } .bl-m.deg path { fill: var(--v-del); } .bl-m.cmp path { fill: var(--v-cmp); } .bl-m.pv path { fill: var(--v-key); } .bl-m.nx path { fill: var(--v-held); } .bl-m.new path { fill: var(--v-done); }
+.bl-alt { min-height: 88px; border-top: 1px solid var(--border); margin-top: 6px; padding-top: 9px; }
+.bl-kod { font: 600 13px var(--f-mono); color: var(--text); min-height: 21px; margin-bottom: 7px; font-variant-ligatures: none; }
+.bl-kod i { font-style: normal; color: var(--accent-text); margin-right: 10px; }
+.bl-vars { display: flex; flex-wrap: wrap; gap: 6px; }
+.bl-vars span { font: 500 12.5px var(--f-mono); color: var(--text-2); border: 1px solid var(--border); border-radius: 7px; padding: 3px 8px; background: var(--surface-2); }
+.bl-vars b { color: var(--text); margin-left: 7px; }
+.bl-vars .on { border-color: var(--v-cmp); }
+.bl-out { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font: 500 12.5px var(--f-mono); color: var(--text-2); }
+.bl-out i { font-style: normal; }
+.bl-out b { color: var(--text); padding: 2px 7px; border-radius: 6px; background: var(--surface-3); }
+.sw.pv { background: var(--v-key); } .sw.nx { background: var(--v-held); } .bl-stage ~ .viz-legend .sw.new { background: var(--v-done); } .sw.deg { background: var(--v-del); height: 4px; }
+@keyframes bl-ciz { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .bl-ok.deg { animation: none; } }
+.st-out { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--text-2); }
 .st-out .cell.array { width: 46px; height: 38px; }
 .st-out em { color: var(--text-3); }
 
