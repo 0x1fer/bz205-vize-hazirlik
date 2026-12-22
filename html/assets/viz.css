@@ -349,3 +349,52 @@ svg.tv .bn text.on { fill: #10131a; }
   .final-dijkstra.viz-stage { grid-template-columns: 1fr; }
   .final-dijkstra .g-svg { max-width: 330px; margin-inline: auto; }
 }
+
+/* ---- yığın ve kuyruk (05. bölüm) */
+.yk-stage { min-height: 0; }
+.yk-iki { display: flex; flex-wrap: wrap; gap: 18px 34px; align-items: flex-end; justify-content: center; }
+.yk-yan { flex: 1 1 200px; min-width: 0; }
+.yk-stage .st-col { flex: none; gap: 0; }
+.yk-stage .st-p { white-space: nowrap; }
+.yk-stage .st-cell { height: 44px; padding: 4px; border: solid color-mix(in srgb, var(--accent) 60%, var(--border-2)); border-width: 0 3px; }
+.yk-stage .st-floor { border-top: 3px solid color-mix(in srgb, var(--accent) 60%, var(--border-2)); }
+.yk-stage .st-out { margin: 12px 0 8px; }
+.yk-stage .cell.array.ghost { opacity: .5; }
+.yk-stage .cell.array.new { --c: var(--v-done); border-color: var(--v-done); background: color-mix(in srgb, var(--v-done) 26%, var(--surface-2)); color: var(--text); }
+.yk-sc { min-height: 0; max-width: 100%; }
+.yk-kap { fill: none; stroke: color-mix(in srgb, var(--accent) 60%, var(--border-2)); stroke-width: 3; }
+.yk-f { color: var(--v-held); fill: var(--v-held); } .yk-r { color: var(--v-swap); fill: var(--v-swap); }
+.sw.front { background: var(--v-held); } .sw.rear { background: var(--v-swap); }
+.yk-serit { flex: 1 1 300px; min-width: 0; }
+.yk-serit .slot .ix em { display: block; font-style: normal; font-weight: 700; }
+.yk-serit .ix em.yk-f, .yk-disi em.yk-f { color: var(--v-held); } .yk-serit .ix em.yk-r, .yk-disi em.yk-r { color: var(--v-swap); }
+.yk-serit .q-arr { min-height: 104px; }
+.yk-disi { min-height: 20px; display: flex; gap: 14px; font-family: var(--f-mono); font-size: 12.5px; font-weight: 700; }
+.yk-disi em { font-style: normal; }
+.yk-halka { flex: 0 1 310px; }
+.yk-halka svg { display: block; width: 100%; height: auto; }
+.bl-stage .yk-dil { fill: var(--surface); stroke: var(--border-2); stroke-width: 1.5; }
+.bl-stage .yk-dil.live { fill: color-mix(in srgb, var(--accent) 20%, var(--surface-2)); }
+.bl-stage .yk-dil.new { fill: color-mix(in srgb, var(--v-done) 34%, var(--surface-2)); }
+.bl-stage text.yk-ix { font-size: 11px; font-weight: 500; fill: var(--text-3); }
+.bl-stage text.yk-soluk { fill: var(--text-3); opacity: .7; }
+.bl-stage text.yk-et { font-size: 13px; font-weight: 700; } .bl-stage text.yk-et.yk-f { fill: var(--v-held); } .bl-stage text.yk-et.yk-r { fill: var(--v-swap); }
+.yk-ok { fill: none; stroke-width: 3; } .yk-ok.yk-f { stroke: var(--v-held); } .yk-ok.yk-r { stroke: var(--v-swap); }
+.yk-sar { fill: none; stroke: var(--v-del); stroke-width: 3; } .yk-uc.yk-s { fill: var(--v-del); }
+.yk-isaret.nx rect { stroke: var(--v-held); } .yk-isaret.cmp rect { stroke: var(--v-swap); }
+.bl-stage .yk-isaret text.cmp { fill: var(--v-swap); }
+.bl-stage text.yk-kayip { fill: var(--v-del); }
+.yk-torba { display: grid; gap: 6px; justify-items: center; font-size: 13px; color: var(--text-2); font-weight: 600; }
+.yk-ic { width: 92px; min-height: calc(var(--n) * 44px + 8px); display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 4px; border: 3px solid color-mix(in srgb, var(--accent) 60%, var(--border-2)); border-top: 0; border-radius: 0 0 6px 6px; }
+.yk-torba.g .yk-ic { border-color: var(--v-swap); }
+.yk-ic .cell.array { height: 40px; width: 100%; flex: none; }
+.yk-hesap { display: flex; align-items: flex-end; gap: 14px; min-width: 200px; min-height: 74px; justify-content: center; font-size: 20px; align-self: center; }
+.yk-hesap > b { padding-bottom: 8px; }
+.yk-hesap.bos { align-items: center; color: var(--text-2); }
+.yk-is { display: grid; gap: 4px; justify-items: center; font-size: 12.5px; color: var(--text-2); }
+.yk-is .cell.array, .yk-elde .cell.array { width: 62px; height: 42px; }
+.yk-sira { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; min-width: 0; max-width: 100%; }
+.yk-ku { display: flex; gap: 5px; min-height: 56px; min-width: 120px; align-items: center; padding: 4px 6px; border: solid var(--border-2); border-width: 2px 0; }
+.yk-ku .cell.array { width: 48px; height: 42px; flex: 0 1 48px; min-width: 0; }
+.yk-elde { display: grid; gap: 4px; justify-items: center; font-size: 12.5px; color: var(--text-2); min-height: 62px; }
+@media (max-width: 560px) { .yk-hesap { min-width: 0; font-size: 18px; } .yk-halka { flex-basis: 236px; } .yk-sira { gap: 5px; } .yk-ku { min-width: 0; padding: 4px 3px; gap: 3px; } }

@@ -149,7 +149,7 @@
       head.append(seg);
     }
     P.stage = el('div', 'viz-stage');
-    if (cfg.stageClass) P.stage.classList.add(cfg.stageClass);
+    if (cfg.stageClass) P.stage.classList.add(...cfg.stageClass.split(' '));
     const legend = el('div', 'viz-legend');
     (cfg.legend || []).forEach(([c, label]) => legend.append(el('span', '', `<i class="sw ${c}"></i>${esc(label)}`)));
 
@@ -2878,369 +2878,788 @@
     else goster("Her düğümde veri ve sonraki düğümün adresi var. Son düğümün next'i NULL (∅).");
   };
 
-  // ============================================================ yığın (dizi ile)
+  // ============================================================ yığın ve kuyruk: ortak parçalar
+  // Satır numaraları, durumlar ve işlem sayımı tex/frag/uret_yigin_kuyruk.py ile aynıdır (05. bölümdeki kod).
+  const hucre = (it, cls, key) => `<div class="cell array ${cls || ''}" data-k="${key || it.id}"><span>${esc(it.t)}</span></div>`;
+  const ykDizi = (ad, l, cls) => `<div class="st-out"><span>${ad}</span>${l.map((it) => hucre(it, cls, 'o' + it.id)).join('') || '<em>—</em>'}</div>`;
+  const ykEkran = (l) => (l.length ? `<div class="bl-out"><i>Ekran</i>${l.map((t) => `<b>${esc(t)}</b>`).join('')}</div>` : '');
+  const ykKod = (P, f) => `<div class="bl-kod">${f.k ? `<i>satır ${f.k}</i>${esc(P.cfg.code[f.code][f.k - 1].trim().replace(/->/g, '-\u2060>'))}` : ''}</div>`;
+  const ykNull = (a) => (a === null || a === undefined ? '∅' : a);
+  let ykNo = 0;
+  const ykOklar = (id) => ['n', 'deg', 'nx', 'cmp', 'pv'].map((c) => `<marker id="${id}-${c}" class="bl-m ${c}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z"/></marker>`).join('');
+  const ykKutu = (x, y, w, h, t, cls) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" class="${cls || ''}"/><text x="${x + w / 2}" y="${y + h / 2 + 5}">${esc(String(t))}</text>`;
+  const ykMem = (m) => {
+    const r = {};
+    for (const a in m) r[a] = { it: m[a].it, next: m[a].next };
+    return r;
+  };
+  // telefonda çizim en çok %75'e küçülür, sığmazsa kutu yana kayar
+  const ykSvg = (P, W, H, ic, ad) => {
+    const en = P.stage.clientWidth ? P.stage.clientWidth - 24 : W, k = Math.min(1, Math.max(0.75, en / W));
+    return `<div class="bl-sc yk-sc"><svg viewBox="0 0 ${W} ${H}" width="${W * k}" height="${H * k}" role="img" aria-label="${ad}">${ic}</svg></div>`;
+  };
+  const ykSec = (P, label, secenekler, deger, fn) => {
+    const row = V.el('label', 'viz-row'), s = V.el('select', 'viz-in');
+    secenekler.forEach(([v, t]) => {
+      const o = V.el('option', '', esc(t));
+      o.value = v;
+      s.append(o);
+    });
+    s.value = deger;
+    s.onchange = () => fn(s.value);
+    row.append(V.el('span', 'viz-lbl', label), s);
+    P.ops.append(row);
+    return s;
+  };
+  const ykSayi = () => String(V.rnd(1, 1, 99)[0]);
+  const ykDeg = (v) => (V.parse(v, 1)[0] || {}).t || ykSayi();
+  const HATA = (x) => `cout << "Error: the ${x}." << endl;`;
+
+  // ============================================================ yığın (dizi ya da bağlantılı liste ile)
   V.reg.yigin = (box, init) => {
-    const size = Math.max(3, Math.min(8, parseInt(init, 10) || 5));
-    let vals = new Array(size).fill(null);
-    let top = -1;
-    let out = [];
-    let frames = [];
+    const parts = String(init || '5').split(';').map((s) => s.trim()).filter(Boolean);
+    let liste = parts[0] === 'liste';
+    const size = Math.max(3, Math.min(8, parseInt(parts[0], 10) || 5)), MAX = 6, id = 'yy' + ++ykNo;
+    let S, frames = [], onceki = null, code = 'push', T = 0, isler = parts.slice(1);
+    const kur = () => (S = { vals: new Array(size).fill(null), t: -1, mem: {}, head: null, cik: [], out: [], sil: null, yeni: null });
+    kur();
+    const zincir = (s) => {
+      const r = [];
+      for (let a = s.head; a; a = s.mem[a].next) r.push(a);
+      return r;
+    };
     const P = new V.Player(box, {
-      stats: [['top', 'top'], ['max', 'maxTop']],
-      legend: [['new', 'Eklenen'], ['cmp', 'Tepedeki'], ['del', 'Çıkarılan']],
-      stageClass: 'st-stage',
+      stats: [['top', 'Tepe', 'Dizide top, listede head'], ['n', 'Eleman'], ['T', 'İşlem', 'Son fonksiyonun işlem sayısı']],
+      legend: [['cmp', 'Tepedeki'], ['new', 'Eklenen'], ['ghost', 'Eski veri (yığına ait değil)']],
+      stageClass: 'bl-stage yk-stage',
       code: {
-        main: [
-          'void Push(const double x)',
-          '  if (IsFull()) cout << "Error: the stack is full."   // top == maxTop',
-          '  else values[++top] = x;   // once top artar, sonra yazilir',
-          '  // top her zaman en ustteki elemani gosterir',
-          'double Pop()',
-          '  if (IsEmpty()) { cout << "Yigin bos"; return -1; }   // top == -1',
-          '  return values[top--];     // once okunur, sonra top azalir',
-          'double Top()',
-          '  if (IsEmpty()) return -1',
-          '  return values[top]',
-        ],
+        push: ['if (IsFull())', '    ' + HATA('stack is full'), 'else', '    values[++top] = x;'],
+        pop: ['if (IsEmpty()) {', '    ' + HATA('stack is empty'), '    return -1;', '}', 'else', '    return values[top--];'],
+        top: ['if (IsEmpty()) {', '    ' + HATA('stack is empty'), '    return -1;', '}', 'else', '    return values[top];'],
+        yaz: ['cout << "top -->";', 'for (int i = top; i >= 0; i--)', '    cout << "\\t|\\t" << values[i] << "\\t|" << endl;', 'cout << "\\t|---------------|" << endl;'],
+        lpush: ['InsertNode(0, x);           // calisan satirlari:', '    newNode = new Node;  newNode->data = x;', '    newNode->next = head;', '    head = newNode;'],
+        lpop: ['if (head == NULL) {', '    ' + HATA('stack is empty'), '    return -1;', '}', 'else {', '    double val = head->data;', '    DeleteNode(val);', '    return val;', '}'],
+        ltop: ['if (head == NULL) {', '    ' + HATA('stack is empty'), '    return -1;', '}', 'else', '    return head->data;'],
+        lyaz: ['DisplayList();'],
       },
+      codeTitles: { push: 'void Push(const double x)', pop: 'double Pop()', top: 'double Top()', yaz: 'void DisplayStack()', lpush: 'void Push(const double x)', lpop: 'double Pop()', ltop: 'double Top()', lyaz: 'void DisplayStack()' },
       render(f, dur) {
-        let col = '';
-        for (let i = size - 1; i >= 0; i--) {
-          const it = f.vals[i];
-          const cls = it ? f.mk[it.id] || (i === f.top ? 'cmp' : '') : '';
-          col += `<div class="st-row"><span class="st-i">${i}</span><div class="st-cell${i > f.top ? ' free' : ''}">${it && i <= f.top ? `<div class="cell array ${cls}" data-k="${it.id}"><span>${esc(it.t)}</span></div>` : ''}</div><span class="st-p">${i === f.top ? '← top' : ''}</span></div>`;
+        const s = f.s;
+        let g = '';
+        if (!f.liste) {
+          for (let i = size - 1; i >= 0; i--) {
+            const it = s.vals[i], canli = i <= s.t;
+            const cls = !canli ? 'ghost' : i === s.t ? (s.yeni === i ? 'new' : 'cmp') : '';
+            g += `<div class="st-row"><span class="st-i">${i}</span><div class="st-cell">${it ? hucre(it, cls) : ''}</div><span class="st-p">${i === s.t ? '← top' : ''}</span></div>`;
+          }
+          g = `<div class="st-col">${g}<div class="st-row"><span class="st-i"></span><div class="st-floor"></div><span class="st-p">${s.t === -1 ? '← top = −1' : ''}</span></div></div>`;
+        } else {
+          const o = f.o || s, ad = Object.keys(s.mem), n = ad.length, A = 56, Y0 = 26, YN = Math.max(n, 1) * A + Y0, X = 118, w = 52, h = 34;
+          const y = {}, c = [];
+          ad.forEach((a, i) => (y[a] = Y0 + (n - 1 - i) * A));
+          const H = YN + 46;
+          c.push(`<path class="yk-kap" d="M${X - 12} ${Y0 - 14}V${H - 4}H${X + 2 * w + 12}V${Y0 - 14}"/>`);
+          c.push(`<g class="bl-null">${ykKutu(X + w - 10, YN, 62, 30, 'NULL')}</g>`);
+          ad.forEach((a) => {
+            const m = s.mem[a], cl = a === s.sil ? 'del' : a === s.yeni ? 'new' : a === s.head ? 'cmp' : '';
+            c.push(`<g class="bl-n ${cl}" data-a="${a}">${ykKutu(X, y[a], w, h, m.it.t)}${ykKutu(X + w, y[a], w, h, m.next === '?' ? '?' : ykNull(m.next))}<text class="l s" x="${X + 2 * w + 20}" y="${y[a] + h / 2 + 5}">${a}</text></g>`);
+            if (m.next !== '?') {
+              const deg = o.mem[a] && o.mem[a].next !== m.next ? 'deg' : '';
+              c.push(`<path class="bl-ok ${deg}" d="M${X + 1.5 * w} ${y[a] + h}V${(m.next === null ? YN : y[m.next]) - 1}" marker-end="url(#${id}-${deg || 'n'})"/>`);
+            }
+          });
+          const hy = s.head ? y[s.head] : YN - 2, deg = f.o && o.head !== s.head ? 'deg' : '';
+          c.push(`<g class="bl-h">${ykKutu(14, hy, 50, h, ykNull(s.head))}<text class="l" x="39" y="${hy - 8}">head</text></g>`);
+          c.push(`<path class="bl-ok ${deg}" d="M64 ${hy + h / 2}H${(s.head ? X : X + w - 10) - 2}" marker-end="url(#${id}-${deg || 'n'})"/>`);
+          g = ykSvg(P, 282, H, `<defs>${ykOklar(id)}</defs>` + c.join(''), 'bağlantılı liste ile yığın');
         }
-        col += `<div class="st-row"><span class="st-i"></span><div class="st-floor">${f.top === -1 ? 'top = −1 (boş)' : ''}</div><span></span></div>`;
-        const outH = `<div class="st-out"><span>Çıkanlar (pop):</span>${f.out.map((it) => `<div class="cell array del" data-k="${it.id}"><span>${esc(it.t)}</span></div>`).join('') || '<em>—</em>'}</div>`;
-        V.flip(P.stage, `<div class="st-col">${col}</div>${outH}`, dur);
+        V.flip(P.stage, `<div class="yk-iki">${g}<div class="yk-yan">${ykDizi('Çıkanlar', s.cik)}${ykEkran(s.out)}</div></div>${ykKod(P, f)}`, dur);
       },
     });
-    const snap = (msg, line, mk) => frames.push({ vals: vals.slice(), top, out: out.slice(), mk: mk || {}, msg, line, st: { top, max: size - 1 } });
-    const run = (fn) => {
+    const d = (k, is, msg, line) => {
+      T += is;
+      const s = { vals: S.vals.slice(), t: S.t, mem: ykMem(S.mem), head: S.head, cik: S.cik.slice(), out: S.out.slice(), sil: S.sil, yeni: S.yeni };
+      frames.push({ s, o: onceki, k, code, liste, T, msg, line: line || k || [], st: { top: liste ? ykNull(s.head) : s.t, n: liste ? zincir(s).length : s.t + 1, T } });
+      onceki = s;
+    };
+    const basla = (c) => {
+      code = (liste ? 'l' : '') + c;
+      T = 0;
+      onceki = null;
+      S.out = [];
+      S.yeni = S.sil = null;
+    };
+    const ISL = {
+      push(a) {
+        const it = V.item(a);
+        basla('push');
+        if (liste) {
+          const y = 'A' + (Object.keys(S.mem).length + 1);
+          S.mem[y] = { it, next: '?' };
+          S.yeni = y;
+          d(2, 10, `Push(${esc(it.t)}): yeni düğüm oluştu, adresi <b>${y}</b>. Henüz listeye bağlı değil.`, [1, 2]);
+          S.mem[y].next = S.head;
+          d(3, 1, `Yeni düğüm eski tepeyi gösteriyor: <b>${S.head || 'NULL'}</b>.`);
+          S.head = y;
+          d(4, 2, `head yeni düğüme geçti. Tepede ${tag(it)} var.`);
+          return;
+        }
+        const dolu = S.t === size - 1;
+        d(1, 1, `Push(${esc(it.t)}): top = ${S.t}, maxTop = ${size - 1}. ${dolu ? '<b>Dolu.</b>' : 'Dolu değil.'}`);
+        if (dolu) return d(2, 1, 'Hata mesajı yazılır, eleman <b>eklenmez</b>.');
+        S.t++;
+        d(4, 0, `Önce top artar: top = <b>${S.t}</b>. Hücreye henüz yazılmadı.`);
+        S.vals[S.t] = it;
+        S.yeni = S.t;
+        d(4, 1, `Sonra yazılır: values[${S.t}] = ${tag(it)}.`);
+      },
+      pop() {
+        basla('pop');
+        const bos = liste ? !S.head : S.t === -1;
+        d(1, 1, liste ? `Pop(): head ${bos ? 'NULL, yığın <b>boş</b>.' : 'NULL değil.'}` : `Pop(): top = ${S.t}. ${bos ? 'Yığın <b>boş</b>.' : 'Yığın boş değil.'}`);
+        if (bos) {
+          d(2, 1, 'Hata mesajı yazılır.');
+          return d(3, 1, '<b>−1</b> döner. Bu bir veri değil, "silemedim" demektir.');
+        }
+        if (liste) {
+          const c = S.head, it = S.mem[c].it;
+          d(6, 1, `Tepedeki veri saklanır: val = ${tag(it)}.`);
+          S.head = S.mem[c].next;
+          S.sil = c;
+          d(7, 8, `DeleteNode(${esc(it.t)}) ilk düğümde buldu. head sıradakine geçti.`);
+          delete S.mem[c];
+          S.sil = null;
+          d(7, 2, `${c} adresindeki düğüm silindi.`);
+          S.cik.push(it);
+          return d(8, 1, `${tag(it)} döner. Son giren ilk çıktı.`);
+        }
+        const it = S.vals[S.t];
+        d(6, 1, `Önce okunur: values[${S.t}] = ${tag(it)}.`);
+        S.t--;
+        S.cik.push(it);
+        d(6, 0, `Sonra top azalır: top = <b>${S.t}</b>. ${tag(it)} hücrede duruyor ama artık yığına ait değil.`);
+      },
+      top() {
+        basla('top');
+        const bos = liste ? !S.head : S.t === -1;
+        d(1, 1, bos ? 'Top(): yığın <b>boş</b>.' : 'Top(): yığın boş değil.');
+        if (bos) {
+          d(2, 1, 'Hata mesajı yazılır.');
+          return d(3, 1, '<b>−1</b> döner.');
+        }
+        d(6, 1, `Tepedeki ${tag(liste ? S.mem[S.head].it : S.vals[S.t])} döner. <b>Silinmez.</b>`);
+      },
+      yaz() {
+        basla('yaz');
+        if (liste) {
+          const z = zincir(S);
+          S.out = z.map((a) => S.mem[a].it.t).concat('Number of nodes in the list: ' + z.length);
+          return d(1, 4 * z.length + 4, 'Liste baştan sona yazılır, yani tepeden dibe. Sonda düğüm sayısı var.');
+        }
+        d(1, 1, 'DisplayStack(): "top -->" yazıldı.');
+        let i = S.t;
+        d(2, 2, i >= 0 ? `Tepeden başla: i = ${i}.` : 'top = −1, döngüye hiç girilmez.');
+        while (i >= 0) {
+          S.out.push(S.vals[i].t);
+          d(3, 1, `values[${i}] = ${tag(S.vals[i])} yazıldı.`);
+          i--;
+          d(2, 2, i >= 0 ? `i = ${i}, devam.` : 'i = −1, döngü bitti.');
+        }
+        d(4, 1, 'Alt çizgi yazıldı.');
+      },
+    };
+    const calis = (l, auto) => {
       frames = [];
-      fn();
-      P.load(frames, true);
+      l.forEach((s) => {
+        const [ad, a] = s.split(':');
+        ISL[ad](a);
+      });
+      P.load(frames, auto);
     };
-    const push = (it) => {
-      snap(`Push(${esc(it.t)}): IsFull? top = ${top}, maxTop = ${size - 1} → ${top === size - 1 ? 'evet' : 'hayır'}`, 2);
-      if (top === size - 1) return snap('<b>Yığın dolu</b> → hata mesajı, eleman eklenmez.', 2);
-      top++;
-      vals[top] = it;
-      snap(`++top → top = ${top}; values[${top}] = ${tag(it)}.`, 3, { [it.id]: 'new' });
+    const goster = () => {
+      frames = [];
+      basla('push');
+      d(0, 0, liste ? 'Bağlantılı liste ile yığın: head NULL, yığın boş. Bir işlem seçin.' : `Dizi ile yığın: ${size} hücre, maxTop = ${size - 1}, top = −1. Bir işlem seçin.`);
+      P.load(frames, false);
     };
-    const pop = () => {
-      snap(`Pop(): IsEmpty? top = ${top} → ${top === -1 ? 'evet' : 'hayır'}`, 6);
-      if (top === -1) return snap('<b>Yığın boş</b> → −1 döner.', 6);
-      const it = vals[top];
-      snap(`values[${top}] = ${tag(it)} okunur…`, 7, { [it.id]: 'del' });
-      vals[top] = null;
-      top--;
-      out.push(it);
-      snap(`…sonra top-- → top = ${top}. ${tag(it)} döndü (son giren ilk çıkar).`, 7);
+    const ekle1 = (s) => {
+      if (liste && s.startsWith('push') && zincir(S).length >= MAX) return P.say(`Yığın dolmaz ama bu çizim en çok ${MAX} düğüm gösterir.`);
+      isler.push(s);
+      calis([s], true);
     };
+    const bastan = (l, auto) => {
+      kur();
+      isler = l;
+      if (l.length) calis(l, auto);
+      else goster();
+    };
+    ykSec(P, 'Yapı', [['dizi', 'Dizi ile'], ['liste', 'Bağlantılı liste ile']], liste ? 'liste' : 'dizi', (v) => {
+      liste = v === 'liste';
+      let n = 0; // çizime sığmayan push'lar atlanır
+      bastan(isler.filter((s) => (s.startsWith('push') ? !liste || ++n <= MAX : (s === 'pop' && n && n--, true))), true);
+    });
     const inp = V.opsRow(P, 'Değer', 'ör. 7', 'Boş bırakılırsa rastgele sayı', [
-      ['Push', (v) => run(() => push(V.parse(v, 1)[0] || V.item(String(V.rnd(1, 1, 99)[0]))) || (inp.value = '')), 'primary'],
-      ['Pop', () => run(pop)],
-      [
-        'Top',
-        () =>
-          run(() =>
-            top === -1 ? snap('Top(): yığın boş → −1.', 9) : snap(`Top(): tepedeki ${tag(vals[top])} silinmeden gösterilir.`, 10, { [vals[top].id]: 'cmp' })
-          ),
-      ],
+      ['Push', (v) => (ekle1('push:' + ykDeg(v)), (inp.value = '')), 'primary'],
+      ['Pop', () => ekle1('pop')],
+      ['Top', () => ekle1('top')],
+      ['DisplayStack', () => ekle1('yaz')],
     ]);
     V.btnRow(P, 'Hazır', [
-      [
-        'Slayt örneği (main)',
-        () =>
-          run(() => {
-            vals = new Array(size).fill(null);
-            top = -1;
-            out = [];
-            snap('Stack stack(5): top = −1. Sırayla Push(5.0), Push(6.5), Push(−3.0), Push(−8.0).', []);
-            ['5', '6.5', '-3', '-8'].forEach((t) => push(V.item(t)));
-            snap(`Top: ${tag(vals[top])} (silinmez).`, 10, { [vals[top].id]: 'cmp' });
-            pop();
-            snap(`Top: ${tag(vals[top])}.`, 10, { [vals[top].id]: 'cmp' });
-            while (top > -1) pop();
-            snap('while (!IsEmpty()) Pop() bitti: DisplayStack yalnız boş yığını çizer.', []);
-          }),
-        'primary-soft',
-        '10 Liste 2, 59:00',
-      ],
-      ['Doldur', () => run(() => { for (let k = top; k < size; k++) push(V.item(String(V.rnd(1, 1, 99)[0]))); }), '', 'Dolu yığına push denemesi dahil'],
-      ['Boşalt', () => run(() => { for (let k = top; k >= -1; k--) pop(); }), '', 'Boş yığından pop denemesi dahil'],
+      ["Slayttaki main'i çalıştır", () => bastan(['push:5', 'push:6.5', 'push:-3', 'push:-8', 'yaz', 'top', 'pop', 'top', 'pop', 'pop', 'pop', 'yaz'], true), 'primary-soft', '10. video, 58:30'],
+      ['Boşken pop', () => bastan(['pop'], true)],
+      ['Doldur', () => bastan(Array.from({ length: liste ? MAX : size + 1 }, () => 'push:' + ykSayi()), true), '', 'Dizide dolu yığına push denemesi dahil'],
+      ['Sıfırla', () => bastan([], false)],
     ]);
-    frames = [];
-    snap(`Dizi ile yığın: boyut ${size}, maxTop = ${size - 1}. Boş yığında top = −1.`, []);
-    P.load(frames, false);
+    bastan(isler, false);
   };
 
-  // ============================================================ dairesel kuyruk (dizi ile)
+  // ============================================================ kuyruk: üç dizi tasarımı ve bağlantılı liste
   V.reg.kuyruk = (box, init) => {
-    const size = Math.max(3, Math.min(8, parseInt(init, 10) || 5));
-    let vals = new Array(size).fill(null);
-    let front = 0,
-      rear = -1,
-      counter = 0;
-    let out = [];
-    let frames = [];
+    const parts = String(init || '5').split(';').map((s) => s.trim()).filter(Boolean);
+    const [ilk, boy] = parts[0].includes(':') ? parts[0].split(':') : ['halka', parts[0]];
+    const TAS = { toy: 1, iki: 2, halka: 3, liste: 4 };
+    let tas = TAS[ilk] || 3;
+    const size = Math.max(3, Math.min(10, parseInt(boy, 10) || 5)), MAX = 6, id = 'yk' + ++ykNo;
+    let S, frames = [], onceki = null, code = 'enq3', T = 0, isler = parts.slice(1);
+    const kur = () => (S = { vals: new Array(size).fill(null), front: tas === 4 ? null : 0, rear: tas === 4 ? null : -1, c: 0, mem: {}, no: 0, cik: [], out: [], yeni: null, sil: null, nn: null, i: null });
+    kur();
+    const FULL = ['    ' + HATA('queue is full'), '    return false;', '}', 'else {'], EMPTY = ['    ' + HATA('queue is empty'), '    return false;', '}', 'else {'];
+    const DISP = (son, ek) => ['cout << "front -->";', ...ek, 'for (int i = 0; i < counter; i++) {', '    if (i == 0) cout << "\\t";', '    else        cout << "\\t\\t";', `    cout << ${son};`, '    if (i != counter - 1) cout << endl;', '    else                  cout << "\\t<-- rear" << endl;', ...(ek.length ? ['    currNode = currNode->next;'] : []), '}'];
     const P = new V.Player(box, {
-      stats: [['front', 'front'], ['rear', 'rear'], ['counter', 'counter']],
-      legend: [['new', 'Eklenen'], ['del', 'Çıkarılan'], ['ghost', 'Eski veri (mantıken boş)']],
-      stageClass: 'q-stage',
+      stats: [['front', 'front'], ['rear', 'rear'], ['c', 'counter', 'Kuyruktaki eleman sayısı. İlk iki tasarımın kodunda bu değişken yoktur.'], ['T', 'İşlem', 'Son fonksiyonun işlem sayısı']],
+      legend: [['front', 'front'], ['rear', 'rear'], ['new', 'Eklenen'], ['ghost', 'Eski veri (kuyruğa ait değil)']],
+      stageClass: 'bl-stage yk-stage',
       code: {
-        main: [
-          'bool Enqueue(double x)',
-          '  if (IsFull()) { cout << "Kuyruk dolu"; return false; }   // counter >= maxSize',
-          '  rear = (rear + 1) % maxSize;       // dairesel ilerleme',
-          '  values[rear] = x;  counter++',
-          '  return true',
-          'bool Dequeue(double& x)',
-          '  if (IsEmpty()) { cout << "Kuyruk bos"; return false; }   // counter == 0',
-          '  x = values[front]',
-          '  front = (front + 1) % maxSize',
-          '  counter--',
-          '  return true',
-        ],
+        enq1: ['if (rear == maxSize - 1) {', ...FULL, '    rear++;', '    values[rear] = x;', '    return true;', '}'],
+        deq1: ['if (rear == -1) {', ...EMPTY, '    x = values[0];', '    for (i = 0; i < rear; i++)', '        values[i] = values[i + 1];', '    rear--;', '    return true;', '}'],
+        deq2: ['if (front > rear) {', ...EMPTY, '    x = values[front];', '    front++;', '    return true;', '}'],
+        enq3: ['if (IsFull()) {', ...FULL, '    rear = (rear + 1) % maxSize;', '    values[rear] = x;', '    counter++;', '    return true;', '}'],
+        deq3: ['if (IsEmpty()) {', ...EMPTY, '    x = values[front];', '    front = (front + 1) % maxSize;', '    counter--;', '    return true;', '}'],
+        yaz3: DISP('values[(front + i) % maxSize]', []),
+        enq4: ['Node* newNode = new Node;', 'newNode->data = x;', 'newNode->next = NULL;', 'if (IsEmpty()) {', '    front = newNode;', '    rear  = newNode;', '}', 'else {', '    rear->next = newNode;', '    rear       = newNode;', '}', 'counter++;'],
+        deq4: ['if (IsEmpty()) {', ...EMPTY, '    x = front->data;', '    Node* nextNode = front->next;', '    delete front;', '    front = nextNode;', '    counter--;', '    return true;', '}'],
+        yaz4: DISP('currNode->data', ['Node* currNode = front;']),
       },
+      codeTitles: { enq1: 'Enqueue(x)', deq1: 'Dequeue(x), ön sabit', deq2: 'Dequeue(x), iki indeks', enq3: 'bool Enqueue(double x)', deq3: 'bool Dequeue(double & x)', yaz3: 'void DisplayQueue()', enq4: 'void Enqueue(double x)', deq4: 'bool Dequeue(double & x)', yaz4: 'void DisplayQueue()' },
       render(f, dur) {
-        const live = new Set();
-        for (let k = 0; k < f.counter; k++) live.add((f.front + k) % size);
-        const cells = f.vals
-          .map((it, i) => {
-            const tags = [];
-            if (i === f.front) tags.push('front');
-            if (i === f.rear) tags.push('rear');
-            let c = '';
-            if (it) c = live.has(i) ? `<div class="cell array ${f.mk[it.id] || ''}" data-k="${it.id}"><span>${esc(it.t)}</span></div>` : `<div class="cell array ghost" data-k="g${it.id}"><span>${esc(it.t)}</span></div>`;
-            return `<div class="slot q"><div class="q-cell${live.has(i) ? ' live' : ''}">${c}</div><span class="ix">${i}${tags.length ? `<em>${tags.join(', ')}</em>` : ''}</span></div>`;
-          })
-          .join('');
-        const outH = `<div class="st-out"><span>Çıkanlar (dequeue):</span>${f.out.map((it) => `<div class="cell array del" data-k="${it.id}"><span>${esc(it.t)}</span></div>`).join('') || '<em>—</em>'}</div>`;
-        V.flip(P.stage, `<div class="arr array q-arr" style="--n:${size}">${cells}</div><p class="q-note">rear = −1 başlangıçta; indisler <code>% maxSize</code> ile başa döner (maxSize = ${size}).</p>${outH}`, dur);
+        const s = f.s, o = f.o;
+        let g;
+        if (f.tas === 4) g = bagli(s, o);
+        else {
+          const canli = new Set(), gor = {};
+          for (let k = 0; k < s.c; k++) canli.add((s.front + k) % size);
+          const et = (i) => (i === s.front ? '<em class="yk-f">front</em>' : '') + (i === s.rear ? '<em class="yk-r">rear</em>' : '');
+          const h = s.vals.map((it, i) => {
+            const key = it && (gor[it.id] ? it.id + 'b' : it.id);
+            if (it) gor[it.id] = 1;
+            return `<div class="slot q"><div class="q-cell${canli.has(i) ? ' live' : ''}">${it ? hucre(it, !canli.has(i) ? 'ghost' : i === s.yeni ? 'new' : i === s.i ? 'cmp' : '', key) : ''}</div><span class="ix">${i}${et(i)}</span></div>`;
+          });
+          const disi = (s.rear === -1 ? '<em class="yk-r">rear = −1</em>' : '') + (s.front === size ? `<em class="yk-f">front = ${size}</em>` : '');
+          g = `<div class="yk-serit"><div class="arr array q-arr" style="--n:${size}">${h.join('')}</div><div class="yk-disi">${disi}</div></div>`;
+          if (f.tas === 3) g = halka(s, o, canli) + g;
+        }
+        V.flip(P.stage, `<div class="yk-iki">${g}</div>${ykDizi('Çıkanlar', s.cik)}${ykEkran(s.out)}${ykKod(P, f)}`, dur);
+        if (f.tas === 4) { // telefonda işlenen düğüm görünür alana kayar
+          const sc = P.stage.querySelector('.yk-sc'), sv = sc && sc.firstElementChild, ad = Object.keys(s.mem);
+          const a = [s.yeni, s.sil, s.i, /enq/i.test(f.code) ? s.rear : s.front].find((v) => ad.includes(v));
+          if (sv) sc.scrollLeft = Math.max(0, (55 + ad.indexOf(a) * 124) * (sv.getAttribute('width') / sv.viewBox.baseVal.width) - sc.clientWidth / 2);
+        }
       },
     });
-    const snap = (msg, line, mk) => frames.push({ vals: vals.slice(), front, rear, counter, out: out.slice(), mk: mk || {}, msg, line, st: { front, rear, counter } });
-    const run = (fn) => {
+    // dizinin iki ucu birleştirilmiş hali: 0. hücre üstte, indeksler saat yönünde
+    function halka(s, o, canli) {
+      const M = 150, r1 = 52, r2 = 98, a = 360 / size, c = [];
+      const p = (d, r) => [M + r * Math.sin((d * Math.PI) / 180), M - r * Math.cos((d * Math.PI) / 180)].map((x) => x.toFixed(1)).join(' ');
+      s.vals.forEach((it, i) => {
+        const d1 = (i - 0.5) * a, d2 = (i + 0.5) * a;
+        c.push(`<path class="yk-dil${canli.has(i) ? (i === s.yeni ? ' new' : ' live') : ''}" d="M${p(d1, r1)}L${p(d1, r2)}A${r2} ${r2} 0 0 1 ${p(d2, r2)}L${p(d2, r1)}A${r1} ${r1} 0 0 0 ${p(d1, r1)}Z"/>`);
+        const [x, y] = p(i * a, r1 - 11).split(' ');
+        c.push(`<text class="yk-ix" x="${x}" y="${+y + 4}">${i}</text>`);
+        if (it) {
+          const [vx, vy] = p(i * a, 75).split(' ');
+          c.push(`<text class="${canli.has(i) ? '' : 'yk-soluk'}" x="${vx}" y="${+vy + 5}">${esc(it.t)}</text>`);
+        }
+      });
+      [['front', 'yk-f', 1], ['rear', 'yk-r', -1]].forEach(([ad, cl, yon]) => {
+        if (s[ad] < 0) return;
+        const d = s[ad] * a - (s.front === s.rear ? yon * a * 0.22 : 0);
+        c.push(`<path class="yk-ok ${cl}" d="M${p(d, 124)}L${p(d, 103)}"/><path class="yk-uc ${cl}" d="M${p(d, 99)}L${p(d - 4, 108)}L${p(d + 4, 108)}Z"/>`);
+        const [x, y] = p(d, 137).split(' ');
+        c.push(`<text class="yk-et ${cl}" x="${(+x + 15 * Math.sin((d * Math.PI) / 180)).toFixed(1)}" y="${+y + 5}">${ad}</text>`);
+        if (o && o[ad] === size - 1 && s[ad] === 0) c.push(`<path class="yk-sar" d="M${p(-a, 111)}A111 111 0 0 1 ${p(-7, 111)}"/><path class="yk-uc yk-s" d="M${p(-3, 111)}L${p(-8, 105)}L${p(-8, 117)}Z"/>`);
+      });
+      c.push(`<text class="yk-ix" x="${M}" y="${M - 3}">counter</text><text x="${M}" y="${M + 15}">${s.c}</text>`);
+      return `<div class="yk-halka"><svg viewBox="-26 0 352 300" role="img" aria-label="dairesel kuyruk">${c.join('')}</svg></div>`;
+    }
+    function bagli(s, o) {
+      const ad = Object.keys(s.mem), D = 46, N = 44, A = 124, H = 34, Y = 108, c = [], x = {};
+      ad.forEach((a, i) => (x[a] = 10 + i * A));
+      const W = Math.max(250, ad.length * A + 26);
+      ad.forEach((a) => {
+        const m = s.mem[a], cl = a === s.sil ? 'del' : a === s.yeni ? 'new' : a === s.nn ? 'nx' : a === s.i ? 'cmp' : '';
+        c.push(`<g class="bl-n ${cl}" data-a="${a}">${ykKutu(x[a], Y, D, H, m.it.t)}${ykKutu(x[a] + D, Y, N, H, ykNull(m.next))}<text class="l" x="${x[a] + 45}" y="${Y + H + 18}">${a}${a === s.nn ? ' nextNode' : ''}</text></g>`);
+        if (m.next && x[m.next] !== undefined) {
+          const deg = o && o.mem[a] && o.mem[a].next !== m.next ? 'deg' : '';
+          c.push(`<path class="bl-ok ${deg}" d="M${x[a] + D + N} ${Y + H / 2}H${x[m.next] - 1}" marker-end="url(#${id}-${deg || 'n'})"/>`);
+        }
+      });
+      const bir = s.front === s.rear || (o && o.front === o.rear);
+      [['front', 'nx', -26], ['rear', 'cmp', 26]].forEach(([k, cl, kay], j) => {
+        const a = s[k], e = o ? o[k] : a, deg = a !== e, t = e in x ? e : a in x ? a : null;
+        const bx = (t ? x[t] + 45 + (bir ? kay : 0) : 45 + j * 90);
+        c.push(`<g class="yk-isaret ${cl}">${ykKutu(bx - 23, 28, 46, 28, ykNull(a))}<text class="${cl}" x="${bx}" y="20">${k}</text></g>`);
+        if (deg && e in x) c.push(`<path class="bl-ok eski" d="M${bx} 56V${Y - 2}"/>`);
+        if (a in x) c.push(`<path class="bl-ok ${deg ? 'deg' : ''}" d="M${bx} 56L${deg && a !== t ? x[a] + 45 : bx} ${Y - 1}" marker-end="url(#${id}-${deg ? 'deg' : 'n'})"/>`);
+        else if (a) c.push(`<text class="l yk-kayip" x="${bx}" y="74">silinmiş düğüm</text>`);
+      });
+      return ykSvg(P, W, 172, `<defs>${ykOklar(id)}</defs>` + c.join(''), 'bağlantılı liste ile kuyruk');
+    }
+    const d = (k, is, msg, line) => {
+      T += is;
+      const s = Object.assign({}, S, { vals: S.vals.slice(), mem: ykMem(S.mem), cik: S.cik.slice(), out: S.out.slice() });
+      frames.push({ s, o: onceki, k, code, tas, T, msg, line: line || k || [], st: { front: ykNull(s.front), rear: ykNull(s.rear), c: s.c, T } });
+      onceki = s;
+    };
+    const basla = (c) => {
+      code = c;
+      T = 0;
+      onceki = null;
+      S.out = [];
+      S.yeni = S.sil = S.nn = S.i = null;
+    };
+    const hata = (ad) => {
+      d(2, 1, 'Hata mesajı yazılır.');
+      d(3, 1, `<b>false</b> döner, ${ad}.`);
+    };
+    const ISL = {
+      ekle(a) {
+        const it = V.item(a);
+        if (tas === 4) {
+          basla('enq4');
+          const y = 'A' + ++S.no;
+          S.mem[y] = { it, next: null };
+          S.yeni = y;
+          d(3, 3, `Enqueue(${esc(it.t)}): yeni düğüm oluştu, adresi <b>${y}</b>. En sona gideceği için next'i NULL.`, [1, 2, 3]);
+          d(4, 1, S.c ? 'Kuyruk boş değil, else koluna git.' : 'Kuyruk boş. Yeni düğüm hem ilk hem son olacak.');
+          if (!S.c) {
+            S.front = y;
+            d(5, 1, 'front yeni düğümü gösteriyor.');
+            S.rear = y;
+            d(6, 1, 'rear da aynı düğümü gösteriyor.');
+          } else {
+            S.mem[S.rear].next = y;
+            d(9, 1, `Eski son düğüm ${tag(S.mem[S.rear].it)} yeni düğüme bağlandı.`);
+            S.rear = y;
+            d(10, 1, 'rear yeni düğüme geçti.');
+          }
+          S.c++;
+          return d(12, 1, `counter = ${S.c}.`);
+        }
+        basla(tas === 3 ? 'enq3' : 'enq1');
+        const dolu = tas === 3 ? S.c >= size : S.rear === size - 1;
+        d(1, 1, tas === 3 ? `Enqueue(${esc(it.t)}): counter = ${S.c}, maxSize = ${size}. ${dolu ? '<b>Dolu.</b>' : 'Yer var.'}` : `Enqueue(${esc(it.t)}): rear = ${S.rear}, son hücre ${size - 1}. ${dolu ? '<b>Dolu</b> sayılır.' : 'Yer var.'}`);
+        if (dolu) return hata(tas === 2 && S.c < size ? `oysa önde <b>${size - S.c} boş hücre</b> var. Dairesel dizi bunu çözer` : 'eleman eklenmedi');
+        const e = S.rear;
+        S.rear = (S.rear + 1) % size;
+        d(6, 1, tas === 3 ? `rear = (${e} + 1) % ${size} = <b>${S.rear}</b>.${e === size - 1 ? ' Son hücreden başa sardı.' : ''}` : `rear bir ilerledi: <b>${S.rear}</b>.`);
+        S.vals[S.rear] = it;
+        S.yeni = S.rear;
+        S.c++;
+        if (tas === 3) {
+          d(7, 2, `values[${S.rear}] = ${tag(it)}, counter = ${S.c}.`, [7, 8]);
+          d(9, 1, '<b>true</b> döner.');
+        } else {
+          d(7, 1, `values[${S.rear}] = ${tag(it)}.`);
+          d(8, 1, '<b>true</b> döner.');
+        }
+      },
+      sil() {
+        basla('deq' + tas);
+        const bos = S.c === 0;
+        d(1, 1, 'Dequeue(): ' + (tas === 1 ? `rear = ${S.rear}.` : tas === 2 ? `front = ${S.front}, rear = ${S.rear}.` : `counter = ${S.c}.`) + (bos ? ' Kuyruk <b>boş</b>.' : ' Kuyruk boş değil.'));
+        if (bos) return hata('çıkacak eleman yok');
+        if (tas === 4) {
+          const c = S.front, it = S.mem[c].it;
+          S.i = c;
+          d(6, 1, `Öndeki veri saklanır: x = ${tag(it)}.`);
+          S.i = null;
+          S.nn = S.mem[c].next;
+          d(7, 1, `İkinci düğümün adresi saklanır: nextNode = <b>${S.nn || 'NULL'}</b>.`);
+          S.sil = c;
+          d(8, 1, 'Öndeki düğüm silindi.');
+          S.front = S.nn;
+          d(9, 1, `front sıradakine geçti: <b>${S.front || 'NULL'}</b>.`);
+          delete S.mem[c];
+          S.sil = null;
+          S.c--;
+          S.cik.push(it);
+          d(10, 1, `counter = ${S.c}.${S.c ? '' : " rear hâlâ silinen düğümün adresini tutuyor. Sorun değil, boşluğa counter'dan bakıyoruz."}`);
+          S.nn = null;
+          return d(11, 1, `<b>true</b> döner, x = ${tag(it)}. İlk giren ilk çıktı.`);
+        }
+        const it = S.vals[S.front], e = S.front;
+        S.i = e;
+        d(6, 1, `Öndeki okunur: x = ${tag(it)}.`);
+        S.cik.push(it);
+        S.i = null;
+        if (tas === 1) {
+          const n = S.rear;
+          let i = 0;
+          d(7, 2, n > 0 ? `Arkadakiler öne kayacak: ${n} kaydırma.` : 'Arkada kimse yok, kaydırma yok.');
+          while (i < S.rear) {
+            S.vals[i] = S.vals[i + 1];
+            S.i = i;
+            d(8, 1, `${tag(S.vals[i])} bir öne kaydı: ${i + 1}. hücreden ${i}. hücreye.`);
+            S.i = null;
+            i++;
+            d(7, 2, i < S.rear ? `i = ${i}, devam.` : `i = ${i}, döngü bitti.`);
+          }
+          S.vals[S.rear] = null;
+          S.rear--;
+          S.c--;
+          d(9, 1, `rear bir geri geldi: <b>${S.rear}</b>. Toplam ${n} kaydırma yapıldı.`);
+          return d(10, 1, `<b>true</b> döner, x = ${tag(it)}.`);
+        }
+        S.c--;
+        if (tas === 2) {
+          S.front++;
+          d(7, 1, `front bir ilerledi: <b>${S.front}</b>. Kimse kaymadı.`);
+          return d(8, 1, `<b>true</b> döner, x = ${tag(it)}.`);
+        }
+        S.front = (S.front + 1) % size;
+        d(7, 2, `front = (${e} + 1) % ${size} = <b>${S.front}</b>.${e === size - 1 ? ' Son hücreden başa sardı.' : ''} counter = ${S.c}.`, [7, 8]);
+        d(9, 1, `<b>true</b> döner, x = ${tag(it)}.`);
+      },
+      yaz() {
+        if (tas < 3) return;
+        const L = tas === 4;
+        basla('yaz' + tas);
+        d(1, L ? 2 : 1, L ? '"front -->" yazıldı, currNode ilk düğümde.' : '"front -->" yazıldı.', L ? [1, 2] : 1);
+        d(L ? 3 : 2, 2, S.c ? `i = 0, counter = ${S.c}. Döngüye gir.` : 'counter = 0, döngüye girilmez.');
+        const yer = L ? Object.keys(S.mem) : Array.from({ length: S.c }, (_, i) => (S.front + i) % size);
+        yer.forEach((y, i) => {
+          const it = L ? S.mem[y].it : S.vals[y];
+          S.i = y;
+          S.out.push(it.t);
+          d(L ? 6 : 5, L ? 6 : 5, L ? `${tag(it)} yazıldı, currNode sıradakine geçer.` : `(${S.front} + ${i}) % ${size} = ${y}. hücre: ${tag(it)} yazıldı.`, L ? [4, 5, 6, 7, 8, 9] : [3, 4, 5, 6, 7]);
+          S.i = null;
+          d(L ? 3 : 2, 2, i + 1 < S.c ? `i = ${i + 1}, devam.` : `i = ${i + 1}, döngü bitti.`);
+        });
+      },
+    };
+    const calis = (l, auto) => {
       frames = [];
-      fn();
-      P.load(frames, true);
+      l.forEach((s) => {
+        const [ad, a] = s.split(':');
+        ISL[ad](a);
+      });
+      P.load(frames, auto);
     };
-    const enq = (it) => {
-      snap(`Enqueue(${esc(it.t)}): IsFull? counter = ${counter}, maxSize = ${size} → ${counter >= size ? 'evet' : 'hayır'}`, 2);
-      if (counter >= size) return snap('<b>Kuyruk dolu</b> → false.', 2);
-      const old = rear;
-      rear = (rear + 1) % size;
-      snap(`rear = (${old} + 1) % ${size} = <b>${rear}</b>${old === size - 1 ? ' → dizinin başına döndü (dairesel)' : ''}.`, 3);
-      vals[rear] = it;
-      counter++;
-      snap(`values[${rear}] = ${tag(it)}; counter = ${counter}.`, 4, { [it.id]: 'new' });
+    const TANIT = { 1: 'Tasarım 1: front hep 0. Öndeki çıkınca herkes öne kayar.', 2: 'Tasarım 2: iki indeks de ilerler, kimse kaymaz.', 3: 'Tasarım 3: dairesel dizi. rear ve front son hücreden 0\'a döner.', 4: 'Bağlantılı liste: front ilk, rear son düğümün adresi.' };
+    const goster = () => {
+      frames = [];
+      basla(tas === 4 ? 'enq4' : tas === 3 ? 'enq3' : 'enq1');
+      d(0, 0, TANIT[tas] + ' Kuyruk boş, bir işlem seçin.');
+      P.load(frames, false);
     };
-    const deq = () => {
-      snap(`Dequeue(): IsEmpty? counter = ${counter} → ${counter === 0 ? 'evet' : 'hayır'}`, 7);
-      if (counter === 0) return snap('<b>Kuyruk boş</b> → false.', 7);
-      const it = vals[front];
-      snap(`x = values[${front}] = ${tag(it)} (ilk giren ilk çıkar).`, 8, { [it.id]: 'del' });
-      const old = front;
-      front = (front + 1) % size;
-      counter--;
-      out.push(it);
-      snap(`front = (${old} + 1) % ${size} = <b>${front}</b>; counter = ${counter}. Eleman kaydırılmaz: O(1).`, [9, 10]);
+    const bastan = (l, auto) => {
+      kur();
+      isler = l;
+      if (l.length) calis(l, auto);
+      else goster();
+    };
+    const ekle1 = (s) => {
+      if (s === 'yaz' && tas < 3) return P.say('Slaytta DisplayQueue yalnız dairesel dizi ve bağlantılı liste için var.');
+      if (tas === 4 && s.startsWith('ekle') && S.c >= MAX) return P.say(`Kuyruk dolmaz ama bu çizim en çok ${MAX} düğüm gösterir.`);
+      isler.push(s);
+      calis([s], true);
+    };
+    const sec = ykSec(P, 'Tasarım', [['1', '1. Ön sabit (toy)'], ['2', '2. İki indeks hareketli'], ['3', '3. Dairesel dizi ve sayaç'], ['4', 'Bağlantılı liste']], String(tas), (v) => {
+      tas = +v;
+      let n = 0; // çizime sığmayan eklemeler atlanır
+      bastan(isler.filter((s) => (s.startsWith('ekle') ? tas !== 4 || n++ < MAX : (s === 'sil' && n && n--, true))), true);
+    });
+    const git = (t, l) => () => {
+      tas = t;
+      sec.value = String(t);
+      bastan(l, true);
     };
     const inp = V.opsRow(P, 'Değer', 'ör. 7', 'Boş bırakılırsa rastgele sayı', [
-      ['Enqueue', (v) => run(() => enq(V.parse(v, 1)[0] || V.item(String(V.rnd(1, 1, 99)[0])))) || (inp.value = ''), 'primary'],
-      ['Dequeue', () => run(deq)],
+      ['Enqueue', (v) => (ekle1('ekle:' + ykDeg(v)), (inp.value = '')), 'primary'],
+      ['Dequeue', () => ekle1('sil')],
+      ['DisplayQueue', () => ekle1('yaz')],
     ]);
+    const dolu = (n) => Array.from({ length: n }, (_, k) => 'ekle:' + (k + 1) * 10);
     V.btnRow(P, 'Hazır', [
-      [
-        'Dairesellik örneği',
-        () =>
-          run(() => {
-            for (let k = 0; k < size - 1; k++) enq(V.item(String(10 * (k + 1))));
-            deq();
-            deq();
-            enq(V.item('77'));
-            enq(V.item('88'));
-          }),
-        'primary-soft',
-        'Doldur, ikisini çıkar, iki ekle: rear başa döner',
-      ],
-      [
-        'Slayt örneği (main)',
-        () =>
-          run(() => {
-            vals = new Array(size).fill(null);
-            front = 0;
-            rear = -1;
-            counter = 0;
-            out = [];
-            snap(`Queue queue(${size}): front = 0, rear = −1, counter = 0. for ile 0, 1, 2, … eklenir.`, []);
-            for (let k = 0; k < size; k++) enq(V.item(String(k)));
-            enq(V.item(String(size)));
-            deq();
-            enq(V.item('7'));
-          }),
-        '',
-        'Slayt 39: dolu kuyruğa ekleme, 1 dequeue, Enqueue(7) başa sarar',
-      ],
+      ["Slayttaki main'i çalıştır", () => git(tas < 3 ? 3 : tas, ['ekle:0', 'ekle:1', 'ekle:2', 'ekle:3', 'ekle:4', 'ekle:5', 'yaz', 'sil', 'yaz', 'ekle:7', 'yaz'])(), 'primary-soft', 'Slayt 39 ve 44'],
+      ['Toy: kaydırma', git(1, ['ekle:3', 'ekle:6', 'ekle:9', 'sil', 'sil', 'sil']), '', 'Slayt 27'],
+      ['İki indeks: önde boş yer', git(2, [...dolu(size), 'sil', 'sil', 'ekle:77']), '', 'Önde yer var ama eklenemez'],
+      ['Dairesel: başa sarma', git(3, [...dolu(size), 'sil', 'sil', 'ekle:77', 'ekle:88', ...Array(size - 2).fill('sil'), 'sil']), '', 'Önce rear, sonra front başa döner'],
+      ['Sıfırla', () => bastan([], false)],
     ]);
-    frames = [];
-    snap(`Dizi ile dairesel kuyruk: maxSize = ${size}, front = 0, rear = −1, counter = 0.`, []);
-    P.load(frames, false);
+    bastan(isler, false);
+  };
+
+  // ============================================================ yığını ve kuyruğu bozmadan gezme
+  V.reg.bozmadan = (box, init) => {
+    const o = {};
+    String(init || 'yigin:7,4,9;ara:4').split(';').forEach((s) => {
+      const [k, v] = s.split(':');
+      o[k.trim()] = v || '';
+    });
+    const kuy = o.kuyruk !== undefined, MAX = 6;
+    let frames = [];
+    const P = new V.Player(box, {
+      stats: [['var', 'var'], ['T', 'İşlem']],
+      legend: kuy ? [['cmp', 'Çıkan, bakılan'], ['new', 'Arkaya dönen'], ['done', 'Aranan']] : [['cmp', 'Çıkan, bakılan'], ['new', 'Geri dönen'], ['done', 'Aranan']],
+      stageClass: 'bl-stage yk-stage',
+      code: {
+        main: kuy
+          ? ['var = false;  s = Q.size()', 'for (i = 0; i < s; i++)', '    o = Q.dequeue()', '    if (o.no == no)  var = true', '    Q.enqueue(o)', 'return var']
+          : ['Stack G;  var = false', 'while (Y.isEmpty() == false)', '    o = Y.pop();  G.push(o)', '    if (o.no == no)  var = true', 'while (G.isEmpty() == false)', '    Y.push(G.pop())', 'return var'],
+      },
+      codeTitles: { main: kuy ? 'bool KuyruktaVarMi(Queue Q, int no)' : 'bool YigindaVarMi(Stack Y, int no)' },
+      render(f, dur) {
+        const kap = (ad, l, cls) => `<div class="yk-torba ${cls}"><div class="yk-ic" style="--n:${f.n}">${l.map((it) => hucre(it, f.mk[it.id])).reverse().join('')}</div><span>${ad}</span></div>`;
+        const g = kuy
+          ? `<div class="yk-sira"><span class="yk-f">ön</span><div class="yk-ku">${f.Q.map((it) => hucre(it, f.mk[it.id])).join('')}</div><span class="yk-r">arka</span></div><div class="yk-elde"><span>o</span>${f.el ? hucre(f.el, f.mk[f.el.id]) : '<em>—</em>'}</div>`
+          : kap('Y', f.Y, 'y') + kap('G (geçici)', f.G, 'g');
+        V.flip(P.stage, `<div class="yk-iki">${g}</div>${ykKod(P, f)}`, dur);
+      },
+    });
+    function calis(veri, no, auto) {
+      frames = [];
+      const its = V.parse(veri, MAX), ara = V.item(no);
+      let Y = its.slice(), G = [], el = null, va = false, T = 0;
+      const n = its.length;
+      const d = (k, is, msg, mk, line) => {
+        T += is;
+        frames.push({ Y: Y.slice(), Q: Y.slice(), G: G.slice(), el, va, T, n, k, code: 'main', msg, mk: mk || {}, line: line || k, st: { var: va ? 'true' : 'false', T } });
+      };
+      const bak = (it) => {
+        const es = V.cmp(it, ara) === 0;
+        if (es) va = true;
+        d(4, es ? 2 : 1, es ? `${tag(it)} aranan! <b>var = true</b>. Yine de sonuna kadar gidiyoruz.` : `${tag(it)} ≠ ${tag(ara)}.`, { [it.id]: es ? 'done' : 'cmp' });
+      };
+      if (kuy) {
+        d(1, 2, `Kuyrukta ${tag(ara)} var mı? Eleman sayısı baştan alınır: s = ${n}.`);
+        T += 1;
+        for (let i = 0; i < n; i++) {
+          d(2, 1, `i = ${i}, ${i} &lt; ${n}. Döngüye gir.`);
+          el = Y.shift();
+          d(3, 1, `Öndeki ${tag(el)} çıktı.`, { [el.id]: 'cmp' });
+          bak(el);
+          const it = el;
+          Y.push(it);
+          el = null;
+          d(5, 1, `${tag(it)} arkaya geri eklendi.`, { [it.id]: 'new' });
+          T += 1;
+        }
+        d(2, 1, `i = ${n}, tur bitti. Herkes eski yerinde.`);
+        d(6, 1, `<b>${va}</b> döner. Kuyruk değişmedi.`);
+      } else {
+        d(1, 1, `Yığında ${tag(ara)} var mı? Geçici yığın G boş.`);
+        while (Y.length) {
+          d(2, 1, 'Y boş değil, döngüye gir.');
+          const it = Y.pop();
+          G.push(it);
+          d(3, 2, `Tepedeki ${tag(it)} çıktı, G'ye kondu.`, { [it.id]: 'cmp' });
+          bak(it);
+        }
+        d(2, 1, "Y boşaldı. G'de sıra ters döndü, şimdi geri alıyoruz.");
+        while (G.length) {
+          const it = G.pop();
+          Y.push(it);
+          d(6, 3, `${tag(it)} geri döndü.`, { [it.id]: 'new' }, [5, 6]);
+        }
+        d(7, 2, `<b>${va}</b> döner. Yığın ilk hâlinde.`);
+      }
+      P.load(frames, auto);
+    }
+    const alan = kuy ? o.kuyruk : o.yigin || '7,4,9';
+    const hepsi = (auto) => {
+      const v = V.parse(e.value, MAX);
+      if (!v.length) return P.say('Önce elemanları yazın.');
+      calis(e.value, (V.parse(a.value, 1)[0] || v[0]).t, auto);
+    };
+    const e = V.opsRow(P, kuy ? 'Kuyruk (ön→arka)' : 'Yığın (alt→tepe)', 'ör. 7, 4, 9', `En çok ${MAX} eleman`, [['Çalıştır', () => hepsi(true), 'primary']], alan.split(',').join(', '));
+    const a = V.opsRow(P, 'Aranan', 'ör. 4', '', [['Ara', () => hepsi(true)]], o.ara || '');
+    V.btnRow(P, 'Hazır', [
+      ['Var', () => ((a.value = (V.parse(e.value, MAX)[1] || V.parse(e.value, 1)[0] || { t: '' }).t), hepsi(true))],
+      ['Yok', () => ((a.value = '99'), hepsi(true))],
+    ]);
+    calis(alan, o.ara || '4', false);
   };
 
   // ============================================================ postfix hesaplama
   V.reg.postfix = (box, init) => {
     let frames = [];
     const P = new V.Player(box, {
-      stats: [['k', 'Okunan simge'], ['s', 'Yığındaki eleman']],
+      stats: [['k', 'Okunan simge'], ['s', 'Yığındaki sayı'], ['T', 'İşlem']],
       legend: [['cmp', 'Okunan simge'], ['new', 'Push'], ['del', 'Pop']],
-      stageClass: 'pf-stage',
+      stageClass: 'bl-stage yk-stage',
       code: {
-        main: [
-          'PostfixHesapla(ifade)',
-          '  S = bos yigin',
-          '  for (her simge t, soldan saga)',
-          '     if (t sayi) S.push(t)',
-          '     else',
-          '        b = S.pop()     // ilk cikan: SAG islenen',
-          '        a = S.pop()     // ikinci cikan: SOL islenen',
-          '        S.push(a t b)',
-          '  Yaz(S.pop())',
-        ],
+        main: ['Stack S', 'for (i = 0; i < N; i++)', '    t = ifade[i]', '    if (t sayi)', '        S.push(t)', '    else', '        b = S.pop()        // ilk cikan: sag', '        a = S.pop()        // ikinci cikan: sol', '        S.push(a t b)', 'return S.pop()'],
       },
+      codeTitles: { main: 'PostfixHesapla(ifade)' },
       render(f, dur) {
-        const toks = f.toks.map((t, i) => `<span class="pf-t${i === f.k ? ' on' : i < f.k ? ' past' : ''}">${esc(t)}</span>`).join('');
-        const st = f.S.map((it) => `<div class="cell array ${f.mk[it.id] || ''}" data-k="${it.id}"><span>${esc(it.t)}</span></div>`).join('');
-        const pops = f.pop.map((it) => `<div class="cell array del" data-k="${it.id}"><span>${esc(it.t)}</span></div>`).join('');
-        V.flip(
-          P.stage,
-          `<div class="pf-toks">${toks}</div><div class="pf-main"><div class="pf-stack"><span class="pf-l">Yığın (alt → tepe)</span><div class="pf-s">${st || '<em>boş</em>'}</div></div><div class="pf-pop"><span class="pf-l">Çıkanlar</span><div class="pf-s">${pops}</div></div></div>`,
-          dur
-        );
+        const toks = f.toks.map((t, i) => `<span class="pf-t${i === f.i ? ' on' : i < f.i ? ' past' : ''}">${esc(t)}</span>`).join('');
+        const st = f.S.map((it) => hucre(it, f.mk[it.id])).reverse().join('');
+        const kutu = (ad, it) => `<div class="yk-is"><span>${ad}</span>${it ? hucre(it, 'del') : '<em>—</em>'}</div>`;
+        const is = f.op ? `<div class="yk-hesap">${kutu('a (sol)', f.pop[1])}<b>${esc(f.op)}</b>${kutu('b (sağ)', f.pop[0])}</div>` : `<div class="yk-hesap bos">${f.son || ''}</div>`;
+        V.flip(P.stage, `<div class="pf-toks">${toks}</div><div class="yk-iki"><div class="yk-torba y"><div class="yk-ic" style="--n:${f.max}">${st}</div><span>Yığın</span></div>${is}</div>${ykKod(P, f)}`, dur);
       },
     });
-    const fmt = (x) => (Number.isInteger(x) ? String(x) : String(Math.round(x * 100) / 100));
+    const fmt = (x) => String(Math.round(x * 1e4) / 1e4);
     function run(expr, auto) {
       frames = [];
-      const toks = String(expr).trim().split(/\s+/).filter(Boolean);
-      let S = [],
-        pop = [];
-      const snap = (msg, line, k, mk) => frames.push({ toks, k, S: S.slice(), pop: pop.slice(), mk: mk || {}, msg, line, st: { k: Math.max(0, k + 1) + '/' + toks.length, s: S.length } });
-      snap(`İfade soldan sağa okunur: sayı → push, işlem → iki pop + sonuç push.`, [1, 2], -1);
-      for (let k = 0; k < toks.length; k++) {
-        const t = toks[k];
+      const toks = String(expr).trim().split(/\s+/).filter(Boolean), N = toks.length;
+      let S = [], pop = [], T = 0, op = '', max = 2;
+      const d = (k, i, is, msg, mk, line, son) => {
+        T += is;
+        max = Math.max(max, S.length);
+        frames.push({ toks, i, S: S.slice(), pop: pop.slice(), op, son, mk: mk || {}, msg, k, code: 'main', T, line: line || k, st: { k: Math.min(N, i + 1) + '/' + N, s: S.length, T } });
+      };
+      const bitir = () => {
+        frames.forEach((f) => (f.max = max));
+        P.load(frames, auto);
+      };
+      d(1, -1, 0, 'Soldan sağa oku. Sayıysa ekle, işaretse iki sayı çıkar, hesapla, sonucu ekle.');
+      T += 1;
+      for (let i = 0; i < N; i++) {
+        const t = toks[i];
+        T += 2;
+        op = '';
         pop = [];
         if (/^-?\d+(\.\d+)?$/.test(t)) {
           const it = V.item(t);
           S.push(it);
-          snap(`${tag(it)} sayı → push.`, 4, k, { [it.id]: 'new' });
-          continue;
+          d(5, i, 2, `${tag(it)} sayı, yığına eklendi.`, { [it.id]: 'new' }, [3, 4, 5]);
+        } else {
+          if (!/^[-+*/x×÷]$/.test(t)) {
+            d(6, i, 1, `"${esc(t)}" tanınmadı. Sayı ya da + - * / yazın, aralarına boşluk koyun.`);
+            return bitir();
+          }
+          if (S.length < 2) {
+            d(6, i, 1, `"${esc(t)}" için yığında iki sayı yok. <b>İfade hatalı.</b>`);
+            return bitir();
+          }
+          op = t;
+          const b = S.pop();
+          pop = [b];
+          d(7, i, 2, `${esc(t)} geldi. İlk çıkan ${tag(b)}, <b>sağa</b> yazılır.`, {}, [3, 4, 7]);
+          const a = S.pop();
+          pop = [b, a];
+          d(8, i, 1, `İkinci çıkan ${tag(a)}, <b>sola</b> yazılır: ${esc(a.t)} ${esc(t)} ${esc(b.t)}.`);
+          const r = { '+': a.n + b.n, '-': a.n - b.n, '*': a.n * b.n, x: a.n * b.n, '×': a.n * b.n, '/': a.n / b.n, '÷': a.n / b.n }[t];
+          if (!Number.isFinite(r)) {
+            d(9, i, 1, 'Sıfıra bölünmez. <b>İfade hatalı.</b>');
+            return bitir();
+          }
+          const it = V.item(fmt(r));
+          it.n = r;
+          S.push(it);
+          op = '';
+          pop = [];
+          d(9, i, 1, `${esc(a.t)} ${esc(t)} ${esc(b.t)} = ${tag(it)}. Sonuç yığına eklendi.`, { [it.id]: 'new' }, null, `${esc(a.t)} ${esc(t)} ${b.n < 0 ? '(' + esc(b.t) + ')' : esc(b.t)} = <b>${esc(it.t)}</b>`);
         }
-        if (!/^[-+*/^x×÷]$/.test(t) || S.length < 2) {
-          snap(`Hata: "${esc(t)}" için yığında iki sayı yok veya simge tanınmıyor.`, 5, k);
-          return P.load(frames, auto);
-        }
-        const b = S.pop();
-        pop = [b];
-        snap(`${esc(t)} işlemi: b = pop() = ${tag(b)} (sağ işlenen).`, 6, k);
-        const a = S.pop();
-        pop = [b, a];
-        snap(`a = pop() = ${tag(a)} (sol işlenen).`, 7, k);
-        const x = a.n,
-          y = b.n;
-        const r = { '+': x + y, '-': x - y, '*': x * y, x: x * y, '×': x * y, '/': x / y, '÷': x / y, '^': Math.pow(x, y) }[t];
-        const it = V.item(fmt(r));
-        S.push(it);
-        pop = [];
-        snap(`${esc(a.t)} ${esc(t)} ${esc(b.t)} = ${tag(it)} → push.`, 8, k, { [it.id]: 'new' });
+        T += 1;
       }
-      if (S.length === 1) snap(`İfade bitti → sonuç: <b>${esc(S[0].t)}</b>`, 9, toks.length);
-      else snap(`İfade bitti ama yığında ${S.length} eleman var: ifade hatalı.`, 9, toks.length);
-      P.load(frames, auto);
+      T += 1;
+      op = '';
+      pop = [];
+      if (S.length === 1) d(10, N, 1, `İfade bitti, yığında tek sayı var. Sonuç <b>${esc(S[0].t)}</b>.`, { [S[0].id]: 'done' }, null, `Sonuç <b>${esc(S[0].t)}</b>`);
+      else d(10, N, 1, `İfade bitti ama yığında ${S.length} sayı var. <b>İfade hatalı.</b>`);
+      bitir();
     }
-    V.opsRow(P, 'Sonek ifade', 'ör. 5 6 8 * + 7 6 2 / - 3 * -', 'Simgeler boşlukla ayrılır', [['Hesapla', (v) => v.trim() && run(v, true)]], init);
+    const inp = V.opsRow(P, 'Sonek ifade', 'ör. 5 6 8 * +', 'Simgeler boşlukla ayrılır', [['Hesapla', (v) => v.trim() && run(v, true), 'primary']], init);
+    const git = (e) => () => {
+      inp.value = e;
+      run(e, true);
+    };
+    V.btnRow(P, 'Hazır', [
+      ['Hocanın örneği', git('6 5 2 3 + 8 * + 3 + *'), 'primary-soft', '11. video, 23:43'],
+      ['2021 vize', git('0 5 1 x + 2 5 4 - + 5 x -'), 'primary-soft', 'Örnek numara 1030512545'],
+      ['Örnek soru 5', git('5 6 8 * + 7 6 2 / - 3 * -'), 'primary-soft'],
+      ['Sayı eksik', git('3 +')],
+      ['İşaret eksik', git('3 4')],
+    ]);
     run(init || '5 6 8 * + 7 6 2 / - 3 * -', false);
   };
 
   // ============================================================ parantez (sembol) kontrolü
   V.reg.parantez = (box, init) => {
-    const ACMA = '([{',
-      KAPAMA = ')]}',
-      ES = { ')': '(', ']': '[', '}': '{' };
+    const ES = { ')': '(', ']': '[', '}': '{' };
     let frames = [];
     const P = new V.Player(box, {
-      stats: [['k', 'Okunan'], ['s', 'Yığındaki açma']],
-      legend: [['cmp', 'Okunan karakter'], ['new', 'Push'], ['done', 'Pop: eşleşti'], ['del', 'Pop: uyuşmadı']],
-      stageClass: 'pf-stage',
+      stats: [['k', 'Okunan'], ['s', 'Yığında'], ['T', 'İşlem', 'Boşluklar sayılmaz']],
+      legend: [['cmp', 'Okunan karakter'], ['new', 'Push'], ['done', 'Çıktı, eşi'], ['del', 'Çıktı, eşi değil']],
+      stageClass: 'bl-stage yk-stage',
       code: {
-        main: [
-          'ParantezKontrol(ifade)',
-          '  S = bos yigin',
-          '  for (her karakter c, soldan saga)',
-          '     if (c acma sembolu) S.push(c)',
-          '     else if (c kapama sembolu)',
-          '        if (S.isEmpty()) hata      // fazla kapama',
-          '        a = S.pop()',
-          "        if (a, c'nin esi degil) hata",
-          '  if (!S.isEmpty()) hata          // kapanmamis acma',
-          '  else "parantezler dogru"',
-        ],
+        main: ['Stack S', 'for (i = 0; i < n; i++)', '    c = metin[i]', '    if (c acma sembolu)', '        S.push(c)', '    else if (c kapama sembolu)', '        if (S.isEmpty()) return HATA    // fazla kapama', '        a = S.pop()', "        if (a, c'nin esi degil) return HATA", 'if (S.isEmpty() == false) return HATA   // kapanmamis acma', 'return DOGRU'],
       },
+      codeTitles: { main: 'ParantezKontrol(metin)' },
       render(f, dur) {
-        const toks = f.toks.map((t, i) => `<span class="pf-t${i === f.k ? ' on' : i < f.k ? ' past' : ''}${/^[()[\]{}]$/.test(t) ? '' : ' pz-w'}">${esc(t)}</span>`).join('');
-        const st = f.S.map((it) => `<div class="cell array ${f.mk[it.id] || ''}" data-k="${it.id}"><span>${esc(it.t)}</span></div>`).join('');
-        const pops = f.pop.map((it) => `<div class="cell array ${f.mk[it.id] || 'done'}" data-k="${it.id}"><span>${esc(it.t)}</span></div>`).join('');
-        V.flip(
-          P.stage,
-          `<div class="pf-toks">${toks}</div><div class="pf-main"><div class="pf-stack"><span class="pf-l">Yığın (alt → tepe)</span><div class="pf-s">${st || '<em>boş</em>'}</div></div><div class="pf-pop"><span class="pf-l">Son çıkan</span><div class="pf-s">${pops}</div></div></div>`,
-          dur
-        );
+        const toks = f.toks.map((t, i) => `<span class="pf-t${i === f.i ? ' on' : i < f.i ? ' past' : ''}${/^[()[\]{}]$/.test(t) ? '' : ' pz-w'}">${esc(t)}</span>`).join('');
+        const st = f.S.map((it) => hucre(it, f.mk[it.id])).reverse().join('');
+        const kutu = (ad, ic) => `<div class="yk-is"><span>${ad}</span>${ic}</div>`;
+        const is = f.pop ? `<div class="yk-hesap">${kutu('çıkan', hucre(f.pop, f.mk[f.pop.id]))}<b>${f.mk[f.pop.id] === 'done' ? '=' : '≠'}</b>${kutu('gelen', `<div class="cell array cmp"><span>${esc(f.toks[f.i])}</span></div>`)}</div>` : `<div class="yk-hesap bos">${f.son || ''}</div>`;
+        V.flip(P.stage, `<div class="pf-toks">${toks}</div><div class="yk-iki"><div class="yk-torba y"><div class="yk-ic" style="--n:${f.max}">${st}</div><span>Yığın</span></div>${is}</div>${ykKod(P, f)}`, dur);
       },
     });
     function run(expr, auto) {
       frames = [];
-      const toks = String(expr).replace(/\\([{}])/g, '$1').match(/[()[\]{}]|[^()[\]{}\s]+/g) || [];
-      let S = [],
-        pop = [];
-      const snap = (msg, line, k, mk) => frames.push({ toks, k, S: S.slice(), pop: pop.slice(), mk: mk || {}, msg, line, st: { k: Math.max(0, k + 1) + '/' + toks.length, s: S.length } });
-      snap('Soldan sağa okunur: açma → push; kapama → pop edip eşleniği mi diye bakılır.', [1, 2], -1);
-      for (let k = 0; k < toks.length; k++) {
-        const c = toks[k];
-        if (ACMA.includes(c)) {
+      const toks = String(expr).replace(/\\([{}])/g, '$1').match(/[()[\]{}]|[^()[\]{}\s]+/g) || [], n = toks.length;
+      let S = [], T = 0, max = 2;
+      const d = (k, i, is, msg, pop, mk, line, son) => {
+        T += is;
+        max = Math.max(max, S.length);
+        frames.push({ toks, i, S: S.slice(), pop: pop || null, mk: mk || {}, msg, k, code: 'main', T, son, line: line || k, st: { k: Math.min(n, i + 1) + '/' + n, s: S.length, T } });
+      };
+      const bitir = () => {
+        frames.forEach((f) => (f.max = max));
+        P.load(frames, auto);
+      };
+      d(1, -1, 0, 'Soldan sağa oku. Açma gelirse ekle, kapama gelirse çıkar ve eşi mi diye bak.');
+      T += 1;
+      for (let i = 0; i < n; i++) {
+        const c = toks[i];
+        T += 2;
+        if ('([{'.includes(c)) {
           const it = V.item(c);
           S.push(it);
-          pop = [];
-          snap(`<b>${esc(c)}</b> açma sembolü → push.`, 4, k, { [it.id]: 'new' });
-        } else if (KAPAMA.includes(c)) {
+          d(5, i, 2, `<b>${c}</b> açma, yığına eklendi.`, null, { [it.id]: 'new' }, [3, 4, 5]);
+        } else if (ES[c]) {
           if (!S.length) {
-            pop = [];
-            snap(`<b>${esc(c)}</b> kapama geldi ama yığın boş → <b>HATA</b> (fazla kapama).`, 6, k);
-            return P.load(frames, auto);
+            d(7, i, 4, `<b>${c}</b> kapama ama yığın boş. <b>HATA</b>: fazla kapama.`, null, {}, [7], '<b>HATA</b>');
+            return bitir();
           }
           const a = S.pop();
           if (a.t !== ES[c]) {
-            pop = [a];
-            snap(`<b>${esc(c)}</b> kapama → pop: <b>${esc(a.t)}</b>. ${esc(a.t)} ile ${esc(c)} eşleniği değil → <b>HATA</b>. Derleyici burada hata verir.`, 8, k, { [a.id]: 'del' });
-            return P.load(frames, auto);
+            d(9, i, 6, `<b>${c}</b> geldi, tepeden <b>${a.t}</b> çıktı. Eşi değil. <b>HATA</b>, derleyici burada durur.`, a, { [a.id]: 'del' }, [8, 9]);
+            return bitir();
           }
-          pop = [a];
-          snap(`<b>${esc(c)}</b> kapama → pop: <b>${esc(a.t)}</b>, eşleniği ✓ (ikisi de silinmiş olur).`, [5, 7], k, { [a.id]: 'done' });
-        }
+          d(8, i, 5, `<b>${c}</b> geldi, tepeden <b>${a.t}</b> çıktı. Eşi, devam.`, a, { [a.id]: 'done' }, [6, 7, 8, 9]);
+        } else d(6, i, 2 + 5 * (c.length - 1), `<b>${esc(c)}</b> parantez değil, geç.`, null, {}, [3, 4, 6]);
+        T += 1;
       }
-      pop = [];
-      if (S.length) snap(`İfade bitti ama yığında ${S.length} açma sembolü kaldı → <b>HATA</b> (kapanmamış açma).`, 9, toks.length);
-      else snap('İfade bitti ve yığın boş → <b>parantezler doğru</b>, kontrol geçildi.', 10, toks.length);
-      P.load(frames, auto);
+      T += 1;
+      if (S.length) d(10, n, 2, `Metin bitti ama yığında ${S.length} açma kaldı. <b>HATA</b>: kapanmamış açma.`, null, {}, null, '<b>HATA</b>');
+      else d(11, n, 2, 'Metin bitti, yığın boş. <b>Parantezler doğru.</b>', null, {}, null, '<b>DOĞRU</b>');
+      bitir();
     }
-    V.opsRow(P, 'İfade', 'ör. [( )]', 'Yalnız ( ) [ ] { } kontrol edilir; diğer karakterler atlanır', [['Kontrol et', (v) => v.trim() && run(v, true)]], String(init || '').replace(/\\([{}])/g, '$1'));
+    const inp = V.opsRow(P, 'Metin', 'ör. [( )]', 'Yalnız ( ) [ ] { } kontrol edilir', [['Kontrol et', (v) => v.trim() && run(v, true), 'primary']], String(init || '').replace(/\\([{}])/g, '$1'));
+    const git = (e) => () => {
+      inp.value = e;
+      run(e, true);
+    };
     V.btnRow(P, 'Hazır', [
-      ['Hocanın örneği', () => run('main() { for(i) { x ) }', true), 'primary-soft', '11 Yığın-Kuyruk, 16:40: } yerine ) yazılmış'],
-      ['Düzeltilmiş', () => run('main() { for(i) { x } }', true), '', 'Yığın sonda boş: doğru'],
-      ['[( )]', () => run('[( )]', true)],
-      ['[( ] )', () => run('[( ] )', true)],
-      ['( ( )', () => run('( ( )', true), '', 'Kapanmamış açma'],
+      ['Hocanın örneği', git('main() { for(i) { x ) }'), 'primary-soft', '11. video, 16:20: } yerine ) yazılmış'],
+      ['Düzeltilmiş', git('main() { for(i) { x } }'), 'primary-soft', '11. video, 18:50'],
+      ['[( )]', git('[( )]')],
+      ['[( ] )', git('[( ] )')],
+      ['Fazla kapama', git('( ) )')],
+      ['Kapanmamış açma', git('( ( )')],
     ]);
     run(init || 'main() { for(i) { x ) }', false);
   };
