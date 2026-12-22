@@ -130,6 +130,10 @@ svg.tv .bn.new .bnr { stroke: var(--v-new); stroke-width: 3; }
 svg.tv .bn.del .bnr { stroke: var(--v-del); stroke-width: 3; stroke-dasharray: 5 3; }
 svg.tv .bn.done .bnr { stroke: var(--v-done); stroke-width: 3; }
 svg.tv .bc.new { fill: var(--v-new); } svg.tv .bc.del { fill: var(--v-del); } svg.tv .bc.done { fill: var(--v-done); }
+svg.tv .bn text.on { fill: #10131a; }
+.viz[data-viz="bplus"] .tv-host { overflow-x: auto; }
+.viz[data-viz="bplus"] .bp-sec { display: inline-flex; align-items: center; gap: 6px; }
+.viz[data-viz="bplus"] .bp-sec select { flex: 0 0 auto; width: 68px; min-width: 0; }
 .tree-stage { padding-top: 26px; }
 .tv-out { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 30px; margin-top: 8px; font-size: 13.5px; color: var(--text-2); }
 .tv-out .ol { margin-right: 4px; }

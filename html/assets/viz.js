@@ -499,7 +499,7 @@
       x0 = Math.min(x0, n.x - w);
       x1 = Math.max(x1, n.x + w);
       y0 = Math.min(y0, n.y - 20);
-      y1 = Math.max(y1, n.y + 20 + (n.note ? 16 : 0));
+      y1 = Math.max(y1, n.vert ? n.y - 17 + n.h : n.y + 20 + (n.note ? 16 : 0));
     });
     (scene.labels || []).forEach((l) => {
       x0 = Math.min(x0, l.x - 40);
@@ -514,7 +514,13 @@
     const svg = this.svg;
     svg.setAttribute('viewBox', vb.map((v) => v.toFixed(1)).join(' '));
     const w = svg.parentNode ? svg.parentNode.clientWidth || 600 : 600;
-    const sc = Math.min(1.25, w / vb[2]);
+    // minSc: geniş ağaç telefonda bundan fazla küçülmez, kutunun içinde yana kayar
+    const sc = Math.max(scene.minSc || 0, Math.min(1.25, w / vb[2]));
+    if (scene.minSc) {
+      const wide = vb[2] * scene.minSc > w + 1;
+      svg.style.width = wide ? vb[2] * scene.minSc + 'px' : '';
+      if (wide && scene.focus != null) svg.parentNode.scrollLeft = (scene.focus - vb[0]) * sc - w / 2;
+    }
     svg.style.height = Math.max(90, Math.min(520, vb[3] * sc)) + 'px';
     let s = '';
     (scene.edges || []).forEach((e) => {
@@ -527,7 +533,18 @@
     scene.nodes.forEach((n) => {
       const p = cur.get(n.id);
       const op = p.a < 1 ? ` style="opacity:${p.a}"` : '';
-      if (n.cells) {
+      if (n.tri) {
+        s += `<g class="bn ${n.cls || ''}"${op}><path class="bnr" d="M${p.x} ${p.y - 17}L${p.x + 22} ${p.y + 21}H${p.x - 22}Z"/><text x="${p.x}" y="${p.y + 14}">${esc(n.tri)}</text></g>`;
+      } else if (n.vert) {
+        const x0 = p.x - n.w / 2;
+        s += `<g class="bn ${n.cls || ''}"${op}><rect class="bnr" x="${x0}" y="${p.y - 17}" width="${n.w}" height="${n.h}" rx="7"/>`;
+        n.cells.forEach((c, i) => {
+          const cy = p.y - 13 + i * 26;
+          if (c.cls) s += `<rect class="bc ${c.cls}" x="${x0 + 3}" y="${cy + 1}" width="${n.w - 6}" height="24" rx="5"/>`;
+          s += `<text${c.cls ? ' class="on"' : ''} x="${p.x}" y="${cy + 18}">${esc(c.t)}</text>`;
+        });
+        s += '</g>';
+      } else if (n.cells) {
         const cw = n.cw;
         const x0 = p.x - n.w / 2;
         s += `<g class="bn ${n.cls || ''}"${op}><rect class="bnr" x="${x0}" y="${p.y - 17}" width="${n.w}" height="34" rx="7"/>`;
@@ -535,7 +552,7 @@
           const cx = x0 + i * cw;
           if (i) s += `<line class="bnd" x1="${cx}" y1="${p.y - 17}" x2="${cx}" y2="${p.y + 17}"/>`;
           if (c.cls) s += `<rect class="bc ${c.cls}" x="${cx + 2}" y="${p.y - 15}" width="${cw - 4}" height="30" rx="5"/>`;
-          s += `<text x="${cx + cw / 2}" y="${p.y + 5}">${esc(c.t)}</text>`;
+          s += `<text${c.cls ? ' class="on"' : ''} x="${cx + cw / 2}" y="${p.y + 5}">${esc(c.t)}</text>`;
         });
         s += '</g>';
       } else {
@@ -1294,7 +1311,7 @@
 
 /* Ağaçlar: ikili arama ağacı, AVL, ifade ağacı + gezmeler, B+ ağacı. Hocanın kuralları:
    eşit değer sağa; iki çocuklu silmede sağ alt ağacın en küçüğü; AVL silmede eşitlikte çift dönüş tercihi;
-   B+'ta iç düğüm anahtarı = sağdaki alt ağacın en küçüğü, en fazla M-1 / L-1, en az ceil(M/2)-1 / ceil(L/2)-1. */
+   B+'ta yaprak bölünce sağın en küçüğü kopyalanır, iç düğüm bölünce ortadaki taşınır; silmede önce sağ kardeş. */
 (function () {
   'use strict';
   const V = window.BZV;
@@ -1821,85 +1838,141 @@
   };
 
   // ============================================================ B+ ağacı
+  // Kurallar ve sonuçlar tex/frag/uret_bplus.py ile aynıdır (ikisi birlikte değişmeli).
+  // veri: "F,G,A"  |  "silme"  |  "M,L;agac:K1 K2(a b/c d/e f);ekle:x,y;sil:x;ara:x"   (?A: içi verilmemiş alt ağaç)
   V.reg.bplus = (box, init) => {
     let M = 4,
       L = 4;
-    let root = { id: 'b' + ++nid, leaf: true, keys: [] };
+    let root = null;
     let frames = [];
     let code = 'ekle';
-    const minLeaf = () => Math.ceil(L / 2) - 1;
-    const minKids = () => Math.ceil(M / 2);
+    let gecmis = []; // boş ağaçtan beri yapılan işlemler: M ya da L değişince yeniden oynatılır
+    let hazir = false; // ağaç hazır mı verildi?
+    const LF = (keys) => ({ id: 'b' + ++nid, leaf: true, keys });
+    const IN = (keys, kids) => ({ id: 'b' + ++nid, leaf: false, keys, kids });
+    const kopya = (it) => ({ id: 'k' + ++nid, t: it.t, n: it.n });
+    const enAz = (n) => Math.ceil((n.leaf ? L : M) / 2) - 1;
     const P = treeShell(box, {
-      stats: [['m', 'M (iç düğüm çocuk)'], ['l', 'L (yaprak)'], ['h', 'Yükseklik']],
-      legend: [['cmp', 'İzlenen yol'], ['new', 'Eklenen / değişen'], ['del', 'Taşan / eksik kalan'], ['done', 'Bulundu']],
+      stats: [['m', 'M'], ['l', 'L'], ['h', 'Yükseklik'], ['n', 'Veri']],
+      legend: [['cmp', 'İzlenen yol, bakılan kardeş'], ['new', 'Eklenen ya da değişen'], ['del', 'Taşan, eksik kalan'], ['done', 'Bulundu']],
       code: {
         ekle: [
-          'BArtiEkle(x)',
-          '  koktan baslayip anahtarlara gore dogru yapraga in',
-          '  x yapraga SIRALI eklenir',
-          '  if (yaprakta L veri var)           // en fazla L-1',
-          '     sola floor(L/2) en kucuk, saga kalanlar',
-          '     sagdakinin en kucugu yukari KOPYALANIR',
-          '  while (ic dugumde M anahtar var)   // en fazla M-1',
-          '     sola ceil(M/2)-1 anahtar, siradaki yukari TASINIR',
-          '     kalanlar saga; kok bolunurse yeni kok olusur',
+          'if (kok == NULL)',
+          '    kok = tek yaprak [x]',
+          '    return',
+          "d = x'in gidecegi yaprak",
+          "x'i d'ye sirali yerine koy",
+          'if (d.veriSayisi <= L-1)',
+          '    return                    // Durum 1',
+          "d'yi bol: sol = ilk floor(L/2) veri, sag = kalan veriler",
+          "y = sag'in ilk verisi         // KOPYALANIR",
+          'while (d kok degil)',
+          "    d = d'nin ailesi",
+          "    y'yi ve sag'i d'ye sirali yerine yaz",
+          '    if (d.anahtarSayisi <= M-1)',
+          '        return                // Durum 2',
+          "    d'yi bol: sol = ilk ceil(M/2)-1 anahtar, sag = son floor(M/2)",
+          '    y = ortada kalan anahtar  // TASINIR',
+          'kok = [y], cocuklari sol ve sag',
         ],
         sil: [
-          'BArtiSil(x)',
-          '  dogru yapraga in, x yapraktan silinir',
-          '  anahtarlar = sag alt agacin en kucugu olacak sekilde guncellenir',
-          '  if (yaprak en azin altina dustu)   // en az ceil(L/2)-1',
-          '     sag kardesle (en sagdaysa sol) BIRLESTIR-BOL',
-          '     yetmiyorsa iki yaprak BIRLESTIRILIR, ustteki anahtar silinir',
-          '  ic dugum en azin altina duserse ayni mantik yukari',
-          '  kokun tek cocugu kalirsa o cocuk yeni kok olur',
+          "d = x'in yapragi",
+          "if (x, d'de yok)",
+          '    return "x agacta yok"',
+          "x'i d'den sil",
+          'ustte x anahtari varsa yerine saginin yeni en kucugunu yaz',
+          'while (d kok degil && d en azin altinda)',
+          "    k = d'nin sag kardesi     // d en sagdaysa sol kardesi",
+          "    if (k'de en azdan fazla var)",
+          "        d'ye en az kadar ver, kalani k'de birak",
+          '        aradaki anahtari yenile',
+          '        return                // birlestir-bol',
+          "    d ile k'yi birlestir, aradaki anahtari aileden kaldir",
+          "    d = d'nin ailesi",
+          'if (kok ic dugum && kokte anahtar yok)',
+          '    kok = kokun tek cocugu',
         ],
-        ara: ['BArtiAra(x)', '  d = kok', '  while (d yaprak degil)', '     x >= anahtar[i] olan en sagdaki i; d = cocuk[i+1]', '  yaprakta x var mi?'],
+        ara: [
+          'd = kok',
+          'while (d yaprak degil)',
+          '    i = 1',
+          '    while (i <= d.anahtarSayisi && x >= d.anahtar[i])',
+          '        i = i + 1',
+          '    d = d.cocuk[i]',
+          'for (j = 1; j <= d.veriSayisi; j++)',
+          '    if (d.veri[j] == x)',
+          '        return "bulundu"',
+          'return "yok"',
+        ],
       },
-      codeTitles: { ekle: 'B+ ekleme', sil: 'B+ silme', ara: 'B+ arama' },
+      codeTitles: { ekle: 'BArtiEkle(x)', sil: 'BArtiSil(x)', ara: 'BArtiAra(x)' },
     });
-    const minOf = (n) => (n.leaf ? n.keys[0] : minOf(n.kids[0]));
-    // anahtar = sağdaki alt ağacın en küçüğü; silme sırasında yaprak bir an boş kalırsa eski anahtar korunur
-    const fixKeys = (n) => {
-      if (n.leaf) return;
-      n.kids.forEach(fixKeys);
-      const old = n.keys || [];
-      n.keys = n.kids.slice(1).map((c, i) => minOf(c) || old[i] || { id: 'bos' + ++nid, t: '∅' });
+
+    // ---- ağaç yardımcıları
+    const depth = (n) => (n.kapali ? -1 : n.leaf ? 0 : (([h]) => (h < 0 ? -1 : h + 1))([Math.max(...n.kids.map(depth))]));
+    const veriler = (n) => (n.kapali ? [] : n.leaf ? n.keys : [].concat(...n.kids.map(veriler)));
+    const yazi = (n) => (n.kapali ? '?' + n.ad : n.keys.map((k) => k.t).join(' ') + (n.leaf ? '' : '(' + n.kids.map(yazi).join(',') + ')'));
+    const oku = (s) => {
+      s = s.trim();
+      if (s[0] === '?') return Object.assign(LF([]), { kapali: true, ad: s.slice(1) });
+      const i = s.indexOf('(');
+      const deger = (t) => t.trim().split(/\s+/).filter(Boolean).map(V.item);
+      if (i < 0) return LF(deger(s));
+      const parca = [];
+      let der = 0,
+        bas = i + 1;
+      for (let j = i + 1; j < s.length; j++) {
+        if ((s[j] === '/' && der === 0) || (s[j] === ')' && der === 0)) {
+          parca.push(s.slice(bas, j));
+          bas = j + 1;
+          if (s[j] === ')') break;
+        } else if (s[j] === '(') der++;
+        else if (s[j] === ')') der--;
+      }
+      return IN(deger(s.slice(0, i)), parca.map(oku));
     };
-    const depth = (n) => (n.leaf ? 0 : 1 + depth(n.kids[0]));
+
+    // ---- çizim: iç düğüm yatay, yaprak dikey (slayttaki gibi); telefonda okunaklı kalması için
+    const gen = (t) => Math.max(32, String(t).length * 9.6 + 14);
     function scene(mk, cellMk) {
       mk = mk || {};
       cellMk = cellMk || {};
-      fixKeys(root);
-      const all = [];
-      const collect = (n) => (n.leaf ? n.keys.forEach((k) => all.push(k)) : n.kids.forEach(collect));
-      collect(root);
-      const cw = Math.max(34, ...all.map((k) => String(k.t).length * 9.6 + 14));
       const nodes = [];
       const edges = [];
-      const dpt = depth(root);
       let x = 0;
+      let odak = null;
+      const cel = (n) => (n.keys.length ? n.keys.map((k) => ({ t: k.t, cls: cellMk[k.id] || '' })) : [{ t: '∅', cls: '' }]);
       const place = (n, lv) => {
-        const cnt = Math.max(1, n.keys.length);
-        const w = cnt * cw;
         let cx;
-        if (n.leaf) {
-          cx = x + w / 2;
-          x += w + 18;
+        const y = lv * 80;
+        if (n.kapali) {
+          cx = x + 22;
+          x += 54;
+          nodes.push({ id: n.id, x: cx, y, w: 44, cells: [], tri: n.ad, cls: mk[n.id] || '' });
+        } else if (n.leaf) {
+          const cw = Math.max(...cel(n).map((c) => gen(c.t)));
+          cx = x + cw / 2;
+          x += cw + 10;
+          nodes.push({ id: n.id, x: cx, y, w: cw, cw, vert: true, h: cel(n).length * 26 + 8, cells: cel(n), cls: (mk[n.id] || '') + ' leaf' });
         } else {
+          const x0 = x;
+          const cw = Math.max(34, ...n.keys.map((k) => gen(k.t)));
+          const cnt = Math.max(1, n.keys.length);
+          const w = cnt * cw;
           const cs = n.kids.map((k) => place(k, lv + 1));
-          cx = (cs[0] + cs[cs.length - 1]) / 2;
-          n.kids.forEach((k, i) => edges.push({ a: n.id, b: k.id, dx: -w / 2 + Math.min(i, cnt) * cw * (cnt ? 1 : 0) + (n.keys.length ? 0 : w / 2), fromBottom: 17, cls: mk['e' + k.id] || '' }));
+          if (x - x0 < w + 10) x = x0 + w + 10;
+          cx = Math.max((cs[0] + cs[cs.length - 1]) / 2, x0 + w / 2);
+          n.kids.forEach((k, i) => edges.push({ a: n.id, b: k.id, dx: n.keys.length ? -w / 2 + i * cw : 0, fromBottom: 17, cls: mk['e' + k.id] || '' }));
+          nodes.push({ id: n.id, x: cx, y, w, cw, cells: cel(n), cls: (mk[n.id] || '') + ' inner' });
         }
-        const cells = n.keys.length ? n.keys.map((k) => ({ t: k.t, cls: cellMk[k.id] || '' })) : [{ t: '∅', cls: '' }];
-        nodes.push({ id: n.id, x: cx, y: lv * 82, w, cw, cells, cls: (mk[n.id] || '') + (n.leaf ? ' leaf' : ' inner') });
+        if (/del|new|done/.test(mk[n.id] || '') || (odak == null && mk[n.id])) odak = cx;
         return cx;
       };
       place(root, 0);
-      void dpt;
-      return { nodes, edges, minW: 240 };
+      return { nodes, edges, minW: 240, minSc: 0.82, focus: odak };
     }
-    const snap = (msg, line, mk, cellMk) => frames.push({ scene: scene(mk, cellMk), msg, line, code, st: { m: M, l: L, h: depth(root) } });
+    const snap = (msg, line, mk, cellMk, tur) =>
+      frames.push({ scene: scene(mk, cellMk), msg, line, code, tur, agac: yazi(root), st: { m: M, l: L, h: Math.max(0, depth(root)), n: veriler(root).length } });
     const pathMk = (path, extra) => {
       const mk = {};
       path.forEach((n) => {
@@ -1908,187 +1981,312 @@
       });
       return Object.assign(mk, extra || {});
     };
-    const childIdx = (n, x) => {
-      let i = 0;
-      while (i < n.keys.length && C(x, n.keys[i]) >= 0) i++;
-      return i;
-    };
+    const liste = (a) => '[' + a.map((k) => esc(k.t)).join(', ') + ']';
+
+    // ---- iniş
     function descend(x, line) {
       const path = [];
       let d = root;
       while (!d.leaf) {
         path.push(d);
-        fixKeys(root);
-        const i = childIdx(d, x);
-        const why = d.keys.length ? (i === 0 ? `${esc(x.t)} < ${esc(d.keys[0].t)}` : `${esc(x.t)} ≥ ${esc(d.keys[i - 1].t)}`) : '';
-        snap(`İç düğüm [${d.keys.map((k) => esc(k.t)).join(' | ')}]: ${why} → ${i + 1}. çocuğa in.`, line, pathMk(path));
+        let i = 0;
+        while (i < d.keys.length && C(x, d.keys[i]) >= 0) i++;
+        const neden = [];
+        if (i > 0) neden.push(`${esc(x.t)} ${C(x, d.keys[i - 1]) === 0 ? '=' : '>'} ${esc(d.keys[i - 1].t)}`);
+        if (i < d.keys.length) neden.push(`${esc(x.t)} &lt; ${esc(d.keys[i].t)}`);
+        snap(`${path.length === 1 ? 'Kök' : 'İç düğüm'} ${liste(d.keys)}: ${neden.join(', ')}. ${i + 1}. çocuğa in.${i > 0 && C(x, d.keys[i - 1]) === 0 ? ' Eşit olan sağa gider.' : ''}`, line, pathMk(path));
         d = d.kids[i];
       }
       path.push(d);
       return path;
     }
     const has = (leaf, x) => leaf.keys.findIndex((k) => C(k, x) === 0);
+    const kapaliMi = (d, path) => {
+      if (!d.kapali) return false;
+      snap(`${esc(d.ad)} alt ağacının içi soruda verilmemiş, burada işlem yapılamaz.`, [], pathMk(path));
+      return true;
+    };
 
+    // ---- ekleme
     function insert(x) {
       code = 'ekle';
-      const path = descend(x, 2);
-      const leaf = path[path.length - 1];
-      const dup = has(leaf, x) >= 0;
-      if (dup) snap(`${tag(x)} ağaçta zaten var. B+ genelde tekrarsız veride kullanılır; hocanın örneğindeki gibi eşit olan <b>sağa</b> eklenir.`, 3, pathMk(path, { [leaf.id]: 'done' }));
+      if (root.leaf && !root.kapali && !root.keys.length) {
+        root.keys.push(x);
+        snap(`Ağaç boş. ${tag(x)} tek başına bir yaprak olur, o yaprak köktür.`, [1, 2, 3], { [root.id]: 'new' }, { [x.id]: 'new' }, 'ekle');
+        return;
+      }
+      const path = descend(x, 4);
+      let d = path.pop();
+      if (kapaliMi(d, path.concat(d))) return;
+      const dup = has(d, x) >= 0;
       let i = 0;
-      while (i < leaf.keys.length && C(leaf.keys[i], x) <= 0) i++;
-      leaf.keys.splice(i, 0, x);
-      if (leaf.keys.length <= L - 1) {
-        snap(`${tag(x)} yaprağa sıralı eklendi (yaprakta boş yer vardı).`, 3, { [leaf.id]: 'new' }, { [x.id]: 'new' });
+      while (i < d.keys.length && C(d.keys[i], x) <= 0) i++;
+      d.keys.splice(i, 0, x);
+      const ek = dup ? ` ${esc(x.t)} zaten vardı, eşit olan sağa yazıldı.` : '';
+      if (d.keys.length <= L - 1) {
+        snap(`<b>Durum 1.</b> ${tag(x)} yaprağa sıralı yerine kondu: ${d.keys.length} veri, en çok ${L - 1}. Yer vardı, bitti.${ek}`, [5, 6, 7], { [d.id]: 'new' }, { [x.id]: 'new' }, 'ekle');
         return;
       }
-      snap(`${tag(x)} eklenince yaprakta ${leaf.keys.length} veri oldu (en fazla L−1 = ${L - 1}) → yaprak <b>bölünür</b>.`, [3, 4], { [leaf.id]: 'del' }, { [x.id]: 'new' });
-      const k = Math.floor(L / 2);
-      const right = { id: 'b' + ++nid, leaf: true, keys: leaf.keys.splice(k) };
-      let child = leaf,
-        sib = right,
-        lvl = path.length - 2;
-      const upKey = right.keys[0];
-      insertUp(child, sib, lvl, path);
-      snap(`Sola ${k} en küçük (${leaf.keys.map((z) => esc(z.t)).join(', ')}), sağa ${right.keys.length} (${right.keys.map((z) => esc(z.t)).join(', ')}); sağdakinin en küçüğü ${tag(upKey)} yukarı <b>kopyalandı</b>.`, [5, 6], { [leaf.id]: 'new', [right.id]: 'new' }, { [upKey.id]: 'new' });
-      // iç düğüm taşmaları
-      for (let lv = path.length - 2; lv >= 0; lv--) {
-        const n = path[lv];
-        if (n.kids.length <= M) break;
-        fixKeys(root);
-        snap(`İç düğümde ${n.kids.length - 1} anahtar oldu (en fazla M−1 = ${M - 1}) → iç düğüm <b>bölünür</b>.`, 7, { [n.id]: 'del' });
-        const lk = Math.ceil(M / 2);
-        const r = { id: 'b' + ++nid, leaf: false, kids: n.kids.splice(lk), keys: [] };
-        const moved = minOf(r);
-        insertUp(n, r, lv - 1, path);
-        fixKeys(root);
-        snap(`Sola ${lk - 1} anahtar, ${tag(moved)} yukarı <b>taşındı</b>, kalanlar sağa.${lv === 0 ? ' Kök bölündüğü için yeni kök oluştu.' : ''}`, [8, 9], { [n.id]: 'new', [r.id]: 'new' }, { [moved.id]: 'new' });
+      snap(`${tag(x)} gelince yaprakta ${d.keys.length} veri oldu, en çok L−1 = ${L - 1} olabilir. <b>Taştı, yaprak bölünecek.</b>${ek}`, [5, 6], { [d.id]: 'del' }, { [x.id]: 'new' }, 'tasma');
+      let sag = LF(d.keys.splice(Math.floor(L / 2)));
+      let y = kopya(sag.keys[0]);
+      let msg = `Yaprak bölündü: sola ⌊${L}/2⌋ = ${d.keys.length} ${liste(d.keys)}, sağa ${sag.keys.length} ${liste(sag.keys)}. Sağın en küçüğü ${tag(y)} yukarı <b>kopyalandı</b>, yaprakta da duruyor.`;
+      let satir = [8, 9];
+      while (path.length) {
+        const sol = d;
+        d = path.pop();
+        const j = d.kids.indexOf(sol);
+        d.keys.splice(j, 0, y);
+        d.kids.splice(j + 1, 0, sag);
+        const dolu = d.keys.length > M - 1;
+        const mk = { [sol.id]: 'new', [sag.id]: 'new' };
+        if (dolu) mk[d.id] = 'del';
+        snap(msg + (dolu ? ` Üstte ${d.keys.length} anahtar oldu, en çok M−1 = ${M - 1} olabilir. <b>İç düğüm de taştı.</b>` : ' Üstte yer vardı, bitti.'), satir.concat(dolu ? [12, 13] : [12, 13, 14]), mk, { [y.id]: 'new' }, 'bol');
+        if (!dolu) return;
+        const k = Math.ceil(M / 2) - 1;
+        const sk = d.keys.splice(k);
+        y = sk.shift();
+        sag = IN(sk, d.kids.splice(k + 1));
+        msg = `İç düğüm bölündü: sola ⌈${M}/2⌉−1 = ${k} anahtar ${liste(d.keys)}, sağa ${sk.length} ${liste(sk)}. Ortadaki ${tag(y)} yukarı <b>taşındı</b>, aşağıda kalmadı.`;
+        satir = [15, 16];
       }
+      root = IN([y], [d, sag]);
+      snap(msg + ` Bölünen düğüm kök olduğu için [${esc(y.t)}] <b>yeni kök</b> oldu, yükseklik 1 arttı.`, satir.concat(17), { [d.id]: 'new', [sag.id]: 'new', [root.id]: 'new' }, { [y.id]: 'new' }, 'bol');
     }
-    function insertUp(left, right, lv, path) {
-      if (lv < 0) {
-        root = { id: 'b' + ++nid, leaf: false, kids: [left, right], keys: [] };
-        path.unshift(root);
-        return;
-      }
-      const par = path[lv];
-      par.kids.splice(par.kids.indexOf(left) + 1, 0, right);
-    }
+
+    // ---- arama
     function search(x) {
       code = 'ara';
-      const path = descend(x, [3, 4]);
-      const leaf = path[path.length - 1];
-      const i = has(leaf, x);
-      if (i >= 0) snap(`Yaprakta ${tag(x)} <b>bulundu</b> (${path.length} düğüm gezildi: O(log n)).`, 5, pathMk(path, { [leaf.id]: 'done' }), { [x.id]: 'done', [leaf.keys[i].id]: 'done' });
-      else snap(`Yaprakta ${tag(x)} <b>yok</b>.`, 5, pathMk(path));
+      if (root.leaf && !root.kapali && !root.keys.length) return snap('Ağaç boş, aranacak bir şey yok.', [1, 10], {});
+      const path = descend(x, [2, 3, 4, 5, 6]);
+      const d = path[path.length - 1];
+      if (kapaliMi(d, path)) return;
+      const i = has(d, x);
+      if (i >= 0) snap(`Yaprakta sırayla bakıldı: ${tag(x)} <b>bulundu</b>. ${path.length} düğüm gezildi.`, [7, 8, 9], pathMk(path, { [d.id]: 'done' }), { [d.keys[i].id]: 'done' }, 'ara');
+      else {
+        const ust = path.some((n) => !n.leaf && has(n, x) >= 0);
+        snap(`Yaprak ${liste(d.keys)} içinde ${tag(x)} <b>yok</b>, ağaçta da yok.${ust ? ' Yukarıda anahtar olarak durması var olduğu anlamına gelmez.' : ' Başka yaprağa bakılmaz.'}`, [7, 10], pathMk(path, { [d.id]: 'del' }), {}, 'ara');
+      }
+    }
+
+    // ---- silme
+    const enKucuk = (n) => (n.leaf ? (n.kapali ? null : n.keys[0]) : enKucuk(n.kids[0]));
+    function yenile(path, x) {
+      const deg = [];
+      path.forEach((n) =>
+        n.keys.forEach((a, i) => {
+          if (C(a, x) !== 0) return;
+          const m = enKucuk(n.kids[i + 1]);
+          if (m && C(m, x) !== 0) deg.push((n.keys[i] = kopya(m)));
+        })
+      );
+      return deg;
     }
     function remove(x) {
       code = 'sil';
-      const path = descend(x, 2);
-      const leaf = path[path.length - 1];
-      const i = has(leaf, x);
+      const path = descend(x, 1);
+      let d = path.pop();
+      if (kapaliMi(d, path.concat(d))) return;
+      const i = has(d, x);
       if (i < 0) {
-        snap(`${tag(x)} ağaçta yok.`, 2, pathMk(path));
+        snap(`${tag(x)} yaprakta yok, silinecek bir şey yok.`, [2, 3], pathMk(path.concat(d)));
         return;
       }
-      snap(`${tag(x)} yaprakta bulundu.`, 2, pathMk(path), { [leaf.keys[i].id]: 'del' });
-      leaf.keys.splice(i, 1);
-      snap(`${tag(x)} yapraktan silindi; anahtarlar sağ alt ağacın en küçüğüne göre güncellendi.`, [2, 3], { [leaf.id]: 'new' });
-      let n = leaf;
-      for (let lv = path.length - 2; lv >= 0; lv--) {
-        const par = path[lv];
-        const isLeaf = n.leaf;
-        const cnt = isLeaf ? n.keys.length : n.kids.length;
-        const min = isLeaf ? minLeaf() : minKids();
-        if (cnt >= min) break;
-        const idx = par.kids.indexOf(n);
-        const sIdx = idx < par.kids.length - 1 ? idx + 1 : idx - 1;
-        const sib = par.kids[sIdx];
-        const [a, b] = sIdx > idx ? [n, sib] : [sib, n];
-        const what = isLeaf ? `yaprakta ${cnt} veri kaldı (en az ⌈L/2⌉−1 = ${min})` : `iç düğümde ${cnt - 1} anahtar kaldı (en az ⌈M/2⌉−1 = ${min - 1})`;
-        snap(`${what} → ${sIdx > idx ? 'sağ' : 'sol'} kardeşle düzeltilir.`, isLeaf ? 4 : 7, { [n.id]: 'del', [sib.id]: 'cmp' });
-        const pool = isLeaf ? a.keys.concat(b.keys) : a.kids.concat(b.kids);
-        if (pool.length >= 2 * min) {
-          // hoca: eksik kalana en az sayı (minimum) verilir, kalanlar kardeşte kalır
-          const h = sIdx > idx ? min : pool.length - min;
-          if (isLeaf) {
-            a.keys = pool.slice(0, h);
-            b.keys = pool.slice(h);
-          } else {
-            a.kids = pool.slice(0, h);
-            b.kids = pool.slice(h);
-          }
-          snap(`<b>Birleştir–böl:</b> iki ${isLeaf ? 'yaprağın verileri' : 'düğümün çocukları'} yeniden paylaştırıldı; üstteki anahtar güncellendi.`, isLeaf ? 5 : 7, { [a.id]: 'new', [b.id]: 'new' });
-          break;
+      snap(`${tag(x)} yaprakta bulundu.`, [1, 2], pathMk(path.concat(d)), { [d.keys[i].id]: 'del' });
+      const ustte = path.some((n) => has(n, x) >= 0);
+      d.keys.splice(i, 1);
+      let deg = d.keys.length ? yenile(path, x) : [];
+      const renk = (a) => Object.fromEntries(a.map((k) => [k.id, 'new']));
+      const eksik = d !== root && d.keys.length < enAz(d);
+      const anahtar = (a) => (a.length ? ` Üstte anahtar olan ${esc(x.t)} yerine <b>${esc(a[0].t)}</b> yazıldı.` : '');
+      snap(
+        `${tag(x)} silindi, yaprakta ${d.keys.length} veri kaldı.${anahtar(deg)} ` +
+          (d === root ? 'Kök için alt sınır yok, bitti.' : eksik ? `En az ⌈${L}/2⌉−1 = ${enAz(d)} olmalıydı, <b>eksik.</b>` : `En az ${enAz(d)} yeterli. <b>Direkt silme</b>, bitti.`),
+        [4, 5, 6],
+        { [d.id]: eksik ? 'del' : 'new' },
+        renk(deg),
+        'silindi'
+      );
+      while (path.length && d.keys.length < enAz(d)) {
+        const aile = path.pop();
+        const az = enAz(d);
+        const yer = aile.kids.indexOf(d);
+        const sagla = yer + 1 < aile.kids.length;
+        const k = aile.kids[sagla ? yer + 1 : yer - 1];
+        const j = sagla ? yer : yer - 1;
+        const ad = d.leaf ? 'yaprak' : 'iç düğüm';
+        const yon = sagla ? 'sağ' : 'sol';
+        if (k.kapali) {
+          snap(`${esc(k.ad)} kardeşinin içi soruda verilmemiş, buradan ileri gidilemez.`, 7, { [d.id]: 'del', [k.id]: 'cmp' });
+          return;
         }
-        if (isLeaf) a.keys = pool;
-        else a.kids = pool;
-        par.kids.splice(par.kids.indexOf(b), 1);
-        snap(`Paylaştırma yetmiyor → iki ${isLeaf ? 'yaprak' : 'iç düğüm'} <b>birleştirildi</b>, üstteki anahtar silindi.`, isLeaf ? 6 : 7, { [a.id]: 'new', [par.id]: 'cmp' });
-        n = par;
-      }
-      if (!root.leaf && root.kids.length === 1) {
-        root = root.kids[0];
-        snap('Kökün tek çocuğu kaldı → o çocuk yeni kök oldu (yükseklik bir azaldı).', 8, { [root.id]: 'new' });
+        const fazla = k.keys.length > az;
+        snap(
+          `Eksik ${ad} ${sagla ? '<b>sağ</b> kardeşine' : 'ailesinin en sağında, bu yüzden <b>sol</b> kardeşine'} bakar: ${liste(k.keys)}. En az ${az} ${d.leaf ? 'veri' : 'anahtar'} gerekli, ` +
+            (fazla ? `kardeşte ${k.keys.length} var. <b>Fazlası var.</b>` : `kardeşte tam ${k.keys.length} var. <b>Verecek fazlası yok.</b>`),
+          [7, 8],
+          { [d.id]: 'del', [k.id]: 'cmp' }
+        );
+        const [sol, sag] = sagla ? [d, k] : [k, d];
+        const ara = aile.keys[j];
+        let mk, msg, satir, bitti = false, tur, yeni = [];
+        if (fazla) {
+          if (d.leaf) {
+            const hepsi = sol.keys.concat(sag.keys);
+            const b = sagla ? az : hepsi.length - az;
+            sol.keys = hepsi.slice(0, b);
+            sag.keys = hepsi.slice(b);
+            aile.keys[j] = kopya(sag.keys[0]);
+            msg = `<b>Birleştir-böl:</b> ${liste(hepsi)} yeniden bölündü. Eksik olana tam en az sayı kadar, ${az} veri verildi. Aradaki anahtar ${esc(ara.t)} yerine sağın en küçüğü <b>${esc(aile.keys[j].t)}</b>. Bitti.`;
+          } else {
+            const hepsi = sol.keys.concat([ara], sag.keys);
+            const cocuk = sol.kids.concat(sag.kids);
+            const b = sagla ? az : hepsi.length - 1 - az;
+            sol.keys = hepsi.slice(0, b);
+            aile.keys[j] = hepsi[b];
+            sag.keys = hepsi.slice(b + 1);
+            sol.kids = cocuk.slice(0, b + 1);
+            sag.kids = cocuk.slice(b + 1);
+            msg = `${yon === 'sağ' ? 'Sağ' : 'Sol'} aileden <b>bir çocuk alındı.</b> Üstteki ${tag(ara)} aşağı indi, ${tag(aile.keys[j])} yukarı çıktı. Bitti.`;
+          }
+          yeni = [aile.keys[j]];
+          mk = { [sol.id]: 'new', [sag.id]: 'new' };
+          satir = [9, 10, 11];
+          tur = 'bol';
+          bitti = true;
+        } else {
+          if (d.leaf) {
+            sol.keys = sol.keys.concat(sag.keys);
+            msg = `<b>Yapraklar birleşti:</b> ${liste(sol.keys)}. Aradaki ${tag(ara)} anahtarı silindi, artık ayıracak bir şey yok.`;
+          } else {
+            sol.keys = sol.keys.concat([ara], sag.keys);
+            sol.kids = sol.kids.concat(sag.kids);
+            msg = `<b>Aileler birleşti:</b> aradaki ${tag(ara)} aşağı indi, düğüm ${liste(sol.keys)} oldu.`;
+          }
+          aile.keys.splice(j, 1);
+          aile.kids.splice(aile.kids.indexOf(sag), 1);
+          mk = { [sol.id]: 'new' };
+          satir = [12, 13];
+          tur = 'birles';
+        }
+        if (d.leaf && ustte) {
+          deg = yenile(path.concat(aile), x);
+          yeni = yeni.concat(deg);
+          msg += anahtar(deg);
+        }
+        if (!bitti && aile === root && !aile.keys.length) {
+          root = sol;
+          msg += ' Kökte anahtar kalmadı. Tek çocuğu <b>yeni kök</b> oldu, yükseklik 1 azaldı.';
+          satir = satir.concat([14, 15]);
+          bitti = true;
+        } else if (!bitti) {
+          const e2 = aile !== root && aile.keys.length < enAz(aile);
+          if (e2) mk[aile.id] = 'del';
+          msg += e2 ? ` Üstteki ailede ${aile.keys.length} anahtar kaldı, en az ⌈${M}/2⌉−1 = ${enAz(aile)} olmalıydı. <b>Aile de eksik.</b>` : aile === root ? ' Kök tek anahtarla kalabilir, bitti.' : ` Üstteki ailede ${aile.keys.length} anahtar var, yeterli. Bitti.`;
+        }
+        snap(msg, satir, mk, renk(yeni), tur);
+        if (bitti) return;
+        d = aile;
       }
     }
-    const run = (ops, autoplay) => {
+
+    // ---- işlemleri çalıştır
+    const sinir = () => `İç düğümde en az ${Math.ceil(M / 2) - 1}, en çok ${M - 1} anahtar. Yaprakta en az ${Math.ceil(L / 2) - 1}, en çok ${L - 1} veri.`;
+    const run = (ops, autoplay, giris) => {
       frames = [];
-      ops.forEach(([op, x]) => (op === 'ekle' ? insert(x) : op === 'sil' ? remove(x) : search(x)));
-      if (!frames.length) snap(`Boş B+ ağacı (M = ${M}, L = ${L}). Yaprakta en fazla ${L - 1}, en az ${minLeaf()} veri; iç düğümde en fazla ${M - 1}, en az ${minKids() - 1} anahtar.`, []);
+      if (giris || !ops.length) snap(giris || `Boş ağaç, M = ${M}, L = ${L}. ${sinir()}`, []);
+      ops.forEach(([op, x]) => {
+        const it = V.item(x);
+        if (op === 'ekle') insert(it);
+        else if (op === 'sil') remove(it);
+        else search(it);
+        if (op !== 'ara') gecmis.push([op, x]);
+      });
       P.load(frames, autoplay);
     };
-    const vals = (s) => V.parse(s, 30);
-    V.opsRow(P, 'Değer', 'ör. K  ya da  K, L, M', '', [
-      ['Ekle', (v, inp) => vals(v).length && (run(vals(v).map((x) => ['ekle', x]), true), (inp.value = ''))],
-      ['Sil', (v, inp) => vals(v).length && (run(vals(v).map((x) => ['sil', x]), true), (inp.value = ''))],
-      ['Ara', (v) => vals(v).length && run([['ara', vals(v)[0]]], true)],
-    ]);
-    const mIn = V.opsRow(P, 'M, L', 'ör. 4, 4', 'M: iç düğüm çocuk sayısı · L: yaprak parametresi (yaprakta en fazla L−1 veri)', [
-      [
-        'Uygula ve sıfırla',
-        (v) => {
-          const [m, l] = String(v).split(/[,\s]+/).map(Number);
-          if (m >= 3 && m <= 7) M = m;
-          L = l >= 3 && l <= 7 ? l : M;
-          root = { id: 'b' + ++nid, leaf: true, keys: [] };
-          run([], false);
-        },
-      ],
-    ]);
-    mIn.value = '4, 4';
-    // slayt 10-btree2, sayfa 5: M = L = 5 başlangıç ağacı
-    const build = (t) => (Array.isArray(t[0]) ? { id: 'b' + ++nid, leaf: false, keys: [], kids: t.map(build) } : { id: 'b' + ++nid, leaf: true, keys: t.map(V.item) });
-    const silmeOrnegi = (autoplay) => {
-      M = 5;
-      L = 5;
-      mIn.value = '5, 5';
-      root = build([[[1, 2], [3, 4], [5, 6]], [[7, 8], [9, 10, 11], [12, 13, 14]], [[15, 16, 17], [18, 19], [20, 21], [22, 23]]]);
-      frames = [];
-      snap('Slayttaki başlangıç ağacı (M = L = 5): yaprakta ve iç düğümde en az ⌈5/2⌉−1 = 2 eleman.', []);
-      [15, 9, 10, 12, 5].forEach((x) => remove(V.item(x)));
-      P.load(frames, autoplay);
+    const bosalt = () => {
+      root = LF([]);
+      gecmis = [];
+      hazir = false;
     };
-    const eklemeOrnegi = (autoplay) => {
-      M = 4;
-      L = 4;
-      mIn.value = '4, 4';
-      root = { id: 'b' + ++nid, leaf: true, keys: [] };
-      run(vals('F,G,A,Q,K,L,M,G,K,X').map((x) => ['ekle', x]), autoplay);
+    const vals = (s) => V.parse(s, 30).map((x) => x.t);
+
+    const isle = (op) => (v, inp) => {
+      const a = vals(v);
+      if (!a.length) return P.say('Önce bir değer yazın.');
+      run(a.map((x) => [op, x]), true);
+      if (op !== 'ara') inp.value = '';
     };
+    V.opsRow(P, 'Değer', 'ör. K  ya da  K, L, M', '', [['Ekle', isle('ekle')], ['Sil', isle('sil')], ['Ara', isle('ara')]]);
+
+    // M ve L seçimi: aynı işlemler yeni sınırlarla baştan oynatılır
+    const row = V.el('div', 'viz-row');
+    const secim = {};
+    ['M', 'L'].forEach((ad) => {
+      const lb = V.el('label', 'viz-lbl bp-sec', ad + ' ');
+      const s = V.el('select', 'viz-in');
+      s.setAttribute('aria-label', ad === 'M' ? 'M: iç düğümün en çok çocuk sayısı' : 'L: yaprak parametresi');
+      for (let i = 3; i <= 8; i++) s.append(new Option(String(i), i));
+      s.onchange = () => {
+        M = +secim.M.value;
+        L = +secim.L.value;
+        const eski = hazir ? veriler(root).map((k) => ['ekle', k.t]) : gecmis;
+        const not = hazir ? 'Hazır ağaç öteki sınırlarla kurulmuştu. İçindeki veriler boş ağaca baştan ekleniyor.' : 'Aynı işlemler yeni sınırlarla baştan oynatılıyor.';
+        bosalt();
+        goster();
+        run(eski, false, eski.length ? `M = ${M}, L = ${L}. ${sinir()} ${not}` : '');
+      };
+      secim[ad] = s;
+      lb.append(s);
+      row.append(lb);
+    });
+    const ipucu = V.el('span', 'viz-hint');
+    row.append(ipucu);
+    P.ops.append(row);
+    const goster = () => {
+      secim.M.value = M;
+      secim.L.value = L;
+      ipucu.textContent = sinir();
+    };
+
+    const yukle = (veri, autoplay) => {
+      const p = String(veri).split(';').map((s) => s.trim()).filter(Boolean);
+      const ops = [];
+      bosalt();
+      if (/^\d+\s*,\s*\d+$/.test(p[0] || '') && p.length > 1) [M, L] = p.shift().split(',').map(Number);
+      else [M, L] = [4, 4];
+      p.forEach((s) => {
+        const m = s.match(/^(agac|ekle|sil|ara):(.*)$/);
+        if (!m) vals(s).forEach((x) => ops.push(['ekle', x]));
+        else if (m[1] === 'agac') {
+          root = oku(m[2]);
+          hazir = true;
+        } else vals(m[2]).forEach((x) => ops.push([m[1], x]));
+      });
+      goster();
+      run(ops, autoplay, `${hazir ? 'Başlangıç ağacı' : 'Boş ağaç'}, M = ${M}, L = ${L}. ${sinir()}`);
+    };
+    // slayt 9 sayfa 23 ve slayt 10 sayfa 5
+    const EKLEME = '4,4;ekle:F,G,A,Q,K,L,M,G,K,X';
+    const SILME = '5,5;agac:7 15(3 5(1 2/3 4/5 6)/9 12(7 8/9 10 11/12 13 14)/18 20 22(15 16 17/18 19/20 21/22 23));sil:15,9,10,12,5';
     V.btnRow(P, 'Hazır', [
-      ['Ekleme örneği', () => eklemeOrnegi(true), 'primary-soft', 'F, G, A, Q, K, L, M, G, K, X (M = L = 4, slayt 23)'],
-      ['Silme örneği', () => silmeOrnegi(true), 'primary-soft', '15, 9, 10, 12, 5 sil (M = L = 5, slayt)'],
+      ['Ekleme örneği', () => yukle(EKLEME, true), 'primary-soft', 'F, G, A, Q, K, L, M, G, K, X (M = L = 4, slayt 9)'],
+      ['Silme örneği', () => yukle(SILME, true), 'primary-soft', '15, 9, 10, 12, 5 sil (M = L = 5, slayt 10)'],
       [
         'Boşalt',
         () => {
-          root = { id: 'b' + ++nid, leaf: true, keys: [] };
+          bosalt();
           run([], false);
         },
       ],
     ]);
-    if (String(init).trim() === 'silme') silmeOrnegi(false);
-    else run(vals(init).map((x) => ['ekle', x]), false);
+    init = String(init).trim();
+    yukle(init === 'silme' ? SILME : init, false);
+    // karşılaştırma betiği için: metni yükle, her karenin türünü ve ağacını ver
+    box.bzBplus = (veri) => {
+      yukle(veri, false);
+      return frames.map((f) => ({ tur: f.tur, agac: f.agac, h: f.st.h }));
+    };
   };
 })();
 
