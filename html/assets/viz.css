@@ -407,3 +407,32 @@ svg.tv .bn text.on { fill: #10131a; }
 .yk-ku .cell.array { width: 48px; height: 42px; flex: 0 1 48px; min-width: 0; }
 .yk-elde { display: grid; gap: 4px; justify-items: center; font-size: 12.5px; color: var(--text-2); min-height: 62px; }
 @media (max-width: 560px) { .yk-hesap { min-width: 0; font-size: 18px; } .yk-halka { flex-basis: 236px; } .yk-sira { gap: 5px; } .yk-ku { min-width: 0; padding: 4px 3px; gap: 3px; } }
+
+/* ---- farz edin ki (08. bölüm): yapılar yan yana */
+.fz-el { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--text-2); }
+.fz-el b { min-width: 52px; padding: 5px 10px; text-align: center; border-radius: 9px; border: 1.5px solid var(--v-held); color: var(--text); font: 700 15px var(--f-mono); background: color-mix(in srgb, var(--v-held) 22%, var(--surface-2)); }
+.fz-yap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: stretch; }
+.fz-y { flex: 1 1 auto; min-width: 0; max-width: 100%; padding: 9px 10px 11px; border: 1.5px solid var(--border); border-radius: 11px; display: flex; flex-direction: column; gap: 9px; }
+.fz-y.gez { border-color: var(--v-held); } .fz-y.ara { border-color: var(--v-cmp); }
+.fz-ad { font-size: 12.5px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: baseline; }
+.fz-ad b { color: var(--text); } .fz-ad code { font: 600 12px var(--f-mono); }
+.fz-ad em { font-style: normal; font-weight: 600; margin-left: auto; min-width: 66px; text-align: right; }
+.fz-y > :last-child { margin: auto; max-width: 100%; }
+.fz-yig { display: flex; gap: 14px; }
+.fz-yig .yk-ic { width: 62px; min-height: calc(var(--n) * 38px + 6px); } .fz-yig .yk-ic .cell.array { height: 34px; }
+.fz-lis { display: flex; flex-wrap: wrap; gap: 5px 4px; align-items: center; font: 600 12px var(--f-mono); color: var(--text-2); }
+.fz-lis i { font-style: normal; } .fz-lis .cell.array { width: 40px; height: 38px; }
+.fz-stage .yk-ku { min-height: 52px; } .fz-stage .yk-ku .cell.array { width: 42px; flex-basis: 42px; height: 38px; }
+.fz-stage .cell.array.cur { background: var(--v-held); border-color: var(--v-held); color: #07142b; }
+.fz-ag svg { display: block; max-width: 100%; height: auto; }
+.fz-ag line { stroke: var(--text-3); stroke-width: 1.5px; } .fz-ag line.on { stroke: var(--v-cmp); stroke-width: 2.6px; }
+.fz-ag circle { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5px; }
+.fz-ag .ana rect { fill: var(--surface-3); }
+.fz-ag .cur :is(circle, rect) { fill: var(--v-held); stroke: var(--v-held); } .fz-ag .cmp :is(circle, rect) { fill: var(--v-cmp); stroke: var(--v-cmp); } .fz-ag .done :is(circle, rect) { fill: var(--v-done); stroke: var(--v-done); }
+.fz-stage .fz-ag :is(.cur, .cmp, .done) text { fill: #07142b; }
+.fz-sat { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 32px; margin-top: 11px; font: 500 12.5px var(--f-mono); color: var(--text-2); }
+.fz-sat i, .fz-sat em { font-style: normal; } .fz-sat i { min-width: 70px; }
+.fz-sat b { color: var(--text); padding: 3px 9px; border-radius: 7px; background: var(--surface-3); }
+.fz-sat b.on { outline: 2px solid var(--v-held); } .fz-sat small { margin-left: 5px; color: var(--accent-text); font-size: 11px; }
+@media (max-width: 560px) { .fz-y { flex: 1 1 100%; } .fz-stage .yk-ku .cell.array { flex-basis: 34px; } .fz-lis .cell.array { width: 34px; } }
+.viz[data-viz="farz"] select.viz-in { width: auto; max-width: 100%; flex: 0 1 auto; padding-right: 30px; }
