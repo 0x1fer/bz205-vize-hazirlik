@@ -137,9 +137,31 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- içindekiler (dar ekranda çekmece) */
+  /* ---------- içindekiler: geniş ekranda gizle/göster (hatırlanır), dar ekranda çekmece */
   var menuBtn = document.getElementById('menuBtn');
-  if (menuBtn) menuBtn.addEventListener('click', function () { body.classList.toggle('toc-open'); });
+  var narrow = window.matchMedia('(max-width: 980px)');
+  var root = document.documentElement;
+  function syncMenu() {
+    if (!menuBtn) return;
+    var open = narrow.matches ? body.classList.contains('toc-open') : !root.classList.contains('toc-hidden');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.title = (open ? 'İçindekileri gizle' : 'İçindekileri göster') + ' ( [ )';
+  }
+  function toggleToc() {
+    if (narrow.matches) { body.classList.toggle('toc-open'); }
+    else {
+      var hid = root.classList.toggle('toc-hidden');
+      try { localStorage.setItem('bz205:tocHidden', hid ? '1' : '0'); } catch (e) {}
+    }
+    syncMenu();
+  }
+  if (menuBtn) menuBtn.addEventListener('click', toggleToc);
+  if (narrow.addEventListener) narrow.addEventListener('change', syncMenu);
+  document.addEventListener('keydown', function (e) {
+    var typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
+    if (e.key === '[' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleToc(); }
+  });
+  syncMenu();
   document.getElementById('toc').addEventListener('click', function (e) { if (e.target.closest('a')) body.classList.remove('toc-open'); });
 
   /* ---------- "çalıştım" işaretleri */

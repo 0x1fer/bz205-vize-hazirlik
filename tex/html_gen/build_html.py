@@ -1132,7 +1132,8 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
 GOATCOUNTER = ('<script>window.goatcounter={path:function(p){return location.host+p}}</script>'
                '<script data-goatcounter="https://akemal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>')
 THEME_JS = ("<script>var t='dark';try{t=localStorage.getItem('bz205:theme')||'dark';}catch(e){}"
-            "document.documentElement.dataset.theme=t;</script>")
+            "document.documentElement.dataset.theme=t;"
+            "try{if(localStorage.getItem('bz205:tocHidden')==='1')document.documentElement.classList.add('toc-hidden');}catch(e){}</script>")
 
 
 def plain(h, maths):
@@ -1212,7 +1213,7 @@ def page_html(doc, meta, body, toc, prev, nxt, stats):
 <body class="doc g-{doc["group"]}" data-page="{doc["out"]}" data-group="{doc["group"]}" data-unit="h{stats["unit"]}" data-title="{H.escape(doc["label"])}" style="--accent:{doc["hue"]}">
 <div class="readbar"><span></span></div>
 <header class="topbar">
-  <button class="tb-btn menu" id="menuBtn" type="button" aria-label="İçindekiler"><span class="ic ic-menu"></span></button>
+  <button class="tb-btn menu" id="menuBtn" type="button" aria-label="İçindekileri gizle/göster" aria-controls="toc" aria-expanded="true" title="İçindekileri gizle ( [ )"><span class="ic ic-menu"></span></button>
   <a class="brand" href="../index.html"><span class="brand-dot"></span>BZ205 Vize</a>
   <span class="crumb">{H.escape(doc["label"])}</span>
   <div class="tb-actions">
