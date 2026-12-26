@@ -749,7 +749,7 @@ def sinavlar():
     dizi_soru('v26', 'qura qurak öncü wak waaa üveyk xor peruk şal öbek', 'v2026_q4')
     dizi_soru('fin', 'wan kar nam hut ilk kör ırk üst que can', gezme=None)
     # öğrencilerin hatırladığı sırayla; kelimeler ve sıra kesin değil
-    dizi_soru('but', 'qürk ünlem xor wan wana qork ötel özel pak şık', gezme=None)
+    dizi_soru('but', 'qürk ünlem xor wan wana qork ötel özel pak şık qark', gezme=None)
     dizi_soru('f26', 'tür tüfek üveyk urfa xasa yaka van sel kete')
     # hocanın örnek soruları
     a = Avl(kok=agac('19(5(1(-,3),13(9(7,11),17(15,-))),31(25(21(-,23),27(-,29)),33(-,35)))'))

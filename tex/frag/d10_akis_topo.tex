@@ -1,0 +1,29 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {TSort(G)};
+\node[islem,below=of b] (i) {Q = boş kuyruk};
+\node[dongu,below=of i] (f0) {her düğüm v};
+\node[karar,below=8mm of f0] (k0) {giriş(v) == 0 ?};
+\node[islem,below=8mm of k0] (e0) {Q.enqueue(v)};
+\coordinate (R0) at ($(k0.west |- f0.west)+(-10mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(f0);
+\draw[ok] (f0)--node[right]{Evet}(k0); \draw[ok] (k0)--node[right]{Evet}(e0);
+\draw[ok] (e0.south)--++(0,-3mm)-|(R0)--(f0.west);
+\draw[thick] (k0.west)-|(R0); \node[above left] at (k0.west) {Hayır};
+\node[karar] (k1) at ($(f0)+(62mm,0)$) {Q boş değil mi?};
+\draw[ok] (f0.east)--node[above]{Hayır}(k1.west);
+\node[dur,above=8mm of k1] (d) {Bitir};
+\draw[ok] (k1)--node[right]{Hayır}(d);
+\node[islem,below=8mm of k1] (u) {v = Q.dequeue()};
+\node[ekran,below=of u] (y) {Yaz(v)};
+\node[dongu,below=of y] (f) {v'den çıkan her ok v $\to$ w};
+\node[islem,below=8mm of f,text width=44mm] (a) {giriş(w) = giriş(w) $-$ 1};
+\node[karar,below=of a] (k3) {giriş(w) == 0 ?};
+\node[islem,below=8mm of k3] (e) {Q.enqueue(w)};
+\node[fit=(f)(a)(k3)(e),inner sep=0pt] (G) {};
+\coordinate (R) at ($(G.west |- f.west)+(-7mm,0)$);
+\draw[ok] (k1)--node[right]{Evet}(u); \draw[ok] (u)--(y); \draw[ok] (y)--(f);
+\draw[ok] (f)--node[right]{Evet}(a); \draw[ok] (a)--(k3); \draw[ok] (k3)--node[right]{Evet}(e);
+\draw[ok] (e.south)--++(0,-3mm)-|(R)--(f.west);
+\draw[thick] (k3.west)-|(R); \node[above left] at (k3.west) {Hayır};
+\draw[ok] (f.east)--node[above]{Hayır}++(10mm,0)|-(k1.east);
+\end{tikzpicture}%

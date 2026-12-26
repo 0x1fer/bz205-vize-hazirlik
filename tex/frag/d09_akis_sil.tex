@@ -1,27 +1,41 @@
 \begin{tikzpicture}[ak]
-\node[basla] (b) {Sil(x)};
-\node[fonk,below=of b,text width=46mm] (a) {d = x'in yaprağı\\ (aramadaki iniş)};
+\node[basla] (b) {BArtiSil(x)};
+\node[fonk,below=of b,text width=46mm] (a) {d = x'in yaprağı\\ (BArtiAra, satır 1-6)};
 \node[karar,below=7mm of a] (v) {x, d'de var mı?};
 \node[ekran,right=22mm of v] (yok) {x ağaçta yok};
-\node[islem,below=9mm of v,text width=54mm] (s) {x'i d'den sil\\ Üstte x anahtarı varsa yerine\\ sağının yeni en küçüğünü yaz};
-\node[karar,below=9mm of s] (k) {d kök mü?};
-\node[karar,below=9mm of k] (m) {d en azın\\ altında mı?};
-\node[islem,below=9mm of m,text width=54mm] (kr) {k = d'nin sağ kardeşi\\ (d en sağdaysa sol kardeşi)};
-\node[karar,below=9mm of kr] (f) {k'de en azdan\\ fazla var mı?};
-\node[islem,right=16mm of f,text width=42mm] (bb) {Birleştir-böl\\ aradaki anahtarı yenile};
-\node[islem,below=9mm of f,text width=54mm] (br) {d ile k'yi birleştir\\ aradaki anahtarı aileden kaldır};
+\node[islem,below=9mm of v,text width=46mm] (s) {x'i d'den sil};
+\node[karar,below=8mm of s] (u) {Üstte x anahtarı\\ var mı?};
+\node[islem,right=16mm of u,text width=48mm] (uy) {o anahtar = sağındaki alt\\ ağacın en küçük verisi};
+\node[karar,below=17mm of u] (w) {d != kök ve\\ d.sayisi $<$ enAz ?};
+\node[islem,below=9mm of w,text width=54mm] (kr) {k = d'nin sağ kardeşi\\ (d en sağdaysa sol kardeşi)};
+\node[karar,below=8mm of kr] (f) {k.sayisi $>$ enAz ?};
+\node[islem,right=16mm of f,text width=56mm] (bb) {k'den d'ye (enAz - d.sayisi)\\ tane aktar\\ Aradaki anahtarı yenile};
+\node[islem,below=9mm of f,text width=54mm] (br) {d ile k'yi birleştir\\ Aradaki anahtarı aileden kaldır};
 \node[islem,below=of br,text width=54mm] (up) {d = d'nin ailesi};
-\node[karar,right=22mm of k] (ka) {Kök iç düğüm ve\\ anahtarsız mı?};
-\node[islem,right=12mm of ka,text width=26mm] (kd) {kök = kökün\\ tek çocuğu};
-\node[dur,right=12mm of kd] (d) {Bitir};
+\node[karar,right=20mm of w] (ka) {kök yaprak değil ve\\ kök.anahtarSayisi == 0 ?};
+\node[islem,right=13mm of ka,text width=26mm] (kd) {kök = kökün\\ tek çocuğu};
+\node[dur,right=13mm of kd] (d) {Bitir};
+\node[draw=gri,dashed,align=left,font=\footnotesize,anchor=north east,inner sep=5pt] (not) at ($(d.east|-b.north)$)
+  {\textbf{enAz:} d yapraksa $\lceil L/2\rceil-1$, iç düğümse $\lceil M/2\rceil-1$\\[2pt]
+   \textbf{sayisi:} yaprakta veriSayisi, iç düğümde anahtarSayisi};
+% ana akis
+\draw[ok] (b)--(a); \draw[ok] (a)--(v);
+\draw[ok] (v)--node[above]{Hayır}(yok); \draw[ok] (v)--node[right]{Evet}(s);
+\draw[ok] (s)--(u);
+\draw[ok] (u)--node[above]{Evet}(uy);
+\draw[ok] (u)--node[right,pos=0.25]{Hayır}(w);
+\coordinate (J) at ($(u.south)!0.62!(w.north)$);
+\draw[ok] (uy.south)|-(J);
+\draw[ok] (w)--node[right]{Evet}(kr); \draw[ok] (w)--node[above]{Hayır}(ka);
+\draw[ok] (kr)--(f);
+\draw[ok] (f)--node[above]{Evet}(bb); \draw[ok] (f)--node[right]{Hayır}(br);
+\draw[ok] (br)--(up);
+% dongu: bir ust kata don
 \coordinate (R) at ($(up.west)+(-9mm,0)$);
-\draw[ok] (b)--(a); \draw[ok] (a)--(v); \draw[ok] (v)--node[above]{Hayır}(yok); \draw[ok] (v)--node[right]{Evet}(s);
-\draw[ok] (s)--(k); \draw[ok] (k)--node[above]{Evet}(ka); \draw[ok] (k)--node[right]{Hayır}(m);
-\draw[ok] (m)--node[right]{Evet}(kr); \draw[ok] (kr)--(f); \draw[ok] (f)--node[above]{Evet}(bb); \draw[ok] (f)--node[right]{Hayır}(br);
-\draw[ok] (br)--(up); \draw[ok] (up.west)--(R)|-(k.west);
+\draw[ok] (up.west)--(R)|-(w.west);
+% bitis
 \draw[ok] (ka)--node[above]{Evet}(kd); \draw[ok] (kd)--(d);
-\draw[ok] (ka.south)--++(0,-4mm)-|($(d.south)+(-4mm,0)$); \node[below right] at (ka.south) {Hayır};
+\draw[ok] (ka.south)--++(0,-6mm)-|($(d.south)+(-3mm,0)$); \node[below right] at (ka.south) {Hayır};
 \draw[ok] (yok.east)-|(d.north);
-\draw[ok] (bb.east)-|($(d.south)+(4mm,0)$);
-\draw[ok] (m.east)-|(d.south); \node[above right] at (m.east) {Hayır};
+\draw[ok] (bb.east)-|($(d.south)+(3mm,0)$);
 \end{tikzpicture}

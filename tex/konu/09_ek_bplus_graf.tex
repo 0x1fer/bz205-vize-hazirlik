@@ -573,25 +573,29 @@ Yapraklar birleşince aradaki anahtar \textbf{atılır}, çünkü o yalnız bir 
 \subsubsection*{Kaba kod}
 
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+// enAz   = d yapraksa ceil(L/2)-1,  ic dugumse ceil(M/2)-1
+// sayisi = yaprakta veriSayisi,     ic dugumde anahtarSayisi
+
 BArtiSil(x)
  1  d = x'in yapragi                    // BArtiAra, satir 1-6
  2  if (x, d'de yok)
  3      return "x agacta yok"
- 4  x'i d'den sil
- 5  ustte x anahtari varsa yerine saginin yeni en kucugunu yaz
- 6  while (d kok degil && d en azin altinda)
- 7      k = d'nin sag kardesi           // d en sagdaysa sol kardesi
- 8      if (k'de en azdan fazla var)
- 9          d'ye en az kadar ver, kalani k'de birak
-10          aradaki anahtari yenile
-11          return                      // birlestir-bol
-12      d ile k'yi birlestir, aradaki anahtari aileden kaldir
-13      d = d'nin ailesi
-14  if (kok ic dugum && kokte anahtar yok)
-15      kok = kokun tek cocugu
+ 4  x'i d'den sil                       // d.veriSayisi 1 azalir
+ 5  if (ustte x anahtari var)
+ 6      o anahtar = sagindaki alt agacin en kucuk verisi
+ 7  while (d != kok && d.sayisi < enAz)
+ 8      k = d'nin sag kardesi           // d en sagdaysa sol kardesi
+ 9      if (k.sayisi > enAz)
+10          k'den d'ye (enAz - d.sayisi) tane aktar
+11          aradaki anahtari yenile
+12          return                      // birlestir-bol
+13      d ile k'yi birlestir, aradaki anahtari aileden kaldir
+14      d = d'nin ailesi
+15  if (kok yaprak degil && kok.anahtarSayisi == 0)
+16      kok = kokun tek cocugu          // yukseklik 1 azalir
 \end{lstlisting}
 
-``En az'' yaprakta $\lceil L/2\rceil-1$, iç düğümde $\lceil M/2\rceil-1$'dir. Yaprakta tek veri vardı ve o silindiyse yaprak boş kalır. O zaman 5. satırdaki anahtar, kardeşle işlem bittikten sonra yazılır.
+\texttt{enAz} yaprakta $\lceil L/2\rceil-1$, iç düğümde $\lceil M/2\rceil-1$'dir. Yaprakta tek veri vardı ve o silindiyse yaprak boş kalır. O zaman 6. satırdaki anahtar, kardeşle işlem bittikten sonra yazılır.
 
 \akisbaslik{B+ ağacından silme}
 \begin{center}\sigdir{\frag{d09_akis_sil}}\end{center}

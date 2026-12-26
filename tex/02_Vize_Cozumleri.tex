@@ -530,15 +530,16 @@ $\Rightarrow O(n^4)$, $\Omega(n^4)$, $\Theta(n^4)$. (Hocanın uyarısı: \alinti
 \end{cozum}
 
 %=====================================================================
-\section{2024--2025 Güz Bütünleme Sınavı -- Soru 1 \small(öğrenci notu)}
+\section{2024--2025 Güz Bütünleme Sınavı \small(öğrenci notu)}
+\begin{bilgi}[Kaynak]
+Sınav kâğıdı elimizde yok. Dört soruyu ve kelimeleri bir öğrenci sınavdan sonra not etmiş (\texttt{IMG-20260116-WA0020}). Soru 1 ile Soru 2 \textbf{aynı on bir kelimeyi} kullanıyor. Öğrenci son kelimeyi \alinti{qark..?} diye yazmış, yani \textbf{listede eksik ya da yanlış hatırlanan bir kelime olabilir.} Çözüm yolu değişmez.
+\end{bilgi}
+\subsection{Soru 1 -- Radiks sıralama}
 \begin{soru}[2024--25 bütünleme, Soru 1]
 Radiks sıralamanın kaba kodunu yazınız, akış diyagramını çiziniz, en iyi ve en kötü durum zaman karmaşıklığını bulunuz. Verilen kelimeleri radiks ile sıralayınız.
 
 QÜRK, ÜNLEM, XOR, WAN, WANA, QORK, ÖTEL, ÖZEL, PAK, ŞIK, QARK
 \end{soru}
-\begin{bilgi}[Bu sorunun kaynağı]
-Sınav kâğıdı elimizde yok. Soruyu ve kelimeleri bir öğrenci sınavdan sonra not etmiş, kelimelerin sonuna da \alinti{..?} koymuş. \textbf{Listede eksik ya da yanlış hatırlanan bir kelime olabilir.} Çözüm yolu değişmez.
-\end{bilgi}
 \begin{cozum}
 \begin{cevap}[Kaba kod ve akış diyagramı]
 \begin{lstlisting}
@@ -566,6 +567,143 @@ En uzun kelime ÜNLEM, 5 harf. Bu yüzden 5 geçiş yapılır, kısa kelimelerin
 \frag{d03_rad_2024b}
 
 \textbf{Sonuç}, eklenen A'lar silinince: ÖTEL, ÖZEL, PAK, QARK, QORK, QÜRK, ŞIK, ÜNLEM, WAN, WANA, XOR.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 2 -- AVL ağacı}
+\begin{soru}[2024--25 bütünleme, Soru 2]
+a) Verilen kelimeleri sırayla AVL ağacına yerleştiriniz.\\
+b) Kök iki kere silinirse ağacın son durumu ne olur?
+
+QÜRK, ÜNLEM, XOR, WAN, WANA, QORK, ÖTEL, ÖZEL, PAK, ŞIK, QARK
+\end{soru}
+\begin{cozum}
+\begin{dikkat}[Bu kelimelerde karıştırılabilecek karşılaştırmalar]
+\textbf{ötel $<$ özel} (T $<$ Z);\quad \textbf{özel $<$ pak $<$ qark} (Ö $<$ P $<$ Q);\quad \textbf{qark $<$ qork $<$ qürk} (A $<$ O $<$ Ü);\quad \textbf{şık $<$ ünlem $<$ wan} (Ş $<$ Ü $<$ W);\quad \textbf{wan $<$ wana} (kısa olan önce).
+\end{dikkat}
+\begin{cevap}[a) Yerleştirme]
+\frag{d07_but_adim}
+
+\begin{center}\small
+\frag{d07_but_tablo}
+\end{center}
+\end{cevap}
+\begin{cevap}[b) Kökü iki kez silme]
+\textbf{Birinci silme.} \frag{d07_but_sil1_ac}
+
+\frag{d07_but_sil1}
+
+\par\needspace{16\baselineskip}
+\textbf{İkinci silme.} \frag{d07_but_sil2_ac}
+
+\frag{d07_but_sil2}
+
+Son ağacın kökü \textbf{şık}, solunda özel, sağında wan var.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 3 -- Farz edin ki (yığın + kuyruk + B+): aynı şehirde yaşayıp en az iki ders alanlar}
+\begin{soru}[2024--25 bütünleme, Soru 3]
+Kimya dersini alanlar \textbf{yığında}, Grafik dersini alanlar \textbf{kuyrukta}, Tasarım dersini alanlar \textbf{B+ ağacında} tutuluyor. Öğrenciler numara, ad, soyad ve yaşadığı şehir bilgileriyle depolanıyor.\\
+a) \textbf{Aynı şehirde yaşayıp en az iki ders alan} öğrencileri bulan kodu yazınız.\\
+b) Akış diyagramını çiziniz ve açıklayınız.\\
+c) En iyi ve en kötü durumu bulunuz.
+\end{soru}
+\begin{cozum}
+\textbf{Varsayımlar} (cevapta yazılmalıdır): B+ ağacı öğrenci numarasına göre indekslidir. ``Aynı şehirde yaşayıp'' sözünü şöyle anlıyoruz: en az iki ders alan öğrencilerden, şehri en az iki ders alan \emph{başka bir} öğrenciyle aynı olanlar. Yapılar bozulmaz.
+
+\textbf{Mantık.} Önce şehre bakmadan en az iki ders alanları bulup \texttt{S} listesine koyarız. Kimya alan biri ötekilerden birinde de varsa girer (1.~kısım). Kimya almayan biri ancak Grafik ve Tasarım'ın ikisini de alıyorsa girer (2.~kısım). Sonra \texttt{S} içinde şehri aynı olan başka biri var mı diye bakarız (3.~kısım).
+\begin{cevap}[a) Kaba kod]
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+AyniSehirEnAzIkiDers(Stack kimya, Queue grafik, BPlus tasarim)
+    List S;  Stack G
+ 1  while (kimya.isEmpty() == false)            // 1. kisim: Kimya alanlar
+ 2      o = kimya.pop();  G.push(o)
+ 3      v1 = KuyruktaVarMi(grafik, o.no)
+ 4      v2 = (tasarim.Ara(o.no) != NULL)
+ 5      if (v1 == true || v2 == true)
+ 6          S.InsertNode(0, o)
+ 7  while (G.isEmpty() == false)
+ 8      kimya.push(G.pop())
+ 9  n = grafik.size()                           // 2. kisim: Kimya almayanlar
+10  for (i = 0; i < n; i++)
+11      o = grafik.dequeue()
+12      if (YigindaVarMi(kimya, o.no) == false && tasarim.Ara(o.no) != NULL)
+13          S.InsertNode(0, o)
+14      grafik.enqueue(o)
+15  d = S.head                                  // 3. kisim: ayni sehir
+16  while (d != NULL)
+17      bulundu = false;  e = S.head
+18      while (e != NULL)
+19          if (e != d && e->ogr.sehir == d->ogr.sehir)
+20              bulundu = true
+21          e = e->next
+22      if (bulundu == true)
+23          Yaz(d->ogr)
+24      d = d->next
+\end{lstlisting}
+Yardımcı fonksiyonlar yapıyı bozmadan arar:
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool YigindaVarMi(Stack Y, int no)
+    Stack G
+ 1  var = false
+ 2  while (Y.isEmpty() == false)
+ 3      o = Y.pop();  G.push(o)
+ 4      if (o.no == no)  var = true
+ 5  while (G.isEmpty() == false)
+ 6      Y.push(G.pop())
+ 7  return var
+
+bool KuyruktaVarMi(Queue K, int no)
+ 1  var = false;  s = K.size()
+ 2  for (i = 0; i < s; i++)
+ 3      o = K.dequeue()
+ 4      if (o.no == no)  var = true
+ 5      K.enqueue(o)
+ 6  return var
+\end{lstlisting}
+\texttt{tasarim.Ara(no)}, B+ ağacında kökten yaprağa inen aramadır. Bulamazsa NULL döndürür.
+\end{cevap}
+\begin{cevap}[b) Akış diyagramı]
+1.~kısım yığını gezer, \texttt{Yaz} yerine \texttt{S}'ye ekler:
+\begin{center}\sigdir{\frag{d08_akis_sehira}}\end{center}
+2.~kısım aynı kalıbın kuyruk halidir: \texttt{n = grafik.size()} kez \texttt{dequeue} yapılır, ``Kimya'da yok ve Tasarım'da var mı?'' sorulur, evet ise \texttt{S.InsertNode(0, o)}, her durumda \texttt{enqueue}. 3.~kısımda iç içe iki döngü var. \texttt{e != d} koşulu öğrencinin kendisiyle eşleşmesini önler:
+\begin{center}\sigdir{\frag{d08_akis_sehirb}}\end{center}
+\end{cevap}
+\begin{cevap}[c) En iyi ve en kötü durum]
+$y$: Kimya, $k$: Grafik, $b$: Tasarım, $p$: \texttt{S}'deki öğrenci sayısı.
+\[T\le 12yk+17y+11k+12p+5+c(y+k)\log b+(5p^2+6p+2)\]
+\textbf{En kötü:} herkes birden fazla ders alıyor, $p$ büyüyor ve 3.~kısım $p^2$ sürüyor. Hepsi $n$ ise $O(n^2)$. \textbf{En iyi:} ortak öğrenci yok, $p=0$. Yığın ve kuyruk yine her öğrenci için baştan sona dolaşıldığından $\Omega(y\cdot k)$, hepsi $n$ ise $\Omega(n^2)$. Dereceler aynı olduğu için $\Theta(n^2)$.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 4 -- Topolojik sıralama}
+\begin{soru}[2024--25 bütünleme, Soru 4]
+Topolojik sıralamanın kaba kodunu yazınız, akış diyagramını çiziniz, en kötü ve en iyi durum karmaşıklığını bulunuz.
+\end{soru}
+\begin{cozum}
+\textbf{Mantık.} Giriş derecesi 0 olan düğümle başla, onu yaz ve graftan çıkar. Gösterdiği düğümlerin giriş derecesi 1 azalır, 0'a düşen kuyruğa girer.
+\begin{cevap}[Kaba kod ve akış diyagramı]
+\begin{lstlisting}
+TSort(G)
+ 1  Q = bos kuyruk
+ 2  for (her dugum v)
+ 3     if (giris(v) == 0)
+ 4        Q.enqueue(v)
+ 5  while (Q.isEmpty() == false)
+ 6     v = Q.dequeue()
+ 7     Yaz(v)
+ 8     for (v'den cikan her ok v -> w)
+ 9        giris(w) = giris(w) - 1
+10        if (giris(w) == 0)
+11           Q.enqueue(w)
+\end{lstlisting}
+\begin{center}
+\sigdir{\frag{d10_akis_topo}}
+\end{center}
+\end{cevap}
+\begin{cevap}[Karmaşıklık]
+$n$: düğüm, $m$: ok sayısı. Her düğüm kuyruğa bir kez girip çıkar ($n$), her ok bir kez silinir ($m$). Graf döngüsüzse bu iş her zaman aynıdır, en iyi ve en kötü durum ayrılmaz: komşuluk listesiyle $\Theta(n+m)$. Komşuluk matrisi kullanılırsa her düğümün satırı taranır, $\Theta(n^2)$ olur. Yazılan düğüm sayısı $n$'den azsa grafta döngü vardır, sıralama yapılamaz.
 \end{cevap}
 \end{cozum}
 
@@ -687,6 +825,42 @@ $l$: liste, $q$: kuyruk, $a$: AVL öğrenci sayısı. İki kriterli koşullar (\
 \frag{q2025_4}
 \begin{cozum}
 \frag{v2025_q4}
+\end{cozum}
+
+%=====================================================================
+\section{2025--2026 Güz Bütünleme Sınavı (20 Ocak 2026) -- AVL sorusu \small(öğrenci aktarımı)}
+\begin{bilgi}[Kaynak]
+Sınav kâğıdı elimizde yok. Kelimeleri sınav günü öğrenciler WhatsApp grubunda birlikte hatırlamış: \alinti{Toplam 9 kelimeydi}. \textbf{Kelimelerin sırası ve son kelime (kete) kesin değil.} Aynı mesajlarda \alinti{ilkinde bozulmadı ikincisinde bozuldu} yazıyor, bu sırayla çözümde de öyle çıkıyor. Sınavda ayrıca Dijkstra, Huffman, topolojik sıralama (kaba kod, akış, karmaşıklık) ve farz edin ki (yığın + kuyruk + AVL) geçtiği yazılmış. Onların metni kesin olmadığı için burada çözülmedi.
+\end{bilgi}
+\begin{soru}[2025--26 bütünleme, AVL sorusu]
+TÜR, TÜFEK, ÜVEYK, URFA, XASA, YAKA, VAN, SEL, KETE kelimelerini sırayla AVL ağacına ekleyiniz. Kökü iki kez siliniz. Ağacı sonrakök yazdırınız.
+\end{soru}
+\begin{cozum}
+\begin{dikkat}[Bu kelimelerde karıştırılabilecek karşılaştırmalar]
+\textbf{sel $<$ tüfek $<$ tür} (S $<$ T; sonra F $<$ R);\quad \textbf{tür $<$ urfa $<$ üveyk} (T $<$ U $<$ Ü);\quad \textbf{üveyk $<$ van $<$ xasa $<$ yaka} (Ü $<$ V $<$ X $<$ Y).
+\end{dikkat}
+\begin{cevap}[Ekleme]
+\frag{d07_f26_adim}
+
+\begin{center}\small
+\frag{d07_f26_tablo}
+\end{center}
+\end{cevap}
+\begin{cevap}[Kökü iki kez silme]
+\textbf{Birinci silme.} \frag{d07_f26_sil1_ac}
+
+\frag{d07_f26_sil1}
+
+\par\needspace{16\baselineskip}
+\textbf{İkinci silme.} \frag{d07_f26_sil2_ac}
+
+\frag{d07_f26_sil2}
+\end{cevap}
+\begin{cevap}[Sonrakök]
+Silmeden önceki ağaçta: \textbf{\frag{d07_f26_sonra_dizi}}.\\
+İki silmeden sonraki ağaçta: \textbf{kete, tüfek, sel, urfa, yaka, xasa, tür}.\\
+Hangisinin istendiği mesajlardan anlaşılmıyor. Soruda ne yazıyorsa o ağacı gezin.
+\end{cevap}
 \end{cozum}
 
 %=====================================================================
@@ -1067,9 +1241,11 @@ Sınav & Veri yapıları (ders) & İstenen \\ \midrule
 Örnek sorular & Bağl.\ liste (Veri Yapıları), kuyruk (Programlama) & Her iki dersi alanlar \\
 2024--25 Vize & AVL (Lojik), yığın (Olasılık), bağl.\ liste (İngilizce) & Sadece bir ders alanlar \\
 2024--25 Final & 3 ders: (öğrenci aktarımı) & 3 dersin ikisini alanlar \\
+2024--25 Büt & Yığın (Kimya), kuyruk (Grafik), B+ (Tasarım) & Aynı şehirde yaşayıp en az 2 ders alanlar \\
 Bir final (fotoğraf) & Bağl.\ liste (Veritabanı), yığın (Matematik), kuyruk (Programlama) & Üç dersi de alanlar \\
 2025--26 Vize & Liste, kuyruk, AVL & Birden fazla (en az 2) ders alanlar \\
 2025--26 Final & Bağl.\ liste (Coğrafya), yığın (Tarih), B+ (Almanca, no ile) & Her bölümde en çok ders alanlar \\
+2025--26 Büt & Yığın, kuyruk, AVL (öğrenci aktarımı) & Belirsiz: en az iki, en fazla iki ya da hepsi \\
 2026--27 Vize & B+ (Fizik), yığın (Müzik), kuyruk (Matematik) & 2 veya daha fazla ders alanlar \\
 Derste (1.11.2025) & Kuyruk (Türkçe), yığın (Matematik), AVL (Hayat Bilgisi) & Hoca tahtada çözdü \\
 Not dosyaları & Kuyruk (Olasılık), yığın (Lojik), B+ (Felsefe, no ile) & Sadece iki ders alanlar \\
@@ -1086,5 +1262,7 @@ Bilinmeyen & Yığın (Fizik), kuyruk (Kimya), Biyoloji & Sadece Fizik+Biyoloji 
 \item \textbf{2021 Yaz Final:} heapsort + akış diyagramı (Soru 1, çözümü yukarıda); B+ ekleme/silme; graf DFS + postorder; farz edin ki (B+ + liste + yığın).
 \item \textbf{Bir final (fotoğraf):} B+ (92, 72 ekle; 94--99 sil; yükseklik), AVL (wan, kar, nam, hut, ilk, kör, ırk, üst, que, can; iki kök silme), birleşmeli sıralama akış + sıralama (Soru 3, çözümü yukarıda), graf topolojik + Dijkstra, farz edin ki.
 \item \textbf{2025--26 Final:} graf (BFS akış diyagramı, karmaşıklık), B+ (M=4, L=5) ekleme + akış diyagramı, Huffman (``Hızlı Arabalarımız''), farz edin ki (en çok ders alanlar).
+\item \textbf{2024--25 Büt:} radiks, AVL, farz edin ki (aynı şehir), topolojik sıralama (hepsinin çözümü yukarıda).
+\item \textbf{2025--26 Büt:} Dijkstra, Huffman, topolojik sıralama, AVL (çözümü yukarıda), farz edin ki (yığın + kuyruk + AVL).
 \end{itemize}
 \end{document}

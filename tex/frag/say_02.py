@@ -122,6 +122,30 @@ def gez(c,k):
     c()
     if k is None: c(); return
     c(2); gez(c,k.l); gez(c,k.r); c()
+def sehir(Y,K,T,il):
+    """2024-25 büt S3; InsertNode(0,o) bos/dolu listede 13 islem, S sonda gezilir"""
+    c=S(); s=[]
+    for o in Y:
+        c(1+2); v1=kuyruk_ara(c,K,o); c(1); c(L+1); v2=o in T; c(2)
+        if v1 or v2: c(13); s.insert(0,o)
+    c()
+    for o in Y: c(3)
+    c(); c(); c(2+2*len(K))
+    for o in K:
+        c(1+2+L)
+        if not yigin_ara(c,Y,o) and o in T: c(13); s.insert(0,o)
+        c()
+    c(); ek=[]
+    for d in s:
+        c(1+2); b=False
+        for e in s:
+            c(1+2)
+            if e!=d and il(e)==il(d): c(); b=True
+            c()
+        c(); c()
+        if b: c(); ek.append(d)
+        c()
+    c(); return c.t,s,ek
 r=lambda b,n:[b+i for i in range(n)]
 for m in range(6):
     for n in range(6):
@@ -130,6 +154,16 @@ for m in range(6):
         for a in range(6):
             assert f2024(r(0,a),r(100,m),r(200,n))==3*a*n+7*a*m+10*m*n+15*a+12*m+9*n+6+L*(m+n),(a,m,n)
         assert f2025(r(0,m),r(100,n),r(0,300))==8*m*n+13*m+10*n+5+L*(m+n)
+for y in range(6):
+    for k in range(6):
+        for ort in range(min(y,k)+1):
+            for T in (set(),set(range(40))):
+                Y=r(0,y); K=r(y-ort,k)
+                t,l,e=sehir(Y,K,T,lambda o:0); p=len(l)
+                ust=12*y*k+17*y+11*k+12*p+5+L*(y+k)+5*p*p+6*p+2
+                assert t<=ust,(y,k,ort,t-ust)
+                assert set(l)=={o for o in Y+K if (o in Y)+(o in K)+(o in T)>=2} and len(set(l))==p
+                assert sorted(e)==(sorted(l) if p>1 else [])
 for y in range(8):
     for k in range(y,9):
         Y=r(0,y); K=r(0,k); z=[]
