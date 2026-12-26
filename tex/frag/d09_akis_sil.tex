@@ -13,7 +13,7 @@
 \node[islem,below=9mm of f,text width=54mm] (br) {d ile k'yi birleştir\\ Aradaki anahtarı aileden kaldır};
 \node[islem,below=of br,text width=54mm] (up) {d = d'nin ailesi};
 \node[karar,right=20mm of w] (ka) {kök yaprak değil ve\\ kök.anahtarSayisi == 0 ?};
-\node[islem,right=13mm of ka,text width=26mm] (kd) {kök = kökün\\ tek çocuğu};
+\node[islem,right=13mm of ka,text width=26mm] (kd) {kök =\\ kök.cocuk[1]};
 \node[dur,right=13mm of kd] (d) {Bitir};
 \node[draw=gri,dashed,align=left,font=\footnotesize,anchor=north east,inner sep=5pt] (not) at ($(d.east|-b.north)$)
   {\textbf{enAz:} d yapraksa $\lceil L/2\rceil-1$, iç düğümse $\lceil M/2\rceil-1$\\[2pt]

@@ -592,7 +592,7 @@ BArtiSil(x)
 13      d ile k'yi birlestir, aradaki anahtari aileden kaldir
 14      d = d'nin ailesi
 15  if (kok yaprak degil && kok.anahtarSayisi == 0)
-16      kok = kokun tek cocugu          // yukseklik 1 azalir
+16      kok = kok.cocuk[1]              // yukseklik 1 azalir
 \end{lstlisting}
 
 \texttt{enAz} yaprakta $\lceil L/2\rceil-1$, iç düğümde $\lceil M/2\rceil-1$'dir. Yaprakta tek veri vardı ve o silindiyse yaprak boş kalır. O zaman 6. satırdaki anahtar, kardeşle işlem bittikten sonra yazılır.
