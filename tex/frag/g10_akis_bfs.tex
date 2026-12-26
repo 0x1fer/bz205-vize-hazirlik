@@ -1,0 +1,27 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {BFS(G, s)};
+\node[dongu,below=of b] (f0) {i = 0;\; i $<$ n;\; i++};
+\node[islem,below=8mm of f0,text width=40mm] (i0) {ziyaret[i] = false};
+\node[islem,below=12mm of i0,text width=40mm] (i) {Q = boş kuyruk\\ ziyaret[s] = true\\ Q.enqueue(s)};
+\node[karar,below=of i] (k1) {Q boş değil mi?};
+\node[islem,below=8mm of k1,text width=40mm] (u) {u = Q.dequeue()};
+\node[ekran,below=of u] (y) {Yaz(u)};
+\node[dongu,below=of y] (f) {u'nun her komşusu v\\ (öncelik sırasıyla)};
+\node[karar,below=8mm of f] (k3) {ziyaret[v] == false ?};
+\node[islem,below=8mm of k3,text width=40mm] (e) {ziyaret[v] = true\\ Q.enqueue(v)};
+\node[dur,left=14mm of k1] (d) {Bitir};
+\node[fit=(f0)(i0),inner sep=0pt] (G0) {};
+\coordinate (R0) at ($(G0.west |- f0.west)+(-7mm,0)$);
+\coordinate (S0) at ($(G0.east |- f0.east)+(10mm,0)$);
+\node[fit=(f)(k3)(e),inner sep=0pt] (G) {};
+\coordinate (R) at ($(G.west |- f.west)+(-7mm,0)$);
+\draw[ok] (b)--(f0); \draw[ok] (f0)--node[right]{Evet}(i0);
+\draw[ok] (i0.south)--++(0,-3mm)-|(R0)--(f0.west);
+\draw[ok] (f0.east)--node[above]{Hayır}(S0)|-(i.east);
+\draw[ok] (i)--(k1); \draw[ok] (k1)--node[right]{Evet}(u); \draw[ok] (u)--(y); \draw[ok] (y)--(f);
+\draw[ok] (k1)--node[above]{Hayır}(d);
+\draw[ok] (f)--node[right]{Evet}(k3); \draw[ok] (k3)--node[right]{Evet}(e);
+\draw[ok] (e.south)--++(0,-3mm)-|(R)--(f.west);
+\draw[thick] (k3.west)-|(R); \node[above left] at (k3.west) {Hayır};
+\draw[ok] (f.east)--node[above]{Hayır}++(10mm,0)|-(k1.east);
+\end{tikzpicture}
