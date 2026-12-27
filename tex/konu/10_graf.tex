@@ -444,6 +444,9 @@ Aynı algoritmanın akış diyagramı. 2025--2026 finalinde BFS'nin akış diyag
 \akisbaslik{genişlik öncelikli arama (BFS) -- kuyruk ile}
 \begin{center}\sigdir{\frag{g10_akis_bfs}}\end{center}
 
+Diyagramda \texttt{for} döngüsü başlangıç, koşul ve artımla yazılır \zd{2 31:38}. Alttaki döngü bütün düğümleri dener, \texttt{A[u][v] == 1} koşulu yalnız komşuları geçirir. \texttt{A} komşuluk matrisidir ve bu yazımın süresi $O(n^2)$'dir. Matris komşuları küçük numaradan büyüğe dener. Soru komşuları listeyle verdiyse aşağıdaki örnekteki gibi listenin sırasına uyun.
+
+\par\needspace{14\baselineskip}
 \subsubsection*{Adım adım çözüm: başlangıç 2}
 
 Komşuluk listesi soruda verilmiş. Sıralı olmadığına dikkat edin, aynen kullanacağız:

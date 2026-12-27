@@ -6,15 +6,15 @@
 \node[karar,below=of i] (k1) {Q boş değil mi?};
 \node[islem,below=8mm of k1,text width=40mm] (u) {u = Q.dequeue()};
 \node[ekran,below=of u] (y) {Yaz(u)};
-\node[dongu,below=of y] (f) {u'nun her komşusu v\\ (öncelik sırasıyla)};
-\node[karar,below=8mm of f] (k3) {ziyaret[v] == false ?};
+\node[dongu,below=of y] (f) {v = 0;\; v $<$ n;\; v++};
+\node[karar,below=8mm of f] (k3) {A[u][v] == 1 \&\&\\ ziyaret[v] == false ?};
 \node[islem,below=8mm of k3,text width=40mm] (e) {ziyaret[v] = true\\ Q.enqueue(v)};
 \node[dur,left=14mm of k1] (d) {Bitir};
 \node[fit=(f0)(i0),inner sep=0pt] (G0) {};
 \coordinate (R0) at ($(G0.west |- f0.west)+(-7mm,0)$);
 \coordinate (S0) at ($(G0.east |- f0.east)+(10mm,0)$);
 \node[fit=(f)(k3)(e),inner sep=0pt] (G) {};
-\coordinate (R) at ($(G.west |- f.west)+(-7mm,0)$);
+\coordinate (R) at ($(G.west |- f.west)+(-13mm,0)$);
 \draw[ok] (b)--(f0); \draw[ok] (f0)--node[right]{Evet}(i0);
 \draw[ok] (i0.south)--++(0,-3mm)-|(R0)--(f0.west);
 \draw[ok] (f0.east)--node[above]{Hayır}(S0)|-(i.east);

@@ -144,7 +144,8 @@
 <section class="box box-dikkat"><div class="box-h"><i class="shape s-karar"></i><span class="bt">İşaret ne zaman konur?</span></div><div class="box-b"><p>Düğüm kuyruktan çıkarken değil, <strong>kuyruğa girerken</strong> işaretlenir (10 ve 11. satır yan yana). Çıkarken işaretlesek aynı düğüm iki farklı komşusu tarafından iki kez kuyruğa eklenebilirdi.</p></div></section>
 <p>Aynı algoritmanın akış diyagramı. 2025–2026 finalinde BFS'nin akış diyagramı ve karmaşıklığı soruldu, bunu bakmadan çizebilmelisiniz.</p>
 <div class="akis-bas"><i class="shape s-basla"></i>Akış diyagramı: genişlik öncelikli arama (BFS) – kuyruk ile</div>
-<div class="center"><figure class="gfx gfx-flow"><button type="button" class="zoom" aria-label="Büyüt"><img src="assets/gfx/g_7436d95c72b9.svg" width="315" height="703" loading="lazy" alt="Akış diyagramı"></button></figure></div>
+<div class="center"><figure class="gfx gfx-flow"><button type="button" class="zoom" aria-label="Büyüt"><img src="assets/gfx/g_fad9608da9aa.svg" width="309" height="700" loading="lazy" alt="Akış diyagramı"></button></figure></div>
+<p>Diyagramda <code class="tt">for</code> döngüsü başlangıç, koşul ve artımla yazılır <span class="zd" title="Ders videosu ve dakikası">video 2 31:38</span>. Alttaki döngü bütün düğümleri dener, <code class="tt">A[u][v] == 1</code> koşulu yalnız komşuları geçirir. <code class="tt">A</code> komşuluk matrisidir ve bu yazımın süresi <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>'dir. Matris komşuları küçük numaradan büyüğe dener. Soru komşuları listeyle verdiyse aşağıdaki örnekteki gibi listenin sırasına uyun.</p>
 <h4 id="adim-adim-cozum-baslangic-2" class="h"><span class="num"></span><span class="ht">Adım adım çözüm: başlangıç 2</span></h4>
 <p>Komşuluk listesi soruda verilmiş. Sıralı olmadığına dikkat edin, aynen kullanacağız:</p>
 <div class="center"><div class="tbl-wrap"><table class="tbl"><tbody><tr><td><strong>0:</strong></td><td>8</td><td><strong>5:</strong></td><td>3, 6</td></tr><tr><td><strong>1:</strong></td><td>3, 7, 9, 2</td><td><strong>6:</strong></td><td>7, 5</td></tr><tr><td><strong>2:</strong></td><td>8, 1, 4</td><td><strong>7:</strong></td><td>1, 6</td></tr><tr><td><strong>3:</strong></td><td>4, 5, 1</td><td><strong>8:</strong></td><td>2, 0, 9</td></tr><tr><td><strong>4:</strong></td><td>2, 3</td><td><strong>9:</strong></td><td>1, 8</td></tr></tbody></table></div></div>
@@ -453,7 +454,7 @@ RDFS(v)
     <p class="search-hint">Yukarı/aşağı ok ile seç, Enter ile git, Esc ile kapat.</p>
   </div>
 </div>
-<script src="assets/search-index.js?v=6ff616a2"></script>
+<script src="assets/search-index.js?v=44295548"></script>
 <script src="assets/app.js?v=40258dda"></script>
 <script src="assets/viz.js?v=b46a588d"></script>
 </body>
