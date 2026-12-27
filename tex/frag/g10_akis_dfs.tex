@@ -15,8 +15,8 @@
 % 2. parca: RDFS(v)
 \node[basla,right=62mm of a] (b) {RDFS(v)};
 \node[islem,below=of b,text width=30mm] (z) {flag[v] = true};
-\node[dongu,below=of z] (f) {v'nin her komşusu w};
-\node[karar,below=8mm of f] (k) {flag[w] == false ?};
+\node[dongu,below=of z] (f) {w = 0;\; w $<$ n;\; w++};
+\node[karar,below=8mm of f] (k) {A[v][w] == 1 \&\&\\ flag[w] == false ?};
 \node[fonk,below=8mm of k,text width=20mm] (r) {RDFS(w)};
 \node[dur,right=14mm of f] (d) {Dön};
 \node[fit=(f)(k)(r),inner sep=0pt] (G) {};
