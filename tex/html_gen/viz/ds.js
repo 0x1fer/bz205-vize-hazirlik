@@ -1265,6 +1265,7 @@
     const edgeText = preset ? preset[5] : init || 'A-C,A-D,A-E,C-E,D-E,B';
     let G = parseG(edgeText);
     let mode = preset?.[1] || preset?.[2] || 'bfs';
+    const onlyDfs = mode === 'dfs'; // DFS konusundaki örnek: BFS düğmeleri yok, içkök var
     let order = preset ? 'girdi' : 'onde';
     let start = G.nodes.includes(preset?.[3]) ? preset[3] : G.nodes[0];
     let target = G.nodes.includes(preset?.[4]) ? preset[4] : G.nodes.at(-1);
@@ -1294,6 +1295,16 @@
           '        DFS(v)',
           '  Yaz(u)              // sonrakok sirasi',
         ],
+        dfsic: [
+          'DFS(u)',
+          '  u.ziyaret = true;  yazildi = false',
+          '  for (her komsu v, oncelik sirasiyla)',
+          '     if (v.ziyaret == false)',
+          '        DFS(v)',
+          '        if (yazildi == false)      // ilk cocuk bitti',
+          '           Yaz(u);  yazildi = true // ickok sirasi',
+          '  if (yazildi == false) Yaz(u)     // cocugu yok',
+        ],
         topo: [
           'TOPOLOJIK_SIRALA(G)',
           '  her dugumun gelen derecesini hesapla',
@@ -1309,6 +1320,7 @@
       codeTitles: {
         bfs: 'Genişlik öncelikli (kuyruk) · O(V+E)',
         dfs: 'Derinlik öncelikli (yığın / özyineleme) · O(V+E)',
+        dfsic: 'Derinlik öncelikli, içkök yazma · O(V+E)',
         topo: 'Topolojik sıralama (Kahn) · O(V+E)',
       },
       render(f) {
@@ -1370,12 +1382,14 @@
         if (f.degree) {
           details = table('Topolojik sıra tablosu', ['Kalan gelen derece'], (n) => [f.degree.get(n) ?? 'Çıktıda']);
         }
-        const outputTitle = { bfs: 'BFS ziyaret sırası', dfs: 'Öncekök (ilk ziyaret)', topo: 'Topolojik çıktı' };
+        const isDfs = f.code === 'dfs' || f.code === 'dfsic';
+        const outputTitle = { bfs: 'BFS ziyaret sırası', dfs: 'Öncekök (ilk ziyaret)', dfsic: 'Öncekök (ilk ziyaret)', topo: 'Topolojik çıktı' };
         P.stage.innerHTML =
           `<div class="g-wrap"><svg class="g-svg" viewBox="20 0 300 290">${s}</svg><div class="g-side">` +
-          lst(f.code === 'dfs' ? 'Yığın (alt → tepe)' : 'Kuyruk (ön → arka)', f.inQ, 'q') +
+          lst(isDfs ? 'Yığın (alt → tepe)' : 'Kuyruk (ön → arka)', f.inQ, 'q') +
           lst(outputTitle[f.code], f.out) +
-          (f.code === 'dfs' ? lst('Sonrakök sırası', f.fin, 'fin') : '') +
+          (f.code === 'dfsic' ? lst('İçkök sırası', f.ic, 'fin') : '') +
+          (isDfs ? lst('Sonrakök sırası', f.fin, 'fin') : '') +
           `<div class="g-l adj"><span>Komşuluk listesi</span>${G.nodes.map((n) => `<code>${esc(n)}: ${nb(n).map(esc).join(', ') || '—'}</code>`).join('')}</div></div></div>` +
           details;
       },
@@ -1419,6 +1433,7 @@
       const frames = [];
       const vis = [],
         out = [],
+        ic = [],
         fin = [],
         inQ = [],
         tree = [];
@@ -1429,7 +1444,7 @@
       const snap = (msg, line, cur, look, complete = false) => {
         const frame = {
           msg, line, code: mode, cur, look, complete,
-          vis: vis.slice(), out: out.slice(), fin: fin.slice(), tree: tree.slice(), inQ: inQ.slice(),
+          vis: vis.slice(), out: out.slice(), ic: ic.slice(), fin: fin.slice(), tree: tree.slice(), inQ: inQ.slice(),
           st: mode === 'topo' ? { o: out.length, e } : { v: vis.length, e },
         };
         if (mode === 'bfs') {
@@ -1486,6 +1501,36 @@
         dfs(start, null);
         const kalan = G.nodes.filter((x) => !vis.includes(x));
         snap(`Bitti. Öncekök: ${out.map(esc).join(', ')} · <b>Sonrakök: ${fin.map(esc).join(', ')}</b>${kalan.length ? `. ${kalan.map(esc).join(', ')}: yol yok.` : ''}`, [], null);
+      } else if (mode === 'dfsic') {
+        const dfs = (u, par) => {
+          let written = false;
+          const write = (why, line) => {
+            written = true;
+            ic.push(u);
+            snap(`${why} → <b>${esc(u)} içkök listesine yazılır</b>.`, line, u);
+          };
+          vis.push(u);
+          out.push(u);
+          inQ.push(u);
+          if (par) tree.push(edgeKey(par, u));
+          snap(`DFS(${esc(u)}): ziyaret edildi, içkök için henüz yazılmadı. Yığın: [${inQ.map(esc).join(', ')}]`, 2, u, par ? edgeKey(par, u) : null);
+          for (const v of nb(u)) {
+            e++;
+            if (!vis.includes(v)) {
+              snap(`${esc(u)}'${V.eks(u, 'in')} komşusu ${esc(v)} ziyaret edilmemiş → DFS(${esc(v)}).`, [4, 5], u, edgeKey(u, v));
+              dfs(v, u);
+              if (!written) write(`${esc(u)}'${V.eks(u, 'in')} ilk çocuğu ${esc(v)} bitti`, [6, 7]);
+            } else snap(`${esc(u)}'${V.eks(u, 'in')} komşusu ${esc(v)} zaten ziyaret edilmiş → atla.`, 4, u, edgeKey(u, v));
+          }
+          if (!written) write(`${esc(u)}'${V.eks(u, 'in')} DFS ağacında çocuğu yok`, 8);
+          inQ.pop();
+          fin.push(u);
+          snap(`${esc(u)}'${V.eks(u, 'in')} bütün komşuları bitti, geri dönülür. Yığın: [${inQ.map(esc).join(', ')}]`, 8, u);
+        };
+        snap(`DFS + içkök, ${tag({ t: start })}'${V.eks(start, 'den')} başlar (${pr}). Kural: önce ilk çocuk, sonra düğümün kendisi, sonra öteki çocuklar.`, 1, null);
+        dfs(start, null);
+        const kalan = G.nodes.filter((x) => !vis.includes(x));
+        snap(`Bitti. <b>İçkök: ${ic.map(esc).join(', ')}</b>${kalan.length ? `. ${kalan.map(esc).join(', ')}: yol yok.` : ''}`, [], null);
       } else {
         for (const u of G.nodes) degree.set(u, 0);
         for (const neighbors of G.adj.values()) {
@@ -1525,37 +1570,29 @@
           const g = parseG(v);
           if (g.nodes.length < 2 || g.nodes.length > 10) return P.say('2 ile 10 arası düğüm girin.');
           G = g;
-          if (mode === 'topo' && !onlyDirected(G)) mode = 'bfs';
+          if (mode === 'topo' && !onlyDirected(G)) mode = onlyDfs ? 'dfs' : 'bfs';
           start = G.nodes[0];
           target = G.nodes.at(-1);
           stIn.value = start;
-          targetIn.value = target;
+          if (targetIn) targetIn.value = target;
           run(true);
         },
       ],
     ], edgeText);
-    const stIn = V.opsRow(P, 'Başlangıç', 'A', '', [
-      [
-        'BFS',
-        (v, inp) => {
-          mode = 'bfs';
-          start = G.nodes.includes(V.up(v)) ? V.up(v) : G.nodes[0];
-          inp.value = start;
-          run(true);
-        },
-        'primary',
-      ],
-      [
-        'DFS + sonrakök',
-        () => {
-          mode = 'dfs';
-          start = G.nodes.includes(V.up(stIn.value)) ? V.up(stIn.value) : G.nodes[0];
-          stIn.value = start;
-          run(true);
-        },
-      ],
-    ], start);
-    const targetIn = V.opsRow(P, 'BFS hedefi', 'Hedef düğüm', '', [
+    const startButton = (label, nextMode, cls) => [
+      label,
+      () => {
+        mode = nextMode;
+        start = G.nodes.includes(V.up(stIn.value)) ? V.up(stIn.value) : G.nodes[0];
+        stIn.value = start;
+        run(true);
+      },
+      cls,
+    ];
+    const stIn = V.opsRow(P, 'Başlangıç', 'A', onlyDfs ? 'İçkök: ilk çocuk, düğüm, öteki çocuklar' : '', onlyDfs
+      ? [startButton('DFS + sonrakök', 'dfs', 'primary'), startButton('DFS + içkök', 'dfsic', 'primary')]
+      : [startButton('BFS', 'bfs', 'primary'), startButton('DFS + sonrakök', 'dfs')], start);
+    const targetIn = onlyDfs ? null : V.opsRow(P, 'BFS hedefi', 'Hedef düğüm', '', [
       ['Yolu göster', (v, inp) => {
         const node = V.up(v);
         if (!G.nodes.includes(node)) return P.say('Grafın içinde bir hedef düğüm seçin.');
