@@ -806,6 +806,43 @@ Path(w)
 Hedef hiç ziyaret edilmediyse (\texttt{flag[w] = false}) yol yoktur. Ulaşılamayan 10 için \texttt{Path(10)} yalnız ``10'' yazar. Bu bir yol değildir, cevap ``2'den 10'a yol yok'' olmalı.
 \end{dikkat}
 
+\par\needspace{34\baselineskip}
+\subsubsection*{Kodun tamamı}
+
+Parçaları birleştirelim. \texttt{BFS} önceki değerlerini doldurur, \texttt{Path} yolu yazar. İkisini sırayla çağıran \texttt{ShortestPath} slaytta yok, parçaları birleştirmek için biz ekledik. Yukarıdaki ``yol yok'' kontrolünü de o yapar.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ShortestPath(G, s, t)
+ 1  BFS(G, s)
+ 2  if flag[t] = false
+ 3      output "yol yok"
+ 4  else
+ 5      Path(t)
+
+BFS(G, s)
+ 1  for each vertex v
+ 2      flag[v] := false
+ 3      pred[v] := -1
+ 4  Q := empty queue
+ 5  flag[s] := true
+ 6  enqueue(Q, s)
+ 7  while Q is not empty
+ 8      v := dequeue(Q)
+ 9      for each w adjacent to v
+10          if flag[w] = false
+11              flag[w] := true
+12              pred[w] := v
+13              enqueue(Q, w)
+
+Path(w)
+ 1  if pred[w] != -1
+ 2  then
+ 3      Path(pred[w])
+ 4  output w
+\end{lstlisting}
+
+Aynı grafta \texttt{ShortestPath(G, 2, 6)} \textbf{2 1 7 6} yazar, \texttt{ShortestPath(G, 2, 10)} ise \textbf{yol yok} der. BFS $O(n+m)$, \texttt{Path} en fazla $O(n)$ iş yapar. Toplam yine $O(n+m)$'dir.
+
 \subsubsection*{Aynı uzunlukta iki yol varsa hangisi doğru?}
 
 2'den 3'e iki yol var ve ikisi de 2 kenarlı: $2,1,3$ ve $2,4,3$. Hoca bu örneğin üstünde özellikle duruyor.
