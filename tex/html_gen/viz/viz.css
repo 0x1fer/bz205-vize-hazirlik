@@ -266,6 +266,25 @@ svg.tv .bn text.on { fill: #10131a; }
 .g-l b.fin { background: var(--v-done); color: #06281d; }
 .g-l.adj code { font: 12.5px var(--f-mono); margin-right: 10px; color: var(--text-2); }
 .g-l em { color: var(--text-3); }
+/* ders şekliyle aynı çizim: turuncu işlenen, yeşil açık/kuyrukta, pembe bitmiş, içi boş görülmemiş */
+.g-lesson { --g-open: color-mix(in srgb, var(--v-done) 48%, var(--surface)); --g-end: color-mix(in srgb, var(--v-del) 42%, var(--surface)); --g-path: color-mix(in srgb, var(--v-del) 72%, var(--text)); }
+.g-lesson .g-wrap { grid-template-columns: minmax(0, 1.35fr) minmax(210px, 1fr); align-items: start; }
+.g-lesson .gn circle { fill: var(--surface); stroke: var(--text-2); }
+.g-lesson .gn.cmp circle { fill: var(--v-cmp); stroke: var(--text); }
+.g-lesson .gn.new circle { fill: var(--g-open); stroke: var(--text-2); }
+.g-lesson .gn:is(.done, .fin) circle { fill: var(--g-end); stroke: var(--text-2); }
+.g-lesson .gn:is(.new, .fin) text { fill: var(--text); }
+.g-lesson .ge { stroke: var(--text-3); stroke-width: 1.6; }
+.g-lesson .ge.tree { stroke: var(--g-path); stroke-width: 3.5; }
+.g-lesson .ge.look { stroke: var(--v-cmp); stroke-width: 3.5; }
+.g-lesson .ga-tree { fill: var(--g-path); }
+.g-lesson .ga-look { fill: var(--v-cmp); }
+.g-lesson .g-l b { background: var(--surface-2); }
+.g-lesson .g-l b.q { background: var(--g-open); }
+.g-lesson .g-l b.fin { background: var(--g-end); color: var(--text); }
+.g-lesson ~ .viz-legend .sw.new { background: color-mix(in srgb, var(--v-done) 48%, var(--surface)); }
+.g-lesson ~ .viz-legend .sw.fin { background: color-mix(in srgb, var(--v-del) 42%, var(--surface)); }
+.g-lesson ~ .viz-legend .sw.unseen { background: transparent; border: 1.5px solid var(--text-2); }
 
 @media (max-width: 720px) {
   .viz-card { padding: 14px 12px; }
@@ -273,7 +292,7 @@ svg.tv .bn text.on { fill: #10131a; }
   .arr.bars { height: 190px; }
   .arr { gap: 3px; }
   .cell { font-size: 11.5px; }
-  .g-wrap { grid-template-columns: 1fr; }
+  .g-wrap, .g-lesson .g-wrap { grid-template-columns: 1fr; }
   .st-stage { grid-template-columns: 1fr; }
   .viz-lbl { min-width: 0; }
 }

@@ -9,7 +9,7 @@
 <script>window.goatcounter={path:function(p){return location.host+p}}</script><script data-goatcounter="https://akemal.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=fb1fd013">
-<link rel="stylesheet" href="assets/viz.css?v=dcb13088">
+<link rel="stylesheet" href="assets/viz.css?v=1d1117ae">
 </head>
 <body class="doc g-konu" data-page="konu-10-graf" data-group="konu" data-unit="h3" data-title="Graflar (final)" style="--accent:#4ADE80">
 <div class="readbar"><span></span></div>
@@ -160,7 +160,7 @@
 <div class="center"><p><strong class="vurg">2, 8, 1, 4, 0, 9, 3, 7, 5, 6</strong></p></div>
 <section class="box box-dikkat"><div class="box-h"><i class="shape s-karar"></i><span class="bt">Kuyruk boşalmadan bitirmeyin</span></div><div class="box-b"><p>5 eklendikten sonra geriye yalnız 6 kalıyor ve göz “bitti” demeye hazır oluyor. Bütün düğümler işaretlenmiş olsa da algoritma <strong>kuyruk boşalınca</strong> biter. Tabloda son satırın kuyruğu “boş” olmalı.</p></div></section>
 <p>Aynı çözümü aşağıda kendi hızınızda oynatabilir, başlangıcı değiştirip sonucun nasıl değiştiğini görebilirsiniz. Animasyon komşuları kenarların girildiği sırayla listeler, bu yüzden 1, 3 ve 9'un satırları yukarıdaki listeden farklı dizili görünür. Kuyruk izi ve cevap aynıdır.</p>
-<div class="viz" data-viz="graf" data-init="bfs:2:6;2-8,2-1,2-4,8-0,8-9,1-3,1-7,1-9,4-3,3-5,7-6,5-6"><noscript>Bu animasyon için JavaScript gerekir.</noscript></div>
+<div class="viz" data-viz="graf" data-init="bfs:2:6;2-8,2-1,2-4,8-0,8-9,1-3,1-7,1-9,4-3,3-5,7-6,5-6;0@30/123 1@179/123 2@179/30 3@303/123 4@303/30 5@408/123 6@408/210 7@303/210 8@86/30 9@86/123"><noscript>Bu animasyon için JavaScript gerekir.</noscript></div>
 <h4 id="ulasilamayan-dugum-olursa" class="h"><span class="num"></span><span class="ht">Ulaşılamayan düğüm olursa</span></h4>
 <p>Hoca grafa hiçbir yere bağlı olmayan bir 10 düğümü ekleyip ne olacağını soruyor <span class="zd" title="Ders videosu ve dakikası">video 19 27:55</span>. 10 kimsenin komşusu değildir, bu yüzden hiç kuyruğa girmez ve işareti <code class="tt">false</code> kalır. Algoritma hata vermez, yalnız 10'a ulaşamaz.</p>
 <p>Bunun yararlı bir sonucu var. BFS bitince <code class="tt">false</code> kalan düğümler, <strong>başlangıçtan ulaşılamayan</strong> düğümlerdir.</p>
@@ -295,7 +295,7 @@ RDFS(v)
 <ul class="l"><li>0'ın tek komşusu 8. 0 hemen tıkanır ve <strong>8'e</strong> dönülür, 2'ye değil. 8 kendi listesinde kaldığı yerden devam edip 9'a girer <span class="zd" title="Ders videosu ve dakikası">video 19 51:42</span>.</li><li>1'in listesi <code class="tt">3, 7, 9, 2</code>. Önce 3'e girilir ve 3'ün bütün işi bitmeden 7'ye bakılmaz. Geri dönüldüğünde 7 zaten 6 üzerinden ziyaret edilmiştir.</li><li>2'ye dönünce listedeki 1 ve 4'e bakılır. İkisi de işaretli olduğu için 2 de biter.</li></ul>
 <div class="center"><div class="tbl-wrap"><table class="tbl"><tbody><tr><td>Öncekök (giriş sırası)</td><td><strong class="vurg">2, 8, 0, 9, 1, 3, 4, 5, 6, 7</strong></td></tr><tr><td>Sonrakök (bitiş sırası)</td><td><strong class="vurg">0, 4, 7, 6, 5, 3, 1, 9, 8, 2</strong></td></tr></tbody></table></div></div>
 <p>Aynı izi çağrı yığınıyla birlikte aşağıda oynatabilirsiniz.</p>
-<div class="viz" data-viz="graf" data-init="dfs:2:6;2-8,2-1,2-4,8-0,8-9,1-3,1-7,1-9,4-3,3-5,7-6,5-6"><noscript>Bu animasyon için JavaScript gerekir.</noscript></div>
+<div class="viz" data-viz="graf" data-init="dfs:2:6;2-8,2-1,2-4,8-0,8-9,1-3,1-7,1-9,4-3,3-5,7-6,5-6;0@30/123 1@179/123 2@179/30 3@303/123 4@303/30 5@408/123 6@408/210 7@303/210 8@86/30 9@86/123"><noscript>Bu animasyon için JavaScript gerekir.</noscript></div>
 <h4 id="dfs-agaci-ve-dfs-yolu" class="h"><span class="num"></span><span class="ht">DFS ağacı ve DFS yolu</span></h4>
 <p>Kim kimi çağırdıysa onun altına çizilir. DFS ağacı genelde BFS ağacından daha derin ve ince olur.</p>
 <div class="center"><figure class="gfx gfx-tree"><button type="button" class="zoom" aria-label="Büyüt"><img src="assets/gfx/g_1c52ec587513.svg" width="100" height="327" loading="lazy" alt="Ağaç diyagramı"></button></figure></div>
@@ -456,6 +456,6 @@ RDFS(v)
 </div>
 <script src="assets/search-index.js?v=44295548"></script>
 <script src="assets/app.js?v=40258dda"></script>
-<script src="assets/viz.js?v=4ec7d234"></script>
+<script src="assets/viz.js?v=376bb79b"></script>
 </body>
 </html>

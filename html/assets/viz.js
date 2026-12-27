@@ -3992,7 +3992,14 @@
   let graphCount = 0;
   V.reg.graf = (box, init) => {
     // Örnekler "topo;kenarlar" veya "bfs:kaynak:hedef;kenarlar" ("dfs:" de olur) ile açılabilir.
-    const preset = /^(?:(topo)|(bfs|dfs):([^:;]+):([^:;]+));(.+)$/.exec(init || '');
+    // Sona ";düğüm@x/y düğüm@x/y" eklenirse graf ders şeklindeki yerleşim, renk ve oklarla çizilir.
+    const preset = /^(?:(topo)|(bfs|dfs):([^:;]+):([^:;]+));([^;]+)(?:;(.+))?$/.exec(init || '');
+    const lesson = preset?.[6]
+      ? new Map(preset[6].trim().split(/\s+/).map((entry) => {
+          const [node, xy] = entry.split('@');
+          return [V.up(node), xy.split('/').map(Number)];
+        }))
+      : null;
     const edgeText = preset ? preset[5] : init || 'A-C,A-D,A-E,C-E,D-E,B';
     let G = parseG(edgeText);
     let mode = preset?.[1] || preset?.[2] || 'bfs';
@@ -4003,8 +4010,10 @@
     const markerId = 'graf-ok-' + ++graphCount;
     const P = new V.Player(box, {
       stats: [['v', 'Ziyaret edilen'], ['o', 'Çıktıya yazılan'], ['e', 'Bakılan kenar']],
-      legend: [['cmp', 'İşlenen düğüm'], ['new', 'Kuyrukta / yığında'], ['vis', 'Ziyaret edildi'], ['fin', 'Bitti (sonrakök)']],
-      stageClass: 'g-stage',
+      legend: lesson
+        ? [['cmp', 'İşlenen düğüm'], ['new', onlyDfs ? 'Açık çağrı (yığında)' : 'Kuyrukta / açık çağrı'], ['fin', 'İşi bitti'], ['unseen', 'Henüz görülmedi']]
+        : [['cmp', 'İşlenen düğüm'], ['new', 'Kuyrukta / yığında'], ['vis', 'Ziyaret edildi'], ['fin', 'Bitti (sonrakök)']],
+      stageClass: lesson ? 'g-stage g-lesson' : 'g-stage',
       code: {
         bfs: [
           'BFS(G, s)',
@@ -4058,7 +4067,8 @@
         const R = 120,
           cx = 170,
           cy = 145;
-        const pos = new Map(G.nodes.map((n, i) => {
+        const placed = lesson && G.nodes.every((n) => lesson.has(n));
+        const pos = placed ? lesson : new Map(G.nodes.map((n, i) => {
           const a = -Math.PI / 2 + (2 * Math.PI * i) / G.nodes.length;
           return [n, [cx + R * Math.cos(a), cy + R * Math.sin(a)]];
         }));
@@ -4067,8 +4077,12 @@
           for (let node = target; node !== undefined; node = f.prev.get(node)) path.unshift(node);
         }
         const pathEdges = new Set(path.slice(1).map((n, i) => edgeKey(path[i], n)));
-        let s = `<defs><marker id="${markerId}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ga"/></marker></defs>`;
-        G.edges.forEach(([a, b, dir]) => {
+        const marker = (suffix, size) => `<marker id="${markerId}${suffix}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="${size}" markerHeight="${size}" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ga${suffix}"/></marker>`;
+        let s = `<defs>${marker('', 7)}${lesson ? marker('-tree', 4.5) + marker('-look', 4.5) : ''}</defs>`;
+        G.edges.forEach(([from, to, dir]) => {
+          // Ders çiziminde inilen kenarın oku, düğümü bulandan bulunana bakar.
+          const descended = lesson && (f.tree.includes(edgeKey(from, to)) || f.tree.includes(edgeKey(to, from)));
+          const [a, b] = descended && !f.tree.includes(edgeKey(from, to)) ? [to, from] : [from, to];
           const [x1, y1] = pos.get(a);
           const [x2, y2] = pos.get(b);
           const key = edgeKey(a, b);
@@ -4076,7 +4090,7 @@
           const cls = pathEdges.has(key) || pathEdges.has(reverse) || (f.look && (f.look === key || f.look === reverse))
             ? 'look'
             : f.tree.includes(key) || f.tree.includes(reverse) ? 'tree' : '';
-          const arrow = dir ? ` marker-end="url(#${markerId})"` : '';
+          const arrow = descended ? ` marker-end="url(#${markerId}-${cls})"` : dir ? ` marker-end="url(#${markerId})"` : '';
           if (a === b) {
             const dx = (cx - x1) / R;
             const dy = (cy - y1) / R;
@@ -4098,6 +4112,14 @@
           const cls = f.cur === n ? 'cmp' : f.fin.includes(n) ? 'fin' : f.inQ.includes(n) ? 'new' : f.vis.includes(n) ? 'done' : '';
           s += `<g class="gn ${cls}"><circle cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y + 5}">${esc(n)}</text></g>`;
         });
+        let viewBox = '20 0 300 290';
+        if (placed) {
+          const xs = G.nodes.map((n) => pos.get(n)[0]);
+          const ys = G.nodes.map((n) => pos.get(n)[1]);
+          const left = Math.min(...xs) - 26;
+          const top = Math.min(...ys) - 26;
+          viewBox = `${left} ${top} ${Math.max(...xs) + 26 - left} ${Math.max(...ys) + 26 - top}`;
+        }
         const lst = (lbl, arr, cls) => `<div class="g-l"><span>${lbl}</span>${arr.length ? arr.map((x) => `<b class="${cls || ''}">${esc(x)}</b>`).join('') : '<em>—</em>'}</div>`;
         const table = (caption, headers, row) =>
           `<table class="final-table"><caption>${caption}</caption><thead><tr><th scope="col">Düğüm</th>${headers.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>` +
@@ -4116,8 +4138,8 @@
         const isDfs = f.code === 'dfs' || f.code === 'dfsic';
         const outputTitle = { bfs: 'BFS ziyaret sırası', dfs: 'Öncekök (ilk ziyaret)', dfsic: 'Öncekök (ilk ziyaret)', topo: 'Topolojik çıktı' };
         P.stage.innerHTML =
-          `<div class="g-wrap"><svg class="g-svg" viewBox="20 0 300 290">${s}</svg><div class="g-side">` +
-          lst(isDfs ? 'Yığın (alt → tepe)' : 'Kuyruk (ön → arka)', f.inQ, 'q') +
+          `<div class="g-wrap"><svg class="g-svg" viewBox="${viewBox}">${s}</svg><div class="g-side">` +
+          lst(isDfs ? (lesson ? 'Açık çağrılar (yığın, alt → tepe)' : 'Yığın (alt → tepe)') : 'Kuyruk (ön → arka)', f.inQ, 'q') +
           lst(outputTitle[f.code], f.out) +
           (f.code === 'dfsic' ? lst('İçkök sırası', f.ic, 'fin') : '') +
           (isDfs ? lst('Sonrakök sırası', f.fin, 'fin') : '') +
