@@ -4872,9 +4872,10 @@ RDFS(v)
  <span class="k-n">4</span>          RDFS(w)</code></pre></div>
 <ul class="l"><li>Düğüme girince önce onu işaretle.</li><li>Komşularına listedeki sırayla bak. İşaretsiz bir komşu bulduğun <strong>anda</strong> ona gir. Kalan komşular bekler.</li><li>Döngü bittiyse fonksiyon biter ve çağıran düğüme dönülür. O düğüm kendi komşu listesinde <strong>kaldığı yerden</strong> devam eder.</li></ul>
 <div class="akis-bas"><i class="shape s-basla"></i>Akış diyagramı: derinlik öncelikli arama (DFS) – özyineleme ile</div>
-<div class="center"><figure class="gfx gfx-flow"><button type="button" class="zoom" aria-label="Büyüt"><img src="assets/gfx/g_a2e68b0f204c.svg" width="396" height="385" loading="lazy" alt="Akış diyagramı"></button></figure></div>
-<p>Akış diyagramında iki yazma kutusu var. Soruda hangisi isteniyorsa yalnız onu kullanın.</p>
-<ul class="l"><li><strong>Öncekök (preorder):</strong> düğüme <strong>girerken</strong> yazılır. Ziyaret sırası budur.</li><li><strong>Sonrakök (postorder):</strong> düğümden <strong>çıkarken</strong>, yani bütün komşuları bitince yazılır. Başlangıç düğümü hep en sona kalır.</li></ul>
+<p>Diyagram da kod gibi iki parçadır. Soldaki <code class="tt">DFS(s)</code> bir kez çalışır: işaretleri temizler ve aramayı başlatır. Sağdaki <code class="tt">RDFS(v)</code> kendini çağırarak grafı gezer. Temizlik <code class="tt">RDFS</code>'nin içinde olsaydı her çağrı işaretleri yeniden silerdi ve algoritma aynı düğümlere tekrar tekrar girerdi.</p>
+<div class="center"><figure class="gfx gfx-flow"><button type="button" class="zoom" aria-label="Büyüt"><img src="assets/gfx/g_092b6876cbbb.svg" width="623" height="309" loading="lazy" alt="Akış diyagramı"></button></figure></div>
+<p>Slayttaki kod yalnız işaretler, ekrana bir şey yazmaz. Soru düğümlerin sırasını istiyorsa <code class="tt">RDFS</code>'ye bir <code class="tt">Yaz(v)</code> kutusu ekleyin. Kutunun yeri istenen sıraya bağlıdır:</p>
+<ul class="l"><li><strong>Öncekök (preorder):</strong> düğüme <strong>girerken</strong> yazılır. Kutu <code class="tt">flag[v] = true</code>'dan hemen sonra gelir. Ziyaret sırası budur.</li><li><strong>Sonrakök (postorder):</strong> düğümden <strong>çıkarken</strong>, yani bütün komşuları bitince yazılır. Kutu döngünün “Hayır” çıkışı ile “Dön” arasına gelir. Başlangıç düğümü hep en sona kalır.</li></ul>
 <h4 id="adim-adim-cozum-baslangic-2-2" class="h"><span class="num"></span><span class="ht">Adım adım çözüm: başlangıç 2</span></h4>
 <p>Graf ve komşuluk listesi BFS'dekiyle aynı. Şekillerde <strong>turuncu</strong> şu an içinde olduğumuz, <strong>yeşil</strong> çağrısı açık bekleyen, <strong>pembe</strong> işi bitmiş düğümdür. Kalın oklar inilen kenarları gösterir.</p>
 <div class="center"><figure class="gfx gfx-fig"><button type="button" class="zoom" aria-label="Büyüt"><img src="assets/gfx/g_97cc6390f2b2.svg" width="584" height="423" loading="lazy" alt="Diyagram"></button></figure></div>
@@ -5816,7 +5817,7 @@ RDFS(v)
     <p class="search-hint">Yukarı/aşağı ok ile seç, Enter ile git, Esc ile kapat.</p>
   </div>
 </div>
-<script src="assets/search-index.js?v=aa51b5af"></script>
+<script src="assets/search-index.js?v=52361aaa"></script>
 <script src="assets/app.js?v=40258dda"></script>
 <script src="assets/viz.js?v=b46a588d"></script>
 </body>

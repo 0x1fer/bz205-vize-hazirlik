@@ -892,6 +892,7 @@ Hoca DFS'yi Türkiye turuna benzetiyor \zd{19 05:56}. Bir şehirden komşu bir �
 
 BFS sırayı kuyrukla tutuyordu. DFS'de ``en son nereden geldim?'' bilgisi gerekir. Bu son giren ilk çıkar mantığıdır, yani \textbf{yığın}. Özyineleme kullandığımızda yığını bilgisayar bizim yerimize tutar, çünkü her fonksiyon çağrısı bitince kendisini çağırana döner.
 
+\par\needspace{18\baselineskip}
 \subsubsection*{Kaba kod}
 
 Slaytta iki parça var \zd{19 49:40}. Ana fonksiyon işaretleri temizler, asıl işi \texttt{RDFS} (recursive DFS) yapar.
@@ -916,13 +917,15 @@ RDFS(v)
 \end{itemize}
 
 \akisbaslik{derinlik öncelikli arama (DFS) -- özyineleme ile}
-\begin{center}\sigdir{\akDFS}\end{center}
+Diyagram da kod gibi iki parçadır. Soldaki \texttt{DFS(s)} bir kez çalışır: işaretleri temizler ve aramayı başlatır. Sağdaki \texttt{RDFS(v)} kendini çağırarak grafı gezer. Temizlik \texttt{RDFS}'nin içinde olsaydı her çağrı işaretleri yeniden silerdi ve algoritma aynı düğümlere tekrar tekrar girerdi.
 
-Akış diyagramında iki yazma kutusu var. Soruda hangisi isteniyorsa yalnız onu kullanın.
+\begin{center}\sigdir{\frag{g10_akis_dfs}}\end{center}
+
+Slayttaki kod yalnız işaretler, ekrana bir şey yazmaz. Soru düğümlerin sırasını istiyorsa \texttt{RDFS}'ye bir \texttt{Yaz(v)} kutusu ekleyin. Kutunun yeri istenen sıraya bağlıdır:
 
 \begin{itemize}
-\item \textbf{Öncekök (preorder):} düğüme \textbf{girerken} yazılır. Ziyaret sırası budur.
-\item \textbf{Sonrakök (postorder):} düğümden \textbf{çıkarken}, yani bütün komşuları bitince yazılır. Başlangıç düğümü hep en sona kalır.
+\item \textbf{Öncekök (preorder):} düğüme \textbf{girerken} yazılır. Kutu \texttt{flag[v] = true}'dan hemen sonra gelir. Ziyaret sırası budur.
+\item \textbf{Sonrakök (postorder):} düğümden \textbf{çıkarken}, yani bütün komşuları bitince yazılır. Kutu döngünün ``Hayır'' çıkışı ile ``Dön'' arasına gelir. Başlangıç düğümü hep en sona kalır.
 \end{itemize}
 
 \subsubsection*{Adım adım çözüm: başlangıç 2}

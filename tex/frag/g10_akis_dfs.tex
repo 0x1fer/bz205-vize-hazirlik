@@ -1,0 +1,29 @@
+\begin{tikzpicture}[ak]
+% 1. parca: DFS(s)
+\node[basla] (a) {DFS(s)};
+\node[dongu,below=of a] (af) {her v düğümü};
+\node[islem,below=8mm of af,text width=30mm] (ai) {flag[v] = false};
+\node[fonk,below=12mm of ai,text width=20mm] (ar) {RDFS(s)};
+\node[dur,below=of ar] (ad) {Bitir};
+\node[fit=(af)(ai),inner sep=0pt] (AG) {};
+\coordinate (AR) at ($(AG.west |- af.west)+(-7mm,0)$);
+\coordinate (AS) at ($(AG.east |- af.east)+(12mm,0)$);
+\draw[ok] (a)--(af); \draw[ok] (af)--node[right]{Evet}(ai);
+\draw[ok] (ai.south)--++(0,-3mm)-|(AR)--(af.west);
+\draw[ok] (af.east)--node[above]{Hayır}(AS)|-(ar.east);
+\draw[ok] (ar)--(ad);
+% 2. parca: RDFS(v)
+\node[basla,right=62mm of a] (b) {RDFS(v)};
+\node[islem,below=of b,text width=30mm] (z) {flag[v] = true};
+\node[dongu,below=of z] (f) {v'nin her komşusu w};
+\node[karar,below=8mm of f] (k) {flag[w] == false ?};
+\node[fonk,below=8mm of k,text width=20mm] (r) {RDFS(w)};
+\node[dur,right=14mm of f] (d) {Dön};
+\node[fit=(f)(k)(r),inner sep=0pt] (G) {};
+\coordinate (R) at ($(G.west |- f.west)+(-12mm,0)$);
+\draw[ok] (b)--(z); \draw[ok] (z)--(f);
+\draw[ok] (f)--node[right]{Evet}(k); \draw[ok] (k)--node[right]{Evet}(r);
+\draw[ok] (r.south)--++(0,-3mm)-|(R)--(f.west);
+\draw[thick] (k.west)-|(R); \node[above left] at (k.west) {Hayır};
+\draw[ok] (f)--node[above]{Hayır}(d);
+\end{tikzpicture}
