@@ -1,0 +1,32 @@
+\textbf{Giriş dereceleri}\par
+Her yönsüz kenar iki karşılıklı ok olarak sayılır.\par
+\begin{center}
+{\footnotesize
+\begin{tabular}{l c p{7cm}}
+\toprule
+Düğüm & Giriş derecesi & Oklar nereye \\
+\midrule
+O & 2 & W \\
+P & 3 & S \\
+Q & 0 & X, W, O \\
+R & 1 & W, S, O \\
+S & 3 & W, P \\
+W & 4 & X, S, R, P \\
+X & 2 & P \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+Giriş derecelerinin toplamı $2+3+0+1+3+4+2=15$ ve grafta 15 ok var.\par
+\textbf{Kahn algoritması} (kuyruğun başı solda)\par
+{\footnotesize
+\begin{longtable}{l p{4.4cm} p{2.1cm} p{5.45cm}}
+\toprule
+Çıkan & Derecesi azalanlar & Kuyruk & Çıktı \\
+\midrule
+Başlangıç & -- & Q & boş \\
+Q & X $2\to 1$, W $4\to 3$, O $2\to 1$ & boş & Q \\
+\bottomrule
+\end{longtable}
+}
+Kuyruk boşaldığında O, P, R, S, W, X kaldı. S $\to$ P $\to$ S döngüsü nedeniyle topolojik sıra yok.\par

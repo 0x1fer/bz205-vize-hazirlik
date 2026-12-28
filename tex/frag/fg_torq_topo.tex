@@ -1,0 +1,47 @@
+\textbf{Giriş dereceleri}\par
+\begin{center}
+{\footnotesize
+\begin{tabular}{l c p{7cm}}
+\toprule
+Düğüm & Giriş derecesi & Oklar nereye \\
+\midrule
+DÜN & 2 & -- \\
+QIRK & 3 & ÜST, QİLER \\
+QİL & 2 & -- \\
+QİLER & 3 & QİL \\
+ŞEK & 4 & ÜST, QIRK \\
+ŞEN & 1 & WERA, TAŞ, ŞEK, QIRK \\
+TAŞ & 1 & WERA, ŞEK \\
+TORQ & 0 & ŞEN, ŞEK, QIRK \\
+ÜN & 0 & YÖN, ÜST, QİLER, QİL, DÜN \\
+ÜST & 4 & YÖN, QİLER \\
+WERA & 2 & YÖN, ÜST, ŞEK \\
+YÖN & 3 & DÜN \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+Giriş derecelerinin toplamı $2+3+2+3+4+1+1+0+0+4+2+3=25$ ve grafta 25 ok var.\par
+\textbf{Kahn algoritması} (kuyruğun başı solda)\par
+{\footnotesize
+\begin{longtable}{l p{4.4cm} p{2.1cm} p{5.45cm}}
+\toprule
+Çıkan & Derecesi azalanlar & Kuyruk & Çıktı \\
+\midrule
+Başlangıç & -- & ÜN, TORQ & boş \\
+ÜN & YÖN $3\to 2$, ÜST $4\to 3$, QİLER $3\to 2$, QİL $2\to 1$, DÜN $2\to 1$ & TORQ & ÜN \\
+TORQ & ŞEN $1\to 0$, ŞEK $4\to 3$, QIRK $3\to 2$ & ŞEN & ÜN, TORQ \\
+ŞEN & WERA $2\to 1$, TAŞ $1\to 0$, ŞEK $3\to 2$, QIRK $2\to 1$ & TAŞ & ÜN, TORQ, ŞEN \\
+TAŞ & WERA $1\to 0$, ŞEK $2\to 1$ & WERA & ÜN, TORQ, ŞEN, TAŞ \\
+WERA & YÖN $2\to 1$, ÜST $3\to 2$, ŞEK $1\to 0$ & ŞEK & ÜN, TORQ, ŞEN, TAŞ, WERA \\
+ŞEK & ÜST $2\to 1$, QIRK $1\to 0$ & QIRK & ÜN, TORQ, ŞEN, TAŞ, WERA, ŞEK \\
+QIRK & ÜST $1\to 0$, QİLER $2\to 1$ & ÜST & ÜN, TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK \\
+ÜST & YÖN $1\to 0$, QİLER $1\to 0$ & YÖN, QİLER & ÜN, TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK, ÜST \\
+YÖN & DÜN $1\to 0$ & QİLER, DÜN & ÜN, TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK, ÜST, YÖN \\
+QİLER & QİL $1\to 0$ & DÜN, QİL & ÜN, TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK, ÜST, YÖN, QİLER \\
+DÜN & -- & QİL & ÜN, TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK, ÜST, YÖN, QİLER, DÜN \\
+QİL & -- & boş & ÜN, TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK, ÜST, YÖN, QİLER, DÜN, QİL \\
+\bottomrule
+\end{longtable}
+}
+\textbf{Topolojik sıra}\quad \vurg{ÜN, TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK, ÜST, YÖN, QİLER, DÜN, QİL}\par

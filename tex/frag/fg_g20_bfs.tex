@@ -1,0 +1,30 @@
+\textbf{Komşuluk listesi} (alfabede önde olan komşu önce gelir)\par
+\quad \textbf{AJ}\quad ER, IT, Nİ, ÜT\par
+\quad \textbf{AÖ}\quad ÜT, ÜY\par
+\quad \textbf{ER}\quad --\par
+\quad \textbf{IT}\quad XH\par
+\quad \textbf{Nİ}\quad ER\par
+\quad \textbf{ŞK}\quad AJ, IT, Nİ\par
+\quad \textbf{ÜT}\quad ER\par
+\quad \textbf{ÜY}\quad ÜT, XH\par
+\quad \textbf{WS}\quad AÖ, ER, ÜT\par
+\quad \textbf{XH}\quad AJ, ÜT\par
+\textbf{BFS adımları} (başlangıç kuyruğunda WS var)\par
+{\footnotesize
+\begin{longtable}{l p{3.5cm} p{3.5cm} p{4.7cm}}
+\toprule
+Çıkan & Komşular & Kuyruğa eklenen & Kuyruk \\
+\midrule
+WS & AÖ, ER, ÜT & AÖ, ER, ÜT & AÖ, ER, ÜT \\
+AÖ & ÜT, ÜY & ÜY & ER, ÜT, ÜY \\
+ER & -- & -- & ÜT, ÜY \\
+ÜT & ER & -- & ÜY \\
+ÜY & ÜT, XH & XH & XH \\
+XH & AJ, ÜT & AJ & AJ \\
+AJ & ER, IT, Nİ, ÜT & IT, Nİ & IT, Nİ \\
+IT & XH & -- & Nİ \\
+Nİ & ER & -- & boş \\
+\bottomrule
+\end{longtable}
+}
+\textbf{Ziyaret sırası}\quad \vurg{WS, AÖ, ER, ÜT, ÜY, XH, AJ, IT, Nİ}\par

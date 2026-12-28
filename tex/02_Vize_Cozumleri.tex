@@ -2,7 +2,7 @@
 \usepackage{ortak}
 \input{akis}
 \input{akis_katalog}
-\title{\color{ana}\textbf{BZ205 Veri Yapıları ve Algoritmalar}\\[4pt]\Large Vize Soruları ve Ayrıntılı Çözümleri}
+\title{\color{ana}\textbf{BZ205 Veri Yapıları ve Algoritmalar}\\[4pt]\Large Vize ve Final Soruları, Ayrıntılı Çözümleri}
 \author{Sorular: klasördeki sınav PDF'leri, fotoğraflar ve WhatsApp aktarımları. Çözümler: hocanın derste anlattığı kurallar}
 \date{27 Ekim 2026}
 \newcommand{\frag}[1]{\input{frag/#1}}
@@ -14,7 +14,7 @@
 
 \begin{bilgi}[Bu dosya hakkında]
 \begin{itemize}
-\item Klasördeki bütün kaynaklarda bulunan \textbf{vize} ve vize formatındaki soruları içerir. Kaynak ve güvenilirlik her sınavın başında belirtilmiştir: \emph{PDF (resmî)}, \emph{fotoğraf}, \emph{öğrenci aktarımı}.
+\item Klasördeki bütün kaynaklarda bulunan \textbf{vize} ve \textbf{final} sorularını, bir de bulunabilen bütünleme sorularını içerir. Kaynak ve güvenilirlik her sınavın başında belirtilmiştir: \emph{PDF (resmî)}, \emph{fotoğraf}, \emph{öğrenci aktarımı}.
 \item Her sorunun metni (çerçeveli soru kutusu) çözümünden hemen önce verilmiştir. Konu dağılım analizi: \texttt{03\_Soru\_Analizi.pdf}.
 \item Hocanın sınavlarında sorular \textbf{25'er puanlık 4 soru} (2020--2021) ya da A3 kağıtta 4 soru (2025: 90 dk) şeklindedir; her soru a), b), c), d) şıklarından oluşur.
 \end{itemize}
@@ -131,10 +131,10 @@ Satır 5'te iki kriterli koşul (\texttt{\&\&}) var, hocanın kuralıyla \textbf
 \end{cozum}
 
 %=====================================================================
-\section{2020--2021 Güz Final Sınavı -- Soru 1b \small(PDF, resmî)}
+\section{2020--2021 Güz Final Sınavı \small(PDF, resmî)}
 \textbf{Kelimeler:} \texttt{W\_ \quad \_R \quad \_İ \quad \_Ö \quad Ü\_ \quad \_J \quad \_K \quad Ü\_ \quad X\_ \quad I\_}\\
 \textbf{Sınavdaki örnek dizi (SENA TAŞ YHT):} WS, ER, Nİ, AÖ, ÜT, AJ, ŞK, ÜY, XH, IT\\
-Kendi isminizle oluşturduğunuz dizide adımlar aynı mantıkla yapılır. Bu bölümde Soru 1'in b şıkkı (seçmeli sıralama) çözülmüştür.
+Kendi isminizle oluşturduğunuz dizide adımlar aynı mantıkla yapılır.
 \begin{dikkat}[Bu dizide karıştırılabilecek karşılaştırmalar]
 \textbf{AJ $<$ AÖ} (ilk harf aynı, J, Ö'den önce);\quad
 \textbf{ÜT $<$ ÜY} (T, Y'den önce);\quad
@@ -142,16 +142,138 @@ Kendi isminizle oluşturduğunuz dizide adımlar aynı mantıkla yapılır. Bu b
 \textbf{IT $<$ Nİ} (noktasız I, N'den önce; ayrıca I $<$ İ).
 \end{dikkat}
 
-\subsection{Soru 1b -- Seçmeli sıralama}
+\subsection{Soru 1a -- Kabarcık sıralama (kelimelerin yarısı)}
 \begin{soru}[Soru 1 (25 puan) -- Sıralama]
 a) Yukarıda 2. adımda oluşturmuş olduğunuz kelime dizisini kabarcık sıralama (bubblesort) algoritması kullanarak alfabetik olarak (sözlük sırası) sıralayınız? Kelimelerin yarısını sıralayacak kadar işlem adımını gösteriniz?\\
 b) Yukarıda 2. adımda oluşturmuş olduğunuz kelime dizisini \textbf{seçmeli sıralama (selectionsort)} algoritması kullanarak alfabetik olarak (sözlük sırası) sıralayınız? Yapılan her işlem adımını gösteriniz?
 \end{soru}
 \begin{cozum}
+\begin{cevap}
+Her hareket bir kelimeyi kesin yerine koyar. 10 kelimenin yarısı 5 kelime, yani \textbf{5 hareket}. Kırmızı çiftler yer değiştirdi, öbürleri yalnız karşılaştırıldı.
+\frag{d03_kab_2020f}
+Beş hareketin sonunda en büyük beş kelime yerini buldu: ŞK, ÜT, ÜY, WS, XH. Soru bu kadarını istiyor, sol taraf henüz sıralı değil (Nİ, IT'den önce duruyor).
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 1b -- Seçmeli sıralama}
+\begin{cozum}
 \frag{f2020_q1b}
 \begin{dikkat}[Kâğıtta gösterilmesi gerekenler]
 Her turda \emph{sondaki elemanın en küçük kabul edildiği}, yeni en küçüklerin sırayla nasıl değiştiği ve yer değiştiren iki eleman yazılmalıdır. Hocanın kodunda en küçük başlangıçta en sondaki elemandır: \alinti{Verilen koda göre düşünmemiz lazım} \zd{5 Sıralama 2 59:17}. Bu yüzden 3., 4., 6. ve 8. turlarda en küçük, sondaki eleman çıkar.
 \end{dikkat}
+\end{cozum}
+
+\subsection{Soru 2a -- BFS ile en kısa yollar}
+\begin{soru}[Soru 2 (25 puan) -- Graf]
+Kelime dizisini grafta belirtilen düğümlere yazınız (1. kelime WS, 2. kelime ER, \dots, 10. kelime IT).
+\begin{center}
+\frag{fg_g20_soru}
+\end{center}
+a) \textbf{Genişlik öncelikli arama} algoritmasını kullanarak \textbf{1. kelimenin yazıldığı düğümden} diğer düğümlere olan en kısa yolları bulunuz? Yapılan her işlem adımını gösteriniz?\\
+b) Graf topolojik olarak sıralanabilir mi? Sıralanamazsa neden, açıklayınız? Sıralanabilirse kaç farklı topolojik sıralama çıkabilir, listeleyiniz? Bir sıralama için işlem adımlarını gösteriniz?\\
+\emph{Not:} Bir düğümün komşuları arasında tercih yapmanız gerektiğinde \textbf{alfabetik olarak önde olanı} tercih ediniz.
+\end{soru}
+\begin{cozum}
+\begin{cevap}[BFS adımları]
+\frag{fg_g20_bfs}
+\end{cevap}
+\begin{cevap}[En kısa yollar]
+Her düğümün \emph{öncekisi}, onu kuyruğa ekleyen düğümdür. Yol, hedeften öncekilere gidilip ters çevrilerek okunur.
+\begin{center}\small
+\frag{fg_g20_yol}
+\end{center}
+\end{cevap}
+\begin{dikkat}[ŞK'ye yol yok]
+ŞK'ye hiçbir ok gelmiyor, yalnız ondan ok çıkıyor. WS'den ŞK'ye ulaşılamaz. Bunu cevaba yazın, düğümü sessizce atlamayın.
+\end{dikkat}
+\end{cozum}
+
+\subsection{Soru 2b -- Topolojik sıralama}
+\begin{cozum}
+\begin{cevap}[Cevap: sıralanamaz]
+\frag{fg_g20_topo}
+
+Dört düğüm çıktıktan sonra kuyruk boşalıyor ama altı düğüm kaldı: AJ, ER, IT, Nİ, ÜT, XH. Hiçbirinin giriş derecesi 0'a düşmüyor. Nedeni şu döngü:
+\[\text{XH}\to\text{AJ}\to\text{IT}\to\text{XH}\]
+XH, AJ'den önce gelmeli. AJ, IT'den önce gelmeli. IT de XH'den önce gelmeli. Üçü birden sağlanamaz. \textbf{Döngü olduğu için graf topolojik olarak sıralanamaz}, geçerli sıralama sayısı 0'dır.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 3 -- B+ ağacı}
+\begin{soru}[Soru 3 (25 puan) -- B+ ağacı]
+Aşağıdaki B+ ağacında iç düğüm çocuk sayısı 4, yapraklarda tutulan en çok veri sayısı 4'tür.
+\begin{center}
+\sigdir{\frag{d09_g20_soru}}
+\end{center}
+a) Kelime dizisini sırası ile ağaca yerleştiriniz: WS, ER, Nİ, AÖ, ÜT, AJ, ŞK, ÜY, XH, IT.\\
+b) Oluşan ağaçtan sırasıyla QR ve ROL silinince olan değişimleri gösteriniz.\\
+c) Oluşan ağaçtan sırasıyla ÜYE ve VA silinince olan değişimleri gösteriniz. Her işlem adımını gösteriniz.
+\end{soru}
+\begin{cozum}
+\begin{cevap}
+Çocuk sayısı 4, $M=4$. Yaprakta en çok 4 veri, $L-1=4$, $L=5$. Sınırlar: iç düğümde 1--3 anahtar, yaprakta 2--4 veri. Yaprak bölününce 2 sola, 3 sağa; iç düğüm bölününce 1 sola, 1 yukarı, 2 sağa.
+
+\par\needspace{11\baselineskip}
+\textbf{a)}
+\frag{d09_g20_a}
+
+\par\needspace{11\baselineskip}
+\textbf{b)}
+\frag{d09_g20_b}
+
+\par\needspace{11\baselineskip}
+\textbf{c)}
+\frag{d09_g20_c}
+
+ÜYE silinirken kökteki anahtarlara dokunmadık. Onlar silinen değere eşit değil.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 4 -- Farz edin ki (bağlantılı liste + AVL): sadece Fizik alanlar}
+\begin{soru}[Soru 4 (25 puan) -- Farz edin ki]
+Farz edin ki bir \textbf{bağlantılı listede} Programlama dersini alan öğrenciler ve bir \textbf{AVL ağacında} Fizik dersini alan öğrenciler tutulmaktadır (numara, ad, soyad). AVL ağacında indeksleme öğrenci \emph{numarasına} göredir. \textbf{Sadece Fizik} dersini alan öğrencileri listeleyen fonksiyonun a) kaba kodu, b) mantığı, c) akış diyagramı, d) yürütme zamanı ve zaman karmaşıklığı.\\
+\emph{Not1: Bağlantılı listede öğrenciler sıralı değildir. Not2: Sınıf listeleri değişmeyecektir.}
+\end{soru}
+\begin{cozum}
+\begin{cevap}
+\textbf{Varsayımlar.} Öğrenci numarası tektir. Değişken tanımları sayılmamıştır.
+
+\textbf{a) Kaba kod.} İlk çağrı \texttt{SadeceFizik(fizik.kok, prog)}.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+SadeceFizik(Node* d, List prog)
+ 1  if (d == NULL)  return
+ 2  SadeceFizik(d->sol, prog)
+ 3  if (prog.FindNode(d->ogr.no) == 0)
+ 4      Yaz(d->ogr)
+ 5  SadeceFizik(d->sag, prog)
+\end{lstlisting}
+
+\texttt{FindNode(no)} listeyi baştan gezer. Bulursa konumunu (0'dan büyük), bulamazsa 0 döndürür. $n$ elemanlı listede en çok $4n+6$ işlemdir.
+
+\textbf{b) Mantık.}
+\begin{itemize}
+\item İstenenler Fizik'te bulunup Programlama'da bulunmayanlardır. Hepsi AVL ağacındadır, bu yüzden ağacı geziyoruz.
+\item Ağacı içkök geziyoruz: önce sol alt ağaç, sonra düğümün kendisi, sonra sağ alt ağaç. Her öğrenciye bir kez bakılır.
+\item Öğrencinin numarasını listede \texttt{FindNode} ile arıyoruz. Liste sıralı olmadığı için gerekirse sonuna kadar gidilir. 0 dönerse öğrenci Programlama almıyordur, yazdırıyoruz.
+\item Ağaçtan ve listeden hiçbir şey silinmez. Not2 sağlanır.
+\end{itemize}
+
+\textbf{c) Akış diyagramı}
+\begin{center}\sigdir{\frag{d04_akis_final2020}}\end{center}
+
+\textbf{d) Yürütme zamanı.} $a$: Fizik, $n$: Programlama öğrenci sayısı. Fonksiyon $a$ düğüm ve $a+1$ boş uç için çağrılır.
+\begin{center}\small
+\begin{tabular}{c l l}
+\toprule Satır & İş & En kötü\\\midrule
+1 & Kontrol ve boş uçta \texttt{return} & $(2a+1)+(a+1)$\\
+2, 5 & Özyinelemeli çağrılar & $2a$\\
+3 & Karşılaştırma ve \texttt{FindNode} & $a(1+4n+6)$\\
+4 & Yazma & $a$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T(a,n)=\frag{d08_T_final2020}\quad\Rightarrow\quad O(a\cdot n)\]
+En kötü durumda hiç ortak öğrenci yoktur. İki sınıf da $n$ kişiyse $O(n^2)$. AVL'nin hızlı araması burada işe yaramaz, çünkü ağaçta aramıyor, ağacı \emph{geziyoruz}.
+\end{cevap}
 \end{cozum}
 
 %=====================================================================
@@ -251,7 +373,7 @@ Ana fonksiyon: $7n+4$;\quad $n$ tane HipEkle: $n(5+7\log_2 n)$;\quad $n$ tane Ko
 \[T(n) = (7n+4) + (7n\log_2 n + 5n) + (10n\log_2 n + 4n) = \mathbf{17\,n\log_2 n + 16n + 4}\]
 \textbf{En iyi durum:} kelimeler ters alfabetik sırada gelirse oluşturmada hiç yer değiştirme olmaz ($u=0$, oluşturma $(2n+2)+n+3n+2n = 8n+2$, doğrusal). Koparma ise girdiden bağımsızdır: köke her seferinde en alt seviyeden küçük bir eleman gelir ve yine yaklaşık $\log_2 n$ seviye iner $\Rightarrow$ toplam yine $n\log_2 n$ mertebesinde.
 
-\textbf{Zaman karmaşıklığına geçiş:} en büyük dereceli terim $n\log_2 n$; $16n$ ve $4$ ihmal edilir, katsayı 17 atılır, logaritmanın tabanı sabit çarpan olduğu için önemsizdir. En kötü $\mathbf{O(n\log n)}$, en iyi $\mathbf{\Omega(n\log n)}$; ikisi aynı derecede olduğu için $\mathbf{\Theta(n\log n)}$. Ek alan: hip ayrı \texttt{H} dizisinde tutulur, $\mathbf{O(n)}$. Hocanın gerekçesi: \alinti{Ağacın yüksekliği\dots log n\dots her bir n tane eleman için işlemi yapacağız. Dolayısıyla n log n} \zd{6 Sıralama 3}.
+\textbf{Zaman karmaşıklığına geçiş:} en büyük dereceli terim $n\log_2 n$; $16n$ ve $4$ ihmal edilir, katsayı 17 atılır, logaritmanın tabanı sabit çarpan olduğu için önemsizdir. En kötü $\mathbf{O(n\log n)}$, en iyi $\boldsymbol{\Omega}\mathbf{(n\log n)}$; ikisi aynı derecede olduğu için $\boldsymbol{\Theta}\mathbf{(n\log n)}$. Ek alan: hip ayrı \texttt{H} dizisinde tutulur, $\mathbf{O(n)}$. Hocanın gerekçesi: \alinti{Ağacın yüksekliği\dots log n\dots her bir n tane eleman için işlemi yapacağız. Dolayısıyla n log n} \zd{6 Sıralama 3}.
 
 \textbf{Bu örnek için kontrol ($n=10$):} a şıkkında 9 yukarı (TT 2, ŞU 1, ÜY 3, XH 3) ve 15 aşağı yer değiştirme var; aynı kurallarla sayınca $T = 372$ işlem, formülün üst sınırı $17\cdot10\cdot3{,}32 + 164 \approx 729$. Fark, ağaç başta küçük olduğu için ilk eklemelerin $\log_2 n$ kadar yükselememesinden gelir; sonuç yine $n\log n$.
 \end{cevap}
@@ -340,7 +462,7 @@ Dengesiz ağaçta $h=b$ olabilir: $O(f\cdot b)$. Ağaç dengeliyse $h\approx\log
 \end{cozum}
 
 %=====================================================================
-\section{2021 Yaz Okulu Final Sınavı -- Soru 1 \small(PDF, resmî)}
+\section{2021 Yaz Okulu Final Sınavı \small(PDF, resmî)}
 \begin{soru}[Soru 1 (25 puan)]
 a) Yukarıda 2. adımda oluşturmuş olduğunuz kelime dizisini kümeleme sıralama (heapsort) algoritması ile alfabetik olarak (sözlük sırası) sıralayınız? Yapılan her işlem adımını gösteriniz?\\
 b) Kümeleme sıralama algoritmasının akış diyagramını çiziniz?
@@ -370,6 +492,103 @@ Alfabe: A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z.\q
 \begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\scalebox{0.85}{\akHipEkle}\end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\scalebox{0.85}{\akKokSil}\end{minipage}
 \end{center}
+\end{cozum}
+
+\subsection{Soru 2 -- B+ ağacı}
+\begin{soru}[Soru 2 (25 puan) -- B+ ağacı]
+a) Kelime dizisini verildiği sıra ile \emph{boş} bir B+ ağacına yerleştiriniz: ĞWS, TER, NİL, HRA, ÜĞTE, QAE, Ş, IRY, XHZ, HTEM. İç düğüm çocuk sayısı 4, yapraklarda tutulan en çok veri sayısı 4'tür.\\
+b) Dizideki 8., 9. ve 10. kelimeleri (IRY, XHZ, HTEM) sırasıyla siliniz.
+\end{soru}
+\begin{cozum}
+\begin{cevap}
+$M=4$, $L=5$. İç düğümde 1--3 anahtar, yaprakta 2--4 veri.
+
+\par\needspace{11\baselineskip}
+\textbf{a)}
+\frag{d09_y21_a}
+
+\par\needspace{11\baselineskip}
+\textbf{b)}
+\frag{d09_y21_b}
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 3a -- DFS ve DFS ağacı}
+\begin{soru}[Soru 3 (25 puan) -- Graf]
+Kelime dizisini grafta belirtilen düğümlere yazınız (1. kelime ĞWS, 2. kelime TER, \dots, 10. kelime HTEM). ÜN düğümü kâğıtta hazır verilmiştir.
+\begin{center}
+\frag{fg_y21_soru}
+\end{center}
+a) \textbf{Derinlik öncelikli arama (DFS)} algoritmasını kullanarak \textbf{1. kelimenin yazıldığı} düğümden başlayarak diğer düğümlerin hangi sırada ziyaret edildiğini bulunuz? DFS ağacını çiziniz. Yapılan her işlem adımlarını gösteriniz?\\
+b) \textbf{1. kelimenin yazıldığı} düğümünden başlayarak düğümleri \textbf{sonrakök (postorder)} mantığına göre listeleyiniz? İşlem adımlarını gösteriniz?\\
+\emph{Not:} Bir düğümün komşuları arasında tercih yapmanız gerektiğinde \textbf{alfabetik olarak önde olanı} önce tercih ediniz. Örnek olarak C düğümünün E düğümüne göre önceliği vardır.
+\end{soru}
+\begin{cozum}
+\begin{cevap}[DFS adımları]
+\frag{fg_y21_dfs}
+\end{cevap}
+\begin{cevap}[DFS ağacı]
+Kim kimi ilk kez ziyaret ettiyse onun altına çizilir. Grafın bütün düğümlerine ulaşılıyor.
+\begin{center}
+\frag{fg_y21_agac}
+\end{center}
+\end{cevap}
+\begin{dikkat}[Harf sırasına dikkat]
+HRA'nın komşuları Ş ve ÜĞTE: \textbf{Ş $<$ ÜĞTE}, önce Ş. ÜĞTE'nin komşuları \textbf{IRY $<$ QAE $<$ TER $<$ ÜN}. IRY daha önce ziyaret edildiği için sıra QAE'ye geçer.
+\end{dikkat}
+\end{cozum}
+
+\subsection{Soru 3b -- Sonrakök}
+\begin{cozum}
+\begin{cevap}
+Sonrakök, a şıkkındaki tablonun \emph{bitiş} sırasıdır. Düğüm, bütün komşuları bitince yazılır:
+\begin{center}
+\vurg{IRY, Ş, HTEM, XHZ, QAE, TER, NİL, ÜN, ÜĞTE, HRA, ĞWS}
+\end{center}
+Başlangıç düğümü ĞWS en sonda. Değilse bir adım yanlıştır.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 4 -- Farz edin ki (B+ + bağlantılı liste + yığın): her üç dersi alanlar}
+\begin{soru}[Soru 4 (25 puan) -- Farz edin ki]
+Farz edin ki bir \textbf{B+ ağacında} Programlama, bir \textbf{bağlantılı listede} Ayrık Matematik, bir \textbf{yığında} Matematik dersini alan öğrenciler tutulmaktadır. B+ ağacı öğrenci \emph{adına} göre indekslidir. \textbf{Her üç dersi de alan} öğrencileri listeleyen fonksiyonun a) kaba kodu, b) mantığı, c) akış diyagramı, d) yürütme zamanı ve zaman karmaşıklığı.
+\end{soru}
+\begin{cozum}
+\begin{cevap}
+\textbf{a) Kaba kod.} \texttt{YigindaVarMi}'nin kodu da kâğıda yazılır.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(BPlus prog, List ayrik, Stack mat)
+ 1  o = prog.IlkOgrenci()
+ 2  while (o != NULL)
+ 3      if (ayrik.FindNode(o.no) > 0 && YigindaVarMi(mat, o.no) == true)
+ 4          Yaz(o)
+ 5      o = prog.SonrakiOgrenci(o)
+\end{lstlisting}
+
+\texttt{YigindaVarMi} yardımcı fonksiyonunun kodu:
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool YigindaVarMi(Stack Y, int no)
+    Stack G
+ 1  var = false
+ 2  while (Y.isEmpty() == false)
+ 3      o = Y.pop();  G.push(o)
+ 4      if (o.no == no)  var = true
+ 5  while (G.isEmpty() == false)
+ 6      Y.push(G.pop())
+ 7  return var
+\end{lstlisting}
+
+\texttt{FindNode(no)} listeyi baştan gezer. Bulursa konumunu (0'dan büyük), bulamazsa 0 döndürür. $n$ elemanlı listede en çok $4n+6$ işlemdir.
+
+\textbf{b) Mantık.} Üç dersten hangisini gezsek olur. ``Ağaçta ara'' kuralını burada uygulamıyoruz, çünkü ağaç ada göre: numarayla inilemez, adla inilse aynı adlı başka biri çıkabilir. Bu yüzden ağacı \textbf{geziyor}, listede ve yığında numarayla arıyoruz. Liste aramasını öne yazdık, orada olmayan için yığın dökülmez. \texttt{YigindaVarMi} yığını eski haline getirir.
+
+\textbf{c) Akış diyagramı}
+\begin{center}\sigdir{\frag{d04_akis_final2021}}\end{center}
+
+\textbf{d) Yürütme zamanı.} $b$: Programlama, $v$: Ayrık Matematik, $y$: Matematik öğrenci sayısı.
+\[T\le\frag{d08_T_final2021}\quad\Rightarrow\quad O(b\cdot v+b\cdot y)\]
+Üç sınıf da $n$ kişiyse $O(n^2)$.
+\end{cevap}
 \end{cozum}
 
 %=====================================================================
@@ -431,7 +650,7 @@ Pivot en büyükse ($s=0$) $3m+2$, en küçükse ($s=m-1$) $6m-1$: bölümleme h
 (Ör.\ 2, 3, 4, 5, 1 dizisi. Pivot hep en büyük çıkarsa, yani sıralı ya da hepsi eşit dizide: $\frac{3n^2+17n}{2}-9$, yine $O(n^2)$.)
 
 \textbf{4) En iyi durum} (pivot hep ortanca, $n = 2^h-1$): $\log_2(n+1)$ seviye; $P = \frac{n-1}{2}$, her bölümlemede $s = \frac{m-1}{2}$:
-\[T(n) = \mathbf{\frac{(n+1)\big(9\log_2(n+1) - 8\big)}{2}} \approx 4{,}5\,n\log_2 n \;\Rightarrow\; \mathbf{\Omega(n\log n)}\]
+\[T(n) = \mathbf{\frac{(n+1)\big(9\log_2(n+1) - 8\big)}{2}} \approx 4{,}5\,n\log_2 n \;\Rightarrow\; \boldsymbol{\Omega}\mathbf{(n\log n)}\]
 En iyi ve en kötü durumun dereceleri farklı olduğundan (hocanın kuralına göre) $\Theta$ belirtilmez. Alan maliyeti: özyinelemeli çağrılar fonksiyonun kopyalarını oluşturduğu için en iyi $O(\log n)$, en kötü $O(n)$ derinlik. Ayrıntılı açıklama: \texttt{Konu\_03\_siralama.pdf}, hızlı sıralama bölümü.
 \end{cevap}
 \end{cozum}
@@ -504,7 +723,9 @@ En yüksek dereceli terimler çarpımlardır: $O(ay + al + yl)$; üç sınıf da
 %=====================================================================
 \section{2024--2025 Mazeret (telafi) Sınavı \small(fotoğraf; tahmini)}
 \begin{bilgi}[Kaynak]
-15.11.2025'te paylaşılan fotoğraf. Aynı gün bir öğrencinin \alinti{geçen sene mazerette ne soruldu} sorusuna verilen cevap: \alinti{Karmaşık kodlar verip karmaşıklık analizi istemişti (normalde sormadığı bir format), farzedinki çok karışıktı, ağaç sorusunda sürekli dönme vs.\ hangi işlem gerekiyorsa onu yaptırmıştı.} Fotoğrafta yalnızca ilk iki soru görünmektedir.
+15.11.2025'te paylaşılan fotoğraf. Aynı gün bir öğrencinin \alinti{geçen sene mazerette ne soruldu} sorusuna verilen cevap: \alinti{Karmaşık kodlar verip karmaşıklık analizi istemişti (normalde sormadığı bir format), farzedinki çok karışıktı, ağaç sorusunda sürekli dönme vs.\ hangi işlem gerekiyorsa onu yaptırmıştı.} Kâğıdın iki sayfası da elimizde: Soru 1 ve 2 bu fotoğrafta, Soru 3, 4 ve 5 aynı kâğıdın ikinci sayfasında (Soru 3 ``Şekil 1'deki graf'' diyor, Soru 4 de graftaki kelimeleri kullanıyor).
+
+\textbf{Yılı kesin değil.} Aynı iki fotoğrafın WhatsApp'tan 15.09.2023 tarihli kopyaları da var, yani kâğıt 2024--25'ten eski olmalı. B+ ve graf sorduğu için konu dağılımı finale benziyor.
 \end{bilgi}
 \subsection{Soru 1 -- fonk2 ve fonk3}
 \frag{qmaz_1}
@@ -528,6 +749,173 @@ $\Rightarrow O(n^4)$, $\Omega(n^4)$, $\Theta(n^4)$. (Hocanın uyarısı: \alinti
 \begin{cozum}
 \frag{vmaz_q2}
 \end{cozum}
+
+\subsection{Soru 3 -- Topolojik sıralama}
+\begin{soru}[Soru 3 -- Topolojik sıralama]
+Şekil 1'deki graf (Soru 2'nin grafı) topolojik olarak sıralanabilir mi? Sıralanamazsa neden, açıklayınız? Sıralanabilirse kaç farklı topolojik sıralama çıkabilir, listeleyiniz? Bir sıralama için işlem adımlarını gösteriniz?
+\end{soru}
+\begin{cozum}
+\begin{cevap}[Cevap: sıralanabilir]
+\frag{fg_torq_topo}
+
+On iki düğümün hepsi çıktı, demek ki grafta döngü yok ve graf sıralanabilir.
+\end{cevap}
+\begin{cevap}[Kaç farklı sıralama var?]
+\begin{itemize}
+\item \textbf{Sabit zincir.} TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK, ÜST. Her birinden bir sonrakine ok var, bu yedisinin sırası değişemez.
+\item \textbf{ÜN'ün yeri.} ÜN'e ok gelmiyor ama ÜN'den ÜST'e ok var. ÜST'ten önceki 7 yerden herhangi birine girebilir: en başa ya da TORQ, ŞEN, TAŞ, WERA, ŞEK, QIRK'ın birinin hemen arkasına. \textbf{7 seçenek.}
+\item \textbf{ÜST'ten sonrası.} QİLER, QİL'den önce; YÖN, DÜN'den önce olmalı. Bu iki çift birbirine karışabilir: $\binom{4}{2}=6$. \textbf{6 seçenek:}\\
+QİLER, QİL, YÖN, DÜN \quad QİLER, YÖN, QİL, DÜN \quad QİLER, YÖN, DÜN, QİL\\
+YÖN, DÜN, QİLER, QİL \quad YÖN, QİLER, DÜN, QİL \quad YÖN, QİLER, QİL, DÜN
+\end{itemize}
+Toplam $7\cdot 6=\mathbf{42}$ farklı topolojik sıralama. Kâğıda 42 satır yazmak yerine zinciri, ÜN'ün 7 yerini ve 6 sonu yazmak yeter.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 4 -- B+ ağacı (iç düğüm anahtar sayısı 3, yaprak 3 eleman)}
+\begin{soru}[Soru 4 -- B+ ağacı]
+a) Aşağıdaki diziyi verildiği sırada bir B+ ağacına yerleştiriniz? İşlem adımlarını gösteriniz. Ağacın iç düğüm anahtar sayısı ve yapraklarda tutulan eleman sayısı 3'tür.\\
+\centerline{TORQ, QIRK, ŞEN, ŞEK, TAŞ, WERA, QİLER, ÜST, YÖN, QİL, ÜN, DÜN}\\
+b) Ağaçtan sırasıyla ŞEN, ŞEK ve TAŞ silindiğinde ağaçta olan değişimleri gösteriniz?
+\end{soru}
+\begin{cozum}
+\begin{cevap}
+İkisi de 3: $M-1=3$ ve $L-1=3$, yani $M=4$, $L=4$. İç düğümde 1--3 anahtar, yaprakta 1--3 veri. Yaprak bölününce 2'ye 2. Sıralarken I harfi İ'den önce gelir: QIRK, QİL, QİLER.
+
+\par\needspace{11\baselineskip}
+\textbf{a)}
+\frag{d09_torq_a}
+
+\par\needspace{11\baselineskip}
+\textbf{b)}
+\frag{d09_torq_b}
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 5 -- B+ ağacına ekleme: akış diyagramı ve karmaşıklık}
+\begin{soru}[Soru 5]
+a) Bir B+ ağacına veri ekleme fonksiyonunun akış diyagramını çiziniz?\\
+b) Bir B+ ağacına veri ekleme fonksiyonunun yürütme zamanını ve en iyi durum ve en kötü durum zaman karmaşıklıklarını işlem adımlarını göstererek hesap ediniz?
+\end{soru}
+\begin{cozum}
+\begin{cevap}[Kaba kod]
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BArtiEkle(x)
+ 1  if (kok == NULL)
+ 2      kok = tek yaprak [x]
+ 3      return
+ 4  d = x'in gidecegi yaprak            // BArtiAra, satir 1-6
+ 5  x'i d'ye sirali yerine koy
+ 6  if (d.veriSayisi <= L-1)
+ 7      return                          // Durum 1
+ 8  d'yi bol: sol = ilk floor(L/2) veri, sag = kalan veriler
+ 9  y = sag'in ilk verisi               // KOPYALANIR, sag'da da kalir
+10  while (d kok degil)
+11      d = d'nin ailesi
+12      y'yi ve sag'i d'ye sirali yerine yaz
+13      if (d.anahtarSayisi <= M-1)
+14          return                      // Durum 2
+15      d'yi bol: sol = ilk ceil(M/2)-1 anahtar, sag = son floor(M/2) anahtar
+16      y = ortada kalan anahtar        // TASINIR, sag'da kalmaz
+17  kok = [y], cocuklari sol ve sag     // yukseklik 1 artar
+\end{lstlisting}
+
+4. satırdaki iniş, arama fonksiyonunun ilk altı satırıdır:
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+ 1  d = kok
+ 2  while (d yaprak degil)
+ 3      i = 1
+ 4      while (i <= d.anahtarSayisi && x >= d.anahtar[i])
+ 5          i = i + 1
+ 6      d = d.cocuk[i]
+\end{lstlisting}
+\end{cevap}
+\begin{cevap}[a) Akış diyagramı]
+Üç durum üç çıkıştır: yaprağa sığdı, aileye sığdı, yeni kök kuruldu.
+\begin{center}\sigdir{\frag{d09_akis_ekle}}\end{center}
+\end{cevap}
+\begin{cevap}[b) Yürütme zamanı ve karmaşıklık]
+$h$: ağacın yüksekliği (kökten yaprağa inilen kat sayısı). Hoca B+ için sayımı derste yapmıyor, burada onun genel sayma kuralı uygulandı: her işlem 1, döngü sorusu gövdeden bir fazla, iki koşullu soru 2.
+
+\textbf{Önce iniş.} En iyi durumda $x$ her düğümde ilk anahtardan küçüktür. En kötü durumda $M-1$ anahtarın hepsine bakılır.
+
+\begin{center}\small
+\begin{tabular}{c l r r}
+\toprule Satır & İşlem & En iyi & En kötü\\\midrule
+1 & d = kök & 1 & 1\\
+2 & yaprak mı? & $h+1$ & $h+1$\\
+3 & i = 1 & $h$ & $h$\\
+4 & iki koşullu soru & $2h$ & $2Mh$\\
+5 & i = i + 1 & 0 & $(M-1)h$\\
+6 & çocuğa in & $h$ & $h$\\\midrule
+ & \textbf{Toplam} & $5h+2$ & $(3M+2)h+2$\\\bottomrule
+\end{tabular}
+\end{center}
+
+Şimdi \texttt{BArtiEkle}. En iyi durum: yaprakta yer var. En kötü durum: yaprak ve köke kadar bütün iç düğümler dolu.
+
+\begin{center}\small
+\begin{tabular}{c l r r}
+\toprule Satır & İşlem & En iyi & En kötü\\\midrule
+1 & ağaç boş mu? & 1 & 1\\
+4 & iniş & $5h+2$ & $(3M+2)h+2$\\
+5 & yerine koy, kaydır & 1 & $L$\\
+6 & sığdı mı? & 1 & 1\\
+7 & return & 1 & 0\\
+8 & yaprağı böl & 0 & $L$\\
+9 & y'yi al & 0 & 1\\
+10 & kök mü? & 0 & $h+1$\\
+11 & aileye çık & 0 & $h$\\
+12 & y'yi yaz, kaydır & 0 & $Mh$\\
+13 & sığdı mı? & 0 & $h$\\
+15 & iç düğümü böl & 0 & $Mh$\\
+16 & y'yi al & 0 & $h$\\
+17 & yeni kök & 0 & 1\\\midrule
+ & \textbf{Toplam} & $5h+6$ & $(5M+6)h+2L+7$\\\bottomrule
+\end{tabular}
+\end{center}
+
+$M$ ve $L$ sabit. İki toplamda da $n$ ile büyüyen tek şey $h$'dir ve $h=O(\log n)$. Sonuç \textbf{en iyi $O(\log n)$, en kötü $O(\log n)$}. İkisi aynı sınıftadır, çünkü en iyi durumda bile yaprağa kadar inmek zorundayız. En kötü durum yalnız sabit kat daha fazla iş yapar.
+\end{cevap}
+\end{cozum}
+
+%=====================================================================
+\section{2024--2025 Güz Final Sınavı \small(öğrenci notu)}
+\begin{bilgi}[Kaynak]
+Sınav kâğıdı elimizde yok. Klasördeki \texttt{Final 2024-2025.md} notunda yalnız dört satır var. \textbf{Graf, kelimeler ve derslerin hangi yapıda tutulduğu yazmıyor.} Kesin olan kısmı (BFS kaba kodu) çözdük, kalanı için hangi yöntemin isteneceğini ve çözülmüş benzerini yazdık.
+\end{bilgi}
+\begin{soru}[2024--25 final, notta yazanlar]
+1) BFS ve sonrakök (postorder).\\
+2) Farz edin ki: 3 dersin ikisini alan öğrenciler.\\
+3) AVL ağacı ve kökü iki kez silme.\\
+4) BFS'nin kaba kodu.
+\end{soru}
+\subsection{BFS'nin kaba kodu}
+\begin{cozum}
+\begin{cevap}[Kaba kod]
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+BFS(G, s)
+ 1  for (her dugum v)
+ 2      flag[v] = false
+ 3  Q = bos kuyruk
+ 4  flag[s] = true
+ 5  Q.enqueue(s)
+ 6  while (Q.isEmpty() == false)
+ 7      v = Q.dequeue()
+ 8      for (v'nin her komsusu w)
+ 9          if (flag[w] == false)
+10              flag[w] = true
+11              Q.enqueue(w)
+\end{lstlisting}
+\textbf{Mantık.} Başlangıç işaretlenip kuyruğa konur. Kuyruktan çıkan düğümün işaretsiz komşuları işaretlenip kuyruğun sonuna eklenir. Kuyruk boşalınca biter. Kuyruktan çıkış sırası, ziyaret sırasıdır. Düğüm kuyruğa \emph{girerken} işaretlenir, çıkarken değil. Yoksa aynı düğüm iki kez girebilir.
+\end{cevap}
+\end{cozum}
+\subsection{Öteki sorular için nereye bakmalı?}
+\begin{itemize}
+\item \textbf{BFS ve sonrakök:} aynı kalıp bu sayfada çözülü: 2024--2025 Vize Soru 1 (ŞAL'dan) ve mazeret kâğıdı Soru 2 (TORQ'dan). DFS ağacıyla birlikte: 2021 Yaz Final Soru 3.
+\item \textbf{Üç dersten ikisini alanlar:} ``en az iki'' kastedildiyse 2025--2026 Vize Soru 3 ve 2026--2027 Vize Soru 2. ``Tam iki'' kastedildiyse \emph{Farz edin ki} konusundaki Tip 6. Hangisini anladığınızı kâğıda yazın.
+\item \textbf{AVL ve iki kök silme:} aynı kalıp fotoğraftaki finalin 2. sorusunda (wan, kar, nam, \dots) ve 2025--2026 bütünlemesinde.
+\end{itemize}
 
 %=====================================================================
 \section{2024--2025 Güz Bütünleme Sınavı \small(öğrenci notu)}
@@ -828,6 +1216,255 @@ $l$: liste, $q$: kuyruk, $a$: AVL öğrenci sayısı. İki kriterli koşullar (\
 \end{cozum}
 
 %=====================================================================
+\section{2025--2026 Güz Final Sınavı (Ocak 2026) \small(öğrenci aktarımı)}
+\begin{bilgi}[Kaynak]
+Sınav kâğıdının fotoğrafı ya da PDF'i yok. Sorular \texttt{Final 2025-2026.md} ve \texttt{2025 Final.txt} notlarından derlendi. İki not her yerde aynı şeyi söylemiyor. \textbf{BFS sorusunun grafı ve B+ sorusunun kelimeleri hiçbir kayıtta yok}, onları uydurmadık. Akış diyagramları, karmaşıklık, farz edin ki ve Huffman kısımları çözülüdür.
+\end{bilgi}
+\subsection{Soru 1 -- BFS: akış diyagramı ve karmaşıklık}
+\begin{soru}[2025--26 final, Soru 1]
+a) Genişlik öncelikli aramanın (BFS) akış diyagramını çiziniz.\\
+b) Karmaşıklığını hesaplayınız.\\
+c) Verilen grafta BFS sırasını bulunuz. \emph{(Graf elimizde yok.)}
+\end{soru}
+\begin{cozum}
+\begin{cevap}[a) Akış diyagramı]
+\begin{center}\sigdir{\frag{g10_akis_bfs}}\end{center}
+Kaba kodu 2024--2025 final bölümünde.
+\end{cevap}
+\begin{cevap}[b) Karmaşıklık]
+$n$: düğüm, $m$: kenar sayısı. Her düğüm kuyruğa en fazla bir kez girer ve bir kez çıkar: $n$ iş. Çıkan düğümün bütün komşularına bakılır: $v$ için $\text{derece}(v)$ iş. Yönsüz grafta derecelerin toplamı $2m$'dir, çünkü her kenar iki ucundan birer kez sayılır.
+\[\sum_{v}(\text{derece}(v)+1)=2m+n\quad\Rightarrow\quad O(n+m)\]
+Yönlü grafta her ok bir kez sayılır, toplam $m+n$ olur, derece değişmez. Komşuluk matrisi kullanılırsa her düğüm için $n$ hücrelik satır taranır: $O(n^2)$. Ek alan $O(n)$: işaret dizisi ve kuyruk. Hocanın söyleyişi: \alinti{Kenar sayısı artı düğüm sayısı} \zd{19 29:33}.
+\end{cevap}
+\begin{cevap}[c) Sıralama]
+Bir notta düğümler arasında PAS ve iki tane PUS olduğu yazıyor. Aynı adlı iki düğüm varsa PUS(1) ve PUS(2) diye numaralandırın, yoksa tabloda karışır. Yöntem için 2020 Güz Final Soru 2a'daki kuyruk tablosuna bakın.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 2 -- B+ ağacına ekleme (M = 4, L = 5)}
+\begin{soru}[2025--26 final, Soru 2]
+a) Verilen kelimeleri $M=4$, $L=5$ olan B+ ağacına ekleyiniz. \emph{(Kelimeler elimizde yok.)}\\
+b) B+ ağacına ekleme fonksiyonunun akış diyagramını çiziniz.
+\end{soru}
+\begin{cozum}
+\begin{cevap}[a) Sınırlar ve bölme]
+İç düğümde 1--3 anahtar, yaprakta 2--4 veri. Yaprak 5. veri gelince bölünür: 2 sola, 3 sağa, sağdakinin en küçüğü yukarı \emph{kopyalanır}. İç düğüm 4. anahtar gelince bölünür: 1 sola, 1 yukarı \emph{taşınır}, 2 sağa. Aynı $M$ ve $L$ ile adım adım çözüm: 2020 Güz Final Soru 3 ve 2021 Yaz Final Soru 2.
+\end{cevap}
+\begin{cevap}[b) Akış diyagramı]
+\begin{center}\sigdir{\frag{d09_akis_ekle}}\end{center}
+Kaba kodu ve yürütme zamanı TORQ'lu kâğıdın 5. sorusunda.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 3 -- Farz edin ki (liste + yığın + B+): en çok ders alanlar}
+\begin{soru}[2025--26 final, Soru 3]
+Bağlantılı listede Coğrafya, yığında Tarih, B+ ağacında Almanca dersini alan öğrenciler tutulmaktadır. B+ ağacı öğrenci \emph{numarasına} göre indekslidir. \textbf{En çok ders alan} öğrencileri bulan kodu yazınız.
+\end{soru}
+\begin{cozum}
+\begin{dikkat}[Varsayımı kâğıda yazın]
+Bir notta ``\emph{her bölümde} en çok ders alanlar'' yazıyor. Bunun ne demek olduğunu kâğıdı görmeden bilemiyoruz. Çözüm şu yoruma göredir: aldığı ders sayısı en büyük olan öğrenciler. ``Çok ders alan'' sözü 1'den fazla ders anlamında kullanıldıysa çözüm 2025--2026 Vize Soru 3'tür.
+\end{dikkat}
+\begin{cevap}[Mantık]
+İki aşama var:
+\begin{enumerate}
+\item Her öğrencinin ders sayısını bul, geçici bir bağlantılı listeye (\texttt{S}) numarasıyla birlikte koy. Bu arada en büyüğü \texttt{enCok}'ta tut.
+\item \texttt{S}'yi baştan sona gez, sayısı \texttt{enCok} olanları yaz.
+\end{enumerate}
+
+Aynı öğrenciyi iki kez koymamak için herkesi \textbf{ilk görüldüğü derste} sayıyoruz. Tarih'i gezerken Coğrafya'da olanı atlarız, Almanca'yı gezerken öteki ikisinden birinde olanı atlarız.
+
+Yeni liste açmak serbest: hoca sonucu yeni bir bağlantılı listeye atabileceğinizi söylüyor \zd{16 28:22}.
+
+\end{cevap}
+\begin{cevap}[Kaba kod]
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+EnCokDersAlanlar(List cog, Stack tarih, BPlus alm)
+    List S;  Stack G
+ 1  enCok = 0
+ 2  d = cog.head                                     // 1. kisim: Cografya
+ 3  while (d != NULL)
+ 4      s = 1
+ 5      if (YigindaVarMi(tarih, d->ogr.no) == true)  s = s + 1
+ 6      if (alm.Ara(d->ogr.no) != NULL)  s = s + 1
+ 7      Kaydet(d->ogr, s)
+ 8      d = d->next
+ 9  while (tarih.isEmpty() == false)                 // 2. kisim: Tarih
+10      o = tarih.pop();  G.push(o)
+11      if (cog.FindNode(o.no) == 0)                 // daha once sayilmadiysa
+12          s = 1
+13          if (alm.Ara(o.no) != NULL)  s = s + 1
+14          Kaydet(o, s)
+15  while (G.isEmpty() == false)
+16      tarih.push(G.pop())
+17  o = alm.IlkOgrenci()                             // 3. kisim: Almanca
+18  while (o != NULL)
+19      if (cog.FindNode(o.no) == 0 && YigindaVarMi(tarih, o.no) == false)
+20          Kaydet(o, 1)
+21      o = alm.SonrakiOgrenci(o)
+22  d = S.head                                       // 4. kisim: yazma
+23  while (d != NULL)
+24      if (d->s == enCok)
+25          Yaz(d->ogr)
+26      d = d->next
+
+Kaydet(o, s)
+ 1  S.InsertNode(0, (o, s))                          // basa ekle
+ 2  if (s > enCok)
+ 3      enCok = s
+\end{lstlisting}
+
+
+\texttt{YigindaVarMi} yukarıda, 2021 Yaz Final Soru 4'te yazılıdır. \texttt{FindNode} numarayı listede arar, bulamazsa 0 döndürür. Kâğıda ikisini de yazın.
+\end{cevap}
+\begin{cevap}[Akış diyagramı]
+\par\needspace{24\baselineskip}\textbf{1. kısım, Coğrafya}
+\begin{center}\sigdir{\frag{d08_akis_t7a}}\end{center}
+
+
+\par\needspace{24\baselineskip}\textbf{2. kısım, Tarih}
+\begin{center}\sigdir{\frag{d08_akis_t7b}}\end{center}
+
+
+\par\needspace{24\baselineskip}\textbf{3. kısım, Almanca}
+\begin{center}\sigdir{\frag{d08_akis_t7c}}\end{center}
+
+
+\par\needspace{24\baselineskip}\textbf{4. kısım, yazma}
+\begin{center}\sigdir{\frag{d08_akis_t7d}}\end{center}
+\end{cevap}
+\begin{cevap}[Yürütme zamanı ve karmaşıklık]
+$g$: Coğrafya, $t$: Tarih, $b$: Almanca. Başa ekleme 13 işlemdir.
+
+\begin{center}\small
+\begin{tabular}{l l}
+\toprule Kısım & En çok\\\midrule
+1. Coğrafya'yı gezme & $\frag{d08_T_encok1}$ ve $c\,g\log b$\\
+2. Tarih'i gezme & $\frag{d08_T_encok2}$ ve $c\,t\log b$\\
+3. Almanca'yı gezme & $\frag{d08_T_encok3}$\\
+4. \texttt{S}'yi yazma & $\frag{d08_T_encok4}$\\\bottomrule
+\end{tabular}
+\end{center}
+\[T\le \frag{d08_T_encok}\quad\Rightarrow\quad O(gt+bg+bt)\]
+Hepsi $n$ ise $O(n^2)$.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 4 -- Huffman kodu}
+\begin{soru}[2025--26 final, Soru 4]
+``Hızlı Arabalarımız'' kelime grubunun Huffman kodunu bulunuz (boşluk da bir karakterdir). Kodlanmış diziyi ağaçtan okuyan sistemin akış diyagramını çiziniz.
+\end{soru}
+\begin{cozum}
+\begin{dikkat}[Kayıtlar farklı]
+Notlardan birinde kelime grubu ``hızlı arabalar'' diye geçiyor. Uzun yazılış daha çok kayıtta olduğu için onu çözdük. Akış diyagramının hangi iş için istendiği de kesin değil, bu yüzden iki diyagramı da veriyoruz.
+\end{dikkat}
+\begin{cevap}[Huffman ağacı ve kodlar]
+\textbf{Varsayım.} Kayıtlarda büyük ve küçük harfin ayrı sayılıp sayılmayacağı yazmıyor. Biz \textbf{ayrı saydık}: A ile a bilgisayarda iki ayrı karakterdir. Öteki varsayımın sonucu bir sonraki kutuda. Kâğıda hangisini seçtiğinizi yazın.
+
+\textbf{1. Frekanslar.} Boşlukla birlikte 18 karakter, 10 farklı karakter:
+
+\begin{center}\small
+\frag{d13_c1_frekans}
+\end{center}
+
+Kontrol: $1+3+1+1+4+2+1+2+2+1=18$.
+
+\textbf{2. Birleştirmeler.} Küçükten büyüğe sıra:
+
+\begin{center}
+\frag{d13_c1_ilk}
+\end{center}
+
+\begin{center}\small
+\frag{d13_c1_tablo}
+\end{center}
+
+$T_1$, $T_2$ ve $T_3$ oluştuktan sonra. 2 ağırlıklı $T_1$ ve $T_2$, l, r ve z'nin arkasına girmişti:
+
+\begin{center}
+\frag{d13_c1_orman1}
+\end{center}
+
+$T_4$ ve $T_5$ oluştuktan sonra. İkisi de 4, ı'nın arkasındalar:
+
+\begin{center}
+\frag{d13_c1_orman2}
+\end{center}
+
+$T_6$ ve $T_7$ oluştuktan sonra:
+
+\begin{center}
+\frag{d13_c1_orman3}
+\end{center}
+
+$T_5$ (4) ile $T_6$ (6) birleşir, $T_8=10$. Son olarak $T_7$ (8) ile $T_8$ (10):
+
+\begin{center}
+\frag{d13_c1_son}
+\end{center}
+
+\textbf{3. Kodlar.}
+
+\begin{center}\small
+\frag{d13_c1_kod}
+\end{center}
+
+Kontrol: $2+2+3+4+4+6+8+10+18=57$. Sabit kodda 10 karakter için 4 bit gerekir, $18\cdot4=72$ bit. Kazanç 15 bit.
+
+\textbf{4. Kodlanmış metin.}
+
+\frag{d13_c1_bit}
+\end{cevap}
+\begin{cevap}[Büyük ve küçük harf aynı sayılırsa]
+H ile h, A ile a tek karakter olur, farklı karakter sayısı 9'a iner. Yöntem aynıdır:
+\begin{center}\small
+\frag{d13_c2_tablo}
+\end{center}
+\begin{center}
+\frag{d13_c2_son}
+\end{center}
+\begin{center}\small
+\frag{d13_c2_kod}
+\end{center}
+\end{cevap}
+\begin{cevap}[Akış diyagramı: kodlanmış diziyi ağaçtan okuma]
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+KodCoz(kok, bitler)
+ 1  d = kok
+ 2  for each b in bitler
+ 3      if b == 0
+ 4          d = d.sol
+ 5      else
+ 6          d = d.sag
+ 7      if d yaprak
+ 8          print d.karakter
+ 9          d = kok
+\end{lstlisting}
+\begin{center}\sigdir{\frag{d13_akis_coz}}\end{center}
+\end{cevap}
+\begin{cevap}[Akış diyagramı: Huffman ağacını kurma]
+Bekleyen ağaçlar ağırlığa göre sıralı bir öncelikli kuyrukta durur, en küçük önce çıkar.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+HuffmanAgaci(metin)
+ 1  f = FrekansBul(metin)
+ 2  Q = bos oncelikli kuyruk
+ 3  for each farkli karakter c
+ 4      Q.ekle(tek dugumlu agac: karakter c, agirlik f[c])
+ 5  while (Q'da birden fazla agac var)
+ 6      A = Q.enKucuguCikar()
+ 7      B = Q.enKucuguCikar()
+ 8      T = new Node;  T.sol = A;  T.sag = B
+ 9      T.agirlik = A.agirlik + B.agirlik
+10      Q.ekle(T)
+11  return Q'da kalan agac
+\end{lstlisting}
+\begin{center}\sigdir{\frag{d13_akis_kur}}\end{center}
+\end{cevap}
+\begin{cevap}[Karmaşıklık]
+$n$ metnin uzunluğu, $k$ farklı karakter sayısı. Ağacı kurup metni kodlamak sıralı listeyle $O(n+k^2)$, heap ile $O(n+k\log k)$. $B$ bitlik diziyi okumak $O(B)$. Bu soruda $n=18$, $k=10$, $B=57$.
+\end{cevap}
+\end{cozum}
+
+%=====================================================================
 \section{2025--2026 Güz Bütünleme Sınavı (20 Ocak 2026) -- AVL sorusu \small(öğrenci aktarımı)}
 \begin{bilgi}[Kaynak]
 Sınav kâğıdı elimizde yok. Kelimeleri sınav günü öğrenciler WhatsApp grubunda birlikte hatırlamış: \alinti{Toplam 9 kelimeydi}. \textbf{Kelimelerin sırası ve son kelime (kete) kesin değil.} Aynı mesajlarda \alinti{ilkinde bozulmadı ikincisinde bozuldu} yazıyor, bu sırayla çözümde de öyle çıkıyor. Sınavda ayrıca Dijkstra, Huffman, topolojik sıralama (kaba kod, akış, karmaşıklık) ve farz edin ki (yığın + kuyruk + AVL) geçtiği yazılmış. Onların metni kesin olmadığı için burada çözülmedi.
@@ -898,13 +1535,13 @@ Ana fonksiyon (iki \texttt{for}, kökü kenara yazma, çağrılar) & $7n+4$ & $7
 A) $n$ tane \texttt{HipEkle} (en iyi: hiç yukarı taşıma yok; en kötü: her eleman köke çıkar) & $5n$ & $n(5 + 7\log_2 n)$\\
 B) $n$ tane \texttt{KokSil} (en kötü: her seviyede sağ çocuk büyük) & $\approx n(4 + 9\log_2 n)$ & $n(4 + 10\log_2 n)$\\\midrule
 $T(n)$ & $\approx \mathbf{9\,n\log_2 n + 16n + 4}$ & $\mathbf{17\,n\log_2 n + 16n + 4}$\\
-Zaman karmaşıklığı & $\mathbf{\Omega(n\log n)}$ & $\mathbf{O(n\log n)}$\\\bottomrule
+Zaman karmaşıklığı & $\boldsymbol{\Omega}\mathbf{(n\log n)}$ & $\mathbf{O(n\log n)}$\\\bottomrule
 \end{tabularx}\end{center}
 \textbf{En kötü durum ne zaman?} Kelimeler alfabetik sırada gelirse her yeni kelime o ana kadarkilerin en büyüğüdür ve köke kadar çıkar ($\log_2 n$ yer değiştirme, her biri 5 işlem + iki kriterli \texttt{while} kontrolü 2 işlem $\Rightarrow$ $7\log_2 n$). Koparmada köke gelen son eleman yaprağa kadar iner ve her seviyede sağ çocuk büyük çıkar (satır 21 de çalışır $\Rightarrow$ seviye başına 10 işlem).
 
 \textbf{En iyi durum ne zaman?} Kelimeler ters alfabetik sırada gelirse her yeni kelime ebeveyninden küçüktür, \texttt{while} koşulu ilk kontrolde yanlış olur: oluşturma \emph{doğrusal} ($5n$). Koparma ise girdiden bağımsızdır: köke her seferinde en alt seviyeden (küçük) bir eleman gelir ve yine yaklaşık $\log_2 n$ seviye iner; en iyi ihtimalle yalnızca sağ çocuğu seçme ataması (satır 21) çalışmaz $\Rightarrow$ seviye başına 9 işlem. Bu yüzden en iyi durum da $n\log n$ mertebesindedir.
 
-\textbf{Sonuç:} en kötü $O(n\log n)$, en iyi $\Omega(n\log n)$; ikisi aynı derecede olduğu için $\mathbf{\Theta(n\log n)}$. Ek alan: hip ayrı \texttt{H} dizisinde tutulduğu için $O(n)$. Hocanın gerekçesi: \alinti{Ağacın yüksekliği\dots log n\dots her bir n tane eleman için işlemi yapacağız. Dolayısıyla n log n} \zd{6 Sıralama 3}.
+\textbf{Sonuç:} en kötü $O(n\log n)$, en iyi $\Omega(n\log n)$; ikisi aynı derecede olduğu için $\boldsymbol{\Theta}\mathbf{(n\log n)}$. Ek alan: hip ayrı \texttt{H} dizisinde tutulduğu için $O(n)$. Hocanın gerekçesi: \alinti{Ağacın yüksekliği\dots log n\dots her bir n tane eleman için işlemi yapacağız. Dolayısıyla n log n} \zd{6 Sıralama 3}.
 \end{cevap}
 \end{cozum}
 
@@ -1145,8 +1782,8 @@ Yukarıdaki Soru 3 ile aynı fonksiyondur. \textbf{a)} Akış diyagramı oradaki
 Bu aktarım yalnızca konu başlıklarından oluştuğu için ayrı çözüm verilmemiştir. Benzer soruların çözümleri: radiks sıralama $\to$ 2021 Yaz Okulu Soru 1b; ifade ağacı ve yığın $\to$ 2021 Yaz Okulu Soru 3 ve Örnek 5; ikili ağaçta ekleme/silme $\to$ 2021 Yaz Okulu Soru 2 ve 2025--2026 Soru 2; farz edin ki $\to$ bu bölümdeki Soru 4.
 
 %=====================================================================
-\section{Yılı bilinmeyen final sınavı -- Soru 3 \small(fotoğraf; WhatsApp, 15.11.2025)}
-Kâğıtta B+ ağacı, AVL (aynı kelimelerle), graf ve farz edin ki soruları da var; bu bölümde birleşmeli sıralama sorusu (Soru 3) çözülmüştür. Fotoğraf düşük çözünürlüklüdür; kelimeler aynı kâğıttaki AVL sorusunda daha net okunmuştur.
+\section{Yılı bilinmeyen final sınavı \small(fotoğraf; WhatsApp, 15.11.2025)}
+Kâğıtta \textbf{5 soru, 20'şer puan} var ve süre 90 dakika. Fotoğraf düşük çözünürlüklüdür. Soru 2 ve Soru 3 aynı on kelimeyi kullanır.
 \begin{dikkat}[Bu dizide karıştırılabilecek karşılaştırmalar]
 Alfabe: A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z.\quad
 \textbf{ırk $<$ ilk} (noktasız I, İ'den önce);\quad
@@ -1154,6 +1791,64 @@ Alfabe: A B C Ç D E F G Ğ H I İ J K L M N O Ö P Q R S Ş T U Ü V W X Y Z.\q
 \textbf{can $<$ hut} (C $<$ H);\quad
 \textbf{que $<$ üst $<$ wan} (Q $<$ Ü $<$ W).
 \end{dikkat}
+
+\subsection{Soru 1 -- B+ ağacı (sayılar)}
+\begin{soru}[Soru 1 (20 puan) -- B+ ağacı]
+Şekildeki B+ ağacı için (A, B ve C alt ağaçlarının içi soruda verilmemiş):
+\begin{center}
+\sigdir{\frag{d09_foto_soru}}
+\end{center}
+a) 92 ve 72 eklenince ağacın halini çiziniz.\\
+b) Şekildeki ağaçtan sırasıyla 94, 95, 96, 97, 98, 99 silinince ağacın halini çiziniz.\\
+c) Hangi sayı ya da sayılar eklenirse ağacın yüksekliği artar?
+\end{soru}
+\begin{cozum}
+\begin{cevap}
+Fotoğrafta $M$ ve $L$ yazmıyor. Düğümler 4 gözlü çizilmiş, demek ki en çok 4 anahtar ve en çok 4 veri var: $M=5$, $L=5$. En az 2 anahtar, en az 2 veri. Yaprak bölününce 2 sola 3 sağa, iç düğüm bölününce 2 sola 1 yukarı 2 sağa. Bu varsayımı cevabın başına yazın.
+
+\par\needspace{11\baselineskip}
+\textbf{a)}
+\frag{d09_foto_ek_a}
+
+72 yüzünden önce yaprak, sonra iç düğüm, sonra kök bölündü. \textbf{Yükseklik 1 arttı.}
+
+\par\needspace{11\baselineskip}
+\textbf{b)} Şekil 1'e, yani ilk ağaca dönüyoruz.
+\frag{d09_foto_sil_b}
+
+\textbf{c)} Yükseklik ancak \emph{kök bölünürse} artar. Kök dolu (10, 20, 30, 80). Bölünmesi için altından bir anahtar gelmeli, yani bir iç düğüm de bölünmeli. Dolu iç düğüm [35, 42, 50, 65], onun dolu yaprakları [51, 52, 56, 60] ve [68, 69, 70, 79]. Bu iki yaprağa düşen her yeni sayı zinciri başlatır: \textbf{50 ile 79 arasında, ağaçta olmayan herhangi bir sayı}. Tek sayı yeter, örneğin 55 ya da 72. A, B ve C'nin içini bilmediğimiz için 30'dan küçük sayılar hakkında kesin bir şey söyleyemeyiz.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 2 -- AVL ağacı}
+\begin{soru}[Soru 2 (20 puan) -- AVL ağacı]
+Boş bir AVL ağacına sırası ile aşağıdaki kelimeler yerleştirilirse: wan, kar, nam, hut, ilk, kör, ırk, üst, que, can\\
+a) ağacın son hali ne olur? İşlemleri adım adım gösteriniz.\\
+b) a şıkkındaki ağaçtan kök silinirse ağacın son hali ne olur?\\
+c) b şıkkındaki ağaçtan kök silinirse ağacın son hali ne olur?
+\end{soru}
+\begin{cozum}
+\begin{cevap}
+Sıra: can, hut, ırk, ilk, kar, kör, nam, que, üst, wan. Dikkat: \emph{ırk}, \emph{ilk}'ten önce, çünkü I, İ'den önce gelir.
+
+\textbf{a)} Bu soruda beş düzeltme var, dördü sol-sağ.
+\frag{d07_fin_adim}
+
+\begin{center}\small
+\frag{d07_fin_tablo}
+\end{center}
+
+\par\needspace{18\baselineskip}
+\textbf{b)} \frag{d07_fin_sil1_ac} Eşitlikte hoca çift dönüşü tercih eder.
+
+\frag{d07_fin_sil1}
+
+\par\needspace{18\baselineskip}
+\textbf{c)} \frag{d07_fin_sil2_ac}
+
+\frag{d07_fin_sil2}
+\end{cevap}
+\end{cozum}
 
 \subsection{Soru 3a -- Birleşmeli sıralamanın akış diyagramı}
 \begin{soru}[Soru 3 (20 puan) -- Birleşmeli sıralama]
@@ -1172,6 +1867,111 @@ b) Aşağıda verilen diziyi en baştan başlayarak birleşmeli sıralama (merge
 \subsection{Soru 3b -- Birleşmeli sıralama (kelimeler)}
 \begin{cozum}
 \frag{fbil_q3b}
+\end{cozum}
+
+\subsection{Soru 4a -- Topolojik sıralama}
+\begin{soru}[Soru 4 (20 puan) -- Graf]
+Grafta düğümler arasındaki mesafe 1 kilometredir.
+\begin{center}
+\frag{d11_foto_soru}
+\end{center}
+a) Graf topolojik olarak sıralanabilir mi? Sıralanamazsa neden, açıklayınız? Sıralanabilirse kaç farklı topolojik sıralama çıkabilir, listeleyiniz? Bir sıralama için en az üç işlem adımını gösteriniz?\\
+b) Dijkstra algoritmasını kullanarak Q düğümünden diğer bütün düğümlere olan en kısa yolları listeleyiniz? En az 3 işlem adımını gösteriniz?\\
+\emph{Not:} Komşular arasında tercih yapmanız gerektiğinde alfabetik olarak \textbf{sonda} olanı tercih ediniz.
+\end{soru}
+\begin{cozum}
+Fotoğrafta R--W, S--W ve S--P kenarlarında ok ucu görünmüyor. Bunları yönsüz, yani iki yönde de geçilebilir kabul ediyoruz.
+\begin{cevap}[Cevap: sıralanamaz]
+\frag{fg_foto_topo}
+
+Yalnız Q çıkabiliyor. Sonra kuyruk boşalıyor, çünkü kalan altı düğümün hepsine hâlâ ok geliyor.
+
+\textbf{Neden?} Topolojik sıralama yalnız \emph{yönlü ve döngüsüz} grafta yapılır. Yönsüz kenar iki karşılıklı ok demektir: R'den W'ye ve W'den R'ye gidilebilir. O zaman R, W'den hem önce hem sonra gelmelidir, bu olamaz. Aynı durum S--W ve S--P için de geçerlidir. Geçerli sıralama sayısı 0'dır.
+\end{cevap}
+\end{cozum}
+
+\subsection{Soru 4b -- Dijkstra ile en kısa yollar (Q'dan)}
+\begin{cozum}
+\begin{cevap}
+İlklendirme: Q $(0,p)$, diğerleri $(\infty,t)$.
+
+\begin{center}\footnotesize
+\frag{d11_foto_iz}
+\end{center}
+
+Kâğıda ilk üç adım şöyle yazılabilir:
+
+\textbf{1. adım.} $i=Q$ için $J=\{O,W,X\}$. Üçünün de yeni değeri $\min\{\infty,0+1\}=1$, öncekileri Q. Hepsi eşit, alfabetik sonda olan X seçildi: X $(1,p)$, Q.
+
+\textbf{2. adım.} $i=X$ için $J=\{P\}$. Yeni $d_P=\min\{\infty,1+1\}=2$, öncekisi X. Bekleyen O ve W'nin mesafesi (1) P'ninkinden küçük olduğu için şu anki düğüm W seçildi: W $(1,p)$, Q.
+
+\textbf{3. adım.} $i=W$ için $J=\{P,R,S\}$. $d_P=\min\{2,1+1\}=2$ değişmedi. $d_R=\min\{\infty,1+1\}=2$ ve $d_S=2$, öncekileri W. Bekleyen O (1) daha küçük, O seçildi: O $(1,p)$, Q.
+
+\begin{center}\small
+\frag{d11_foto_yol}
+\end{center}
+
+\begin{center}
+\frag{d11_foto_sonuc}
+\end{center}
+
+P'ye iki eşit yol var: Q, X, P ve Q, W, P. İlk bulunan X üzerinden olduğu için onu yazdık. Ötekinin de maliyeti 2'dir.
+\end{cevap}
+
+\begin{dikkat}[Aynı soruda yalnız $J$'den seçilirse]
+\begin{center}\footnotesize
+\frag{d11_foto_izJ}
+\end{center}
+
+2. adımda W (1) beklerken P (2), 3. adımda da S (3) kalıcı yapılıyor. Sonra sıra W'ye geliyor ama S kalıcı olduğu için artık güncellenemiyor. Sonuç: S için Q, X, P, S yolu ve \textbf{3 km}. Grafta Q, W, S yolu ise \textbf{2 km}. BFS ile kontrol etseniz S ikinci katmanda çıkardı.
+\end{dikkat}
+\end{cozum}
+
+\subsection{Soru 5 -- Farz edin ki (liste + yığın + kuyruk): üç dersi de alanlar}
+\begin{soru}[Soru 5 (20 puan) -- Farz edin ki]
+Farz edin ki bir \textbf{bağlantılı listede} Veritabanı, bir \textbf{yığında} Matematik, bir \textbf{kuyrukta} Programlama dersini alan öğrencilerin \emph{numaraları} tutulmaktadır. a) \textbf{Üç dersi de alan} öğrencilerin numaralarını bulan fonksiyonun kaba kodunu yazınız.\quad b) Mantığını açıklayınız.\quad c) Akış diyagramını çiziniz.
+\end{soru}
+\begin{cozum}
+\begin{cevap}
+\textbf{a) Kaba kod.} Yapılarda yalnız numara var, bu yüzden \texttt{d->no}.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+UcDersiAlanlar(List vt, Stack mat, Queue prog)
+ 1  d = vt.head
+ 2  while (d != NULL)
+ 3      if (YigindaVarMi(mat, d->no) == true && KuyruktaVarMi(prog, d->no) == true)
+ 4          Yaz(d->no)
+ 5      d = d->next
+\end{lstlisting}
+
+\texttt{YigindaVarMi} ve \texttt{KuyruktaVarMi} kodları (yapılarda yalnız numara olduğu için \texttt{o} doğrudan numaradır):
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool YigindaVarMi(Stack Y, int no)
+    Stack G
+ 1  var = false
+ 2  while (Y.isEmpty() == false)
+ 3      o = Y.pop();  G.push(o)
+ 4      if (o == no)  var = true
+ 5  while (G.isEmpty() == false)
+ 6      Y.push(G.pop())
+ 7  return var
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool KuyruktaVarMi(Queue K, int no)
+ 1  var = false;  s = K.size()
+ 2  for (i = 0; i < s; i++)
+ 3      o = K.dequeue()
+ 4      if (o == no)  var = true
+ 5      K.enqueue(o)
+ 6  return var
+\end{lstlisting}
+
+\textbf{b) Mantık.} Ağaç yok, üç yapıda da arama $O(n)$. O zaman gezmesi en kolay olanı, listeyi geziyoruz. Her numarayı yığında ve kuyrukta arıyoruz. İki yardımcı fonksiyon da yapıyı eski haline getirir.
+
+\textbf{c) Akış diyagramı}
+\begin{center}\sigdir{\frag{d04_akis_foto}}\end{center}
+
+Yürütme zamanı sorulmamış. $v$, $y$, $q$ sınıf boyutlarıysa $T\le\frag{d08_T_foto}$, yani $O(v\cdot y+v\cdot q)$.
+\end{cevap}
 \end{cozum}
 
 %=====================================================================
@@ -1257,11 +2057,13 @@ Bilinmeyen & Yığın (Fizik), kuyruk (Kimya), Biyoloji & Sadece Fizik+Biyoloji 
 %=====================================================================
 \section{Ek: Final ve bütünleme sınavlarında sorulanlar (karşılaştırma için)}
 \begin{itemize}
-\item \textbf{2020 Güz Final:} kabarcık (kelimelerin yarısı) + seçmeli sıralama; graf BFS en kısa yollar + topolojik sıralama; B+ (çocuk 4, yaprak 4) ekleme/silme; farz edin ki (liste + AVL).
+\item \textbf{2020 Güz Final:} kabarcık (kelimelerin yarısı) + seçmeli sıralama; graf BFS en kısa yollar + topolojik sıralama; B+ (çocuk 4, yaprak 4) ekleme/silme; farz edin ki (liste + AVL). \emph{Hepsi çözülü.}
 \item \textbf{2020 Güz Büt:} heapsort + akış diyagramı + yürütme zamanı/karmaşıklık; graf postorder + Dijkstra; B+ (iç düğüm anahtar 3, yaprak 4); farz edin ki (liste + B+ + AVL).
-\item \textbf{2021 Yaz Final:} heapsort + akış diyagramı (Soru 1, çözümü yukarıda); B+ ekleme/silme; graf DFS + postorder; farz edin ki (B+ + liste + yığın).
-\item \textbf{Bir final (fotoğraf):} B+ (92, 72 ekle; 94--99 sil; yükseklik), AVL (wan, kar, nam, hut, ilk, kör, ırk, üst, que, can; iki kök silme), birleşmeli sıralama akış + sıralama (Soru 3, çözümü yukarıda), graf topolojik + Dijkstra, farz edin ki.
-\item \textbf{2025--26 Final:} graf (BFS akış diyagramı, karmaşıklık), B+ (M=4, L=5) ekleme + akış diyagramı, Huffman (``Hızlı Arabalarımız''), farz edin ki (en çok ders alanlar).
+\item \textbf{2021 Yaz Final:} heapsort + akış diyagramı; B+ ekleme/silme; graf DFS + postorder; farz edin ki (B+ + liste + yığın). \emph{Hepsi çözülü.}
+\item \textbf{Bir final (fotoğraf):} B+ (92, 72 ekle; 94--99 sil; yükseklik), AVL (wan, kar, nam, hut, ilk, kör, ırk, üst, que, can; iki kök silme), birleşmeli sıralama akış + sıralama, graf topolojik + Dijkstra, farz edin ki. \emph{Hepsi çözülü.}
+\item \textbf{2025--26 Final:} graf (BFS akış diyagramı, karmaşıklık), B+ (M=4, L=5) ekleme + akış diyagramı, Huffman (``Hızlı Arabalarımız''), farz edin ki (en çok ders alanlar). \emph{Graf ve B+ kelimeleri dışında çözülü.}
+\item \textbf{2024--25 Final:} BFS (sıralama ve kaba kod) + sonrakök, farz edin ki (üç dersin ikisini alanlar), AVL (iki kök silme). \emph{Kâğıdı yok, BFS kaba kodu yukarıda.}
+\item \textbf{TORQ'lu kâğıt (mazeret ya da final):} kod verip karmaşıklık, graf BFS + sonrakök, topolojik sıralama, B+ ekleme/silme, B+ ekleme akış + karmaşıklık. \emph{Hepsi çözülü.}
 \item \textbf{2024--25 Büt:} radiks, AVL, farz edin ki (aynı şehir), topolojik sıralama (hepsinin çözümü yukarıda).
 \item \textbf{2025--26 Büt:} Dijkstra, Huffman, topolojik sıralama, AVL (çözümü yukarıda), farz edin ki (yığın + kuyruk + AVL).
 \end{itemize}

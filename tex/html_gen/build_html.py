@@ -35,7 +35,7 @@ REDIRECTS = {'vize-sorulari': 'vize-cozumleri'}
 
 DOCS = [
     dict(src='02_Vize_Cozumleri', out='vize-cozumleri', hue='#34D399', group='sinav', label='Sorular ve çözümler',
-         desc='2020\'den bu yana çıkmış vize soruları ve her birinin hocanın kurallarıyla adım adım çözümü; örnek sorular ve farz edin ki havuzu.'),
+         desc='2020\'den bu yana çıkmış vize ve final soruları ve her birinin hocanın kurallarıyla adım adım çözümü; örnek sorular ve farz edin ki havuzu.'),
     dict(src='03_Soru_Analizi', out='soru-analizi', hue='#A78BFA', group='sinav', label='Soru analizi',
          desc='Hangi konu ne sıklıkla soruluyor, hoca derste neyi vurguladı, 2026 için tahmin.'),
     dict(src='Konu_01_akis', out='konu-01-akis', hue='#60A5FA', group='konu', label='Akış diyagramları', no='1',

@@ -1,0 +1,45 @@
+\textbf{Komşuluk listesi} (alfabede önde olan komşu önce gelir)\par
+\quad \textbf{ĞWS}\quad HRA, TER\par
+\quad \textbf{HRA}\quad Ş, ÜĞTE\par
+\quad \textbf{HTEM}\quad QAE\par
+\quad \textbf{IRY}\quad HRA\par
+\quad \textbf{NİL}\quad QAE\par
+\quad \textbf{QAE}\quad XHZ\par
+\quad \textbf{Ş}\quad IRY\par
+\quad \textbf{TER}\quad HRA\par
+\quad \textbf{ÜĞTE}\quad IRY, QAE, TER, ÜN\par
+\quad \textbf{ÜN}\quad NİL, QAE, TER\par
+\quad \textbf{XHZ}\quad HTEM, IRY, ÜĞTE\par
+\textbf{DFS olayları} (yığının tepesi sağda)\par
+{\footnotesize
+\begin{longtable}{l p{5.65cm} p{5.65cm}}
+\toprule
+Olay & Yığın & Sonrakök listesi \\
+\midrule
+ĞWS girdi & [ĞWS] & boş \\
+HRA girdi & [ĞWS, HRA] & boş \\
+Ş girdi & [ĞWS, HRA, Ş] & boş \\
+IRY girdi & [ĞWS, HRA, Ş, IRY] & boş \\
+IRY bitti & [ĞWS, HRA, Ş] & IRY \\
+Ş bitti & [ĞWS, HRA] & IRY, Ş \\
+ÜĞTE girdi & [ĞWS, HRA, ÜĞTE] & IRY, Ş \\
+QAE girdi & [ĞWS, HRA, ÜĞTE, QAE] & IRY, Ş \\
+XHZ girdi & [ĞWS, HRA, ÜĞTE, QAE, XHZ] & IRY, Ş \\
+HTEM girdi & [ĞWS, HRA, ÜĞTE, QAE, XHZ, HTEM] & IRY, Ş \\
+HTEM bitti & [ĞWS, HRA, ÜĞTE, QAE, XHZ] & IRY, Ş, HTEM \\
+XHZ bitti & [ĞWS, HRA, ÜĞTE, QAE] & IRY, Ş, HTEM, XHZ \\
+QAE bitti & [ĞWS, HRA, ÜĞTE] & IRY, Ş, HTEM, XHZ, QAE \\
+TER girdi & [ĞWS, HRA, ÜĞTE, TER] & IRY, Ş, HTEM, XHZ, QAE \\
+TER bitti & [ĞWS, HRA, ÜĞTE] & IRY, Ş, HTEM, XHZ, QAE, TER \\
+ÜN girdi & [ĞWS, HRA, ÜĞTE, ÜN] & IRY, Ş, HTEM, XHZ, QAE, TER \\
+NİL girdi & [ĞWS, HRA, ÜĞTE, ÜN, NİL] & IRY, Ş, HTEM, XHZ, QAE, TER \\
+NİL bitti & [ĞWS, HRA, ÜĞTE, ÜN] & IRY, Ş, HTEM, XHZ, QAE, TER, NİL \\
+ÜN bitti & [ĞWS, HRA, ÜĞTE] & IRY, Ş, HTEM, XHZ, QAE, TER, NİL, ÜN \\
+ÜĞTE bitti & [ĞWS, HRA] & IRY, Ş, HTEM, XHZ, QAE, TER, NİL, ÜN, ÜĞTE \\
+HRA bitti & [ĞWS] & IRY, Ş, HTEM, XHZ, QAE, TER, NİL, ÜN, ÜĞTE, HRA \\
+ĞWS bitti & [] & IRY, Ş, HTEM, XHZ, QAE, TER, NİL, ÜN, ÜĞTE, HRA, ĞWS \\
+\bottomrule
+\end{longtable}
+}
+\textbf{Öncekök sırası}\quad \vurg{ĞWS, HRA, Ş, IRY, ÜĞTE, QAE, XHZ, HTEM, TER, ÜN, NİL}\par
+\textbf{Sonrakök sırası}\quad \vurg{IRY, Ş, HTEM, XHZ, QAE, TER, NİL, ÜN, ÜĞTE, HRA, ĞWS}\par

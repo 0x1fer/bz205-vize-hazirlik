@@ -1,0 +1,37 @@
+\textbf{Giriş dereceleri}\par
+\begin{center}
+{\footnotesize
+\begin{tabular}{l c p{7cm}}
+\toprule
+Düğüm & Giriş derecesi & Oklar nereye \\
+\midrule
+AJ & 2 & ER, IT, Nİ, ÜT \\
+AÖ & 1 & ÜT, ÜY \\
+ER & 4 & -- \\
+IT & 2 & XH \\
+Nİ & 2 & ER \\
+ŞK & 0 & AJ, IT, Nİ \\
+ÜT & 5 & ER \\
+ÜY & 1 & ÜT, XH \\
+WS & 0 & AÖ, ER, ÜT \\
+XH & 2 & AJ, ÜT \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+Giriş derecelerinin toplamı $2+1+4+2+2+0+5+1+0+2=19$ ve grafta 19 ok var.\par
+\textbf{Kahn algoritması} (kuyruğun başı solda)\par
+{\footnotesize
+\begin{longtable}{l p{4.4cm} p{2.1cm} p{5.45cm}}
+\toprule
+Çıkan & Derecesi azalanlar & Kuyruk & Çıktı \\
+\midrule
+Başlangıç & -- & ŞK, WS & boş \\
+ŞK & AJ $2\to 1$, IT $2\to 1$, Nİ $2\to 1$ & WS & ŞK \\
+WS & AÖ $1\to 0$, ER $4\to 3$, ÜT $5\to 4$ & AÖ & ŞK, WS \\
+AÖ & ÜT $4\to 3$, ÜY $1\to 0$ & ÜY & ŞK, WS, AÖ \\
+ÜY & ÜT $3\to 2$, XH $2\to 1$ & boş & ŞK, WS, AÖ, ÜY \\
+\bottomrule
+\end{longtable}
+}
+Kuyruk boşaldığında AJ, ER, IT, Nİ, ÜT, XH kaldı. AJ $\to$ IT $\to$ XH $\to$ AJ döngüsü nedeniyle topolojik sıra yok.\par
