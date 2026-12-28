@@ -924,9 +924,9 @@ Diyagram da kod gibi iki parçadır. Soldaki \texttt{DFS(s)} bir kez çalışır
 
 \begin{center}\sigdir{\frag{g10_akis_dfs}}\end{center}
 
-Koddaki ``for each'' satırları burada \texttt{while} biçiminde çizildi: ``sırada eleman var mı?'' diye sorulur, varsa sıradaki alınır, yoksa döngüden çıkılır. Hocanın slaytında bütün döngüler altıgen, \texttt{if} ise baklavadır \zd{2 25:30}. Sıradakini alan kutuyu unutmayın. O kutu olmazsa döngünün nasıl ilerlediği görünmez.
+İki altıgen koddaki iki \texttt{for each} döngüsünü gösterir. Solda her turda sıradaki düğüm \texttt{v}, sağda ise \texttt{v}'nin sıradaki komşusu \texttt{w} alınır. Eşkenar dörtgen \texttt{if} koşulunu, çift kenarlı kutular fonksiyon çağrılarını gösterir. \texttt{RDFS(w)} bitince \texttt{v}'nin komşu listesinde kaldığımız yerden devam ederiz.
 
-Komşular komşuluk listesinden sırayla alınırsa süre $O(n+m)$ olur. Aynı döngü \texttt{for} ile de çizilebilir. O zaman altıgene başlangıç, koşul ve artım yazılır: \texttt{p = adj[v]; p != NULL; p = p->next}.
+Komşuluk listesiyle aramanın zaman karmaşıklığı $O(n+m)$ olur.
 
 Slayttaki kod yalnız işaretler, ekrana bir şey yazmaz. Soru düğümlerin sırasını istiyorsa \texttt{RDFS}'ye bir \texttt{Yaz(v)} kutusu ekleyin. Kutunun yeri istenen sıraya bağlıdır:
 

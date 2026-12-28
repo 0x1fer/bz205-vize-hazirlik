@@ -22,6 +22,10 @@ ROOT = TEX.parent
 OUT = ROOT / 'html'
 AS = OUT / 'assets'
 GFX = AS / 'gfx'
+# Web için çizilen akış şemaları. PDF üretimi aynı adlı TikZ parçasını kullanır.
+WEB_FLOWS = {
+    'g10_akis_dfs': ('flow-dfs.svg', 960, 842, 'DFS(s) ve RDFS(v) ile derinlik öncelikli arama'),
+}
 BUILD = GEN / '.build'
 
 # eski sayfa adresleri -> yeni sayfa (sorular ve çözümler tek sayfada birleştirildi)
@@ -207,6 +211,8 @@ def expand_inputs(s, depth=0):
     def rep(m):
         name = m.group(2)
         if m.group(1) == 'frag':
+            if name in WEB_FLOWS:
+                return r'\webflow{' + name + '}'
             name = 'frag/' + name
         p = TEX / (name if name.endswith('.tex') else name + '.tex')
         if name in ('akis', 'akis_katalog'):
@@ -647,6 +653,14 @@ class Conv:
             return j
 
         # --- grafik makroları
+        if base == 'webflow':
+            name, j = arg(s, j)
+            filename, width, height, alt = WEB_FLOWS[name]
+            self.stats['gfx'] += 1
+            o.block(f'<figure class="gfx gfx-flow"><button type="button" class="zoom" aria-label="{alt} şemasını büyüt">'
+                    f'<img src="assets/gfx/{filename}" width="{width}" height="{height}" '
+                    f'loading="lazy" alt="{alt}"></button></figure>', 'g')
+            return j
         if base in GMACROS:
             nargs, hasopt = GMACROS[base]
             k = j

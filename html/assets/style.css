@@ -370,6 +370,8 @@ details[open] > .box-b { animation: reveal .28s ease-out; }
 .lb-stage { overflow: auto; display: grid; place-items: center; padding: 10px 20px 30px; cursor: grab; }
 .lb-frame { background: var(--gfx-bg); padding: 24px; border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); }
 .lb-stage img { display: block; max-width: none; filter: var(--gfx-filter); }
+/* Renkli akış şemalarının kendi arka planı var. */
+.gfx img[src*="/gfx/flow-"], .lb-stage img[src*="/gfx/flow-"] { filter: none; }
 
 /* ------------------------------------------------ arama */
 .search { position: fixed; inset: 0; z-index: 90; background: rgba(5, 7, 10, .55); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: flex-start; padding: 11vh 16px 16px; }

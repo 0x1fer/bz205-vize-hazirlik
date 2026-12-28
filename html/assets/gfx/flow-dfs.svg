@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="842" viewBox="0 0 960 842" lang="tr" role="img" aria-labelledby="title desc">
+<title id="title">Derinlik öncelikli arama (DFS)</title>
+<desc id="desc">DFS(s) tüm düğümlerin ziyaret işaretlerini temizler ve RDFS(s) çağrısını yapar. RDFS(v), v'yi işaretler. Her komşu w için, w işaretlenmemişse RDFS(w) çağrılır. Çağrıdan dönünce sıradaki komşuya geçilir. Komşular bitince çağırana dönülür.</desc>
+<defs>
+  <marker id="tip" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10 2 5Z" fill="#c6c9d8"/></marker>
+  <style>
+  text{font-family:"Noto Sans",sans-serif;font-size:20px;fill:#f7f8ff;text-anchor:middle;font-weight:500}
+  .edge{fill:none;stroke:#c6c9d8;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+  .sym{stroke-width:1.7}
+  .term{fill:#173931;stroke:#63ceae}
+  .end{fill:#38252e;stroke:#e399aa}
+  .assign{fill:#272e3d;stroke:#98a8be}
+  .loop{fill:#1c3249;stroke:#81bcfa}
+  .check{fill:#392f22;stroke:#efbe72}
+  .call{fill:#393372;stroke:#b0a5ff}
+  .code{font-family:"Adwaita Mono","Liberation Mono",monospace;font-weight:600;font-size:21px}
+  .hint{font-size:16px;fill:#ddd9ff}
+  .branch{font-size:17px;fill:#d6dbe9}
+  .header{font-size:17px;font-weight:700;fill:#b6c2d9;letter-spacing:1.6px}
+  </style>
+</defs>
+<rect width="960" height="842" rx="20" fill="#141720"/>
+<path d="M465 30V812" stroke="#303543" stroke-width="1.5"/>
+<text class="header" x="232" y="44">ARAMAYI BAŞLAT</text>
+<text class="header" x="712" y="44">DÜĞÜMÜ ZİYARET ET</text>
+<g class="sym">
+  <rect class="term" x="132" y="71" width="200" height="56" rx="28"/>
+  <path class="loop" d="M78 244 113 196H351L386 244 351 292H113Z"/>
+  <rect class="assign" x="112" y="372" width="240" height="66"/>
+  <path class="call" d="M98 545H366V631H98Z M113 545V631 M351 545V631"/>
+  <rect class="end" x="146" y="747" width="172" height="56" rx="28"/>
+  <rect class="term" x="612" y="71" width="200" height="56" rx="28"/>
+  <rect class="assign" x="592" y="175" width="240" height="66"/>
+  <path class="loop" d="M558 337 593 289H831L866 337 831 385H593Z"/>
+  <path class="check" d="M712 441 861 503 712 565 563 503Z"/>
+  <path class="call" d="M578 613H846V699H578Z M593 613V699 M831 613V699"/>
+  <rect class="end" x="597" y="747" width="230" height="56" rx="28"/>
+</g>
+<g class="edge">
+  <path d="M232 128V194"/>
+  <path d="M232 293V370"/>
+  <path d="M232 439V470H32V244H76"/>
+  <path d="M387 244H435V507H232V543"/>
+  <path d="M232 632V745"/>
+  <path d="M712 128V173"/>
+  <path d="M712 242V287"/>
+  <path d="M712 386V439"/>
+  <path d="M712 566V611"/>
+  <path d="M867 337H925V775H829"/>
+  <path d="M712 700V724H505V337H556"/>
+  <path d="M562 503H507"/>
+</g>
+<circle cx="505" cy="503" r="3.3" fill="#c6c9d8"/>
+<text class="code" x="232" y="106">DFS(s)</text>
+<text x="232" y="238">Sırada bir düğüm</text>
+<text x="232" y="265">(v) var mı?</text>
+<text class="branch" x="268" y="337">Evet</text>
+<text class="branch" x="411" y="231">Hayır</text>
+<text class="code" x="232" y="412">flag[v] := false</text>
+<text class="code" x="232" y="581">RDFS(s)</text>
+<text class="hint" x="232" y="608">Aramaya s ile başla</text>
+<text x="232" y="782">Bitir</text>
+<text class="code" x="712" y="106">RDFS(v)</text>
+<text class="code" x="712" y="215">flag[v] := true</text>
+<text x="712" y="330">Sırada v’nin bir</text>
+<text x="712" y="357">komşusu (w) var mı?</text>
+<text class="branch" x="895" y="324">Hayır</text>
+<text class="branch" x="748" y="419">Evet</text>
+<text class="code" x="712" y="510">flag[w] = false?</text>
+<text class="branch" x="534" y="490">Hayır</text>
+<text class="branch" x="748" y="595">Evet</text>
+<text class="code" x="712" y="649">RDFS(w)</text>
+<text class="hint" x="712" y="676">Kendini w için çağır</text>
+<text x="712" y="782">Çağırana dön</text>
+</svg>
