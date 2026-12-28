@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="896" viewBox="0 0 1000 896" lang="tr" role="img" aria-labelledby="title desc">
+<title id="title">Genişlik öncelikli arama (BFS)</title>
+<desc id="desc">Önce tüm düğümlerin işaretlerini temizle. Boş bir kuyruk oluştur, s'yi işaretle ve kuyruğa ekle. Kuyrukta düğüm kaldığı sürece baştaki v'yi çıkar. Her komşu w için, işaretlenmemişse w'yi işaretle ve kuyruğa ekle. Komşular bitince kuyruğu tekrar kontrol et.</desc>
+<defs>
+  <marker id="tip" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10 2 5Z" fill="#c6c9d8"/></marker>
+  <style>
+  text{font-family:"Noto Sans",sans-serif;font-size:20px;fill:#f7f8ff;text-anchor:middle;font-weight:500}
+  .edge{fill:none;stroke:#c6c9d8;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+  .sym{stroke-width:1.7}
+  .term{fill:#173931;stroke:#63ceae}
+  .end{fill:#38252e;stroke:#e399aa}
+  .assign{fill:#272e3d;stroke:#98a8be}
+  .loop{fill:#1c3249;stroke:#81bcfa}
+  .check{fill:#392f22;stroke:#efbe72}
+  .call{fill:#393372;stroke:#b0a5ff}
+  .code{font-family:"Adwaita Mono","Liberation Mono",monospace;font-weight:600;font-size:21px}
+  .hint{font-size:16px;fill:#ddd9ff}
+  .branch{font-size:17px;fill:#d6dbe9}
+  .header{font-size:17px;font-weight:700;fill:#b6c2d9;letter-spacing:1.6px}
+  </style>
+</defs>
+<rect width="1000" height="896" rx="20" fill="#141720"/>
+<text class="header" x="210" y="44">KUYRUĞU HAZIRLA</text>
+<text class="header" x="686" y="44">KUYRUKTAN SIRAYLA İŞLE</text>
+<g class="sym">
+  <rect class="term" x="110" y="86" width="200" height="56" rx="28"/>
+  <path class="loop" d="M56 242 91 194H329L364 242 329 290H91Z"/>
+  <rect class="assign" x="90" y="346" width="240" height="64"/>
+  <rect class="assign" x="81" y="502" width="258" height="64"/>
+  <rect class="assign" x="90" y="618" width="240" height="64"/>
+  <path class="call" d="M72 742H348V828H72Z M87 742V828 M333 742V828"/>
+  <path class="loop" d="M532 130 567 82H805L840 130 805 178H567Z"/>
+  <rect class="end" x="898" y="102" width="88" height="56" rx="28"/>
+  <path class="call" d="M548 234H824V320H548Z M563 234V320 M809 234V320"/>
+  <path class="loop" d="M532 422 567 374H805L840 422 805 470H567Z"/>
+  <path class="check" d="M686 520 835 580 686 640 537 580Z"/>
+  <rect class="assign" x="566" y="692" width="240" height="64"/>
+  <path class="call" d="M548 784H824V870H548Z M563 784V870 M809 784V870"/>
+</g>
+<g class="edge">
+  <path d="M210 143V192"/>
+  <path d="M210 291V344"/>
+  <path d="M210 411V436H24V242H54"/>
+  <path d="M365 242H401V466H210V500"/>
+  <path d="M210 567V616"/>
+  <path d="M210 683V740"/>
+  <path d="M348 785H434V130H530"/>
+  <path d="M841 130H896"/>
+  <path d="M686 179V232"/>
+  <path d="M686 321V372"/>
+  <path d="M531 422H477V132"/>
+  <path d="M686 471V518"/>
+  <path d="M836 580H923"/>
+  <path d="M686 641V690"/>
+  <path d="M686 757V782"/>
+  <path d="M825 827H925V422H842"/>
+</g>
+<circle cx="477" cy="130" r="3.3" fill="#c6c9d8"/>
+<circle cx="925" cy="580" r="3.3" fill="#c6c9d8"/>
+<text class="code" x="210" y="121">BFS(G, s)</text>
+<text x="210" y="236">Sırada bir düğüm</text>
+<text x="210" y="263">(v) var mı?</text>
+<text class="branch" x="246" y="324">Evet</text>
+<text class="branch" x="383" y="228">Hayır</text>
+<text class="code" x="210" y="385">flag[v] := false</text>
+<text class="code" x="210" y="541">Q := boş kuyruk</text>
+<text class="code" x="210" y="657">flag[s] := true</text>
+<text class="code" x="210" y="778">enqueue(Q, s)</text>
+<text class="hint" x="210" y="805">s’yi kuyruğa ekle</text>
+<text x="686" y="124">Q’da düğüm</text>
+<text x="686" y="151">kaldı mı?</text>
+<text class="branch" x="869" y="117">Hayır</text>
+<text x="942" y="137">Bitir</text>
+<text class="branch" x="722" y="212">Evet</text>
+<text class="code" x="686" y="270">v := dequeue(Q)</text>
+<text class="hint" x="686" y="297">Kuyruğun başından v’yi çıkar</text>
+<text x="686" y="415">Sırada v’nin bir</text>
+<text x="686" y="442">komşusu (w) var mı?</text>
+<text class="branch" x="505" y="409">Hayır</text>
+<text class="branch" x="722" y="501">Evet</text>
+<text class="code" x="686" y="587">flag[w] = false?</text>
+<text class="branch" x="879" y="567">Hayır</text>
+<text class="branch" x="722" y="672">Evet</text>
+<text class="code" x="686" y="731">flag[w] := true</text>
+<text class="code" x="686" y="820">enqueue(Q, w)</text>
+<text class="hint" x="686" y="847">w’yi kuyruğun sonuna ekle</text>
+</svg>

@@ -24,6 +24,7 @@ AS = OUT / 'assets'
 GFX = AS / 'gfx'
 # Web için çizilen akış şemaları. PDF üretimi aynı adlı TikZ parçasını kullanır.
 WEB_FLOWS = {
+    'g10_akis_bfs': ('flow-bfs.svg', 1000, 896, 'Kuyruk ile genişlik öncelikli arama (BFS)'),
     'g10_akis_dfs': ('flow-dfs.svg', 960, 842, 'DFS(s) ve RDFS(v) ile derinlik öncelikli arama'),
 }
 BUILD = GEN / '.build'
