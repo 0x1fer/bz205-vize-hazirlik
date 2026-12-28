@@ -924,13 +924,15 @@ Diyagram da kod gibi iki parçadır. Soldaki \texttt{DFS(s)} bir kez çalışır
 
 \begin{center}\sigdir{\frag{g10_akis_dfs}}\end{center}
 
-Diyagramda \texttt{for} döngüsü başlangıç, koşul ve artımla yazılır \zd{2 31:38}. Bu yüzden ``for each neighbor w of v'' satırı iki parçaya ayrıldı: döngü bütün düğümleri dener, \texttt{A[v][w] == 1} koşulu yalnız komşuları geçirir. \texttt{A} komşuluk matrisidir ve bu yazımın süresi $O(n^2)$'dir. Matris komşuları küçük numaradan büyüğe dener. Soru komşuları listeyle verdiyse aşağıdaki örnekteki gibi listenin sırasına uyun.
+Koddaki ``for each'' satırları burada \texttt{while} biçiminde çizildi: ``sırada eleman var mı?'' diye sorulur, varsa sıradaki alınır, yoksa döngüden çıkılır. Hocanın slaytında bütün döngüler altıgen, \texttt{if} ise baklavadır \zd{2 25:30}. Sıradakini alan kutuyu unutmayın. O kutu olmazsa döngünün nasıl ilerlediği görünmez.
+
+Komşular komşuluk listesinden sırayla alınırsa süre $O(n+m)$ olur. Aynı döngü \texttt{for} ile de çizilebilir. O zaman altıgene başlangıç, koşul ve artım yazılır: \texttt{p = adj[v]; p != NULL; p = p->next}.
 
 Slayttaki kod yalnız işaretler, ekrana bir şey yazmaz. Soru düğümlerin sırasını istiyorsa \texttt{RDFS}'ye bir \texttt{Yaz(v)} kutusu ekleyin. Kutunun yeri istenen sıraya bağlıdır:
 
 \begin{itemize}
-\item \textbf{Öncekök (preorder):} düğüme \textbf{girerken} yazılır. Kutu \texttt{flag[v] = true}'dan hemen sonra gelir. Ziyaret sırası budur.
-\item \textbf{Sonrakök (postorder):} düğümden \textbf{çıkarken}, yani bütün komşuları bitince yazılır. Kutu döngünün ``Hayır'' çıkışı ile ``Dön'' arasına gelir. Başlangıç düğümü hep en sona kalır.
+\item \textbf{Öncekök (preorder):} düğüme \textbf{girerken} yazılır. Kutu \texttt{flag[v] := true}'dan hemen sonra gelir. Ziyaret sırası budur.
+\item \textbf{Sonrakök (postorder):} düğümden \textbf{çıkarken}, yani bütün komşuları bitince yazılır. Kutu döngünün ``Hayır'' çıkışı ile ``Çağırana dön'' arasına gelir. Başlangıç düğümü hep en sona kalır.
 \end{itemize}
 
 \subsubsection*{Adım adım çözüm: başlangıç 2}
@@ -1046,6 +1048,7 @@ Graf ve komşuluk listesi BFS'dekiyle aynı. Şekillerde \textbf{turuncu} şu an
 \end{tikzpicture}}
 \end{center}
 
+\par\needspace{24\baselineskip}
 Hoca derste aynı izi girintili bir merdiven olarak kuruyor. Sınavda en rahat yol da bu. Her girinti bir çağrının içine girmek, sola dönmek geri gitmektir:
 
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
