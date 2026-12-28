@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="996" viewBox="0 0 1060 996" lang="tr" role="img" aria-labelledby="title desc">
+<title id="title">Topolojik sıralama — TSort(G)</title>
+<desc id="desc">Yönlü ve döngüsüz bir grafta giriş derecesi sıfır olan tüm düğümleri sırayla kuyruğa al. Kuyrukta düğüm kaldığı sürece baştaki v düğümünü çıkar ve yazdır. v’den çıkan her v → w oku için w’nin giriş derecesini bir azalt. Bu değer sıfıra düşerse w’yi kuyruğa ekle. Bütün çıkışlar işlenince kuyruğa geri dön.</desc>
+<defs>
+  <marker id="tip" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10 2 5Z" fill="#c6c9d8"/></marker>
+  <style>
+  text{font-family:"Noto Sans",sans-serif;font-size:20px;fill:#f7f8ff;text-anchor:middle;font-weight:500}
+  .edge{fill:none;stroke:#c6c9d8;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+  .sym{stroke-width:1.7}
+  .term{fill:#173931;stroke:#63ceae}
+  .end{fill:#38252e;stroke:#e399aa}
+  .assign{fill:#272e3d;stroke:#98a8be}
+  .loop{fill:#1c3249;stroke:#81bcfa}
+  .check{fill:#392f22;stroke:#efbe72}
+  .call{fill:#393372;stroke:#b0a5ff}
+  .code{font-family:"Adwaita Mono","Liberation Mono",monospace;font-weight:600;font-size:21px}
+  .hint{font-size:16px;fill:#ddd9ff}
+  .branch{font-size:17px;fill:#d6dbe9}
+  .header{font-size:17px;font-weight:700;fill:#b6c2d9;letter-spacing:1.6px}
+  </style>
+</defs>
+<rect width="1060" height="996" rx="20" fill="#141720"/>
+<text class="header" x="240" y="44">BAŞLANGIÇ DÜĞÜMLERİNİ BUL</text>
+<text class="header" x="744" y="44">TOPOLOJİK SIRAYI OLUŞTUR</text>
+<g class="sym">
+  <rect class="term" x="140" y="90" width="200" height="56" rx="28"/>
+  <rect class="assign" x="111" y="198" width="258" height="64"/>
+  <path class="loop" d="M86 370 121 322H359L394 370 359 418H121Z"/>
+  <path class="check" d="M240 486 404 554 240 622 76 554Z"/>
+  <path class="call" d="M102 691H378V777H102Z M117 691V777 M363 691V777"/>
+  <path class="loop" d="M590 124 625 76H863L898 124 863 172H625Z"/>
+  <rect class="end" x="958" y="96" width="88" height="56" rx="28"/>
+  <path class="call" d="M606 221H882V307H606Z M621 221V307 M867 221V307"/>
+  <path fill="#183c42" stroke="#62d5d2" d="M639 345H831A32 32 0 0 1 831 409H639L607 377Z"/>
+  <path class="loop" d="M578 497 613 449H875L910 497 875 545H613Z"/>
+  <rect class="assign" x="538" y="595" width="412" height="64"/>
+  <path class="check" d="M744 698 908 766 744 834 580 766Z"/>
+  <path class="call" d="M606 880H882V966H606Z M621 880V966 M867 880V966"/>
+</g>
+<g class="edge">
+  <path d="M240 147V196"/>
+  <path d="M240 263V320"/>
+  <path d="M240 419V484"/>
+  <path d="M240 623V689"/>
+  <path d="M240 778V813H24V370H84"/>
+  <path d="M75 554H26"/>
+  <path d="M395 370H470V124H588"/>
+  <path d="M899 124H956"/>
+  <path d="M744 173V219"/>
+  <path d="M744 308V343"/>
+  <path d="M744 410V447"/>
+  <path d="M577 497H520V126"/>
+  <path d="M744 546V593"/>
+  <path d="M744 660V696"/>
+  <path d="M744 835V878"/>
+  <path d="M909 766H991"/>
+  <path d="M883 923H993V497H912"/>
+</g>
+<g fill="#c6c9d8">
+  <circle cx="24" cy="554" r="3.3"/><circle cx="520" cy="124" r="3.3"/><circle cx="993" cy="766" r="3.3"/>
+</g>
+<text class="code" x="240" y="125">TSort(G)</text>
+<text class="code" x="240" y="237">Q := boş kuyruk</text>
+<text x="240" y="364">Sırada bir düğüm</text>
+<text x="240" y="391">(v) var mı?</text>
+<text class="branch" x="276" y="459">Evet</text>
+<text class="branch" x="430" y="357">Hayır</text>
+<text class="code" x="240" y="561">indegree(v) = 0?</text>
+<text class="branch" x="51" y="540">Hayır</text>
+<text class="branch" x="276" y="662">Evet</text>
+<text class="code" x="240" y="727">enqueue(Q, v)</text>
+<text class="hint" x="240" y="754">v’yi kuyruğa ekle</text>
+<text x="744" y="118">Q’da düğüm</text>
+<text x="744" y="145">kaldı mı?</text>
+<text class="branch" x="928" y="110">Hayır</text>
+<text x="1002" y="131">Bitir</text>
+<text class="branch" x="780" y="202">Evet</text>
+<text class="code" x="744" y="257">v := dequeue(Q)</text>
+<text class="hint" x="744" y="284">Kuyruğun başından v’yi çıkar</text>
+<text class="code" x="744" y="384">Yaz(v)</text>
+<text x="744" y="491">Sırada v’den çıkan</text>
+<text x="744" y="518">bir ok (v → w) var mı?</text>
+<text class="branch" x="549" y="484">Hayır</text>
+<text class="branch" x="780" y="575">Evet</text>
+<text class="code" style="font-size:20px" x="744" y="634">indegree(w) := indegree(w) − 1</text>
+<text class="code" x="744" y="773">indegree(w) = 0?</text>
+<text class="branch" x="950" y="753">Hayır</text>
+<text class="branch" x="780" y="863">Evet</text>
+<text class="code" x="744" y="916">enqueue(Q, w)</text>
+<text class="hint" x="744" y="943">w’yi kuyruğun sonuna ekle</text>
+<path d="M66 862H414" stroke="#394254" stroke-width="1.5"/>
+<text class="code" style="fill:#efbe72;font-size:19px" x="240" y="905">indegree(v)</text>
+<text style="fill:#c6c9d8;font-size:18px" x="240" y="938">v’ye gelen okların sayısıdır.</text>
+</svg>

@@ -24,6 +24,7 @@ AS = OUT / 'assets'
 GFX = AS / 'gfx'
 # Web için çizilen akış şemaları. PDF üretimi aynı adlı TikZ parçasını kullanır.
 WEB_FLOWS = {
+    'd10_akis_topo': ('flow-topolojik-siralama.svg', 1060, 996, 'Giriş derecesi ve kuyruk ile topolojik sıralama (TSort)'),
     'g10_akis_bfs': ('flow-bfs.svg', 1000, 896, 'Kuyruk ile genişlik öncelikli arama (BFS)'),
     'g10_akis_dfs': ('flow-dfs.svg', 960, 842, 'DFS(s) ve RDFS(v) ile derinlik öncelikli arama'),
 }
