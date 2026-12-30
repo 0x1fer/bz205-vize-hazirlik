@@ -1329,26 +1329,26 @@ assert fark02
 
 
 def soru_2026(f, mz, mt, s):
-    c, Y, Q_ = [], list(mz), list(mt)
-    s()
-    i = 0
-    while s() and i < len(f):
-        s(); a = YigindaVarMi(Y, f[i], s)
-        s(); b = KuyruktaVarMi(Q_, f[i], s)
-        s(2)
-        if a or b:
-            c.append(f[i]); s()
-        i += 1; s()
-    G = []
+    """Müzik'i gez (Fizik ya da Matematik'te varsa yaz), sonra Matematik'i döndür (Fizik'te var, Müzik'te yok)"""
+    c, Y, Q_, G = [], list(mz), list(mt), []
     while s() and Y:
         o = Y.pop(); G.append(o); s(2)
-        s(); s.log += 1
-        if o not in f:
-            s()
-            if KuyruktaVarMi(Q_, o, s):
-                c.append(o); s()
+        s(); s.log += 1; a = o in f
+        s(); b = KuyruktaVarMi(Q_, o, s)
+        s(2)
+        if a or b:
+            c.append(o); s()
     while s() and G:
         Y.append(G.pop()); s(2)
+    s(); s(2 + 2 * len(Q_))
+    for _i in range(len(Q_)):
+        o = Q_.pop(0); s()
+        s(); s.log += 1
+        if o in f:
+            s()
+            if not YigindaVarMi(Y, o, s):
+                c.append(o); s()
+        Q_.append(o); s()
     assert Y == mz and Q_ == mt
     return c
 
@@ -1358,14 +1358,12 @@ for _ in range(2000):
     s = Say()
     c = soru_2026(f, mz, mt, s)
     assert sorted(c) == [x for x in range(14) if (x in f) + (x in mz) + (x in mt) >= 2]
-    F, M_, K_ = len(f), len(mz), len(mt)
-    assert s.t <= 7 * F * M_ + 5 * F * K_ + 5 * M_ * K_ + 18 * F + 15 * M_ + 4
-# 02'deki formül: 7fm + 5fk + 5mk + c m log f + 18f + 15m + 4  (üst sınır; var = true her aramada çalışmış sayılır)
-for F, M_, K_ in ((4, 0, 6), (5, 0, 5), (3, 0, 9)):
-    f = list(range(F)); mt = list(range(K_))
-    s = Say(); soru_2026(f, [], mt, s)
-    assert s.t == 5 * F * K_ + 18 * F + 4 - F        # yığın boş: YigindaVarMi 4 işlem (7*0+5 yerine)
-yaz('T2026', r'7fm+5fk+5mk+c\,m\log f+18f+15m+4', True)
+    M_, K_ = len(mz), len(mt)
+    assert s.log == M_ + K_ and 5 * M_ * K_ + 15 * M_ + 5 * K_ + 5 <= s.t <= 12 * M_ * K_ + 17 * M_ + 11 * K_ + 5
+for M_, K_ in ((4, 6), (5, 5), (3, 9), (0, 4)):          # Müzik, Matematik'in içinde ve hepsi Fizik'te: en kötü
+    s = Say(); soru_2026(list(range(K_)), list(range(M_)), list(range(K_)), s)
+    assert s.t == 12 * M_ * K_ + 17 * M_ + 11 * K_ + 5
+yaz('T2026', r'12mk+c\,(m+k)\log f+17m+11k+5', True)
 
 
 def tahta(Y, K, avl, s):
@@ -1430,7 +1428,6 @@ def akis(ad, basla, ilk, kosul, govde, karar, yazk, ileri, son='Bitir', gn=44):
 
 akis('akis_2021', 'HemBiyolojiHemFizik(fizik, biyoloji)', None, 'fizik.isEmpty() == false ?', ['o = fizik.pop()\\\\ G.push(o)'], 'biyoloji.Ara(o.ad, o.no) != NULL ?', 'Yaz(o)', None,
      son='G boşalana kadar\\\\ fizik.push(G.pop())')
-akis('akis_2026a', '1. bölüm: Fizik', 'o = fizik.IlkOgrenci()', 'o != NULL ?', ['m = YigindaVarMi(muzik, o.no)\\\\ k = KuyruktaVarMi(mat, o.no)'], 'm == true veya k == true ?', 'Yaz(o)', 'o = fizik.SonrakiOgrenci(o)', son='2. bölüme geç', gn=52)
 
 # ================================================================== 11. Kendiniz deneyin
 D = DiziYigin(4)

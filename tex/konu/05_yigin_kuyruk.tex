@@ -1398,77 +1398,94 @@ Temel veri yapıları fonksiyonlarını kullanabilirsiniz.
 \begin{cevap}
 \textbf{Kabuller} (kâğıda yazın): B+ ağacı öğrenci numarasına göre indeksli. Bir öğrenci bir yapıda en çok bir kez var. Herkes bir kez yazdırılacak.
 
-\textbf{Fikir.} En az iki ders alan biri ya Fizik'tedir ya değildir:
+\textbf{Fikir.} En az iki ders alan biri ya Müzik'tedir ya değildir:
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{l X l}
 \toprule Bölüm & Kimi bulur? & Gezilen\\\midrule
-1 & Fizik'te var, Müzik \emph{veya} Matematik'te de var & Fizik\\
-2 & Fizik'te \emph{yok}, Müzik \emph{ve} Matematik'te var & Müzik\\\bottomrule
+1 & Müzik'te var, Fizik \emph{veya} Matematik'te de var & Müzik\\
+2 & Müzik'te \emph{yok}, Fizik \emph{ve} Matematik'te var & Matematik\\\bottomrule
 \end{tabularx}
 \end{center}
 
-İki grubun ortak öğrencisi olamaz, kimse iki kez yazılmaz. Matematik kuyruğunu ayrıca gezmeye gerek yok: Matematik alan ve ikinci bir dersi olan öğrenci bu iki gruptan birindedir.
+İki grubun ortak öğrencisi olamaz, kimse iki kez yazılmaz. \vurg{B+ ağacını gezmeye gerek yok}, içinde yalnız arama yapıyoruz: Fizik alan ve ikinci bir dersi olan öğrenci bu iki gruptan birindedir.
 
 \textbf{a) Kod.} \texttt{YigindaVarMi} ve \texttt{KuyruktaVarMi} yukarıdaki fonksiyonlardır, sınavda onları da yazın.
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 IkiVeyaDahaFazla(BPlus fizik, Stack muzik, Queue mat)
-    // 1. bolum: Fizik alanlar
- 1  o = fizik.IlkOgrenci()
- 2  while (o != NULL)
- 3      m = YigindaVarMi(muzik, o.no)
- 4      k = KuyruktaVarMi(mat, o.no)
- 5      if (m == true || k == true)
+    Stack G
+    // 1. bolum: Muzik alanlar
+ 1  while (muzik.isEmpty() == false)
+ 2      o = muzik.pop();  G.push(o)
+ 3      fVar = fizik.Ara(o.no)
+ 4      kVar = KuyruktaVarMi(mat, o.no)
+ 5      if (fVar == true || kVar == true)
  6          Yaz(o)
- 7      o = fizik.SonrakiOgrenci(o)
-    // 2. bolum: Fizik almayan, Muzik ve Matematik alanlar
- 8  Stack G
- 9  while (muzik.isEmpty() == false)
-10      o = muzik.pop();  G.push(o)
-11      if (fizik.Ara(o.no) == NULL)
-12          if (KuyruktaVarMi(mat, o.no) == true)
-13              Yaz(o)
-14  while (G.isEmpty() == false)
-15      muzik.push(G.pop())
+ 7  while (G.isEmpty() == false)
+ 8      muzik.push(G.pop())
+    // 2. bolum: Muzik almayan, Fizik ve Matematik alanlar
+ 9  s = mat.size()
+10  for (i = 0; i < s; i++)
+11      o = mat.dequeue()
+12      if (fizik.Ara(o.no) == true)
+13          if (YigindaVarMi(muzik, o.no) == false)
+14              Yaz(o)
+15      mat.enqueue(o)
+\end{lstlisting}
+
+B+ ağacında arama (Bölüm 9), numarayı bulursa \texttt{true} döndürür:
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+bool Ara(int no)
+ 1  d = kok
+ 2  while (d yaprak degil)
+ 3      i = 1
+ 4      while (i <= d->anahtarSayisi && no >= d->anahtar[i])
+ 5          i = i + 1
+ 6      d = d->cocuk[i]
+ 7  for (j = 1; j <= d->veriSayisi; j++)
+ 8      if (d->veri[j].no == no)  return true
+ 9  return false
 \end{lstlisting}
 
 \emph{Bölümlerin açıklaması:}
 \begin{itemize}
 \item \textbf{YigindaVarMi.} Yığını geçici yığına boşaltarak arar, sonra geri doldurur.
 \item \textbf{KuyruktaVarMi.} Kuyruğu bir tur döndürerek arar.
-\item \textbf{1--7. satırlar.} B+ ağacında bütün öğrenciler yapraklardadır ve yapraklar birbirine bağlıdır. Soldan sağa yürüyüp her Fizik öğrencisini öteki iki yapıda arıyoruz. Birinde bulunması yeter.
-\item \textbf{8--13. satırlar.} Müzik öğrencilerine bakıyoruz. Fizik alıyorsa 1. bölümde yazıldı, atlıyoruz. Almıyorsa Matematik'te arıyoruz.
-\item \textbf{14--15. satırlar.} Müzik yığını eski hâline getirilir.
+\item \textbf{Ara.} Kökten yaprağa iner, numarayı yaprakta arar.
+\item \textbf{1--6. satırlar.} Her Müzik öğrencisini öteki iki yapıda arıyoruz. Birinde bulunması yeter.
+\item \textbf{7--8. satırlar.} Müzik yığını eski hâline getirilir.
+\item \textbf{9--15. satırlar.} Matematik kuyruğu bir tur döner. Öğrenci Fizik'te varsa Müzik'te de aranır. Müzik alıyorsa 1. bölümde yazıldı, atlıyoruz. Almıyorsa yazıyoruz.
 \end{itemize}
 
 \textbf{b) Akış diyagramı}
 \begin{center}
-\sigdir{\frag{d05_akis_2026a}}
+\sigdir{\frag{q2026_2_akis1}}
 \end{center}
 \begin{center}
-\sigdir{\frag{d05_akis_2026b}}
+\sigdir{\frag{q2026_2_akis2}}
 \end{center}
-Yardımcı fonksiyonların diyagramlarını da çizin, yukarıda ``bozmadan gezmek'' başlığında var.
+Yardımcı fonksiyonların diyagramlarını da çizin, ilk ikisi yukarıda ``bozmadan gezmek'' başlığında, \texttt{Ara} Bölüm 9'da var.
 
 \textbf{Karmaşıklık.} $f$: Fizik, $m$: Müzik, $k$: Matematik öğrenci sayısı. B+'ta bir arama $c\log f$. \texttt{||} iki işlem.
 \begin{center}\small
 \begin{tabular}{l l l}
 \toprule Satır & İş & En kötü\\\midrule
-1, 2 & İlk öğrenci, döngü & $f+2$\\
-3 & Yığında arama & $f(7m+6)$\\
-4 & Kuyrukta arama & $f(5k+7)$\\
-5, 6, 7 & Koşul, yazma, ilerleme & $4f$\\\midrule
-9, 10 & Döngü, \texttt{pop} ve \texttt{push} & $3m+1$\\
-11 & B+'ta arama & $m+c\,m\log f$\\
-12 & Kuyrukta arama & $m(5k+7)$\\
-13 & Yazma & $m$\\
-14, 15 & Geri yükleme & $3m+1$\\\bottomrule
+1, 2 & Döngü, \texttt{pop} ve \texttt{push} & $3m+1$\\
+3 & B+'ta arama & $m+c\,m\log f$\\
+4 & Kuyrukta arama & $m(5k+7)$\\
+5, 6 & Koşul, yazma & $3m$\\
+7, 8 & Geri yükleme & $3m+1$\\\midrule
+9, 10 & Boyut, döngü & $2k+3$\\
+11, 15 & \texttt{dequeue} ve \texttt{enqueue} & $2k$\\
+12 & B+'ta arama & $k+c\,k\log f$\\
+13, 14 & Yığında arama, yazma & $k(7m+6)$\\\bottomrule
 \end{tabular}
 \end{center}
+13 ile 14 birlikte sayıldı: öğrenci yığında bulunursa \texttt{var = true} çalışır, bulunmazsa yazma çalışır. İkisi birlikte olmaz.
 \[T=\frag{d05_T2026}\]
-Büyük terimler çarpımlardır: $O(fm+fk+mk)$. Üç sınıf da $n$ kişiyse $O(n^2)$.
+Büyük terim çarpımdır: $O(mk+(m+k)\log f)$. Üç sınıf da $n$ kişiyse $O(n^2)$.
 
-En iyi durumda da 1. bölüm yığını ve kuyruğu her Fizik öğrencisi için baştan sona gezer: $\Omega(fm+fk)$. Hepsi $n$ ise iki derece de $n^2$, $\Theta(n^2)$ yazılabilir.
+En iyi durumda da 1. bölüm kuyruğu her Müzik öğrencisi için baştan sona döndürür: $\Omega(mk)$. Hepsi $n$ ise iki derece de $n^2$, $\Theta(n^2)$ yazılabilir.
 \end{cevap}
 
 \subsubsection*{Başka bölümlerde çözülenler}

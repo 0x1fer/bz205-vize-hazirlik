@@ -575,7 +575,7 @@ formul('foto', [L_, Y_, K_], 'hepsi', 'vyq', [(7, 'vy'), (5, 'vq'), (16, 'v'), (
 formul('vize2021', [Y_, A_], 'hepsi', 'fb', [(8, 'f'), (2, '')])
 formul('uc', [Y_, A_, K_], 'hepsi', 'yak', [(5, 'yk'), (15, 'y'), (2, '')], agac=r'cy\log a')
 formul('tek', [A_, Y_, L_], 'tek', 'ayl', [(4, 'al'), (7, 'ay'), (18, 'a'), (2, '')], [(4, 'yl'), (15, 'y'), (2, '')], [(7, 'ly'), (9, 'l'), (2, '')], agac=r'c(y+l)\log a')
-formul('vize2026', [B_, Y_, K_], 'enaz2', 'fmk', [(7, 'fm'), (5, 'fk'), (18, 'f'), (2, '')], [(5, 'mk'), (15, 'm'), (2, '')], agac=r'c\,m\log f')
+formul('vize2026', [Y_, K_, B_], 'enaz2', 'mkf', [(5, 'mk'), (17, 'm'), (2, '')], [(7, 'km'), (11, 'k'), (3, '')], agac=r'c(m+k)\log f')
 formul('vize2025', [L_, K_, A_], 'enaz2', 'lqa', [(5, 'lq'), (13, 'l'), (2, '')], [(4, 'ql'), (13, 'q'), (3, '')], agac=r'c(l+q)\log a')
 formul('but2026', [Y_, K_, A_], 'enaz2', 'yka', [(5, 'yk'), (17, 'y'), (2, '')], [(7, 'ky'), (11, 'k'), (3, '')], agac=r'c(y+k)\log a')
 formul('tam2', [K_, Y_, B_], 'tam2', 'kyb', [(7, 'ky'), (13, 'k'), (3, '')], [(5, 'yk'), (14, 'y'), (2, '')], agac=r'c(k+y)\log b')
@@ -872,9 +872,9 @@ halka('halka3', m.out, True, ('Mat.', 'Türkçe', 'Hayat B.'))
 m = izle('iz4', [(A_, C), (Y_, A), (L_, B)], 'tek', ['Lojik', 'Olasılık', 'İngilizce'])
 assert m.out == [33, 12, 27]
 halka('halka4', m.out, True, ('Olasılık', 'İngilizce', 'Lojik'))
-# Tip 5: en az iki. B+ Fizik = C, yığın Müzik = A, kuyruk Matematik = B
-m = izle('iz5', [(B_, C), (Y_, A), (K_, B)], 'enaz2', ['Fizik', 'Müzik', 'Matematik'])
-assert m.out == [18, 21, 24, 15]
+# Tip 5: en az iki. Yığın Müzik = A, kuyruk Matematik = B, B+ Fizik = C (ağaç gezilmez, yalnız aranır)
+m = izle('iz5', [(Y_, A), (K_, B), (B_, C)], 'enaz2', ['Müzik', 'Matematik', 'Fizik'])
+assert m.out == [21, 18, 15, 24]
 halka('halka5', m.out, True, ('Müzik', 'Matematik', 'Fizik'))
 izle('iz5b', [(L_, A), (K_, B), (A_, C)], 'enaz2', ['A dersi', 'B dersi', 'C dersi'])
 # Tip 6: tam iki. Kuyruk Olasılık = B, yığın Lojik = A, B+ Felsefe = C
@@ -1138,8 +1138,8 @@ akis('akis_t3', 'UcDersiAlanlar(mat, hayat, turkce)', None, 'mat.isEmpty() == fa
 akis_ickok('akis_t4a', 'LojikGez(d)', 'YigindaVarMi(olas, d$\\to$ogr.no)\\\\ == false ve\\\\ ing.FindNode(d$\\to$ogr.no) == 0 ?', 'Yaz(d$\\to$ogr)')
 akis('akis_t4b', '2. kısım: Olasılık', None, 'olas.isEmpty() == false ?', [('o = olas.pop()\\\\ G.push(o)', 0)], 'lojik.Ara(o.no) == NULL ve\\\\ ing.FindNode(o.no) == 0 ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ olas.push(G.pop())')
 akis('akis_t4c', '3. kısım: İngilizce', 'd = ing.head', 'd != NULL ?', [], 'lojik.Ara(d$\\to$ogr.no) == NULL ve\\\\ YigindaVarMi(olas, d$\\to$ogr.no)\\\\ == false ?', 'Yaz(d$\\to$ogr)', 'd = d$\\to$next')
-akis('akis_t5a', '1. kısım: Fizik', 'o = fizik.IlkOgrenci()', 'o != NULL ?', [('v1 = YigindaVarMi(muzik, o.no)', 1), ('v2 = KuyruktaVarMi(mat, o.no)', 1)], 'v1 == true veya v2 == true ?', 'Yaz(o)', 'o = fizik.SonrakiOgrenci(o)', gn=60)
-akis('akis_t5b', '2. kısım: Müzik', None, 'muzik.isEmpty() == false ?', [('o = muzik.pop()\\\\ G.push(o)', 0)], 'fizik.Ara(o.no) == NULL ve\\\\ KuyruktaVarMi(mat, o.no)\\\\ == true ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ muzik.push(G.pop())')
+akis('akis_t5a', '1. kısım: Müzik', None, 'muzik.isEmpty() == false ?', [('o = muzik.pop()\\\\ G.push(o)', 0), ('v1 = KuyruktaVarMi(mat, o.no)', 1), ('v2 = (fizik.Ara(o.no) != NULL)', 1)], 'v1 == true veya v2 == true ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ muzik.push(G.pop())', gn=64)
+akis('akis_t5b', '2. kısım: Matematik', 's = mat.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = mat.dequeue()', 0)], 'YigindaVarMi(muzik, o.no) == false\\\\ ve fizik.Ara(o.no) != NULL ?', 'Yaz(o)', 'mat.enqueue(o)', dongu=True)
 akis('akis_t6a', '1. kısım: Olasılık', 's = olas.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = olas.dequeue()', 0), ('v1 = YigindaVarMi(lojik, o.no)', 1), ('v2 = (felsefe.Ara(o.no) != NULL)', 1)], 'v1 != v2 ?', 'Yaz(o)', 'olas.enqueue(o)', gn=64, dongu=True)
 akis('akis_t6b', '2. kısım: Lojik', None, 'lojik.isEmpty() == false ?', [('o = lojik.pop()\\\\ G.push(o)', 0)], 'KuyruktaVarMi(olas, o.no) == false\\\\ ve felsefe.Ara(o.no) != NULL ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ lojik.push(G.pop())')
 akis('akis_t7b', '2. kısım: Tarih', None, 'tarih.isEmpty() == false ?', [('o = tarih.pop()\\\\ G.push(o)', 0)], 'cog.FindNode(o.no) == 0 ?', 's = 1;\\; Almanca\'da varsa s = 2\\\\ Kaydet(o, s)', None, son='G boşalana kadar\\\\ tarih.push(G.pop())')
@@ -1182,7 +1182,7 @@ if '--json' in sys.argv:
         J.append(dict(yp=[[t, v] for t, v in yp], tip=tip, adim=adim, kod=[kod(yp[i][0], kip, [yp[j][0] for j in dig])[0] for i, kip, dig in plan(tip, len(yp))],
                       kare=[kayit(k) for k in m.kare]))
     for tip, yp in (('hepsi', [(Y_, A), (L_, B)]), ('hepsi', [(L_, B), (Y_, A)]), ('sadece', [(K_, A), (L_, B)]), ('hepsi', [(Y_, A), (A_, C), (K_, B)]), ('tek', [(A_, C), (Y_, A), (L_, B)]),
-                    ('enaz2', [(B_, C), (Y_, A), (K_, B)]), ('tam2', [(K_, B), (Y_, A), (B_, C)]), ('encok', [(L_, B), (Y_, A), (B_, C)])):
+                    ('enaz2', [(Y_, A), (K_, B), (B_, C)]), ('tam2', [(K_, B), (Y_, A), (B_, C)]), ('encok', [(L_, B), (Y_, A), (B_, C)])):
         for ad in (True, False):
             ekle(yp, tip, ad)
     for _ in range(400):

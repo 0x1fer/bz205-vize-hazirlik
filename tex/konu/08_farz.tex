@@ -719,34 +719,37 @@ $a$: Lojik, $y$: Olasılık, $l$: İngilizce. En kötü durum: hiç ortak öğre
 \textbf{Mantık.} En az iki ders alanları iki gruba ayırın:
 
 \begin{itemize}
-\item \textbf{Fizik alanlar.} Yanında Müzik \emph{veya} Matematik varsa iki dersi tamamdır. 1. kısım.
-\item \textbf{Fizik almayanlar.} Geriye iki ders kaldı, ikisini de almış olmalıdır. Müzik'i gez, Fizik'te \emph{yok} ama Matematik'te \emph{var} olanları yaz. 2. kısım.
+\item \textbf{Müzik alanlar.} Yanında Fizik \emph{veya} Matematik varsa iki dersi tamamdır. 1. kısım.
+\item \textbf{Müzik almayanlar.} Geriye iki ders kaldı, ikisini de almış olmalıdır. Matematik'i gez, Müzik'te \emph{yok} ama Fizik'te \emph{var} olanları yaz. 2. kısım.
 \end{itemize}
 
-Matematik'i ayrıca gezmeye gerek yok. Matematik'le birlikte başka ders alan herkes bu iki gruptan birine girdi. 2. kısımdaki ``Fizik'te yok'' koşulu da kimsenin iki kez yazılmamasını sağlar.
+\vurg{Fizik'i, yani B+ ağacını gezmeye gerek yok.} Fizik'le birlikte başka ders alan herkes bu iki gruptan birine girdi. Ağaçta yalnız arama yapıyoruz, o da $\log f$ sürer. 2. kısımdaki ``Müzik'te yok'' koşulu da kimsenin iki kez yazılmamasını sağlar.
 
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 IkiVeyaDahaFazlaDers(BPlus fizik, Stack muzik, Queue mat)
     Stack G
- 1  o = fizik.IlkOgrenci()                    // 1. kisim: Fizik alanlar
- 2  while (o != NULL)
- 3      v1 = YigindaVarMi(muzik, o.no)
- 4      v2 = KuyruktaVarMi(mat, o.no)
+ 1  while (muzik.isEmpty() == false)          // 1. kisim: Muzik alanlar
+ 2      o = muzik.pop();  G.push(o)
+ 3      v1 = KuyruktaVarMi(mat, o.no)
+ 4      v2 = (fizik.Ara(o.no) != NULL)
  5      if (v1 == true || v2 == true)
  6          Yaz(o)
- 7      o = fizik.SonrakiOgrenci(o)
- 8  while (muzik.isEmpty() == false)          // 2. kisim: Fizik almayanlar
- 9      o = muzik.pop();  G.push(o)
-10      if (fizik.Ara(o.no) == NULL && KuyruktaVarMi(mat, o.no) == true)
-11          Yaz(o)
-12  while (G.isEmpty() == false)
-13      muzik.push(G.pop())
+ 7  while (G.isEmpty() == false)
+ 8      muzik.push(G.pop())
+ 9  s = mat.size()                            // 2. kisim: Muzik almayanlar
+10  for (i = 0; i < s; i++)
+11      o = mat.dequeue()
+12      if (YigindaVarMi(muzik, o.no) == false && fizik.Ara(o.no) != NULL)
+13          Yaz(o)
+14      mat.enqueue(o)
 \end{lstlisting}
 
-\akisbaslik{1. kısım, Fizik}
+12. satırdaki iki koşulun yerini değiştirebilirsiniz. Vize çözümleri sayfasındaki çözüm önce Fizik'e bakıyor, bulunan öğrenciler aynıdır.
+
+\akisbaslik{1. kısım, Müzik}
 \begin{center}\sigdir{\frag{d08_akis_t5a}}\end{center}
 
-\akisbaslik{2. kısım, Müzik}
+\akisbaslik{2. kısım, Matematik}
 \begin{center}\sigdir{\frag{d08_akis_t5b}}\end{center}
 
 \par\needspace{18\baselineskip}
@@ -756,9 +759,9 @@ IkiVeyaDahaFazlaDers(BPlus fizik, Stack muzik, Queue mat)
 \frag{d08_iz5}
 \end{center}
 
-21 ve 18 Müzik'te de var ama ikinci kısımda yazılmadılar, çünkü ilk kısımda yazılmışlardı. Ekran: \textbf{\frag{d08_iz5_son}}.
+21 ve 15 Matematik'te de var ama ikinci kısımda yazılmadılar, çünkü ilk kısımda yazılmışlardı. Ekran: \textbf{\frag{d08_iz5_son}}.
 
-\viz{farz}{tip:enaz2;bplus/Fizik:21,18,33,24;yigin/Müzik:12,15,18,21;kuyruk/Matematik:15,27,24,21}
+\viz{farz}{tip:enaz2;yigin/Müzik:12,15,18,21;kuyruk/Matematik:15,27,24,21;bplus/Fizik:21,18,33,24}
 
 \subsubsection*{Yürütme zamanı}
 
@@ -767,12 +770,12 @@ $f$: Fizik, $m$: Müzik, $k$: Matematik.
 \begin{center}\small
 \begin{tabular}{l l}
 \toprule Kısım & İşlem\\\midrule
-1. Fizik'i gezme & $\frag{d08_T_vize20261}$\\
-2. Müzik'i gezme & $\frag{d08_T_vize20262}$ ve $c\,m\log f$\\\bottomrule
+1. Müzik'i gezme & $\frag{d08_T_vize20261}$ ve $c\,m\log f$\\
+2. Matematik'i gezme & $\frag{d08_T_vize20262}$ ve $c\,k\log f$\\\bottomrule
 \end{tabular}
 \end{center}
-\[T=\frag{d08_T_vize2026}\quad\Rightarrow\quad O(fm+fk+mk)\]
-1. kısımda yığın ve kuyruk her Fizik öğrencisi için baştan sona dolaşılır, erken durma yoktur. Bu yüzden hepsi $n$ iken en iyi durum da en kötü durum da $n^2$'dir: $\Theta(n^2)$.
+\[T=\frag{d08_T_vize2026}\quad\Rightarrow\quad O(mk+(m+k)\log f)\]
+1. kısımda kuyruk her Müzik öğrencisi için baştan sona döner, erken durma yoktur. Bu yüzden hepsi $n$ iken en iyi durum da en kötü durum da $n^2$'dir: $\Theta(n^2)$.
 
 % =====================================================================
 \subsection{Tip 6: sadece iki ders alanlar}
