@@ -306,7 +306,21 @@ Slaytta ve tahtada bu işlemin adı \texttt{find}. Sınavda \texttt{find(no)} de
 \sigdir{\frag{d08_ara_bplus}}
 \end{center}
 
-Kod Bölüm 9'daki \texttt{BArtiAra}'nın aynısıdır. Biz kısaca \texttt{B.Ara(no)} yazıyoruz. Bulursa öğrenciyi, bulamazsa NULL döndürdüğünü kabul ediyoruz. Sarı 24 bir öğrenci değil yol tabelasıdır. Öğrenci 24'ü \emph{yaprakta} görmeden ``var'' demeyin.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Ogrenci* Ara(int no)
+ 1  d = kok
+ 2  while (d yaprak degil)
+ 3      i = 1
+ 4      while (i <= d->anahtarSayisi && no >= d->anahtar[i])
+ 5          i = i + 1
+ 6      d = d->cocuk[i]
+ 7  for (j = 1; j <= d->veriSayisi; j++)
+ 8      if (d->veri[j].no == no)
+ 9          return d->veri[j]
+10  return NULL
+\end{lstlisting}
+
+1--6. satırlar yaprağa iner: numara anahtardan küçükse soldaki çocuğa, eşit ya da büyükse sağa. 7--9. satırlar yaprağın içinde arar. Bulursa öğrenciyi, bulamazsa NULL döndürür. Sarı 24 bir öğrenci değil yol tabelasıdır. Öğrenci 24'ü \emph{yaprakta} görmeden ``var'' demeyin.
 
 \begin{dikkat}[Ağaç başka bir alana göre kurulmuşsa]
 Bazı sorularda ağaç numaraya değil \textbf{ada} ya da \textbf{soyada} göredir. O ağaçta numarayla aşağı inilemez, sağa mı sola mı gideceğinizi bilemezsiniz. Üç yolunuz var:

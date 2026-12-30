@@ -37,7 +37,7 @@
       <p class="kicker">Konu anlatımı</p>
       <h1><span class="fs-l">Vize Konuları – Detaylı Konu Anlatımı</span></h1>
       <p class="byline">Ders videoları (transkriptler), slaytlar, çıkmış sorular ve öğrenci notlarından derlenmiştir</p>
-      <ul class="chips"><li>13 bölüm</li><li>1028 diyagram</li><li>76 soru</li><li>75 çözüm kutusu</li><li>108 kod bloğu</li><li>86 etkileşimli animasyon</li></ul>
+      <ul class="chips"><li>13 bölüm</li><li>1028 diyagram</li><li>76 soru</li><li>75 çözüm kutusu</li><li>109 kod bloğu</li><li>86 etkileşimli animasyon</li></ul>
     </header>
     <article class="prose">
 <section class="box box-bilgi"><div class="box-h"><i class="shape s-islem"></i><span class="bt">Nasıl kullanılır?</span></div><div class="box-b"><p>Kırmızı çerçeveli <strong>“Hoca derste vurguladı”</strong> kutuları ders videolarından birebir alıntılardır; köşeli parantezdeki [video dakika] ile videoya dönüp bakabilirsiniz. Turuncu kutular sınavda sık yapılan hataları, mavi kutular ek bilgileri içerir. Konular dersteki sırayla verilmiştir; vize kapsamı genelde 1–8. bölümlerdir, 9. bölüm bazı yıllarda vizeye girmiştir.</p></div></section>
@@ -3721,7 +3721,18 @@ Node* Ara(<span class="k-k">string</span> ad, <span class="k-k">int</span> no)  
 <p>Slaytta ve tahtada bu işlemin adı <code class="tt">find</code>. Sınavda <code class="tt">find(no)</code> de yazabilirsiniz.</p>
 <h4 id="b-agacinda-yapraga-in-yaprakta-ara" class="h"><span class="num"></span><span class="ht">B+ ağacında: yaprağa in, yaprakta ara</span></h4>
 <div class="center"><figure class="gfx gfx-fig"><button type="button" class="zoom" aria-label="Büyüt"><img src="assets/gfx/g_a14410c51ebd.svg" width="414" height="93" loading="lazy" alt="Diyagram"></button></figure></div>
-<p>Kod Bölüm 9'daki <code class="tt">BArtiAra</code>'nın aynısıdır. Biz kısaca <code class="tt">B.Ara(no)</code> yazıyoruz. Bulursa öğrenciyi, bulamazsa NULL döndürdüğünü kabul ediyoruz. Sarı 24 bir öğrenci değil yol tabelasıdır. Öğrenci 24'ü <em>yaprakta</em> görmeden “var” demeyin.</p>
+<div class="code"><pre><code>Ogrenci* Ara(<span class="k-k">int</span> no)
+ <span class="k-n">1</span>  d = kok
+ <span class="k-n">2</span>  <span class="k-k">while</span> (d yaprak degil)
+ <span class="k-n">3</span>      i = <span class="k-n">1</span>
+ <span class="k-n">4</span>      <span class="k-k">while</span> (i &lt;= d-&gt;anahtarSayisi &amp;&amp; no &gt;= d-&gt;anahtar[i])
+ <span class="k-n">5</span>          i = i + <span class="k-n">1</span>
+ <span class="k-n">6</span>      d = d-&gt;cocuk[i]
+ <span class="k-n">7</span>  <span class="k-k">for</span> (j = <span class="k-n">1</span>; j &lt;= d-&gt;veriSayisi; j++)
+ <span class="k-n">8</span>      <span class="k-k">if</span> (d-&gt;veri[j].no == no)
+ <span class="k-n">9</span>          <span class="k-k">return</span> d-&gt;veri[j]
+<span class="k-n">10</span>  <span class="k-k">return</span> <span class="k-k">NULL</span></code></pre></div>
+<p>1–6. satırlar yaprağa iner: numara anahtardan küçükse soldaki çocuğa, eşit ya da büyükse sağa. 7–9. satırlar yaprağın içinde arar. Bulursa öğrenciyi, bulamazsa NULL döndürür. Sarı 24 bir öğrenci değil yol tabelasıdır. Öğrenci 24'ü <em>yaprakta</em> görmeden “var” demeyin.</p>
 <section class="box box-dikkat"><div class="box-h"><i class="shape s-karar"></i><span class="bt">Ağaç başka bir alana göre kurulmuşsa</span></div><div class="box-b"><p>Bazı sorularda ağaç numaraya değil <strong>ada</strong> ya da <strong>soyada</strong> göredir. O ağaçta numarayla aşağı inilemez, sağa mı sola mı gideceğinizi bilemezsiniz. Üç yolunuz var:</p>
 <ul class="l"><li><strong>O ağacı gezilen yapı yapın.</strong> Gezerken anahtar önemli değildir. En temizi budur.</li><li><strong>Anahtarla arayın.</strong> Ada göre kurulu ağaçta adla inin, aynı adda başka biri olabileceği için numarayı da karşılaştırın.</li><li><strong>Bütün ağacı gezin.</strong> Çalışır ama <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> olur, ağacın faydası kalmaz (Bölüm 6, <code class="tt">genelAra</code>).</li></ul></div></section>
 <h4 id="hepsi-tek-tabloda" class="h"><span class="num"></span><span class="ht">Hepsi tek tabloda</span></h4>
@@ -5820,7 +5831,7 @@ RDFS(v)
     <p class="search-hint">Yukarı/aşağı ok ile seç, Enter ile git, Esc ile kapat.</p>
   </div>
 </div>
-<script src="assets/search-index.js?v=b5e2415a"></script>
+<script src="assets/search-index.js?v=ac16534f"></script>
 <script src="assets/app.js?v=40258dda"></script>
 <script src="assets/viz.js?v=376bb79b"></script>
 </body>
