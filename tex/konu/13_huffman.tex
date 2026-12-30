@@ -29,6 +29,20 @@ ASCII'de 100 civarında yazılabilir karakter vardır. $2^6=64$ yetmez, $2^7=128
 
 Slayt 4'teki dosyada yalnız 7 farklı karakter geçiyor: a, e, i, s, t, boşluk (\textbf{sp}) ve yeni satır (\textbf{nl}). Bir karakterin metinde kaç kez geçtiğine \textbf{frekans} denir.
 
+\textbf{Slayt bu 58 karakterin kendisini yazmıyor}, yalnız frekanslarını veriyor. Neyi saydığımız görünsün diye aynı frekansları veren bir metni biz yazdık:
+
+\begin{center}
+\texttt{site ise ata et asit eee iii aaa eee iii aaaa eee iii eee}
+\end{center}
+
+Metnin anlamlı olması gerekmiyor, önemli olan sayılar. Aşağıda aynı metin 20'şer karaktere bölünmüş halde duruyor. Boşluklar \texttt{\_} ile, sondaki yeni satır \textbf{nl} ile gösterildi. Sağdaki sütunlar o satırda her karakterin kaç kez geçtiğidir:
+
+\begin{center}\small
+\frag{d13_metin58}
+\end{center}
+
+58 karakterin 44'ü harf, 13'ü boşluk, 1'i yeni satır. En alttaki toplamlar slayttaki frekanslardır. \vurg{Huffman ağacı yalnız bu sayılara bakar}: harflerin yerini değiştirseniz de ağaç ve toplam bit aynı kalır. Sınavda metin yerine doğrudan frekans tablosu verilebilir.
+
 7 karakter için kaç bit gerekir? $2^2=4$ yetmez, $2^3=8$ yeter. Her karaktere \textbf{3 bit}:
 
 \begin{center}\small
@@ -151,7 +165,7 @@ Bu diyagramı iyi öğrenin. Öğrencilerin hatırladığına göre 2025-26 fina
 % =====================================================================
 \subsection{En iyi ağaç: 146 bit}
 
-Aynı 58 karakter için slayt 8 şu ağacı veriyor. Sık geçen e, i ve sp köke yakın. Seyrek geçen s ve nl en dipte.
+Aynı 58 karakter (bölümün başındaki \texttt{site ise ata \ldots} metni) için slayt 8 şu ağacı veriyor. Sık geçen e, i ve sp köke yakın. Seyrek geçen s ve nl en dipte.
 
 \begin{center}
 \frag{d13_s8}
@@ -287,7 +301,7 @@ Kodlar değişti, hatta uzunlukları bile değişti. \vurg{Toplam ikisinde de 12
 a:10, e:15, i:12, s:3, t:4, sp:13, nl:1 frekansları için Huffman ağacını kurunuz, kodları ve toplam bit sayısını bulunuz.
 \end{soru}
 
-Adım 1 slaytta hazır, frekanslar verilmiş. Adım 2--4: karakterleri küçükten büyüğe sırala, her birini tek düğümlü ağaç yap. Kırmızı sayı ağırlıktır:
+Adım 1 slaytta hazır, frekanslar verilmiş. Bölümün başındaki 58 karakterlik metni sayınca da bunlar çıkar. Adım 2--4: karakterleri küçükten büyüğe sırala, her birini tek düğümlü ağaç yap. Kırmızı sayı ağırlıktır:
 
 \begin{center}
 \frag{d13_o1_ilk}
@@ -649,9 +663,31 @@ Kontrol: $2+2+3+4+4+6+8+10+18=57$. Sabit kodda 10 karakter için 4 bit gerekir, 
 
 \frag{d13_c1_bit}
 
-\textbf{5. Akış diyagramı.} Ağacı okuyan sistem için ``Kod çözme'' başlığındaki \texttt{KodCoz} diyagramı çizilir. Soru ``ağacı oluşturma'' ya da ``ağaca ekleme'' diyorsa \texttt{HuffmanAgaci} diyagramı çizilir.
+\textbf{5. Akış diyagramı.} Ağacı okuyan sistem \texttt{KodCoz}'dur. Kökten başlar, bit 0 ise sola, 1 ise sağa iner. Yaprağa gelince karakteri yazar ve köke döner:
 
-\textbf{6. Karmaşıklık.} $n$ metnin uzunluğu, $k$ farklı karakter sayısı. Ağacı kurup metni kodlamak sıralı listeyle $O(n+k^2)$, heap ile $O(n+k\log k)$. $B$ bitlik diziyi okumak $O(B)$. Bu soruda $n=18$, $k=10$, $B=57$.
+\begin{center}\sigdir{\frag{d13_akis_coz}}\end{center}
+
+Kodlanmış metnin başında deneyelim: \texttt{1010} H yaprağına, \texttt{00} ı yaprağına, \texttt{011} z yaprağına götürür. Soru ``ağacı oluşturma'' ya da ``ağaca ekleme'' diyorsa \texttt{HuffmanAgaci} diyagramı çizilir.
+
+\textbf{6. Karmaşıklık.} $n$ metnin uzunluğu, $k$ farklı karakter sayısı. Ağacı kurup metni kodlamak sıralı listeyle $O(n+k^2)$, heap ile $O(n+k\log k)$. Bu soruda $n=18$, $k=10$.
+
+Diyagramdaki okuma işini satır satır sayalım. Dizide $B$ bit var, bu soruda $B=57$. Her karakter için bir kez yaprağa gelinir, yani $n$ kez:
+
+\begin{center}\small
+\begin{tabular}{l c}
+\toprule Satır & Kaç kez?\\\midrule
+\texttt{d = kok} (başta) & $1$\\
+Bitler döngüsü & $2B+2$\\
+\texttt{b == 0} kontrolü & $B$\\
+Sola ya da sağa inme & $B$\\
+\texttt{d yaprak} kontrolü & $B$\\
+Karakteri yazma & $n$\\
+\texttt{d = kok} (köke dönme) & $n$\\\midrule
+\textbf{Toplam} & $\mathbf{5B+2n+3}$\\\bottomrule
+\end{tabular}
+\end{center}
+
+$T=5\cdot57+2\cdot18+3=324$. Her karakter en az 1 bit olduğu için $n\le B$, sonuç $O(B)$.
 \end{cevap}
 
 \viz{huffman}{metin:Hızlı Arabalarımız;secenek:harf}

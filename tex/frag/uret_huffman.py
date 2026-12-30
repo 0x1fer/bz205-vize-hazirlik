@@ -288,6 +288,17 @@ yaz('s6_yol', agac([A6], bit=True, agirlik=False, dx=1.0, D=1.05, ad=False, yol=
 L = [r'\begin{tabular}{c c c c}', r'\toprule Karakter & Kod & Frekans & Toplam bit\\\midrule']
 L += [rf'{k} & \texttt{{{SABIT[k]}}} & {f} & {3 * f}\\' for k, f in S4]
 yaz('sabit', '\n'.join(L + [r'\midrule Toplam & & 58 & \textbf{174}\\\bottomrule', r'\end{tabular}']))
+# slaytta metin yok, yalnız frekanslar var: aynı frekansları veren örnek metin (bizim)
+METIN58 = 'site ise ata et asit eee iii aaa eee iii aaaa eee iii eee\n'
+assert len(METIN58) == 58 and dict(tablo(METIN58)) == F4
+assert [sum(len(K[ADI.get(c, c)]) for c in METIN58) for K in (SABIT, EN_IYI)] == [174, 146]
+L = [r'\begin{tabular}{c l ' + 'c ' * len(S4) + '}', r'\toprule Sıra & Metin & ' + ' & '.join(k for k, _ in S4) + r'\\\midrule']
+for i in range(0, 58, 20):
+    p = METIN58[i:i + 20]
+    g = r'\texttt{' + p.rstrip('\n').replace(' ', r'\_') + '}' + (r' \textbf{nl}' if p.endswith('\n') else '')
+    say = [sum(ADI.get(c, c) == k for c in p) for k, _ in S4]
+    L.append(rf"{i + 1}--{i + len(p)} & {g} & {' & '.join(map(str, say))}\\")
+yaz('metin58', '\n'.join(L + [r'\midrule Toplam & 58 karakter & ' + ' & '.join(rf'\textbf{{{f}}}' for _, f in S4) + r'\\\bottomrule', r'\end{tabular}']))
 L = [r'\begin{tabular}{c c l c l c c}', r'\toprule Karakter & Frekans & Sabit & Bit & Slayt 8 & Bit & Fark\\\midrule']
 fark = []
 for k, f in S4:
