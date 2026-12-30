@@ -1,0 +1,17 @@
+\begin{tikzpicture}[ak]
+\node[basla] (b) {1. bölüm: Müzik};
+\node[islem,below=of b] (i) {G = boş yığın};
+\node[karar,below=8mm of i] (k) {muzik.isEmpty() == false ?};
+\node[islem,below=9mm of k] (c) {o = muzik.pop()\\ G.push(o)};
+\node[fonk,below=of c,text width=66mm] (a) {fVar = fizik.Ara(o.no)\\ kVar = KuyruktaVarMi(mat, o.no)};
+\node[karar,below=of a,aspect=2.8] (q) {fVar == true veya\\ kVar == true ?};
+\node[ekran,below=9mm of q] (y) {Yaz(o)};
+\node[karar] (g) at ($(c)+(82mm,0)$) {G.isEmpty() == false ?};
+\node[islem,below=9mm of g,text width=38mm] (p) {muzik.push(G.pop())};
+\node[dur,right=12mm of g] (d) {2. bölüme geç};
+\coordinate (J) at ($(y.south)+(0,-5mm)$); \coordinate (L) at ($(a.west |- k.west)+(-6mm,0)$); \coordinate (R) at ($(q.east)+(8mm,0)$);
+\draw[ok] (b)--(i); \draw[ok] (i)--(k); \draw[ok] (k)--node[right]{Evet}(c); \draw[ok] (c)--(a); \draw[ok] (a)--(q); \draw[ok] (q)--node[right]{Evet}(y);
+\draw[thick] (y)--(J); \draw[thick] (q.east)--node[above]{Hayır}(R)|-(J); \draw[ok] (J)-|(L)--(k.west);
+\draw[ok] (k)--node[above,pos=.35]{Hayır}(k.east -| g)--(g.north); \draw[ok] (g)--node[right]{Evet}(p); \draw[ok] (p.south)--++(0,-4mm)-|($(g.west)+(-6mm,0)$)--(g.west);
+\draw[ok] (g)--node[above]{Hayır}(d);
+\end{tikzpicture}

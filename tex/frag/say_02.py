@@ -185,4 +185,37 @@ for n in range(1,8):
         c=S(); gez(c,k); assert c.t==6*n+2-0,(n,c.t)
     if n==7: print('sil en kötü (h: işlem):',enk)
 assert all(enk[H]==6*H+14 for H in enk if 1<=H<=5), enk   # iki cocuklu kok icin en az h+2 dugum gerekir
+# 2026-27 vize S2: B+ gezilmez, yalniz aranir (fizik agac, muzik yigin, mat kuyruk)
+def iki_veya(F,M,K):
+    c=S(); z=[]; M=list(M); K=list(K); G=[]
+    def bara(x): c(L); return x in F
+    while c() and M:
+        o=M.pop(); G.append(o); c(2)
+        f=bara(o); c(); k=kuyruk_ara(c,K,o); c()
+        c(2)
+        if f or k: z.append(o); c()
+    while c() and G: M.append(G.pop()); c(2)
+    c(); s=len(K); c(2+2*s-s)          # s = size; for basligi 1+(s+1)+s
+    for i in range(s):
+        c()                            # for basliginin i++ payi
+        o=K.pop(0); c()
+        c()
+        if bara(o):
+            c()
+            if not yigin_ara(c,M,o): z.append(o); c()
+        K.append(o); c()
+    return c.t,M,K,z
+import random
+_r=random.Random(1)
+for _ in range(20000):
+    n=_r.randint(1,9); F,M,K=[[o for o in range(n) if _r.random()<.5] for _ in 'fmk']
+    _r.shuffle(M); _r.shuffle(K); m,k=len(M),len(K)
+    t,M2,K2,z=iki_veya(set(F),M,K)
+    assert M2==M and K2==K and len(set(z))==len(z)
+    assert set(z)=={o for o in range(n) if (o in F)+(o in M)+(o in K)>=2}
+    assert 5*m*k+L*(m+k)+15*m+5*k+5 <= t <= 12*m*k+L*(m+k)+17*m+11*k+5,(m,k,t)
+for m in range(8):
+    for k in range(m,10):
+        assert iki_veya(set(range(k)),range(m),range(k))[0]==12*m*k+L*(m+k)+17*m+11*k+5      # en kotu
+        assert iki_veya(set(),range(m),range(20,20+k))[0]==5*m*k+L*(m+k)+15*m+5*k+5          # en iyi
 print('tamam')

@@ -1550,7 +1550,15 @@ Zaman karmaşıklığı & $\boldsymbol{\Omega}\mathbf{(n\log n)}$ & $\mathbf{O(n
 \begin{cozum}
 \textbf{Varsayımlar} (cevapta yazılmalıdır): B+ ağacı (Fizik) \emph{öğrenci numarasına göre} indekslidir; aynı öğrenci = aynı numara; bir öğrenci bir yapıda en fazla bir kez bulunur. ``2 veya daha fazla ders'' = en az iki yapıda bulunan öğrenci; her öğrenci \emph{bir kez} yazdırılmalıdır. Yapılar bozulmamalıdır (yığın geçici yığınla, kuyruk döndürülerek gezilir).
 
-\textbf{Mantık (küme işlemi):} En az iki ders alan öğrenci ya Fizik alıyordur ve Müzik ya da Matematikten en az birini de alıyordur, ya da Fizik almıyordur ama hem Müzik hem Matematik alıyordur. 1.~bölüm ilk grubu, 2.~bölüm ikinci grubu bulur; iki grup ayrık olduğu için kimse iki kez yazılmaz.
+\textbf{Mantık:} En az iki ders alan öğrenci ya Müzik alıyordur ya da almıyordur.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{l X l l}
+\toprule Bölüm & Kimi bulur? & Gezilen & Aranan\\\midrule
+1 & Müzik'te var, Fizik \emph{veya} Matematik'te de var & Müzik & Fizik, Matematik\\
+2 & Müzik'te \emph{yok}, Fizik \emph{ve} Matematik'te var & Matematik & Fizik, Müzik\\\bottomrule
+\end{tabularx}
+\end{center}
+İki grubun ortak öğrencisi olamaz, kimse iki kez yazılmaz. \vurg{B+ ağacını gezmeye gerek yok}, içinde yalnız arama yapıyoruz. Aramayı derste gördük ve $\log f$ sürer.
 \begin{cevap}[a) Fonksiyon kodu]
 \begin{lstlisting}
 // fizik: B+ agaci (no ile), muzik: yigin, mat: kuyruk
@@ -1572,64 +1580,83 @@ bool KuyruktaVarMi(Queue Q, int no)       // kuyruk bir tur dondurulur
 12     Q.enqueue(o)                       // ayni sirayla arkaya geri koy
 13  return var
 
+bool Ara(int no)                          // B+ agacinda: fizik.Ara(no)
+14  d = kok
+15  while (d yaprak degil)                // 15-19: yapraga in
+16     i = 1
+17     while (i <= d->anahtarSayisi && no >= d->anahtar[i])
+18        i = i + 1
+19     d = d->cocuk[i]
+20  for (j = 1; j <= d->veriSayisi; j++)  // yaprakta ara
+21     if (d->veri[j].no == no)  return true
+22  return false
+
 IkiVeyaDahaFazlaDers(BPlus fizik, Stack muzik, Queue mat)
- // 1. BOLUM: Fizik alanlar (B+ yapraklari soldan saga gezilir)
-14  ogr = fizik.IlkOgrenci()                     // en soldaki yapragin ilk verisi
-15  while (ogr != NULL)
-16     m = YigindaVarMi(muzik, ogr.no)
-17     k = KuyruktaVarMi(mat, ogr.no)
-18     if (m == true || k == true)               // Fizik + en az bir ders daha
-19        Yaz(ogr.no, ogr.ad, ogr.soyad)
-20     ogr = fizik.SonrakiOgrenci(ogr)           // yapraktaki sonraki / sonraki yaprak
- // 2. BOLUM: Fizik almayan, Muzik + Matematik alanlar
-21  Stack G
-22  while (muzik.isEmpty() == false)
-23     o = muzik.pop();  G.push(o)
-24     if (fizik.Ara(o.no) == NULL)              // B+ aramasi: log f
-25        if (KuyruktaVarMi(mat, o.no) == true)
-26           Yaz(o.no, o.ad, o.soyad)
-27  while (G.isEmpty() == false)                 // muzigi geri yukle
-28     muzik.push(G.pop())
+ // 1. BOLUM: Muzik alanlar
+23  Stack G
+24  while (muzik.isEmpty() == false)
+25     o = muzik.pop();  G.push(o)
+26     fVar = fizik.Ara(o.no)             // B+ aramasi: log f
+27     kVar = KuyruktaVarMi(mat, o.no)
+28     if (fVar == true || kVar == true)  // Muzik + en az bir ders daha
+29        Yaz(o.no, o.ad, o.soyad)
+30  while (G.isEmpty() == false)          // muzigi geri yukle
+31     muzik.push(G.pop())
+ // 2. BOLUM: Muzik almayan, Fizik + Matematik alanlar
+32  s = mat.size()
+33  for (i = 0; i < s; i++)
+34     o = mat.dequeue()
+35     if (fizik.Ara(o.no) == true)
+36        if (YigindaVarMi(muzik, o.no) == false)
+37           Yaz(o.no, o.ad, o.soyad)
+38     mat.enqueue(o)                     // kuyruk eski haline doner
 \end{lstlisting}
 \end{cevap}
 \begin{cevap}[a) Kodun bölümlerinin açıklaması]
 \begin{itemize}
 \item \textbf{Satır 1--7 (\texttt{YigindaVarMi}):} Yığına yalnızca tepeden erişilebilir; bu yüzden elemanlar \texttt{pop} ile tek tek alınır ve kaybolmasın diye geçici yığın \texttt{G}'ye \texttt{push} edilir. Numara eşleşirse \texttt{var} doğru olur. Sonra \texttt{G}'deki elemanlar geri aktarılır: iki kez ters çevrilen yığın \emph{aynı sırayla} eski hâline döner.
 \item \textbf{Satır 8--13 (\texttt{KuyruktaVarMi}):} Kuyruktan yalnızca önden alınıp arkaya eklenebilir. Kuyruğun boyutu kadar \texttt{dequeue}--\texttt{enqueue} yapılır; tur bitince her eleman başladığı yere döner, kuyruk değişmez.
-\item \textbf{Satır 14--20 (1. bölüm):} B+ ağacında bütün veriler yapraklardadır ve yapraklar soldan sağa birbirine bağlıdır; Fizik öğrencileri yapraklar üzerinden tek tek gezilir. Her biri yığında ve kuyrukta aranır; en az birinde varsa öğrenci en az iki ders alıyordur ve yazdırılır.
-\item \textbf{Satır 21--28 (2. bölüm):} Müzik yığını geçici yığın yardımıyla gezilir. Fizik alanlar 1. bölümde zaten yazıldığı için önce B+'ta aranır (numaraya göre indeksli olduğu için $\log$ maliyetli); Fizik'te \emph{yoksa} ve kuyrukta (Matematik) varsa yazdırılır. Sonunda Müzik yığını geri yüklenir.
-\item \textbf{Neden ayrıca Matematik kuyruğu gezilmez?} Matematik alan ve en az iki ders alan biri, ya Fizik de alıyordur (1. bölümde yazıldı) ya da Müzik de alıyordur (2. bölümde yazıldı). Üçüncü bir gezmeye gerek yoktur.
+\item \textbf{Satır 14--22 (\texttt{Ara}):} Kökten başlar. Numara anahtardan küçükse soldaki çocuğa, eşit ya da büyükse sağa iner. Yaprağa gelince veriye sırayla bakar. Ağaçtan bir şey silinmediği için bulunca hemen \texttt{return} edilebilir.
+\item \textbf{Satır 23--31 (1. bölüm):} Müzik yığını geçici yığın yardımıyla gezilir. Her öğrenci Fizik ağacında ve Matematik kuyruğunda aranır; en az birinde varsa en az iki ders alıyordur ve yazdırılır. Sonunda Müzik yığını geri yüklenir.
+\item \textbf{Satır 32--38 (2. bölüm):} Matematik kuyruğu bir tur döndürülür. Öğrenci Fizik'te varsa Müzik'te de aranır. Müzik'te \emph{varsa} 1. bölümde zaten yazılmıştır, atlanır. Yoksa Fizik + Matematik alıyordur ve yazdırılır.
+\item \textbf{Neden ayrıca Fizik ağacı gezilmez?} Fizik alan ve en az iki ders alan biri, ya Müzik de alıyordur (1. bölümde yazıldı) ya da Matematik de alıyordur (2. bölümde yazıldı). Üçüncü bir gezmeye gerek yoktur.
 \item Hiçbir yapıdan kalıcı silme / ekleme yapılmadığı için sınıf listeleri korunur.
 \end{itemize}
 \end{cevap}
 \begin{cevap}[b) Akış diyagramı]
 \begin{center}
-\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}\centering\textbf{1. bölüm}\\[2pt]\scalebox{0.72}{\akisFarz{ogr = fizik.IlkOgrenci()}{ogr != NULL ?}{m = YigindaVarMi(muzik, ogr.no)}{k = KuyruktaVarMi(mat, ogr.no)}{m == true veya\\ k == true ?}{ogr = fizik.SonrakiOgrenci(ogr)}{2. bölüme geç}}\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}\centering\textbf{2. bölüm}\\[2pt]\scalebox{0.72}{\akisFarz{G = boş yığın}{muzik.isEmpty()\\ == false ?}{o = muzik.pop()\\ G.push(o)}{f = fizik.Ara(o.no)\\ k = KuyruktaVarMi(mat, o.no)}{f == NULL ve\\ k == true ?}{(döngü başına dön)}{G boşalana kadar:\\ muzik.push(G.pop())}}\end{minipage}
+\sigdir{\frag{q2026_2_akis1}}
 \end{center}
-Yardımcı fonksiyonlar (çift kenarlı kutular) kendi yazdığımız fonksiyonlar olduğu için onların diyagramları da verilmelidir: \texttt{YigindaVarMi} = yığını bozmadan gezme, \texttt{KuyruktaVarMi} = kuyruğu döndürerek gezme (içindeki ``İşle'' kutusu: \texttt{o.no == no} ise \texttt{var = true}).
+\begin{center}
+\sigdir{\frag{q2026_2_akis2}}
+\end{center}
+Yardımcı fonksiyonlar kendi yazdığımız fonksiyonlar olduğu için onların diyagramları da verilmelidir: \texttt{YigindaVarMi} = yığını bozmadan gezme, \texttt{KuyruktaVarMi} = kuyruğu döndürerek gezme (içindeki ``İşle'' kutusu: \texttt{o.no == no} ise \texttt{var = true}).
 \begin{center}
 \begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\scalebox{0.8}{\akYiginGez}\end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\scalebox{0.8}{\akKuyrukGez}\end{minipage}
 \end{center}
-(2. bölümün koddaki hâlinde kuyruk araması yalnızca öğrenci Fizik'te yoksa yapılır; diyagramda iki arama tek kutuda gösterilmiştir.)
+\texttt{Ara} = B+ ağacında arama. Burada \texttt{x} aranan numaradır; ``x bulundu'' \texttt{return true}, ``x ağaçta yok'' \texttt{return false} demektir:
+\begin{center}
+\sigdir{\frag{d09_akis_ara}}
+\end{center}
 \end{cevap}
 \begin{cevap}[b) Yürütme zamanı ve zaman karmaşıklığı]
-$f$: Fizik (B+), $m$: Müzik (yığın), $k$: Matematik (kuyruk) öğrenci sayısı; B+ araması $c\log f$ (ağacın yüksekliği kadar düğüm). İki kriterli koşul (satır 18) hocanın kuralıyla 2 işlem sayılır.
+$f$: Fizik (B+), $m$: Müzik (yığın), $k$: Matematik (kuyruk) öğrenci sayısı; B+ araması $c\log f$ (ağacın yüksekliği kadar düğüm). İki kriterli koşul (satır 28) hocanın kuralıyla 2 işlem sayılır.
 
 \textbf{Yardımcı fonksiyonlar:} \texttt{YigindaVarMi}: $1 + (m+1) + 2m + m + 1 + (m+1) + 2m + 1 = \mathbf{7m+5}$;\quad \texttt{KuyruktaVarMi}: $2 + (2k+2) + k + (k+1) + k + 1 = \mathbf{5k+6}$ (\texttt{var = true} en fazla bir kez çalışır).
 \begin{center}\small\begin{tabular}{c l c}\toprule Satır & İşlem & Tekrar (en kötü)\\\midrule
-14 & ilk öğrenciyi al & 1\\ 15 & dış döngü kontrolü & $f+1$\\
-16 & yığında ara & $f + f(7m+5)$\\ 17 & kuyrukta ara & $f + f(5k+6)$\\
-18 & iki kriterli if ($\times 2$) & $2f$\\ 19 & yazdırma & $f$\\ 20 & sonraki öğrenci & $f$\\\midrule
-22 & döngü kontrolü & $m+1$\\ 23 & pop + push & $2m$\\ 24 & B+'ta ara & $m + m\,c\log f$\\
-25 & kuyrukta ara & $m + m(5k+6)$\\ 26 & yazdırma & $m$\\ 27, 28 & yığını geri yükle & $(m+1) + 2m$\\\bottomrule
+24 & döngü kontrolü & $m+1$\\ 25 & pop + push & $2m$\\
+26 & B+'ta ara & $m + m\,c\log f$\\ 27 & kuyrukta ara & $m + m(5k+6)$\\
+28 & iki kriterli if ($\times 2$) & $2m$\\ 29 & yazdırma & $m$\\ 30, 31 & yığını geri yükle & $(m+1) + 2m$\\\midrule
+32 & boyutu al & 1\\ 33 & for başlığı & $2k+2$\\ 34 & dequeue & $k$\\ 35 & B+'ta ara & $k + k\,c\log f$\\
+36, 37 & yığında ara, yazdır & $k + k(7m+5)$\\ 38 & enqueue & $k$\\\bottomrule
 \end{tabular}\end{center}
-\[T_{1.\,\text{bölüm}} = 7fm + 5fk + 18f + 2, \qquad T_{2.\,\text{bölüm}} = 5mk + c\,m\log f + 15m + 2\]
-\[T(f,m,k) = \mathbf{7fm + 5fk + 5mk + c\,m\log f + 18f + 15m + 4}\]
-\textbf{En kötü durum:} her Fizik öğrencisi yazdırılır ve hiçbir Müzik öğrencisi Fizik'te bulunmaz (2. bölümde kuyruk her seferinde baştan sona döndürülür). En yüksek dereceli terimler çarpımlardır: $\mathbf{O(fm + fk + mk)}$; üç sınıf da yaklaşık $n$ kişiyse $\mathbf{O(n^2)}$.
+Satır 36 ile 37 birlikte sayıldı: öğrenci yığında bulunursa \texttt{var = true} çalışır ama yazdırma çalışmaz, bulunmazsa tersi olur. İkisi aynı öğrenci için birlikte çalışmaz.
+\[T_{1.\,\text{bölüm}} = 5mk + c\,m\log f + 17m + 2, \qquad T_{2.\,\text{bölüm}} = 7mk + c\,k\log f + 11k + 3\]
+\[T(f,m,k) = \mathbf{12mk + c\,(m+k)\log f + 17m + 11k + 5}\]
+\textbf{En kötü durum:} her Müzik öğrencisi yazdırılır ve her Matematik öğrencisi Fizik'te bulunur (yığın her seferinde baştan sona gezilir). $\mathbf{O(mk + (m+k)\log f)}$; üç sınıf da yaklaşık $n$ kişiyse $\mathbf{O(n^2)}$.
 
-\textbf{En iyi durum:} hiç kimse yazdırılmaz ve her Müzik öğrencisi Fizik'te bulunur (satır 25--26 hiç çalışmaz): $T = 7fm + 5fk + c\,m\log f + 17f + 7m + 4$. 1. bölümde yığın ve kuyruk her Fizik öğrencisi için \emph{her durumda} baştan sona gezildiği için en iyi durum da çarpım mertebesindedir: $\Omega(fm + fk)$; hepsi $n$ ise $\Omega(n^2)$ ve dereceler aynı olduğundan $\Theta(n^2)$.
+\textbf{En iyi durum:} hiç kimse yazdırılmaz ve hiçbir Matematik öğrencisi Fizik'te bulunmaz (satır 36--37 hiç çalışmaz): $T = 5mk + c\,(m+k)\log f + 15m + 5k + 5$. 1. bölümde kuyruk her Müzik öğrencisi için \emph{her durumda} baştan sona döndürüldüğü için en iyi durum da çarpım mertebesindedir: $\Omega(mk)$; hepsi $n$ ise $\Omega(n^2)$ ve dereceler aynı olduğundan $\Theta(n^2)$.
 \end{cevap}
 \end{cozum}
 
