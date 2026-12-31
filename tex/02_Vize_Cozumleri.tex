@@ -1172,6 +1172,13 @@ Her düğüm bir kez ziyaret edilir: NULL kontrolü $2n+1$ kez, yazma ve iki ça
 Liste: A dersi, kuyruk: B dersi, AVL (numaraya göre): C dersi.
 \begin{cevap}[a) Kaba kod]
 \begin{lstlisting}
+bool ListedeVarMi(List l, int no)
+   d = l.head
+   while (d != NULL)
+      if (d->ogr.no == no)  return true
+      d = d->next
+   return false
+
 bool KuyruktaVarMi(Queue q, int no)          // kuyruk bir tur dondurulur
    var = false;  boyut = q.size()
    for (i = 0; i < boyut; i++)
@@ -1179,6 +1186,14 @@ bool KuyruktaVarMi(Queue q, int no)          // kuyruk bir tur dondurulur
       if (o.no == no) var = true
       q.enqueue(o)                          // ayni sirayla geri ekle
    return var
+
+bool Ara(int no)                            // AVL sinifinin fonksiyonu
+   d = kok                                  // kok: agacin koku
+   while (d != NULL)
+      if (no == d->ogr.no)  return true
+      if (no < d->ogr.no)  d = d->sol
+      else                 d = d->sag
+   return false
 
 BirdenFazlaDersAlanlar(List A, Queue B, AVL C)
  // 1) Listedeki her ogrenci: B veya C'de de varsa en az 2 ders alir
@@ -1192,7 +1207,7 @@ BirdenFazlaDersAlanlar(List A, Queue B, AVL C)
  boyut = B.size()
  for (i = 0; i < boyut; i++)
     o = B.dequeue()
-    if (!ListedeVarMi(A, o.no) && C.Ara(o.no) == true)  Yaz(o)
+    if (ListedeVarMi(A, o.no) == false && C.Ara(o.no) == true)  Yaz(o)
     B.enqueue(o)
 \end{lstlisting}
 \end{cevap}
@@ -1203,9 +1218,9 @@ En az iki ders alan bir öğrenci ya listede (A) vardır ve B ya da C'den en az 
 \begin{center}\scalebox{0.85}{\akisFarz{d = A.head}{d != NULL ?}{b = KuyruktaVarMi(B, d$\to$no)}{c = C.Ara(d$\to$no)}{b == true veya\\ c == true ?}{d = d$\to$next}{2. döngüye geç\\ (kuyruk turu)}}\end{center}
 \end{cevap}
 \begin{cevap}[d) Yürütme zamanı ve karmaşıklık]
-$l$: liste, $q$: kuyruk, $a$: AVL öğrenci sayısı. İki kriterli koşullar (\texttt{||}, \texttt{\&\&}) 2 işlem sayılır. En kötü durumda herkes C'de de vardır ve yazdırılır, A ile B'de ortak öğrenci yoktur. \texttt{KuyruktaVarMi} $= 2 + (2q+2) + q + q + q + 1 = 5q+5$, \texttt{ListedeVarMi} $= 3l+3$, AVL araması $c\log a$.
-\[T = \underbrace{l\,(5q + c\log a + 13) + 2}_{1.\ \text{döngü}} + \underbrace{q\,(3l + c\log a + 10) + 3}_{2.\ \text{döngü}}\]
-\[T = \mathbf{8lq + c(l+q)\log a + 13l + 10q + 5} \;\Rightarrow\; \mathbf{O(l\cdot q)}\;(\approx O(n^2)).\]
+$l$: liste, $q$: kuyruk, $a$: AVL öğrenci sayısı. İki kriterli koşullar (\texttt{||}, \texttt{\&\&}) 2 işlem sayılır. En kötü durumda herkes C'de de vardır ve yazdırılır, A ile B'de ortak öğrenci yoktur. \texttt{KuyruktaVarMi} $= 2 + (2q+2) + q + q + q + 1 = 5q+5$, \texttt{ListedeVarMi} $= 3l+3$. \texttt{Ara} en çok $4h+3$ işlemdir ($h$: ağacın yüksekliği), AVL dengeli olduğu için $c\log a$ yazıyoruz.
+\[T = \underbrace{l\,(5q + c\log a + 12) + 2}_{1.\ \text{döngü}} + \underbrace{q\,(3l + c\log a + 10) + 3}_{2.\ \text{döngü}}\]
+\[T = \mathbf{8lq + c(l+q)\log a + 12l + 10q + 5} \;\Rightarrow\; \mathbf{O(l\cdot q)}\;(\approx O(n^2)).\]
 \end{cevap}
 \end{cozum}
 

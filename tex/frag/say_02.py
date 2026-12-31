@@ -57,7 +57,7 @@ def f2024(A,Y,E):
 def f2025(A,B,C):
     c=S(); c()
     for o in A:
-        c(2); b=kuyruk_ara(c,B,o); c(2+L); c(2)
+        c(2); b=kuyruk_ara(c,B,o); c(1+L); c(2)
         if b or o in C: c()
         c()
     c(); c(); c(2+2*len(B))
@@ -153,7 +153,7 @@ for m in range(6):
         assert ornek6(r(0,n),r(100,m))==3*m*n+6*m+3
         for a in range(6):
             assert f2024(r(0,a),r(100,m),r(200,n))==3*a*n+7*a*m+10*m*n+15*a+12*m+9*n+6+L*(m+n),(a,m,n)
-        assert f2025(r(0,m),r(100,n),r(0,300))==8*m*n+13*m+10*n+5+L*(m+n)
+        assert f2025(r(0,m),r(100,n),r(0,300))==8*m*n+12*m+10*n+5+L*(m+n)
 for y in range(6):
     for k in range(6):
         for ort in range(min(y,k)+1):
