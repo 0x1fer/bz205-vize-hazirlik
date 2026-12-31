@@ -3,7 +3,7 @@
 \node[karar,below=of b] (k) {muzik.isEmpty() == false ?};\draw[ok] (b)--(k);
 \node[islem,below=8mm of k,text width=64mm] (g0) {o = muzik.pop()\\ G.push(o)};\draw[ok] (k)--node[right]{Evet}(g0);
 \node[fonk,below=5mm of g0,text width=64mm] (g1) {v1 = KuyruktaVarMi(mat, o.no)};\draw[ok] (g0)--(g1);
-\node[fonk,below=5mm of g1,text width=64mm] (g2) {v2 = (fizik.Ara(o.no) != NULL)};\draw[ok] (g1)--(g2);
+\node[fonk,below=5mm of g1,text width=64mm] (g2) {v2 = fizik.Ara(o.no)};\draw[ok] (g1)--(g2);
 \node[karar,below=5mm of g2,aspect=2.8] (s) {v1 == true veya v2 == true ?};\draw[ok] (g2)--(s);
 \node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
 \node[fit=(k)(s)(y)(g0)(g1)(g2),inner sep=0pt] (F) {};

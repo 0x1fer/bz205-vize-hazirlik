@@ -1426,7 +1426,7 @@ def akis(ad, basla, ilk, kosul, govde, karar, yazk, ileri, son='Bitir', gn=44):
     yaz(ad, '\n'.join(o))
 
 
-akis('akis_2021', 'HemBiyolojiHemFizik(fizik, biyoloji)', None, 'fizik.isEmpty() == false ?', ['o = fizik.pop()\\\\ G.push(o)'], 'biyoloji.Ara(o.ad, o.no) != NULL ?', 'Yaz(o)', None,
+akis('akis_2021', 'HemBiyolojiHemFizik(fizik, biyoloji)', None, 'fizik.isEmpty() == false ?', ['o = fizik.pop()\\\\ G.push(o)'], 'biyoloji.Ara(o.ad, o.no) == true ?', 'Yaz(o)', None,
      son='G boşalana kadar\\\\ fizik.push(G.pop())')
 
 # ================================================================== 11. Kendiniz deneyin

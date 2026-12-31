@@ -3,7 +3,7 @@
 \node[islem,below=of b,text width=44mm] (i) {s = mat.size()};\draw[ok] (b)--(i);
 \node[dongu,below=of i] (k) {i = 0;\; i $<$ s;\; i++};\draw[ok] (i)--(k);
 \node[islem,below=8mm of k,text width=44mm] (g0) {o = mat.dequeue()};\draw[ok] (k)--(g0);
-\node[karar,below=5mm of g0,aspect=2.8] (s) {YigindaVarMi(muzik, o.no) == false\\ ve fizik.Ara(o.no) != NULL ?};\draw[ok] (g0)--(s);
+\node[karar,below=5mm of g0,aspect=2.8] (s) {YigindaVarMi(muzik, o.no) == false\\ ve fizik.Ara(o.no) == true ?};\draw[ok] (g0)--(s);
 \node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
 \node[islem,below=8mm of y,text width=44mm] (n) {mat.enqueue(o)};\draw[ok] (y)--(n);
 \node[fit=(k)(s)(n),inner sep=0pt] (F) {};\coordinate (R) at ($(F.east |- s.east)+(7mm,0)$);\draw[ok] (s.east)--node[above,pos=.4]{Hayır}(R)|-(n.east);

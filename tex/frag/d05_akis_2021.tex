@@ -3,7 +3,7 @@
 \node[karar,below=of b] (k) {fizik.isEmpty() == false ?};\draw[ok] (b)--(k);
 \node[islem,below=8mm of k,text width=44mm] (g0) {o = fizik.pop()\\ G.push(o)};
 \draw[ok] (k)--node[right]{Evet}(g0);
-\node[karar,below=5mm of g0,aspect=2.8] (s) {biyoloji.Ara(o.ad, o.no) != NULL ?};
+\node[karar,below=5mm of g0,aspect=2.8] (s) {biyoloji.Ara(o.ad, o.no) == true ?};
 \draw[ok] (g0)--(s);
 \node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
 \coordinate[below=5mm of y] (J);

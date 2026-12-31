@@ -1015,12 +1015,12 @@ def akis(ad, basla, ilk, kosul, govde, karar, yazk, ileri, son='Bitir', gn=44, o
 
 AR = r'$\to$'
 akis('akis_vize2020', 'SadeceMatematik(mat, ist)', 'o = mat.IlkOgrenci()', 'o != NULL ?', [], 'ist.FindNode(o.no) == 0 ?', 'Yaz(o)', 'o = mat.SonrakiOgrenci(o)')
-akis('akis_but2020', 'SadeceAglar(ag, ist, dif)', 'o = ag.IlkOgrenci()', 'o != NULL ?', [], 'ist.FindNode(o.no) == 0 ve\\\\ dif.Ara(o.no) == NULL ?', 'Yaz(o)', 'o = ag.SonrakiOgrenci(o)')
+akis('akis_but2020', 'SadeceAglar(ag, ist, dif)', 'o = ag.IlkOgrenci()', 'o != NULL ?', [], 'ist.FindNode(o.no) == 0 ve\\\\ dif.Ara(o.no) == false ?', 'Yaz(o)', 'o = ag.SonrakiOgrenci(o)')
 akis('akis_final2021', 'UcDersiAlanlar(prog, ayrik, mat)', 'o = prog.IlkOgrenci()', 'o != NULL ?', [], 'ayrik.FindNode(o.no) $>$ 0 ve\\\\ YigindaVarMi(mat, o.no) ?', 'Yaz(o)', 'o = prog.SonrakiOgrenci(o)')
 akis('akis_foto', 'UcDersiAlanlar(vt, mat, prog)', 'd = vt.head', 'd != NULL ?', [], f'YigindaVarMi(mat, d{AR}no) ve\\\\ KuyruktaVarMi(prog, d{AR}no) ?', f'Yaz(d{AR}no)', f'd = d{AR}next')
 akis('akis_ornek6', 'IkiDersiAlanlar(vy, prog)', 's = prog.size();\\; i = 0', 'i $<$ s ?', ['o = prog.dequeue()'], 'vy.FindNode(o.no) $>$ 0 ?', 'Yaz(o)', 'prog.enqueue(o);\\; i++')
-akis('akis_2024_b', '2. kısım: Olasılık', None, 'olas.isEmpty() == false ?', ['o = olas.pop()'], 'lojik.Ara(o.no) == NULL ve\\\\ ing.FindNode(o.no) == 0 ?', 'Yaz(o)', 'G.push(o)', son='G boşalana kadar\\\\ olas.push(G.pop())')
-akis('akis_2024_c', '3. kısım: İngilizce', 'd = ing.head', 'd != NULL ?', [], f'lojik.Ara(d{AR}ogr.no) == NULL ve\\\\ YigindaVarMi(olas, d{AR}ogr.no)\\\\ == false ?', f'Yaz(d{AR}ogr)', f'd = d{AR}next')
+akis('akis_2024_b', '2. kısım: Olasılık', None, 'olas.isEmpty() == false ?', ['o = olas.pop()'], 'lojik.Ara(o.no) == false ve\\\\ ing.FindNode(o.no) == 0 ?', 'Yaz(o)', 'G.push(o)', son='G boşalana kadar\\\\ olas.push(G.pop())')
+akis('akis_2024_c', '3. kısım: İngilizce', 'd = ing.head', 'd != NULL ?', [], f'lojik.Ara(d{AR}ogr.no) == false ve\\\\ YigindaVarMi(olas, d{AR}ogr.no)\\\\ == false ?', f'Yaz(d{AR}ogr)', f'd = d{AR}next')
 
 
 def akis_ickok(ad, isim, karar, yazk):

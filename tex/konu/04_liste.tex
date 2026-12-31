@@ -1034,7 +1034,7 @@ Sorunun aslını gördüğümüz yedi tane var. Hepsinde aynı iki not yazıyor:
 \toprule Yapı & Nasıl gezilir? & İçinde nasıl aranır?\\\midrule
 Bağlantılı liste & \texttt{head}'den \texttt{next} ile NULL'a kadar & \texttt{FindNode(no)}: varsa konumu ($>0$), yoksa 0. $4n+6$\\
 B+ ağacı & Yapraklar soldan sağa: \texttt{IlkOgrenci}, \texttt{SonrakiOgrenci} & İndeks neyse onunla, $O(\log n)$\\
-AVL ağacı & İçkök, özyinelemeli & \texttt{Ara(no)}: varsa düğümü, yoksa NULL. $O(\log n)$\\
+AVL ağacı & İçkök, özyinelemeli & \texttt{Ara(no)}: varsa \texttt{true}, yoksa \texttt{false}. $O(\log n)$\\
 Yığın & \texttt{pop}, geçici yığına \texttt{push}, sonra geri & \texttt{YigindaVarMi}: en çok $7m+5$\\
 Kuyruk & \texttt{dequeue}, arkasına \texttt{enqueue}, boyutu kadar & \texttt{KuyruktaVarMi}: en çok $5k+6$\\\bottomrule
 \end{tabularx}
@@ -1186,7 +1186,7 @@ Farz edin ki bir \textbf{bağlantılı listede} İstatistik, bir \textbf{B+ ağa
 SadeceAglar(BPlus ag, List ist, AVL dif)
  1  o = ag.IlkOgrenci()
  2  while (o != NULL)
- 3      if (ist.FindNode(o.no) == 0 && dif.Ara(o.no) == NULL)
+ 3      if (ist.FindNode(o.no) == 0 && dif.Ara(o.no) == false)
  4          Yaz(o)
  5      o = ag.SonrakiOgrenci(o)
 \end{lstlisting}
@@ -1284,14 +1284,14 @@ SadeceBirDers(AVL lojik, Stack olas, List ing)
  2  Stack G
  3  while (olas.isEmpty() == false)
  4      o = olas.pop()
- 5      if (lojik.Ara(o.no) == NULL && ing.FindNode(o.no) == 0)
+ 5      if (lojik.Ara(o.no) == false && ing.FindNode(o.no) == 0)
  6          Yaz(o)
  7      G.push(o)
  8  while (G.isEmpty() == false)
  9      olas.push(G.pop())
 10  d = ing.head
 11  while (d != NULL)
-12      if (lojik.Ara(d->ogr.no) == NULL
+12      if (lojik.Ara(d->ogr.no) == false
             && YigindaVarMi(olas, d->ogr.no) == false)
 13          Yaz(d->ogr)
 14      d = d->next

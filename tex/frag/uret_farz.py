@@ -110,8 +110,8 @@ KAP = dict(liste='bağlantılı liste', yigin='yığın', kuyruk='kuyruk', avl='
 def kosul(t, o, var):
     a = HARF[t]
     return {'liste': f'{a}.FindNode({o}.no) ' + ('> 0' if var else '== 0'), 'yigin': f'YigindaVarMi({a}, {o}.no) == ' + ('true' if var else 'false'),
-            'kuyruk': f'KuyruktaVarMi({a}, {o}.no) == ' + ('true' if var else 'false'), 'avl': f'{a}.Ara({o}.no) ' + ('!=' if var else '==') + ' NULL',
-            'bplus': f'{a}.Ara({o}.no) ' + ('!=' if var else '==') + ' NULL'}[t]
+            'kuyruk': f'KuyruktaVarMi({a}, {o}.no) == ' + ('true' if var else 'false'), 'avl': f'{a}.Ara({o}.no) == ' + ('true' if var else 'false'),
+            'bplus': f'{a}.Ara({o}.no) == ' + ('true' if var else 'false')}[t]
 
 
 def govde(kip, o, dig):
@@ -1134,25 +1134,25 @@ N = r'\\ '
 akis('akis_genel', 'Soru(yapılar)', 'gezilecek yapının\\\\ ilk öğrencisine konumlan', 'sırada öğrenci var mı ?', [('öğrenciyi al\\\\ (pop, dequeue, d$\\to$ogr)', 0), ('öteki yapılarda ara', 1)], 'istenen koşul sağlandı mı ?', 'Yaz(öğrenci)', 'sonraki öğrenciye geç\\\\ (enqueue, next)', son='boşalan yapıyı\\\\ geri yükle')
 akis('akis_t1', 'IkiDersiAlanlar(vya, mat)', None, 'vya.isEmpty() == false ?', [('o = vya.pop()\\\\ G.push(o)', 0)], 'mat.FindNode(o.no) $>$ 0 ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ vya.push(G.pop())')
 akis('akis_t2', 'SadeceMatematik(mat, ist)', 's = mat.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = mat.dequeue()', 0)], 'ist.FindNode(o.no) == 0 ?', 'Yaz(o)', 'mat.enqueue(o)', dongu=True)
-akis('akis_t3', 'UcDersiAlanlar(mat, hayat, turkce)', None, 'mat.isEmpty() == false ?', [('o = mat.pop()\\\\ G.push(o)', 0)], 'hayat.Ara(o.no) != NULL ve\\\\ KuyruktaVarMi(turkce, o.no)\\\\ == true ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ mat.push(G.pop())')
+akis('akis_t3', 'UcDersiAlanlar(mat, hayat, turkce)', None, 'mat.isEmpty() == false ?', [('o = mat.pop()\\\\ G.push(o)', 0)], 'hayat.Ara(o.no) == true ve\\\\ KuyruktaVarMi(turkce, o.no)\\\\ == true ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ mat.push(G.pop())')
 akis_ickok('akis_t4a', 'LojikGez(d)', 'YigindaVarMi(olas, d$\\to$ogr.no)\\\\ == false ve\\\\ ing.FindNode(d$\\to$ogr.no) == 0 ?', 'Yaz(d$\\to$ogr)')
-akis('akis_t4b', '2. kısım: Olasılık', None, 'olas.isEmpty() == false ?', [('o = olas.pop()\\\\ G.push(o)', 0)], 'lojik.Ara(o.no) == NULL ve\\\\ ing.FindNode(o.no) == 0 ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ olas.push(G.pop())')
-akis('akis_t4c', '3. kısım: İngilizce', 'd = ing.head', 'd != NULL ?', [], 'lojik.Ara(d$\\to$ogr.no) == NULL ve\\\\ YigindaVarMi(olas, d$\\to$ogr.no)\\\\ == false ?', 'Yaz(d$\\to$ogr)', 'd = d$\\to$next')
-akis('akis_t5a', '1. kısım: Müzik', None, 'muzik.isEmpty() == false ?', [('o = muzik.pop()\\\\ G.push(o)', 0), ('v1 = KuyruktaVarMi(mat, o.no)', 1), ('v2 = (fizik.Ara(o.no) != NULL)', 1)], 'v1 == true veya v2 == true ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ muzik.push(G.pop())', gn=64)
-akis('akis_t5b', '2. kısım: Matematik', 's = mat.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = mat.dequeue()', 0)], 'YigindaVarMi(muzik, o.no) == false\\\\ ve fizik.Ara(o.no) != NULL ?', 'Yaz(o)', 'mat.enqueue(o)', dongu=True)
-akis('akis_t6a', '1. kısım: Olasılık', 's = olas.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = olas.dequeue()', 0), ('v1 = YigindaVarMi(lojik, o.no)', 1), ('v2 = (felsefe.Ara(o.no) != NULL)', 1)], 'v1 != v2 ?', 'Yaz(o)', 'olas.enqueue(o)', gn=64, dongu=True)
-akis('akis_t6b', '2. kısım: Lojik', None, 'lojik.isEmpty() == false ?', [('o = lojik.pop()\\\\ G.push(o)', 0)], 'KuyruktaVarMi(olas, o.no) == false\\\\ ve felsefe.Ara(o.no) != NULL ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ lojik.push(G.pop())')
+akis('akis_t4b', '2. kısım: Olasılık', None, 'olas.isEmpty() == false ?', [('o = olas.pop()\\\\ G.push(o)', 0)], 'lojik.Ara(o.no) == false ve\\\\ ing.FindNode(o.no) == 0 ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ olas.push(G.pop())')
+akis('akis_t4c', '3. kısım: İngilizce', 'd = ing.head', 'd != NULL ?', [], 'lojik.Ara(d$\\to$ogr.no) == false ve\\\\ YigindaVarMi(olas, d$\\to$ogr.no)\\\\ == false ?', 'Yaz(d$\\to$ogr)', 'd = d$\\to$next')
+akis('akis_t5a', '1. kısım: Müzik', None, 'muzik.isEmpty() == false ?', [('o = muzik.pop()\\\\ G.push(o)', 0), ('v1 = KuyruktaVarMi(mat, o.no)', 1), ('v2 = fizik.Ara(o.no)', 1)], 'v1 == true veya v2 == true ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ muzik.push(G.pop())', gn=64)
+akis('akis_t5b', '2. kısım: Matematik', 's = mat.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = mat.dequeue()', 0)], 'YigindaVarMi(muzik, o.no) == false\\\\ ve fizik.Ara(o.no) == true ?', 'Yaz(o)', 'mat.enqueue(o)', dongu=True)
+akis('akis_t6a', '1. kısım: Olasılık', 's = olas.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = olas.dequeue()', 0), ('v1 = YigindaVarMi(lojik, o.no)', 1), ('v2 = felsefe.Ara(o.no)', 1)], 'v1 != v2 ?', 'Yaz(o)', 'olas.enqueue(o)', gn=64, dongu=True)
+akis('akis_t6b', '2. kısım: Lojik', None, 'lojik.isEmpty() == false ?', [('o = lojik.pop()\\\\ G.push(o)', 0)], 'KuyruktaVarMi(olas, o.no) == false\\\\ ve felsefe.Ara(o.no) == true ?', 'Yaz(o)', None, son='G boşalana kadar\\\\ lojik.push(G.pop())')
 akis('akis_t7b', '2. kısım: Tarih', None, 'tarih.isEmpty() == false ?', [('o = tarih.pop()\\\\ G.push(o)', 0)], 'cog.FindNode(o.no) == 0 ?', 's = 1;\\; Almanca\'da varsa s = 2\\\\ Kaydet(o, s)', None, son='G boşalana kadar\\\\ tarih.push(G.pop())')
 akis('akis_t7c', '3. kısım: Almanca', 'o = alm.IlkOgrenci()', 'o != NULL ?', [], 'cog.FindNode(o.no) == 0 ve\\\\ YigindaVarMi(tarih, o.no) == false ?', 'Kaydet(o, 1)', 'o = alm.SonrakiOgrenci(o)')
 akis('akis_t7d', '4. kısım: S listesi', 'd = S.head', 'd != NULL ?', [], f'd{OK}s == enCok ?', f'Yaz(d{OK}ogr)', f'd = d{OK}next')
-akis('akis_v25a', '1. kısım: A dersi', 'd = a.head', 'd != NULL ?', [(f'v1 = KuyruktaVarMi(b, d{OK}ogr.no)', 1), (f'v2 = (c.Ara(d{OK}ogr.no) != NULL)', 1)], 'v1 == true veya v2 == true ?', f'Yaz(d{OK}ogr)', f'd = d{OK}next', gn=64)
-akis('akis_v25b', '2. kısım: B dersi', 's = b.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = b.dequeue()', 0)], 'a.FindNode(o.no) == 0 ve\\\\ c.Ara(o.no) != NULL ?', 'Yaz(o)', 'b.enqueue(o)', dongu=True)
-akis('akis_sehira', '1. kısım: Kimya', None, 'kimya.isEmpty() == false ?', [('o = kimya.pop()\\\\ G.push(o)', 0), ('v1 = KuyruktaVarMi(grafik, o.no)', 1), ('v2 = (tasarim.Ara(o.no) != NULL)', 1)], 'v1 == true veya v2 == true ?', 'S.InsertNode(0, o)', None, son='G boşalana kadar\\\\ kimya.push(G.pop())', gn=64)
+akis('akis_v25a', '1. kısım: A dersi', 'd = a.head', 'd != NULL ?', [(f'v1 = KuyruktaVarMi(b, d{OK}ogr.no)', 1), (f'v2 = c.Ara(d{OK}ogr.no)', 1)], 'v1 == true veya v2 == true ?', f'Yaz(d{OK}ogr)', f'd = d{OK}next', gn=64)
+akis('akis_v25b', '2. kısım: B dersi', 's = b.size()', 'i = 0;\\; i $<$ s;\\; i++', [('o = b.dequeue()', 0)], 'a.FindNode(o.no) == 0 ve\\\\ c.Ara(o.no) == true ?', 'Yaz(o)', 'b.enqueue(o)', dongu=True)
+akis('akis_sehira', '1. kısım: Kimya', None, 'kimya.isEmpty() == false ?', [('o = kimya.pop()\\\\ G.push(o)', 0), ('v1 = KuyruktaVarMi(grafik, o.no)', 1), ('v2 = tasarim.Ara(o.no)', 1)], 'v1 == true veya v2 == true ?', 'S.InsertNode(0, o)', None, son='G boşalana kadar\\\\ kimya.push(G.pop())', gn=64)
 
 yaz('akis_t7a', '\n'.join([r'\begin{tikzpicture}[ak]', r'\node[basla] (b) {1. kısım: Coğrafya};', r'\node[islem,below=of b,text width=44mm] (i) {d = cog.head};\draw[ok] (b)--(i);',
     r'\node[karar,below=of i] (k) {d != NULL ?};\draw[ok] (i)--(k);', r'\node[islem,below=8mm of k,text width=44mm] (g) {s = 1};\draw[ok] (k)--node[right]{Evet}(g);',
     r'\node[karar,below=5mm of g,aspect=2.8] (s) {YigindaVarMi(tarih, d$\to$ogr.no)\\ == true ?};\draw[ok] (g)--(s);', r'\node[islem,right=14mm of s] (s1) {s = s + 1};\draw[ok] (s)--node[above]{Evet}(s1);',
-    r'\node[karar,below=9mm of s,aspect=2.8] (u) {alm.Ara(d$\to$ogr.no)\\ != NULL ?};\draw[ok] (s)--node[right,pos=.4]{Hayır}(u);\draw[ok] (s1.south)|-($(u.north)+(0,3mm)$);',
+    r'\node[karar,below=9mm of s,aspect=2.8] (u) {alm.Ara(d$\to$ogr.no)\\ == true ?};\draw[ok] (s)--node[right,pos=.4]{Hayır}(u);\draw[ok] (s1.south)|-($(u.north)+(0,3mm)$);',
     r'\node[islem] (u1) at (s1 |- u) {s = s + 1};\draw[ok] (u)--node[above]{Evet}(u1);', r'\node[fonk,below=9mm of u,text width=44mm] (y) {Kaydet(d$\to$ogr, s)};\draw[ok] (u)--node[right,pos=.4]{Hayır}(y);\draw[ok] (u1.south)|-($(y.north)+(0,3mm)$);',
     r'\node[islem,below=5mm of y,text width=44mm] (n) {d = d$\to$next};\draw[ok] (y)--(n);', r'\coordinate (S) at ($(s.west)+(-6mm,0)$);\draw[ok] (n.west)-|(S |- k.west)--(k.west);',
     r'\node[dur,right=16mm of k] (d) {Bitir};\draw[ok] (k)--node[above]{Hayır}(d);', r'\end{tikzpicture}']))

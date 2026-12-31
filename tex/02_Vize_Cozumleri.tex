@@ -418,18 +418,18 @@ HemBiyolojiHemFizik(Stack fizik, Tree biyoloji)
  2  while (fizik.isEmpty() == false)
  3      o = fizik.pop()
  4      G.push(o)
- 5      if (biyoloji.Ara(o.ad, o.no) != NULL)
+ 5      if (biyoloji.Ara(o.ad, o.no) == true)
  6          Yaz(o)
  7  while (G.isEmpty() == false)
  8      fizik.push(G.pop())
 
-Node* Ara(string ad, int no)            // ada gore ikili arama agaci
+bool Ara(string ad, int no)             // ada gore ikili arama agaci
  1  d = kok
  2  while (d != NULL)
- 3      if (d->ogr.ad == ad && d->ogr.no == no)  return d
+ 3      if (d->ogr.ad == ad && d->ogr.no == no)  return true
  4      if (ad < d->ogr.ad)  d = d->sol
  5      else                 d = d->sag
- 6  return NULL
+ 6  return false
 \end{lstlisting}
 \end{cevap}
 \begin{cevap}[b) Mantık]
@@ -696,12 +696,12 @@ SadeceBirDers(AVL lojik, Stack olasilik, List ingilizce)
  Stack gec
  while (olasilik.isEmpty() == false)
      o = olasilik.pop();  gec.push(o)
-     if (lojik.Ara(o.no) == NULL && !ListedeVarMi(ingilizce, o.no))  Yaz(o)
+     if (lojik.Ara(o.no) == false && !ListedeVarMi(ingilizce, o.no))  Yaz(o)
  while (gec.isEmpty() == false)  olasilik.push(gec.pop())
  // 3) Sadece Ingilizce alanlar
  d = ingilizce.head
  while (d != NULL)
-     if (lojik.Ara(d->ogr.no) == NULL && !YigindaVarMi(olasilik, d->ogr.no))  Yaz(d->ogr)
+     if (lojik.Ara(d->ogr.no) == false && !YigindaVarMi(olasilik, d->ogr.no))  Yaz(d->ogr)
      d = d->next
 \end{lstlisting}
 \end{cevap}
@@ -1008,7 +1008,7 @@ AyniSehirEnAzIkiDers(Stack kimya, Queue grafik, BPlus tasarim)
  1  while (kimya.isEmpty() == false)            // 1. kisim: Kimya alanlar
  2      o = kimya.pop();  G.push(o)
  3      v1 = KuyruktaVarMi(grafik, o.no)
- 4      v2 = (tasarim.Ara(o.no) != NULL)
+ 4      v2 = tasarim.Ara(o.no)
  5      if (v1 == true || v2 == true)
  6          S.InsertNode(0, o)
  7  while (G.isEmpty() == false)
@@ -1016,7 +1016,7 @@ AyniSehirEnAzIkiDers(Stack kimya, Queue grafik, BPlus tasarim)
  9  n = grafik.size()                           // 2. kisim: Kimya almayanlar
 10  for (i = 0; i < n; i++)
 11      o = grafik.dequeue()
-12      if (YigindaVarMi(kimya, o.no) == false && tasarim.Ara(o.no) != NULL)
+12      if (YigindaVarMi(kimya, o.no) == false && tasarim.Ara(o.no) == true)
 13          S.InsertNode(0, o)
 14      grafik.enqueue(o)
 15  d = S.head                                  // 3. kisim: ayni sehir
@@ -1050,7 +1050,7 @@ bool KuyruktaVarMi(Queue K, int no)
  5      K.enqueue(o)
  6  return var
 \end{lstlisting}
-\texttt{tasarim.Ara(no)}, B+ ağacında kökten yaprağa inen aramadır. Bulamazsa NULL döndürür.
+\texttt{tasarim.Ara(no)}, B+ ağacında kökten yaprağa inen aramadır. Bulursa \texttt{true}, bulamazsa \texttt{false} döndürür.
 \end{cevap}
 \begin{cevap}[b) Akış diyagramı]
 1.~kısım yığını gezer, \texttt{Yaz} yerine \texttt{S}'ye ekler:
@@ -1185,14 +1185,14 @@ BirdenFazlaDersAlanlar(List A, Queue B, AVL C)
  d = A.head
  while (d != NULL)
     b = KuyruktaVarMi(B, d->ogr.no)
-    c = (C.Ara(d->ogr.no) != NULL)
+    c = C.Ara(d->ogr.no)
     if (b == true || c == true)  Yaz(d->ogr)
     d = d->next
  // 2) Listede OLMAYAN ama kuyrukta ve AVL'de olanlar (tekrar yazmamak icin)
  boyut = B.size()
  for (i = 0; i < boyut; i++)
     o = B.dequeue()
-    if (!ListedeVarMi(A, o.no) && C.Ara(o.no) != NULL)  Yaz(o)
+    if (!ListedeVarMi(A, o.no) && C.Ara(o.no) == true)  Yaz(o)
     B.enqueue(o)
 \end{lstlisting}
 \end{cevap}
@@ -1200,7 +1200,7 @@ BirdenFazlaDersAlanlar(List A, Queue B, AVL C)
 En az iki ders alan bir öğrenci ya listede (A) vardır ve B ya da C'den en az birinde de bulunur, ya da A'da yoktur ama hem B'de hem C'de vardır. Birinci döngü ilk grubu, ikinci döngü ikinci grubu bulur; böylece her öğrenci \emph{bir kez} yazdırılır. Kuyrukta arama \texttt{dequeue}/\texttt{enqueue} ile kuyruğun boyutu kadar döndürülerek yapılır; tur sonunda kuyruk aynı sıraya döner. Listeden ve AVL'den hiçbir şey silinmez $\Rightarrow$ yapılar korunur. (Yapıyı kopyalayan bir fonksiyon, \texttt{copy()} ya da \texttt{clone()}, kullanmayın: hocanın bunu kabul ettiği doğrulanamadı, bir öğrenci mesajı kabul edilmediğini söylüyor. Yığın için geçici yığın, kuyruk için döndürme yolu güvenlidir. Kendi yazdığınız yardımcı fonksiyonun kodunu/mantığını mutlaka verin.)
 \end{cevap}
 \begin{cevap}[c) Akış diyagramı (1. döngü)]
-\begin{center}\scalebox{0.85}{\akisFarz{d = A.head}{d != NULL ?}{b = KuyruktaVarMi(B, d$\to$no)}{c = (C.Ara(d$\to$no) != NULL)}{b == true veya\\ c == true ?}{d = d$\to$next}{2. döngüye geç\\ (kuyruk turu)}}\end{center}
+\begin{center}\scalebox{0.85}{\akisFarz{d = A.head}{d != NULL ?}{b = KuyruktaVarMi(B, d$\to$no)}{c = C.Ara(d$\to$no)}{b == true veya\\ c == true ?}{d = d$\to$next}{2. döngüye geç\\ (kuyruk turu)}}\end{center}
 \end{cevap}
 \begin{cevap}[d) Yürütme zamanı ve karmaşıklık]
 $l$: liste, $q$: kuyruk, $a$: AVL öğrenci sayısı. İki kriterli koşullar (\texttt{||}, \texttt{\&\&}) 2 işlem sayılır. En kötü durumda herkes C'de de vardır ve yazdırılır, A ile B'de ortak öğrenci yoktur. \texttt{KuyruktaVarMi} $= 2 + (2q+2) + q + q + q + 1 = 5q+5$, \texttt{ListedeVarMi} $= 3l+3$, AVL araması $c\log a$.
@@ -1285,14 +1285,14 @@ EnCokDersAlanlar(List cog, Stack tarih, BPlus alm)
  3  while (d != NULL)
  4      s = 1
  5      if (YigindaVarMi(tarih, d->ogr.no) == true)  s = s + 1
- 6      if (alm.Ara(d->ogr.no) != NULL)  s = s + 1
+ 6      if (alm.Ara(d->ogr.no) == true)  s = s + 1
  7      Kaydet(d->ogr, s)
  8      d = d->next
  9  while (tarih.isEmpty() == false)                 // 2. kisim: Tarih
 10      o = tarih.pop();  G.push(o)
 11      if (cog.FindNode(o.no) == 0)                 // daha once sayilmadiysa
 12          s = 1
-13          if (alm.Ara(o.no) != NULL)  s = s + 1
+13          if (alm.Ara(o.no) == true)  s = s + 1
 14          Kaydet(o, s)
 15  while (G.isEmpty() == false)
 16      tarih.push(G.pop())

@@ -1343,18 +1343,18 @@ HemBiyolojiHemFizik(Stack fizik, Tree biyoloji)
  2  while (fizik.isEmpty() == false)
  3      o = fizik.pop()
  4      G.push(o)
- 5      if (biyoloji.Ara(o.ad, o.no) != NULL)
+ 5      if (biyoloji.Ara(o.ad, o.no) == true)
  6          Yaz(o)
  7  while (G.isEmpty() == false)
  8      fizik.push(G.pop())
 
-Node* Ara(string ad, int no)            // ada gore ikili arama agaci
+bool Ara(string ad, int no)             // ada gore ikili arama agaci
  1  d = kok
  2  while (d != NULL)
- 3      if (d->ogr.ad == ad && d->ogr.no == no)  return d
+ 3      if (d->ogr.ad == ad && d->ogr.no == no)  return true
  4      if (ad < d->ogr.ad)  d = d->sol
  5      else                 d = d->sag
- 6  return NULL
+ 6  return false
 \end{lstlisting}
 
 \textbf{b) Mantık.} İstenen: Fizik'te \emph{ve} Biyoloji'de olanlar. Kimya kuyruğu soruda kullanılmaz, onu görmezden geliyoruz.

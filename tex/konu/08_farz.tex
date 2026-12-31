@@ -288,16 +288,16 @@ Bulunca hemen \texttt{return} yazmıyoruz, çünkü yapı o anda yarım. Sonuna 
 \end{center}
 
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-Node* Ara(int no)
+bool Ara(int no)
  1  d = kok
  2  while (d != NULL)
- 3      if (no == d->ogr.no)  return d
+ 3      if (no == d->ogr.no)  return true
  4      if (no < d->ogr.no)  d = d->sol
  5      else                 d = d->sag
- 6  return NULL
+ 6  return false
 \end{lstlisting}
 
-Slaytta ve tahtada bu işlemin adı \texttt{find}. Sınavda \texttt{find(no)} de yazabilirsiniz.
+Slaytta ve tahtada bu işlemin adı \texttt{find}. Sınavda \texttt{find(no)} de yazabilirsiniz. Tahtadaki \texttt{find} düğümü döndürür, bu yüzden orada sonuç NULL ile karşılaştırılır. Bizim sorularımızda yalnız ``var mı, yok mu'' gerektiği için \texttt{bool} yazdık.
 
 \par\needspace{18\baselineskip}
 \subsubsection*{B+ ağacında: yaprağa in, yaprakta ara}
@@ -307,7 +307,7 @@ Slaytta ve tahtada bu işlemin adı \texttt{find}. Sınavda \texttt{find(no)} de
 \end{center}
 
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-Ogrenci* Ara(int no)
+bool Ara(int no)
  1  d = kok
  2  while (d yaprak degil)
  3      i = 1
@@ -316,11 +316,11 @@ Ogrenci* Ara(int no)
  6      d = d->cocuk[i]
  7  for (j = 1; j <= d->veriSayisi; j++)
  8      if (d->veri[j].no == no)
- 9          return d->veri[j]
-10  return NULL
+ 9          return true
+10  return false
 \end{lstlisting}
 
-1--6. satırlar yaprağa iner: numara anahtardan küçükse soldaki çocuğa, eşit ya da büyükse sağa. 7--9. satırlar yaprağın içinde arar. Bulursa öğrenciyi, bulamazsa NULL döndürür. Sarı 24 bir öğrenci değil yol tabelasıdır. Öğrenci 24'ü \emph{yaprakta} görmeden ``var'' demeyin.
+1--6. satırlar yaprağa iner: numara anahtardan küçükse soldaki çocuğa, eşit ya da büyükse sağa. 7--9. satırlar yaprağın içinde arar. Bulursa \texttt{true}, bulamazsa \texttt{false} döndürür. Sarı 24 bir öğrenci değil yol tabelasıdır. Öğrenci 24'ü \emph{yaprakta} görmeden ``var'' demeyin.
 
 \begin{dikkat}[Ağaç başka bir alana göre kurulmuşsa]
 Bazı sorularda ağaç numaraya değil \textbf{ada} ya da \textbf{soyada} göredir. O ağaçta numarayla aşağı inilemez, sağa mı sola mı gideceğinizi bilemezsiniz. Üç yolunuz var:
@@ -554,7 +554,7 @@ UcDersiAlanlar(Stack mat, AVL hayat, Queue turkce)
     Stack G
  1  while (mat.isEmpty() == false)
  2      o = mat.pop();  G.push(o)
- 3      if (hayat.Ara(o.no) != NULL && KuyruktaVarMi(turkce, o.no) == true)
+ 3      if (hayat.Ara(o.no) == true && KuyruktaVarMi(turkce, o.no) == true)
  4          Yaz(o)
  5  while (G.isEmpty() == false)
  6      mat.push(G.pop())
@@ -652,13 +652,13 @@ SadeceBirDers(AVL lojik, Stack olas, List ing)
  1  LojikGez(lojik.kok)                              // 1. kisim: Lojik
  2  while (olas.isEmpty() == false)                  // 2. kisim: Olasilik
  3      o = olas.pop();  G.push(o)
- 4      if (lojik.Ara(o.no) == NULL && ing.FindNode(o.no) == 0)
+ 4      if (lojik.Ara(o.no) == false && ing.FindNode(o.no) == 0)
  5          Yaz(o)
  6  while (G.isEmpty() == false)
  7      olas.push(G.pop())
  8  d = ing.head                                     // 3. kisim: Ingilizce
  9  while (d != NULL)
-10      if (lojik.Ara(d->ogr.no) == NULL && YigindaVarMi(olas, d->ogr.no) == false)
+10      if (lojik.Ara(d->ogr.no) == false && YigindaVarMi(olas, d->ogr.no) == false)
 11          Yaz(d->ogr)
 12      d = d->next
 
@@ -731,7 +731,7 @@ IkiVeyaDahaFazlaDers(BPlus fizik, Stack muzik, Queue mat)
  1  while (muzik.isEmpty() == false)          // 1. kisim: Muzik alanlar
  2      o = muzik.pop();  G.push(o)
  3      v1 = KuyruktaVarMi(mat, o.no)
- 4      v2 = (fizik.Ara(o.no) != NULL)
+ 4      v2 = fizik.Ara(o.no)
  5      if (v1 == true || v2 == true)
  6          Yaz(o)
  7  while (G.isEmpty() == false)
@@ -739,7 +739,7 @@ IkiVeyaDahaFazlaDers(BPlus fizik, Stack muzik, Queue mat)
  9  s = mat.size()                            // 2. kisim: Muzik almayanlar
 10  for (i = 0; i < s; i++)
 11      o = mat.dequeue()
-12      if (YigindaVarMi(muzik, o.no) == false && fizik.Ara(o.no) != NULL)
+12      if (YigindaVarMi(muzik, o.no) == false && fizik.Ara(o.no) == true)
 13          Yaz(o)
 14      mat.enqueue(o)
 \end{lstlisting}
@@ -795,13 +795,13 @@ SadeceIkiDers(Queue olas, Stack lojik, BPlus felsefe)
  2  for (i = 0; i < s; i++)
  3      o = olas.dequeue()
  4      v1 = YigindaVarMi(lojik, o.no)
- 5      v2 = (felsefe.Ara(o.no) != NULL)
+ 5      v2 = felsefe.Ara(o.no)
  6      if (v1 != v2)
  7          Yaz(o)
  8      olas.enqueue(o)
  9  while (lojik.isEmpty() == false)             // 2. kisim: Olasilik almayanlar
 10      o = lojik.pop();  G.push(o)
-11      if (KuyruktaVarMi(olas, o.no) == false && felsefe.Ara(o.no) != NULL)
+11      if (KuyruktaVarMi(olas, o.no) == false && felsefe.Ara(o.no) == true)
 12          Yaz(o)
 13  while (G.isEmpty() == false)
 14      lojik.push(G.pop())
@@ -869,14 +869,14 @@ EnCokDersAlanlar(List cog, Stack tarih, BPlus alm)
  3  while (d != NULL)
  4      s = 1
  5      if (YigindaVarMi(tarih, d->ogr.no) == true)  s = s + 1
- 6      if (alm.Ara(d->ogr.no) != NULL)  s = s + 1
+ 6      if (alm.Ara(d->ogr.no) == true)  s = s + 1
  7      Kaydet(d->ogr, s)
  8      d = d->next
  9  while (tarih.isEmpty() == false)                 // 2. kisim: Tarih
 10      o = tarih.pop();  G.push(o)
 11      if (cog.FindNode(o.no) == 0)                 // daha once sayilmadiysa
 12          s = 1
-13          if (alm.Ara(o.no) != NULL)  s = s + 1
+13          if (alm.Ara(o.no) == true)  s = s + 1
 14          Kaydet(o, s)
 15  while (G.isEmpty() == false)
 16      tarih.push(G.pop())
@@ -969,7 +969,7 @@ AyniSehirEnAzIkiDers(Stack kimya, Queue grafik, BPlus tasarim)
  1  while (kimya.isEmpty() == false)            // 1. kisim: Kimya alanlar
  2      o = kimya.pop();  G.push(o)
  3      v1 = KuyruktaVarMi(grafik, o.no)
- 4      v2 = (tasarim.Ara(o.no) != NULL)
+ 4      v2 = tasarim.Ara(o.no)
  5      if (v1 == true || v2 == true)
  6          S.InsertNode(0, o)
  7  while (G.isEmpty() == false)
@@ -977,7 +977,7 @@ AyniSehirEnAzIkiDers(Stack kimya, Queue grafik, BPlus tasarim)
  9  n = grafik.size()                           // 2. kisim: Kimya almayanlar
 10  for (i = 0; i < n; i++)
 11      o = grafik.dequeue()
-12      if (YigindaVarMi(kimya, o.no) == false && tasarim.Ara(o.no) != NULL)
+12      if (YigindaVarMi(kimya, o.no) == false && tasarim.Ara(o.no) == true)
 13          S.InsertNode(0, o)
 14      grafik.enqueue(o)
 15  d = S.head                                  // 3. kisim: ayni sehir
@@ -1146,7 +1146,7 @@ Fonksiyon([gezilen yapi], [aranan yapilar])
 Liste & \texttt{L.FindNode(o.no) > 0} & \texttt{L.FindNode(o.no) == 0}\\
 Yığın & \texttt{YigindaVarMi(Y, o.no) == true} & \texttt{YigindaVarMi(Y, o.no) == false}\\
 Kuyruk & \texttt{KuyruktaVarMi(K, o.no) == true} & \texttt{KuyruktaVarMi(K, o.no) == false}\\
-AVL, B+ & \texttt{A.Ara(o.no) != NULL} & \texttt{A.Ara(o.no) == NULL}\\\bottomrule
+AVL, B+ & \texttt{A.Ara(o.no) == true} & \texttt{A.Ara(o.no) == false}\\\bottomrule
 \end{tabularx}
 \end{center}
 
@@ -1265,7 +1265,7 @@ Bu kâğıtta önce akış diyagramı isteniyor, sıraya dikkat edin.
 SadeceAglar(BPlus ag, List ist, AVL dif)
  1  o = ag.IlkOgrenci()
  2  while (o != NULL)
- 3      if (ist.FindNode(o.no) == 0 && dif.Ara(o.no) == NULL)
+ 3      if (ist.FindNode(o.no) == 0 && dif.Ara(o.no) == false)
  4          Yaz(o)
  5      o = ag.SonrakiOgrenci(o)
 \end{lstlisting}

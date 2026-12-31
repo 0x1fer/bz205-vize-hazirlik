@@ -2,7 +2,7 @@
 \node[basla] (b) {UcDersiAlanlar(mat, hayat, turkce)};
 \node[karar,below=of b] (k) {mat.isEmpty() == false ?};\draw[ok] (b)--(k);
 \node[islem,below=8mm of k,text width=44mm] (g0) {o = mat.pop()\\ G.push(o)};\draw[ok] (k)--node[right]{Evet}(g0);
-\node[karar,below=5mm of g0,aspect=2.8] (s) {hayat.Ara(o.no) != NULL ve\\ KuyruktaVarMi(turkce, o.no)\\ == true ?};\draw[ok] (g0)--(s);
+\node[karar,below=5mm of g0,aspect=2.8] (s) {hayat.Ara(o.no) == true ve\\ KuyruktaVarMi(turkce, o.no)\\ == true ?};\draw[ok] (g0)--(s);
 \node[ekran,below=9mm of s] (y) {Yaz(o)};\draw[ok] (s)--node[right]{Evet}(y);
 \node[fit=(k)(s)(y)(g0),inner sep=0pt] (F) {};
 \coordinate (J) at ($(y.south)+(0,-5mm)$);\coordinate (R) at ($(F.east |- s.east)+(7mm,0)$);\draw[thick] (y)--(J);\draw[thick] (s.east)--node[above,pos=.4]{Hayır}(R)|-(J);

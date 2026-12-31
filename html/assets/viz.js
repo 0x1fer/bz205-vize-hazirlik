@@ -5034,7 +5034,7 @@
     if (t === 'liste') return `${a}.FindNode(${o}.no) ${v ? '> 0' : '== 0'}`;
     if (t === 'yigin') return `YigindaVarMi(${a}, ${o}.no) == ${v}`;
     if (t === 'kuyruk') return `KuyruktaVarMi(${a}, ${o}.no) == ${v}`;
-    return `${a}.Ara(${o}.no) ${v ? '!=' : '=='} NULL`;
+    return `${a}.Ara(${o}.no) == ${v}`;
   };
   const govde = (kip, o, dig) => {
     if (kip === 'hepsi' || kip === 'hicbiri' || kip === 'sonra')
